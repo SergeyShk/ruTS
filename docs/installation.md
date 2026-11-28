@@ -5,11 +5,11 @@
 ## Зависимости
 
 *   `python` - 3.11 и выше
-*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 0.6.4 и выше в пределах 0.6, независимое от языка ядро, на котором построен ruTS
-*   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.6 и выше в пределах 0.6, морфологический анализатор
-*   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.4 и выше в пределах 0.4, сегментатор на токены и предложения
+*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 0.7 и выше в пределах 0.7, независимое от языка ядро, на котором построен ruTS
+*   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.7 и выше в пределах 0.7, морфологический анализатор
+*   [`rusyntax`](https://github.com/SergeyShk/ruSyntax) - 0.2 и выше в пределах 0.2, синтаксический анализатор
+*   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.5 и выше в пределах 0.5, сегментатор на токены и предложения
 *   `scipy`
-*   `spaCy` - 3.8.17 и выше
 *   `numpy`
 *   `pandas`
 *   `matplotlib`
@@ -26,16 +26,7 @@ pip install ruts
 !!! warning "Graphviz"
     Только [дереву слов](visualizers/word_tree.md) и [сети коллокаций](visualizers/corpus.md#collocation_network) нужны исполняемые файлы [Graphviz](https://graphviz.org/download/) (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): пакет `graphviz` из зависимостей - лишь обертка, без них `render()` и показ графа в Jupyter завершатся ошибкой `ExecutableNotFound`.
 
-`import ruts` не загружает spaCy, matplotlib и pandas: они подключаются при первом обращении к `Doc`, компонентам, графикам и корпусным функциям.
-
-!!! tip "Модель spaCy"
-    [Компонентам spaCy](components.md), [синтаксическим статистикам](stats/syntax_stats.md) и [рекомендуемому конвейеру](components.md#load_pipeline) `ruts.load_pipeline()` нужна русскоязычная модель, без нее загрузка завершится ошибкой `OSError: [E050]`. Модель устанавливается отдельно:
-
-    ``` bash
-    python -m spacy download ru_core_news_sm
-    ```
-
-    Большие модели `ru_core_news_md` и `ru_core_news_lg` (93 и 670 МБ против 47) статистики ruTS почти не меняют: на золотой разметке Universal Dependencies (Taiga и GSD) они точнее `sm` меньше чем на пункт UAS.
+`import ruts` не загружает matplotlib и pandas: они подключаются при первом обращении к графикам и корпусным функциям.
 
 !!! note "Наборы данных"
     [Наборы данных](datasets/sovchlit.md) по умолчанию загружаются в директорию `ruts_data` рядом с пакетом (`DEFAULT_DATA_DIR` в `ruts.constants`), при установке из колеса - в `site-packages/ruts_data`, куда у системного Python запись может быть запрещена. Свою директорию задает аргумент `data_dir` набора данных или переменная окружения `RUTS_DATA_DIR` до импорта пакета:

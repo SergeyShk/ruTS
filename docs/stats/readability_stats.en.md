@@ -1,7 +1,7 @@
 # Readability metrics
 
 ``` {.python .signature}
-ReadabilityStats(source, sents_extractor=None, words_extractor=None, preset='plainrussian', filter_nums=None)
+ReadabilityStats(source, sents_extractor=None, words_extractor=None, preset=None, filter_nums=None)
 ```
 
 --8<-- "stats/readability_stats.md:ReadabilityStats"
@@ -43,10 +43,10 @@ The class extends the `ReadabilityStats` of the [anyTS](https://sergeyshk.github
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `source` | `str` / `Doc` / `Document` / `BasicStats` | - | Data source (a string, a Doc or a Document object, or ready basic statistics) |
+| `source` | `str` / `Document` / `BasicStats` | - | Data source (a string or a Document object, or ready basic statistics) |
 | `sents_extractor` | `SentsExtractor` | `None` | Sentence extraction tool, not used for ready `BasicStats` |
 | `words_extractor` | `WordsExtractor` | `None` | Word extraction tool, not used for ready `BasicStats` |
-| `preset` | `str` | `'plainrussian'` | Coefficient preset: `plainrussian`, `fiction` or `academic` |
+| `preset` | `str` | `None` | Coefficient preset: `plainrussian`, `fiction` or `academic`; `None` - the class attribute `default_preset`, `plainrussian` in ruTS |
 | `filter_nums` | `bool` | `None` | Leave out the numbers among the words; `None` - the class attribute `filter_nums`, `True` in ruTS, for ready `BasicStats` - as in them; a value that differs from theirs raises `ParameterError` |
 
 The object keeps the basic statistics of the text in `bs`, the name of the preset in `preset` (read-only) and the coefficients of the preset in `coefficients`, a copy that can be changed for one object. The basic statistics can be passed to an object of another preset: `ReadabilityStats(rs.bs, preset="fiction")`. A ready `BasicStats(text)` counts the numbers as words; the grades of `ReadabilityStats(text)` come from `BasicStats(text, filter_nums=True)`.
@@ -326,7 +326,7 @@ As for LIX, `ReadabilityStats` passes the number of words of at least 7 letters 
 calc_sis_grade(n_letters, n_words, n_sents, a=-17.5, b=0.56, c=2.45)
 ```
 
-The school grade needed to read a Russian academic text, by the mean sentence length in words and the mean word length in letters. The formula was derived on the Russian Academic Corpus of 154 textbooks for grades 2-11 (5.7 million tokens); the mean error is about one grade. The authors counted the sentence length in spaCy tokens with punctuation, so the ruTS computation over words gives a slightly lower grade.
+The school grade needed to read a Russian academic text, by the mean sentence length in words and the mean word length in letters. The formula was derived on the Russian Academic Corpus of 154 textbooks for grades 2-11 (5.7 million tokens); the mean error is about one grade. The authors counted the sentence length in tokens with punctuation, so the ruTS computation over words gives a slightly lower grade.
 
 $$
 a + b \cdot \frac{\textrm{Number of words}}{\textrm{Number of sentences}} + c \cdot \frac{\textrm{Number of letters}}{\textrm{Number of words}}
@@ -760,11 +760,11 @@ The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 
 level_features(source)
 ```
 
-The features of a text that the stage norms cover - words per sentence, letters per word, the share of words of five or more syllables and MTLD - computed the same way as the norms. The features of a `Doc` and a `Document` are computed from their text, not from their sentences. A source that is neither a string, a `Doc` nor a `Document` raises `SourceTypeError`, a source without words or sentences `SourceError`.
+The features of a text that the stage norms cover - words per sentence, letters per word, the share of words of five or more syllables and MTLD - computed the same way as the norms. The features of a `Document` are computed from its text, not from its sentences. A source that is neither a string nor a `Document` raises `SourceTypeError`, a source without words or sentences `SourceError`.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `source` | `str` / `Doc` / `Document` | - | Data source (a string, a Doc or a Document object) |
+| `source` | `str` / `Document` | - | Data source (a string or a Document object) |
 
 ### Norms and the reading of a feature { #describe_level_norm }
 

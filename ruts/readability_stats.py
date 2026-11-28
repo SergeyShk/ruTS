@@ -13,7 +13,7 @@ from anyts.readability_stats import (
     calc_rix as calc_rix,
     scale_level as scale_level,
 )
-from anyts.utils import is_doc, is_document, safe_divide
+from anyts.utils import is_document, safe_divide
 
 from .basic_stats import BasicStats
 from .constants import (
@@ -40,7 +40,6 @@ from .utils import core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 # Ядро возвращает времена в порядке скоростей нормы, а ruTS - при верхней и нижней ее границе
 _NORMS_FROM_MAX = {norm: speeds[::-1] for norm, speeds in READING_SPEED_NORMS.items()}
@@ -84,14 +83,15 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
         ('6-й класс', '6-й класс')
 
     Аргументы:
-        source (str|Doc|Document|BasicStats): Источник данных - строка, объект Doc,
+        source (str|Document|BasicStats): Источник данных - строка,
             Document или готовый объект BasicStats, чтобы не считать базовые статистики
             повторно
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений; не
             используется для готового BasicStats
         words_extractor (WordsExtractor): Инструмент для извлечения слов; не используется
             для готового BasicStats
-        preset (str): Пресет коэффициентов (plainrussian, fiction, academic)
+        preset (str): Пресет коэффициентов (plainrussian, fiction, academic); по умолчанию
+            default_preset (plainrussian)
         filter_nums (bool): Не считать числа словами; None - атрибут класса filter_nums
             (True), для готового BasicStats - как в нем
 
@@ -131,7 +131,7 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
         print_stats: Отображение вычисленных метрик удобочитаемости текста с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc, не Document
+        SourceTypeError: Если источник данных не строка, не Document
             и не BasicStats ruTS или экстрактор другого типа
         SourceError: Если в источнике данных отсутствуют слова или предложения
         ParameterError: Если пресет коэффициентов не строка или неизвестен, filter_nums
@@ -152,16 +152,7 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
     reading_speed = READING_SPEED_WPM
     reading_speed_norms = _NORMS_FROM_MAX
     messages = CORE_MESSAGES
-
-    def __init__(
-        self,
-        source: str | Doc | BasicStats,
-        sents_extractor: anyts.SentsExtractor | None = None,
-        words_extractor: anyts.WordsExtractor | None = None,
-        preset: str = "plainrussian",
-        filter_nums: bool | None = None,
-    ):
-        super().__init__(source, sents_extractor, words_extractor, preset, filter_nums)
+    default_preset = "plainrussian"
 
     @property
     def sis_grade(self) -> float:
@@ -727,24 +718,24 @@ def calc_reading_time(
     )
 
 
-def level_features(source: str | Doc | Document) -> dict[str, float]:
+def level_features(source: str | Document) -> dict[str, float]:
     """
     Признаки текста, для которых есть нормы ступеней обучения (LEVEL_NORMS)
 
     Описание:
         Слов в предложении, букв в слове (числа - тоже слова, как при подборе норм),
         доля слов от пяти слогов (сложные слова SMOG) и лексическое разнообразие MTLD -
-        так же, как у норм (describe_level_norm). Признаки Doc и Document считаются
-        по их тексту
+        так же, как у норм (describe_level_norm). Признаки Document считаются
+        по его тексту
 
     Аргументы:
-        source (str|Doc|Document): Источник данных - строка, объект Doc или Document
+        source (str|Document): Источник данных - строка или Document
 
     Вывод:
         dict[str, float]: Признаки по ключам LEVEL_NORMS_DESC
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
+        SourceTypeError: Если источник данных не строка и не Document
         SourceError: Если в источнике данных отсутствуют слова или предложения
 
     Пример использования:
@@ -753,7 +744,7 @@ def level_features(source: str | Doc | Document) -> dict[str, float]:
         >>> {stat: round(value, 2) for stat, value in features.items()}
         {'words_per_sent': 6.0, 'letters_per_word': 3.83, 'p_smog_complex_words': 0.0, 'mtld': 13.44}
     """
-    text = source.text if is_doc(source) or is_document(source) else source
+    text = source.text if is_document(source) else source
     bs = BasicStats(text)
     n_words = bs.n_words
     return {

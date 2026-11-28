@@ -1,10 +1,10 @@
+import re
 from collections import Counter
 from math import isnan
 
 import pytest
-import spacy
+from anyseg import Document
 from anyts.document import get_tree
-from spacy.tokens import Doc
 
 from ruts import MorphStats, WordsExtractor
 from ruts.constants import MORPHOLOGY_MARKERS_DESC, MORPHOLOGY_STATS_DESC
@@ -16,8 +16,7 @@ from ruts.morph_stats import (
     token_to_ud,
     word_to_ud,
 )
-from ruts.utils import get_document, parse_word
-from tests.pipelines import load_model_nlp
+from ruts.utils import get_document, parse_document, parse_word
 
 text = "Постарайтесь получить то, что любите, иначе придется полюбить то, что получили"
 
@@ -259,27 +258,30 @@ def test_tags(ms):
     )
 
 
-def test_init_doc_blank(ms):
-    doc = spacy.blank("ru")(text)
-    doc_ms = MorphStats(doc)
-    assert doc_ms.words == ms.words
-    assert doc_ms.tags == ms.tags
-    assert doc_ms.get_stats() == ms.get_stats()
+def test_init_document(ms):
+    for document in (get_document(text), parse_document(text)):
+        doc_ms = MorphStats(document)
+        assert doc_ms.words == ms.words
+        assert doc_ms.tags == ms.tags
+        assert doc_ms.get_stats() == ms.get_stats()
     # В предложении со словами строки - разбор в контексте, с «т.е.» одним токеном - по слову
-    pos = MorphStats(spacy.blank("ru")("Нож из стали, т.е. из металла. Мост сделан из стали.")).pos
+    source = "Нож из стали, т.е. из металла. Мост сделан из стали."
+    spans = [match.span() for match in re.finditer(r"т\.е\.|\w+|[^\w\s]", source)]
+    starts, ends = zip(*spans, strict=True)
+    pos = MorphStats(Document.from_tokens(source, starts, ends, sentence_starts=[0, 8])).pos
     assert (pos[2], pos[-1]) == ("VERB", "NOUN")
 
 
-def test_init_doc_byte_order_mark():
-    """BOM в начале Doc не входит в слово, как в строке"""
-    text_ms, doc_ms = MorphStats("\ufeff2020 год"), MorphStats(spacy.blank("ru")("\ufeff2020 год"))
+def test_init_document_byte_order_mark():
+    """BOM в начале документа не входит в слово, как в строке"""
+    text_ms, doc_ms = MorphStats("\ufeff2020 год"), MorphStats(get_document("\ufeff2020 год"))
     assert doc_ms.words == text_ms.words == ("2020", "год")
     assert doc_ms.get_stats() == text_ms.get_stats()
 
 
-def test_init_doc_context(nlp):
-    doc = nlp("Мы стали ждать, а нож сделан из стали.")
-    ms = MorphStats(doc)
+def test_init_document_context():
+    source = "Мы стали ждать, а нож сделан из стали."
+    ms = MorphStats(parse_document(source))
     assert ms.words == ("Мы", "стали", "ждать", "а", "нож", "сделан", "из", "стали")
     assert ms.pos == ("PRON", "VERB", "VERB", "CCONJ", "NOUN", "VERB", "ADP", "NOUN")
     assert ms.case == ("Nom", None, None, None, "Nom", None, None, "Gen")
@@ -291,9 +293,9 @@ def test_init_doc_context(nlp):
         ms.tags[1]
         == "Aspect=Perf|Mood=Ind|Number=Plur|Subcat=Intr|Tense=Past|VerbForm=Fin|Voice=Act"
     )
-    # Строка разбирается в контексте, как Doc, а заданный экстрактор слов - по слову
-    assert MorphStats(doc.text).pos[-1] == "NOUN"
-    assert MorphStats(doc.text, words_extractor=WordsExtractor()).pos[-1] == "VERB"
+    # Строка разбирается в контексте, как документ, а заданный экстрактор слов - по слову
+    assert MorphStats(source).pos[-1] == "NOUN"
+    assert MorphStats(source, words_extractor=WordsExtractor()).pos[-1] == "VERB"
 
 
 def test_proper_nouns_by_case():
@@ -315,8 +317,8 @@ def test_proper_nouns_by_case():
     assert MorphStats("Роза Люксембург").pos == ("PROPN", "PROPN")
 
 
-def test_init_doc_verbs(nlp):
-    ms = MorphStats(nlp("Идите домой. Он умылся и был готов."))
+def test_init_document_verbs():
+    ms = MorphStats(parse_document("Идите домой. Он умылся и был готов."))
     assert ms.pos == ("VERB", "ADV", "PRON", "VERB", "CCONJ", "AUX", "ADJ")
     assert ms.involvement == ("Ex", None, None, None, None, None, None)
     assert ms.transitivity == ("Intr", None, None, "Intr", None, "Intr", None)
@@ -410,23 +412,20 @@ def test_analysis_to_ud(word, expected):
 
 
 @pytest.mark.parametrize(
-    ("text", "tense", "model_tense"),
+    ("text", "tense"),
     [
-        ("Надо идти. Нельзя молчать. Было надо спать.", {"Past": 1}, {"Past": 1}),
-        ("Меня нет дома. Хлеба нету.", {}, {"Pres": 2}),
+        ("Надо идти. Нельзя молчать. Было надо спать.", {"Past": 1}),
+        ("Меня нет дома. Хлеба нету.", {}),
     ],
 )
-def test_predicatives_tense(nlp, model_nlp, text, tense, model_tense):
-    """Предикативы (надо, нельзя) и бытийные «нет», «нету» у ruMorph - без времени;
-    у ru_core_news_sm бытийные - в настоящем"""
-    for source in (text, nlp(text)):
+def test_predicatives_tense(text, tense):
+    """Предикативы (надо, нельзя) и бытийные «нет», «нету» - без времени"""
+    for source in (text, parse_document(text)):
         assert MorphStats(source).get_stats("tense", filter_none=True) == {"tense": tense}
-    stats = MorphStats(model_nlp(text)).get_stats("tense", filter_none=True)
-    assert stats == {"tense": model_tense}
 
 
-def test_degree_polarity_short_forms(nlp):
-    """Степень, отрицание и краткая форма строки - по правилам русского UD, как у Doc"""
+def test_degree_polarity_short_forms():
+    """Степень, отрицание и краткая форма строки - по правилам русского UD, как в разметке"""
     text = "Он не рад. Книга прочитана. Он бежал быстрее и быстро. Ни один кот не спит."
     expected = {
         "degree": {"Pos": 2, "Cmp": 1},
@@ -435,39 +434,39 @@ def test_degree_polarity_short_forms(nlp):
     }
     stats = ("degree", "polarity", "style_variant")
     assert MorphStats(text).get_stats(*stats, filter_none=True) == expected
-    assert MorphStats(nlp(text)).get_stats(*stats, filter_none=True) == expected
+    assert MorphStats(parse_document(text)).get_stats(*stats, filter_none=True) == expected
     analytic = "Этот вопрос более важен, а тот менее интересен."
     expected = {"degree": {"Cmp": 2, "Pos": 2}}
     assert MorphStats(analytic).get_stats("degree", filter_none=True) == expected
-    assert MorphStats(nlp(analytic)).get_stats("degree", filter_none=True) == expected
+    assert MorphStats(parse_document(analytic)).get_stats("degree", filter_none=True) == expected
 
 
-def test_comparative_adverbs(nlp):
-    """«выше» и «ниже» - сравнительная степень, как у Doc"""
+def test_comparative_adverbs():
+    """«выше» и «ниже» - сравнительная степень, как в разметке"""
     text = "Солнце поднималось всё выше и выше. Температура упала ниже нуля."
     expected = {"degree": {"Cmp": 3}}
     assert MorphStats(text).get_stats("degree", filter_none=True) == expected
-    assert MorphStats(nlp(text)).get_stats("degree", filter_none=True) == expected
+    assert MorphStats(parse_document(text)).get_stats("degree", filter_none=True) == expected
 
 
-def test_existential_verb(nlp):
-    """Бытийное и связочное «есть» - глагол «быть» в настоящем времени, как у Doc"""
+def test_existential_verb():
+    """Бытийное и связочное «есть» - глагол «быть» в настоящем времени, как в разметке"""
     text = "У меня есть книга. Ленинизм есть марксизм эпохи империализма."
     expected = {"tense": {"Pres": 2}, "verb_form": {"Fin": 2}}
     assert MorphStats(text).get_stats("tense", "verb_form", filter_none=True) == expected
-    assert MorphStats(nlp(text)).get_stats("tense", "verb_form", filter_none=True) == expected
+    assert MorphStats(parse_document(text)).get_stats("tense", "verb_form", filter_none=True) == (
+        expected
+    )
 
 
-def test_answer_particle(nlp, model_nlp):
-    """Ответное «нет» - частица; бытийное у ruMorph - глагол с отрицанием без времени,
-    у ru_core_news_sm - в настоящем без отрицания"""
+def test_answer_particle():
+    """Ответное «нет» - частица, бытийное - глагол с отрицанием без времени"""
     text = "Нет, я не пойду. Денег нет."
     expected = {"tense": {"Fut": 1}, "polarity": {"Neg": 3}}
-    for source in (text, spacy.blank("ru")(text), nlp(text)):
+    for source in (text, get_document(text), parse_document(text)):
         assert MorphStats(source).get_stats("tense", "polarity", filter_none=True) == expected
-    expected = {"tense": {"Fut": 1, "Pres": 1}, "polarity": {"Neg": 2}}
-    assert MorphStats(model_nlp(text)).get_stats("tense", "polarity", filter_none=True) == expected
     assert MorphStats(text).pos[0] == "PART"
+    assert MorphStats(text, words_extractor=WordsExtractor()).pos[0] == "PART"
     # Слово с неразрывным дефисом не сбивает счет «нет» в словах и в тексте
     hyphenated = "Нет, я не пойду. Нет\u2011нет да и заглянет."
     assert MorphStats(hyphenated).pos[0] == "PART"
@@ -503,10 +502,10 @@ def test_word_to_ud_copy():
 
 
 def test_short_form_of_ud_annotation():
-    """Краткая форма разметки русского UD (Variant=Short) читается как StyleVariant модели"""
-    vocab = spacy.blank("ru").vocab
-    doc = Doc(vocab, words=["Он", "рад"], pos=["PRON", "ADJ"], morphs=["", "Variant=Short"])
-    ms = MorphStats(doc)
+    """Краткая форма разметки русского UD (Variant=Short) - тег StyleVariant=Short"""
+    document = get_document("Он рад")
+    document.set_columns(upos=["PRON", "ADJ"], feats=[None, "Variant=Short"])
+    ms = MorphStats(document)
     assert ms.style_variant == (None, "Short")
     assert ms.tags[1] == "StyleVariant=Short"
 
@@ -519,8 +518,8 @@ def test_parse_verb():
     assert parse_verb("стол") is None
 
 
-def test_token_to_ud(nlp):
-    words = get_tree(get_document(nlp("Я читаю."))).words
+def test_token_to_ud():
+    words = get_tree(parse_document("Я читаю.")).words
     features = token_to_ud(words[1])
     assert features["pos"] == "VERB"
     assert features["person"] == "1"
@@ -528,7 +527,7 @@ def test_token_to_ud(nlp):
     assert features["verb_form"] == "Fin"
     assert token_to_ud(words[0])["person"] == "1"
     assert token_to_ud(words[2])["pos"] == "PUNCT"
-    blank = get_tree(get_document(spacy.blank("ru")("слово"))).words[0]
+    blank = get_tree(get_document("слово")).words[0]
     assert token_to_ud(blank) == dict.fromkeys(MORPHOLOGY_STATS_DESC)
 
 
@@ -618,8 +617,8 @@ def test_lemmas(ms):
     assert len(ms.lemmas) == len(ms.words)
 
 
-def test_lemmas_doc(nlp):
-    ms = MorphStats(nlp("Стали из стали делали ножи"))
+def test_lemmas_document():
+    ms = MorphStats(parse_document("Стали из стали делали ножи"))
     assert ms.lemmas == ("стать", "из", "сталь", "делать", "нож")
 
 
@@ -646,31 +645,25 @@ def test_get_markers(source, expected):
         assert markers[marker] == pytest.approx(value)
 
 
-def test_get_markers_doc(nlp):
+def test_get_markers_document():
     source = "Если бы я знал, я бы пришел за книгами, прочитанными вчера. Иди сюда!"
-    assert MorphStats(nlp(source)).get_markers() == pytest.approx(MorphStats(source).get_markers())
+    expected = pytest.approx(MorphStats(source).get_markers())
+    for document in (get_document(source), parse_document(source)):
+        assert MorphStats(document).get_markers() == expected
 
 
-def test_get_markers_of_several_values(nlp):
-    """Признак из нескольких значений Doc входит в долю каждого значения"""
-    doc = nlp("Я вижу дом и стол.")
-    doc[1].set_morph("Aspect=Imp|Mood=Ind,Imp|Number=Sing|Person=First|Tense=Pres|VerbForm=Fin")
-    markers = MorphStats(doc).get_markers()
+def test_get_markers_of_several_values():
+    """Признак из нескольких значений разметки входит в долю каждого значения"""
+    document = parse_document("Я вижу дом и стол.")
+    feats = list(document.column("feats"))
+    feats[1] = "Aspect=Imp|Mood=Ind,Imp|Number=Sing|Person=1|Tense=Pres|VerbForm=Fin"
+    document.set_columns(feats=feats)
+    markers = MorphStats(document).get_markers()
     assert (markers["p_indicative"], markers["p_imperative"], markers["p_conditional"]) == (
         1.0,
         1.0,
         0.0,
     )
-
-
-def test_doc_without_morphologizer():
-    """Без морфологического анализатора части речи есть только у пробелов: признаки -
-    по ruMorph, как у Doc без разметки"""
-    nlp = load_model_nlp(exclude=["morphologizer"])
-    doc = nlp("Мама мыла раму.\n\nПапа читал книгу.")
-    assert doc.has_annotation("POS")
-    assert MorphStats(doc).pos == MorphStats(spacy.blank("ru")(doc.text)).pos
-    assert MorphStats(doc).pos[0] == "NOUN"
 
 
 def test_get_markers_empty_base():
@@ -699,22 +692,20 @@ def test_stats_interface(ms):
 
 def test_multiple_values_of_a_feature():
     """Признак из нескольких значений разметки сохраняется целиком, как в ядре"""
-    doc = Doc(
-        spacy.blank("ru").vocab,
-        words=["мама", "мыла"],
-        pos=["NOUN", "VERB"],
-        morphs=["Case=Acc,Nom|Number=Sing", "Tense=Past|VerbForm=Fin"],
+    document = get_document("мама мыла")
+    document.set_columns(
+        upos=["NOUN", "VERB"], feats=["Case=Acc,Nom|Number=Sing", "Tense=Past|VerbForm=Fin"]
     )
-    ms = MorphStats(doc)
+    ms = MorphStats(document)
     assert ms.case == ("Acc,Nom", None)
     assert ms.tags[0] == "Case=Acc,Nom|Number=Sing"
 
 
-def test_lemmas_in_context(nlp):
-    """Леммы строки и Doc конвейера - разбора в контексте, а не первого с той же частью речи"""
+def test_lemmas_in_context():
+    """Леммы строки и документа с разметкой - разбора в контексте, а не первого по части речи"""
     text = "Стоит подождать, банки закрыты. Физики спорят о политике."
     lemmas = ("стоить", "подождать", "банк", "закрыть", "физик", "спорить", "о", "политика")
-    assert MorphStats(text).lemmas == MorphStats(nlp(text)).lemmas == lemmas
+    assert MorphStats(text).lemmas == MorphStats(parse_document(text)).lemmas == lemmas
     assert MorphStats(text, words_extractor=WordsExtractor()).lemmas[2] == "банка"
 
 

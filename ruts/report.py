@@ -16,13 +16,13 @@ from .morph_stats import MorphStats
 from .phon_stats import PhonStats
 from .readability_stats import ReadabilityStats
 from .style_stats import StyleStats
+from .syntax_stats import SyntaxStats
 from .unadapted_readability_stats import UnadaptedReadabilityStats
 from .utils import get_document
 from .visualizers.highlight import HighlightedText
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 STATS_CLASSES: Mapping[str, type[Stats]] = {
     "basic": BasicStats,
@@ -34,6 +34,7 @@ STATS_CLASSES: Mapping[str, type[Stats]] = {
     "style": StyleStats,
     "phon": PhonStats,
     "cohesion": CohesionStats,
+    "syntax": SyntaxStats,
 }
 STATS_TITLES: Mapping[str, str] = {
     "basic": "Базовые статистики",
@@ -45,6 +46,7 @@ STATS_TITLES: Mapping[str, str] = {
     "style": "SEO-метрики стиля",
     "phon": "Фоностатистики",
     "cohesion": "Статистики связности",
+    "syntax": "Синтаксические статистики",
     "verse": "Стиховедческие статистики",
 }
 
@@ -57,11 +59,12 @@ class Report(anyts.report.Report):
         Один HTML-файл без внешних ресурсов: статистики каждого класса с
         описаниями и прочтениями по шкалам и нормам (describe), статистики каждого
         предложения, подсветка текста и графики. Текст делит anySeg (get_document),
-        и каждый класс считает один его документ; стиховедческие статистики -
+        и каждый класс считает один его документ, синтаксис и синтаксические слои
+        подсветки - его разбор ruSyntax (parse_document); стиховедческие статистики -
         только переданными в stats_classes
 
     Аргументы:
-        source (str|Doc|Document): Источник данных
+        source (str|Document): Источник данных
         title (str): Заголовок отчета; по умолчанию «Статистики текста»
         stats_classes (dict[str, type[Stats]]): Классы статистик по именам; по умолчанию
             STATS_CLASSES
@@ -106,6 +109,6 @@ class Report(anyts.report.Report):
     texts: ClassVar[Mapping[str, str]] = REPORT_TEXTS
     messages: ClassVar[Mapping[str, str]] = CORE_MESSAGES
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)

@@ -31,7 +31,7 @@
 
 **ruTS** computes for Russian texts what usually takes several different tools: from basic statistics, readability and lexical diversity to morphology, syntax, cohesion, stylometry and corpus measures - by published formulas adapted to the Russian language.
 
-The source is a string, a [spaCy](https://github.com/explosion/spaCy) `Doc` or an [anySeg](https://github.com/SergeyShk/anySeg) document; every statistic is available both as a class and as a spaCy pipeline component.
+The source is a string or an [anySeg](https://github.com/SergeyShk/anySeg) document; the morphology comes from the [ruMorph](https://github.com/SergeyShk/ruMorph) analyzer, the dependency tree from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) parser.
 
 Try it without installing in the [demo on Hugging Face Spaces](https://huggingface.co/spaces/SergeyShk/ruTS): the readability grade, metrics, plots and highlighted fragments of a pasted text.
 
@@ -42,14 +42,13 @@ Try it without installing in the [demo on Hugging Face Spaces](https://huggingfa
 * **[Morphological statistics](https://sergeyshk.github.io/ruTS/en/stats/morph_stats/)** - part of speech, case, mood, transitivity and other features in Universal Dependencies terms
 * **[SEO style metrics](https://sergeyshk.github.io/ruTS/en/stats/style_stats/)** - nausea, water content, spam score, naturalness by Zipf's law, keyword density, officialese markers
 * **[Phonostatistics](https://sergeyshk.github.io/ruTS/en/stats/phon_stats/)** - sound classes, clusters, hiatus and junctions of words, alliteration and assonance, syllables
-* **[Syntactic statistics](https://sergeyshk.github.io/ruTS/en/stats/syntax_stats/)** - dependency distances, tree depth, clauses, participial clauses, passive voice, genitive chains and other officialese markers over the spaCy parse
+* **[Syntactic statistics](https://sergeyshk.github.io/ruTS/en/stats/syntax_stats/)** - dependency distances, tree depth, clauses, participial clauses, passive voice, genitive chains and other officialese markers over the ruSyntax parse
 * **[Cohesion statistics](https://sergeyshk.github.io/ruTS/en/stats/cohesion_stats/)** - word overlap between sentences, givenness, temporal cohesion, connectives
 * **[Lexical sophistication statistics](https://sergeyshk.github.io/ruTS/en/stats/lexical_stats/)** - word frequency by the Lyashevskaya-Sharoff dictionary, frequency bands, surprisal, lexical density, shares of proper nouns and abbreviations
 * **[Verse statistics](https://sergeyshk.github.io/ruTS/en/stats/verse_stats/)** - stresses by the Koziev dictionary, meter, stress profile, rhyme schemes, stanzas
 * **[Corpus measures](https://sergeyshk.github.io/ruTS/en/corpus/keyness/)** - keywords, collocations, word dispersion, KWIC concordance, stylometry, corpus comparison across all features with effect sizes
 * **[Datasets](https://sergeyshk.github.io/ruTS/en/datasets/sovchlit/)** - ready-to-use preprocessed corpora with filtering
 * **[Visualizations](https://sergeyshk.github.io/ruTS/en/visualizers/zipf/)** - Zipf's law, Literature Fingerprinting, Word Tree, text highlighting by readability and style layers, corpus and stylometry plots
-* **[spaCy components](https://sergeyshk.github.io/ruTS/en/components/)** - plug any statistic into a pipeline
 
 ## Installation
 
@@ -64,14 +63,6 @@ Or with [uv](https://docs.astral.sh/uv/):
 ```bash
 uv add ruts
 ```
-
-spaCy components and syntactic statistics need the Russian-language model (the larger `md` and `lg` hardly change the statistics, see the [Installation](https://sergeyshk.github.io/ruTS/en/installation/) page):
-
-```bash
-python -m spacy download ru_core_news_sm
-```
-
-The recommended [pipeline](https://sergeyshk.github.io/ruTS/en/components/#load_pipeline) for a `Doc` is `ruts.load_pipeline()`: its tokens and sentences come from the [anySeg](https://github.com/SergeyShk/anySeg) segmenter, the morphology from the [ruMorph](https://github.com/SergeyShk/ruMorph) analyzer and the dependency parse from the model, so a `Doc` is annotated like a string. With a plain `spacy.load("ru_core_news_sm")` the tokens, the sentences and the morphology come from the model.
 
 ## Quick start
 
@@ -320,7 +311,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/diversity_
 
 <br>
 
-The part of speech and 15 features - case, aspect, tense, mood, transitivity and others - in [Universal Dependencies](https://universaldependencies.org/u/feat/) terms: for an annotated `Doc` from `token.pos_` and `token.morph`, for a string from the [ruMorph](https://github.com/SergeyShk/ruMorph) analysis in the context of the sentence.
+The part of speech and 15 features - case, aspect, tense, mood, transitivity and others - in [Universal Dependencies](https://universaldependencies.org/u/feat/) terms by the [ruMorph](https://github.com/SergeyShk/ruMorph) analysis in the context of the sentence.
 
 ```python
 >>> from pprint import pprint
@@ -470,7 +461,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/phon_stats
 
 <br>
 
-Over the spaCy dependency tree (a model with a parser and parts of speech is required):
+Over the [ruSyntax](https://github.com/SergeyShk/ruSyntax) dependency tree:
 
 *   Dependency distances, tree depth, verb valency
 *   Coordination chains, clauses and subordinate clauses, the L2SCA indices
@@ -480,16 +471,15 @@ Over the spaCy dependency tree (a model with a parser and parts of speech is req
 *   Syntactic officialese markers: split predicates ("осуществлять проверку"), noun-to-verb ratio
 
 ```python
->>> from ruts import SyntaxStats, load_pipeline
+>>> from ruts import SyntaxStats
 
->>> nlp = load_pipeline()
 >>> text = "Дом, построенный рабочими в прошлом году, был продан. Он сказал, что не придёт, и ушёл, хлопнув дверью."
->>> ss = SyntaxStats(nlp(text))
+>>> ss = SyntaxStats(text)
 
 >>> ss.tree_depth, ss.mean_dependency_distance
-(4.0, 1.9333333333333333)
+(3.5, 2.1333333333333333)
 >>> ss.clauses_per_sent, ss.subordinate_clauses_per_sent
-(2.0, 1.0)
+(2.0, 0.5)
 >>> ss.participle_clauses_per_sent, ss.converb_clauses_per_sent, ss.p_passive
 (0.5, 0.5, 0.3333333333333333)
 ```
@@ -614,7 +604,7 @@ Functions of the `ruts.corpus` subpackage over word lists; results are lists of 
 *   Dispersion of words across text parts: Gries's DP, Juilland's D and others
 *   KWIC concordance by word form or lemma; Zipf-Mandelbrot fit - `fit_zipf_mandelbrot` in `ruts.diversity_stats`
 *   Stylometry: Burrows's Delta with variants and rolling Delta, Zeta, Kilgarriff's chi-square, Mendenhall curve, function word profile
-*   Corpus comparison `compare_corpora` across 145 text features (and syntax with a spaCy pipeline): the Mann-Whitney test with Holm correction, effect sizes and bootstrap intervals
+*   Corpus comparison `compare_corpora` across 145 text features, 190 with syntax: the Mann-Whitney test with Holm correction, effect sizes and bootstrap intervals
 
 ```python
 >>> from ruts import WordsExtractor
@@ -711,13 +701,11 @@ Kinds of plots:
 *   [Stylometry plots](https://sergeyshk.github.io/ruTS/en/visualizers/stylometry/): dendrogram and principal components by Delta, rolling Delta, Zeta markers, Mendenhall curves
 *   [Vocabulary growth and frequency spectrum](https://sergeyshk.github.io/ruTS/en/visualizers/vocabulary/), [sentence lengths](https://sergeyshk.github.io/ruTS/en/visualizers/sentences/) with a moving average, the [rhythm of the lines](https://sergeyshk.github.io/ruTS/en/visualizers/verse/) of a verse
 
-Matplotlib plots accept `ax` and return `Axes`. Highlighting is rendered in Jupyter as HTML with a legend; six layers are on by default, `layers="all"` enables every layer, syntactic layers need a `Doc` with a dependency parse:
+Matplotlib plots accept `ax` and return `Axes`. Highlighting is rendered in Jupyter as HTML with a legend; six layers are on by default, `layers="all"` enables every layer:
 
 ```python
->>> from ruts import load_pipeline
 >>> from ruts.visualizers import highlight
 
->>> nlp = load_pipeline()
 >>> text = (
 ...     "Проект, подготовленный за неделю, был одобрен советом без обсуждения. "
 ...     "Повышение эффективности использования бюджетных средств обсуждалось, не выходя за рамки регламента. "
@@ -726,10 +714,10 @@ Matplotlib plots accept `ax` and return `Axes`. Highlighting is rendered in Jupy
 ...     "настаивало на собственной трактовке положений соглашения. "
 ...     "Споры стихли, в кулуарах шумно шептались и шушукались, а решение было отложено до следующего заседания."
 ... )
->>> ht = highlight(nlp(text))
+>>> ht = highlight(text)
 >>> ht.counts
-{'long_sents': 1, 'complex_words': 26, 'passive': 4, 'genitive_chains': 2, 'split_predicates': 0, 'cliches': 1}
->>> highlight(nlp(text), layers=["verbal_nouns", "connectors", "rare_words"]).counts
+{'long_sents': 1, 'complex_words': 26, 'passive': 3, 'genitive_chains': 2, 'split_predicates': 0, 'cliches': 1}
+>>> highlight(text, layers=["verbal_nouns", "connectors", "rare_words"]).counts
 {'rare_words': 3, 'verbal_nouns': 10, 'connectors': 4}
 >>> ht  # rendered as highlighted text in Jupyter, the markup is available via ht.to_html()
 ```
@@ -755,33 +743,6 @@ Matplotlib plots accept `ax` and return `Axes`. Highlighting is rendered in Jupy
 <p align="center">
   <img src="https://raw.githubusercontent.com/SergeyShk/ruTS/master/docs/img/zipf.png" alt="Zipf's law" width="520">
 </p>
-
-</details>
-
-<details>
-<summary><b>spaCy components</b></summary>
-
-<br>
-
-Every statistics class, from `BasicStats` to `VerseStats`, plugs into a pipeline as a component (`ruts_basic`, `ruts_readability` and others):
-
-```python
->>> import ruts
-
->>> nlp = ruts.load_pipeline()
->>> nlp.add_pipe("ruts_basic", name="basic", last=True)
-
->>> doc = nlp("Существуют три вида лжи: ложь, наглая ложь и статистика")
->>> doc._.basic.c_letters
-{1: 1, 3: 2, 4: 3, 6: 1, 10: 2}
-
->>> doc._.basic.n_words
-9
-```
-
-The values match the string example above.
-
-More in the [documentation](https://sergeyshk.github.io/ruTS/en/components/).
 
 </details>
 
@@ -823,7 +784,6 @@ Bug reports, ideas and pull requests are welcome - [issues](https://github.com/S
 *   **ruts**:
     *   basic_stats.py - basic text statistics
     *   cohesion_stats.py - cohesion statistics
-    *   components.py - spaCy components
     *   constants.py - main constants
     *   diversity_stats.py - lexical diversity metrics
     *   exceptions.py - library exceptions

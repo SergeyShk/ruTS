@@ -1,4 +1,3 @@
-import logging
 from collections import Counter
 from importlib.metadata import version
 
@@ -74,10 +73,6 @@ def test_builtin_compatibility():
         zipf(Counter)
     with pytest.raises(RutsError):
         BasicStats("")
-
-
-def test_logging():
-    assert any(isinstance(h, logging.NullHandler) for h in logging.getLogger("ruts").handlers)
 
 
 def test_version():

@@ -1,7 +1,6 @@
 from math import isnan
 
 import pytest
-import spacy
 
 from ruts import BasicStats, ReadabilityStats, UnadaptedReadabilityStats
 from ruts.constants import UNADAPTED_READABILITY_STATS_DESC
@@ -12,6 +11,7 @@ from ruts.unadapted_readability_stats import (
     calc_strain_index,
     calc_wheeler_smith,
 )
+from ruts.utils import get_document
 
 text = "Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"
 
@@ -32,11 +32,11 @@ def test_russian_syllables(urs):
 
 
 def test_sources(urs):
-    """Строка, Doc и готовые основные статистики дают одни формулы"""
+    """Строка, документ и готовые основные статистики дают одни формулы"""
     stats = urs.get_stats()
     assert list(stats) == list(UNADAPTED_READABILITY_STATS_DESC)
     assert UnadaptedReadabilityStats(BasicStats(text)).get_stats() == stats
-    assert UnadaptedReadabilityStats(spacy.blank("ru")(text)).get_stats() == stats
+    assert UnadaptedReadabilityStats(get_document(text)).get_stats() == stats
 
 
 def test_no_scales_and_no_grade(urs):

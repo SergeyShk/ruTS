@@ -41,7 +41,6 @@ from .utils import (
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 
 def check_params(top_n: int) -> None:
@@ -93,9 +92,9 @@ class StyleStats(anyts.style_stats.StyleStats):
         'cliches': ('в кратчайшие сроки',)}
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Doc и Document
+            если задан, применяется и к тексту Document
         stopwords (list[str]): Список слов «воды» для водности; если не задан - is_water_word
         top_n (int): Количество самых частых слов для академической тошноты
             и естественности по Ципфу
@@ -127,7 +126,7 @@ class StyleStats(anyts.style_stats.StyleStats):
         print_stats: Отображение вычисленных метрик стиля текста с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document,
+        SourceTypeError: Если источник данных не строка и не Document,
             экстрактор другого типа или список не список строк
         SourceError: Если в источнике данных отсутствуют слова
         ParameterError: Если количество самых частых слов не целое число или меньше единицы
@@ -145,7 +144,7 @@ class StyleStats(anyts.style_stats.StyleStats):
         """Нижний регистр без буквы ё и знаков ударения (normalize_yo)"""
         return normalize_yo(word)
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
 

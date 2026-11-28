@@ -1,7 +1,6 @@
 import pytest
-import spacy
+from anyseg import Document
 from anyts.visualizers.highlight import get_text_sents as count_sent_words, iter_doc_sents
-from spacy.tokens import Doc
 
 from ruts import StyleStats, SyntaxStats
 from ruts.constants import (
@@ -10,7 +9,7 @@ from ruts.constants import (
     HIGHLIGHT_LAYER_GROUPS,
     HIGHLIGHT_LAYERS_DESC,
 )
-from ruts.utils import get_document, iter_text_sents, iter_text_words
+from ruts.utils import get_document, iter_text_sents, iter_text_words, parse_document
 from ruts.visualizers import Highlight, HighlightedText, highlight
 from ruts.visualizers.highlight import (
     Sent,
@@ -40,29 +39,30 @@ long_text = (
     "тематический способ упорядочения значений слов. Ночь."
 )
 
+# Токен, пробел после, вершина (номер слова в предложении с 1, у корня 0), связь, UPOS, признаки
 TOKENS = [
-    ("Дом", False, 9, "nsubj:pass", "NOUN", "Case=Nom"),
-    (",", True, 2, "punct", "PUNCT", ""),
-    ("построенный", True, 0, "acl", "VERB", "VerbForm=Part|Voice=Pass"),
-    ("рабочими", True, 2, "obl:agent", "NOUN", "Case=Ins"),
-    ("в", True, 6, "case", "ADP", ""),
-    ("прошлом", True, 6, "amod", "ADJ", "Case=Loc"),
-    ("году", False, 2, "obl", "NOUN", "Case=Loc"),
-    (",", True, 2, "punct", "PUNCT", ""),
-    ("был", True, 9, "aux:pass", "AUX", "VerbForm=Fin"),
-    ("продан", False, 9, "ROOT", "VERB", "Variant=Short|VerbForm=Part|Voice=Pass"),
-    (".", True, 9, "punct", "PUNCT", ""),
-    ("Повышение", True, 15, "nsubj:pass", "NOUN", "Case=Nom"),
-    ("эффективности", True, 11, "nmod", "NOUN", "Case=Gen"),
-    ("использования", True, 12, "nmod", "NOUN", "Case=Gen"),
-    ("ресурсов", True, 13, "nmod", "NOUN", "Case=Gen"),
-    ("обсуждалось", False, 15, "ROOT", "VERB", "VerbForm=Fin|Voice=Pass"),
-    (",", True, 18, "punct", "PUNCT", ""),
-    ("не", True, 18, "advmod", "PART", "Polarity=Neg"),
-    ("выходя", True, 15, "advcl", "VERB", "VerbForm=Conv"),
-    ("за", True, 20, "case", "ADP", ""),
-    ("рамки", False, 18, "obl", "NOUN", "Case=Acc"),
-    (".", False, 15, "punct", "PUNCT", ""),
+    ("Дом", False, 10, "nsubj:pass", "NOUN", "Case=Nom"),
+    (",", True, 3, "punct", "PUNCT", ""),
+    ("построенный", True, 1, "acl", "VERB", "VerbForm=Part|Voice=Pass"),
+    ("рабочими", True, 3, "obl:agent", "NOUN", "Case=Ins"),
+    ("в", True, 7, "case", "ADP", ""),
+    ("прошлом", True, 7, "amod", "ADJ", "Case=Loc"),
+    ("году", False, 3, "obl", "NOUN", "Case=Loc"),
+    (",", True, 3, "punct", "PUNCT", ""),
+    ("был", True, 10, "aux:pass", "AUX", "VerbForm=Fin"),
+    ("продан", False, 0, "root", "VERB", "Variant=Short|VerbForm=Part|Voice=Pass"),
+    (".", True, 10, "punct", "PUNCT", ""),
+    ("Повышение", True, 5, "nsubj:pass", "NOUN", "Case=Nom"),
+    ("эффективности", True, 1, "nmod", "NOUN", "Case=Gen"),
+    ("использования", True, 2, "nmod", "NOUN", "Case=Gen"),
+    ("ресурсов", True, 3, "nmod", "NOUN", "Case=Gen"),
+    ("обсуждалось", False, 0, "root", "VERB", "VerbForm=Fin|Voice=Pass"),
+    (",", True, 8, "punct", "PUNCT", ""),
+    ("не", True, 8, "advmod", "PART", "Polarity=Neg"),
+    ("выходя", True, 5, "advcl", "VERB", "VerbForm=Conv"),
+    ("за", True, 10, "case", "ADP", ""),
+    ("рамки", False, 8, "obl", "NOUN", "Case=Acc"),
+    (".", False, 5, "punct", "PUNCT", ""),
 ]
 
 
@@ -74,22 +74,28 @@ def get_text_sents(source, words):
     return count_sent_words(iter_text_sents(source), words)
 
 
-def build_doc(tokens):
-    words, spaces, heads, deps, pos, morphs = map(list, zip(*tokens, strict=True))
-    return Doc(
-        spacy.blank("ru").vocab,
-        words=words,
-        spaces=spaces,
-        heads=heads,
-        deps=deps,
-        pos=pos,
-        morphs=morphs,
+def build_document(tokens, sentence_starts=(0,)):
+    """Документ с разметкой токенов, как в TOKENS"""
+    words, spaces, heads, deps, pos, feats = map(list, zip(*tokens, strict=True))
+    text, starts = "", []
+    for word, space in zip(words, spaces, strict=True):
+        starts.append(len(text))
+        text += word + " " * space
+    document = Document.from_tokens(
+        text,
+        starts,
+        [start + len(word) for start, word in zip(starts, words, strict=True)],
+        sentence_starts=list(sentence_starts),
     )
+    document.set_columns(
+        upos=pos, feats=[value or None for value in feats], head=heads, deprel=deps
+    )
+    return document
 
 
 @pytest.fixture(scope="module")
-def doc():
-    return build_doc(TOKENS)
+def document():
+    return build_document(TOKENS, [0, 11])
 
 
 @pytest.fixture(scope="module")
@@ -134,6 +140,15 @@ def test_layers_generator():
     assert ht.counts["complex_words"] > 0
 
 
+def test_syntax_layer_generator_and_set():
+    """Синтаксический слой генератором или множеством разбирает строку, как списком"""
+    sample = "Дом, построенный рабочими, был продан."
+    expected = highlight(sample, layers=["passive"]).counts
+    assert expected["passive"] > 0
+    assert highlight(sample, layers=(layer for layer in ["passive"])).counts == expected
+    assert highlight(sample, layers={"passive"}).counts == expected
+
+
 def test_highlight_returns_highlighted_text(ht):
     assert isinstance(ht, HighlightedText)
     assert ht.text == text
@@ -141,24 +156,20 @@ def test_highlight_returns_highlighted_text(ht):
 
 
 def test_layers_default_str():
-    assert highlight(text).layers == ("long_sents", "complex_words", "cliches")
-    assert highlight(text, layers="all").layers == tuple(
-        layer for layer in HIGHLIGHT_LAYERS_DESC if layer not in HIGHLIGHT_LAYER_ANNOTATIONS
-    )
+    assert highlight(text).layers == HIGHLIGHT_DEFAULT_LAYERS
+    assert highlight(text, layers="all").layers == tuple(HIGHLIGHT_LAYERS_DESC)
 
 
-def test_layers_default_doc(doc):
-    assert highlight(doc).layers == HIGHLIGHT_DEFAULT_LAYERS
-    assert highlight(doc, layers="all").layers == tuple(HIGHLIGHT_LAYERS_DESC)
+def test_layers_default_document(document):
+    assert highlight(document).layers == HIGHLIGHT_DEFAULT_LAYERS
+    assert highlight(document, layers="all").layers == tuple(HIGHLIGHT_LAYERS_DESC)
 
 
-def test_layers_default_blank_doc():
-    # Doc без границ предложений делится на предложения anySeg; слова - токены spaCy
-    blank = spacy.blank("ru")(long_text)
-    assert highlight(blank).layers == ("long_sents", "complex_words", "cliches")
-    assert [(h.start, h.end) for h in highlight(blank, layers=["long_sents"]).highlights] == [
-        (h.start, h.end) for h in highlight(long_text, layers=["long_sents"]).highlights
-    ]
+def test_layers_default_document_without_parse():
+    """Документ без разбора разбирается для синтаксических слоев, предложения - как у строки"""
+    document = get_document(long_text)
+    assert highlight(document).layers == HIGHLIGHT_DEFAULT_LAYERS
+    assert highlight(document).highlights == highlight(long_text).highlights
 
 
 def test_layer_groups():
@@ -172,13 +183,13 @@ def test_layer_groups():
     )
 
 
-def test_layers_selection(doc):
+def test_layers_selection(document):
     assert highlight(text, layers=["alliteration", "complex_words"]).layers == (
         "complex_words",
         "alliteration",
     )
     assert highlight(text, layers="stopwords").layers == ("stopwords",)
-    assert highlight(doc, layers=["passive"]).layers == ("passive",)
+    assert highlight(document, layers=["passive"]).layers == ("passive",)
 
 
 def test_layers_unknown():
@@ -187,12 +198,13 @@ def test_layers_unknown():
 
 
 def test_layers_unavailable():
+    """Документ с вершинами без связей не разбирается заново, и слою связей нечего читать"""
+    unlabeled = Document.from_tokens("Дом продан", [0, 4], [3, 10])
+    unlabeled.set_columns(head=[2, 0])
     with pytest.raises(
         ValueError, match=r"^Слою passive нужен документ с аннотациями: разбор зависимостей$"
     ):
-        highlight(text, layers=["passive"])
-    with pytest.raises(ValueError, match="passive"):
-        highlight(spacy.blank("ru")(text), layers=["passive"])
+        highlight(unlabeled, layers=["passive"])
 
 
 def test_params_checked_before_the_source():
@@ -217,6 +229,11 @@ def test_counts_all_layers():
         "long_sents": 0,
         "complex_words": 4,
         "rare_words": 2,
+        "passive": 0,
+        "participle_clauses": 0,
+        "converb_clauses": 0,
+        "genitive_chains": 1,
+        "split_predicates": 0,
         "verbal_nouns": 2,
         "compound_prepositions": 0,
         "cliches": 0,
@@ -257,17 +274,6 @@ def test_group_words_by_sents():
         ["Третье"],
     ]
     assert group_words_by_sents(words, [Sent(21, 40, 2)]) == [words[2:4]]
-
-
-def test_doc_sents_whitespace_start():
-    nlp = spacy.blank("ru")
-    nlp.add_pipe("sentencizer")
-    doc = nlp("Дом продан.\n\nЧуть слышно шуршат камыши.")
-    ht = highlight(doc, layers=["long_sents"], long_sent_word_factor=2)
-    assert [doc.text[h.start : h.end] for h in ht.highlights] == [
-        "Дом продан.",
-        "Чуть слышно шуршат камыши.",
-    ]
 
 
 def test_plural():
@@ -424,9 +430,9 @@ def test_get_stem():
     assert get_stem("люди") == "люди"
 
 
-def test_passive(doc):
-    ht = highlight(doc, layers=["passive"])
-    assert [(doc.text[h.start : h.end], h.note) for h in ht.highlights] == [
+def test_passive(document):
+    ht = highlight(document, layers=["passive"])
+    assert [(document.text[h.start : h.end], h.note) for h in ht.highlights] == [
         ("построенный", "пассив"),
         ("был продан", "пассив без агенса"),
         ("обсуждалось", "пассив без агенса"),
@@ -434,103 +440,91 @@ def test_passive(doc):
 
 
 def test_passive_skips_punctuation():
-    doc = build_doc(
+    document = build_document(
         [
-            ("Были", True, 2, "aux:pass", "AUX", "VerbForm=Fin"),
-            ("-", True, 2, "punct", "VERB", "Voice=Pass"),
+            ("Были", True, 3, "aux:pass", "AUX", "VerbForm=Fin"),
+            ("-", True, 3, "punct", "VERB", "Voice=Pass"),
             (
                 "отремонтированы",
                 False,
-                2,
-                "ROOT",
+                0,
+                "root",
                 "VERB",
                 "Variant=Short|VerbForm=Part|Voice=Pass",
             ),
-            (".", False, 2, "punct", "PUNCT", ""),
+            (".", False, 3, "punct", "PUNCT", ""),
         ]
     )
-    assert doc[1].is_punct
-    ht = highlight(doc, layers=["passive"])
-    assert [doc.text[h.start : h.end] for h in ht.highlights] == ["Были - отремонтированы"]
+    ht = highlight(document, layers=["passive"])
+    assert [document.text[h.start : h.end] for h in ht.highlights] == ["Были - отремонтированы"]
 
 
-def test_participle_clauses(doc):
-    ht = highlight(doc, layers=["participle_clauses"])
-    assert [(doc.text[h.start : h.end], h.note) for h in ht.highlights] == [
+def test_participle_clauses(document):
+    ht = highlight(document, layers=["participle_clauses"])
+    assert [(document.text[h.start : h.end], h.note) for h in ht.highlights] == [
         ("построенный рабочими в прошлом году", "причастный оборот, 5 слов")
     ]
 
 
-def test_converb_clauses(doc):
-    ht = highlight(doc, layers=["converb_clauses"])
-    assert [(doc.text[h.start : h.end], h.note) for h in ht.highlights] == [
+def test_converb_clauses(document):
+    ht = highlight(document, layers=["converb_clauses"])
+    assert [(document.text[h.start : h.end], h.note) for h in ht.highlights] == [
         ("не выходя за рамки", "деепричастный оборот, 4 слова")
     ]
 
 
-def test_genitive_chains(doc):
-    ht = highlight(doc, layers=["genitive_chains"])
-    assert [(doc.text[h.start : h.end], h.note) for h in ht.highlights] == [
+def test_genitive_chains(document):
+    ht = highlight(document, layers=["genitive_chains"])
+    assert [(document.text[h.start : h.end], h.note) for h in ht.highlights] == [
         ("Повышение эффективности использования ресурсов", "цепочка из 3 родительных")
     ]
 
 
 @pytest.mark.parametrize(
-    ("pipeline", "text", "fragments"),
+    ("text", "fragments"),
     [
         (
-            "nlp",
             "Осуществление программы-минимум большевиков является декламацией.",
             ["Осуществление программы-минимум большевиков"],
         ),
-        ("nlp", "Это дело немногих интеллигентов – социал-демократов.", []),
-        ("nlp", "Он занял кресло вице-губернатора области.", ["кресло вице-губернатора области"]),
-        ("model_nlp", "Осуществление программы-минимум большевиков является декламацией.", []),
-        (
-            "model_nlp",
-            "Это дело немногих интеллигентов – социал-демократов.",
-            ["дело немногих интеллигентов – социал-демократов"],
-        ),
-        (
-            "model_nlp",
-            "Он занял кресло вице-губернатора области.",
-            ["кресло вице-губернатора области"],
-        ),
+        ("Это дело немногих интеллигентов – социал-демократов.", []),
+        ("Он занял кресло вице-губернатора области.", ["кресло вице-губернатора области"]),
     ],
 )
-def test_syntax_layers_of_hyphenated_words(request, pipeline, text, fragments):
-    # Слои считают слова, как SyntaxStats; дефисное слово, разрезанное spaCy, покрыто целиком
-    doc = request.getfixturevalue(pipeline)(text)
-    ss = SyntaxStats(doc)
-    ht = highlight(doc, layers=["genitive_chains", "passive"])
+def test_syntax_layers_of_hyphenated_words(text, fragments):
+    # Слои считают слова, как SyntaxStats
+    ss = SyntaxStats(text)
+    ht = highlight(text, layers=["genitive_chains", "passive"])
     assert [text[h.start : h.end] for h in ht.highlights] == fragments
     assert ht.counts.get("genitive_chains", 0) == ss.n_genitive_chains
     assert ht.counts.get("passive", 0) == ss.n_passive
 
 
 def test_genitive_chains_single_modifier():
-    doc = build_doc(
+    document = build_document(
         [
-            ("дом", True, 0, "ROOT", "NOUN", "Case=Nom"),
-            ("отца", False, 0, "nmod", "NOUN", "Case=Gen"),
+            ("дом", True, 0, "root", "NOUN", "Case=Nom"),
+            ("отца", False, 1, "nmod", "NOUN", "Case=Gen"),
         ]
     )
-    assert highlight(doc, layers=["genitive_chains"]).highlights == ()
+    assert highlight(document, layers=["genitive_chains"]).highlights == ()
 
 
-def test_doc_long_sents(doc):
-    ht = highlight(doc, layers=["long_sents"], long_sent_word_factor=8)
-    assert [doc.text[h.start : h.end] for h in ht.highlights] == [
+def test_document_long_sents(document):
+    ht = highlight(document, layers=["long_sents"], long_sent_word_factor=8)
+    assert [document.text[h.start : h.end] for h in ht.highlights] == [
         "Дом, построенный рабочими в прошлом году, был продан.",
         "Повышение эффективности использования ресурсов обсуждалось, не выходя за рамки.",
     ]
     assert ht.highlights[0].note == "длинное предложение, 8 слов"
 
 
-def test_doc_text_layers(doc):
-    ht = highlight(doc, layers=["complex_words", "stopwords", "alliteration"])
+def test_document_text_layers(document):
+    ht = highlight(document, layers=["complex_words", "stopwords", "alliteration"])
     assert ht.counts == {"complex_words": 6, "stopwords": 1, "alliteration": 0}
-    assert [doc.text[h.start : h.end] for h in ht.highlights if h.layer == "stopwords"] == ["не"]
+    assert [document.text[h.start : h.end] for h in ht.highlights if h.layer == "stopwords"] == [
+        "не"
+    ]
 
 
 def test_to_html(ht):
@@ -575,8 +569,8 @@ def test_to_html_title_escaping():
     )
 
 
-def test_to_html_nested_classes(doc):
-    html = highlight(doc, layers="all").to_html(legend=False, css=False)
+def test_to_html_nested_classes(document):
+    html = highlight(document, layers="all").to_html(legend=False, css=False)
     assert (
         '<span class="ruts-hl ruts-hl-complex_words ruts-hl-passive ruts-hl-participle_clauses" '
         'title="сложное слово, 4 слога; пассив; причастный оборот, 5 слов">построенный</span>'
@@ -587,20 +581,22 @@ def test_to_html_nested_classes(doc):
     ) in html
 
 
-def test_parsed_doc(nlp):
-    doc = nlp("Дом, построенный рабочими, был продан.\n\nЧуть слышно, бесшумно шуршат камыши.")
-    ht = highlight(doc, layers="all", long_sent_word_factor=5)
+def test_parsed_text():
+    source = "Дом, построенный рабочими, был продан.\n\nЧуть слышно, бесшумно шуршат камыши."
+    ht = highlight(source, layers="all", long_sent_word_factor=5)
     assert ht.layers == tuple(HIGHLIGHT_LAYERS_DESC)
-    assert [doc.text[h.start : h.end] for h in ht.highlights if h.layer == "long_sents"] == [
+    assert [source[h.start : h.end] for h in ht.highlights if h.layer == "long_sents"] == [
         "Дом, построенный рабочими, был продан.",
         "Чуть слышно, бесшумно шуршат камыши.",
     ]
     assert ht.counts["passive"] == 2
     assert ht.counts["participle_clauses"] == 1
     assert "слышно, бесшумно шуршат камыши" in [
-        doc.text[h.start : h.end] for h in ht.highlights if h.layer == "alliteration"
+        source[h.start : h.end] for h in ht.highlights if h.layer == "alliteration"
     ]
     assert "&#10;&#10;" in ht.to_html()
+    parsed = highlight(parse_document(source), layers="all", long_sent_word_factor=5)
+    assert parsed.highlights == ht.highlights
 
 
 officialese_text = (
@@ -695,17 +691,17 @@ def test_connectors():
     ]
 
 
-def test_connectors_pos(nlp):
+def test_connectors_pos():
     source = "Раз он пришёл, значит, всё хорошо. В тот раз это значит много."
     assert [h.note for h in highlight(source, "connectors").highlights] == [
         "коннектор «раз»: условные, первичные",
         "коннектор «значит»: причинные, первичные",
     ]
-    doc = nlp(source)
-    words = get_doc_words(doc)
+    document = parse_document(source)
+    words = get_doc_words(document)
     assert words[:2] == [Word(0, 3, "Раз", "SCONJ", "раз"), Word(4, 6, "он", "PRON", "он")]
-    assert [word.pos for word in get_doc_words(spacy.blank("ru")(source))] == [None] * 12
-    assert [h.note for h in highlight(doc, "connectors").highlights] == [
+    assert [word.pos for word in get_doc_words(get_document(source))] == [None] * 12
+    assert [h.note for h in highlight(document, "connectors").highlights] == [
         "коннектор «раз»: условные, первичные",
         "коннектор «значит»: причинные, первичные",
     ]
@@ -722,42 +718,39 @@ def test_connectors_pos(nlp):
     ]
 
 
-def test_split_predicates(nlp):
-    doc = nlp(officialese_text)
-    assert fragments(doc, "split_predicates") == [
+def test_split_predicates():
+    expected = [
         ("осуществляет плановую проверку", "расщепленное сказуемое: осуществлять проверка")
     ]
-    assert find_split_predicate_highlights(get_document(nlp("Кот спит."))) == []
-    with pytest.raises(ValueError, match="split_predicates"):
-        highlight(officialese_text, layers=["split_predicates"])
+    assert fragments(officialese_text, "split_predicates") == expected
+    assert fragments(parse_document(officialese_text), "split_predicates") == expected
+    assert find_split_predicate_highlights(parse_document("Кот спит.")) == []
 
 
-def test_new_layers_doc_matches_text(nlp):
-    doc = nlp(officialese_text)
-    for layer in (
-        "rare_words",
-        "verbal_nouns",
-        "compound_prepositions",
-        "cliches",
-        "parentheticals",
-        "connectors",
-    ):
-        assert [f.rstrip(".") for f, _ in fragments(doc, layer)] == [
-            f.rstrip(".") for f, _ in fragments(officialese_text, layer)
-        ]
+def test_new_layers_document_matches_text():
+    for source in (get_document(officialese_text), parse_document(officialese_text)):
+        for layer in (
+            "rare_words",
+            "verbal_nouns",
+            "compound_prepositions",
+            "cliches",
+            "parentheticals",
+            "connectors",
+        ):
+            assert fragments(source, layer) == fragments(officialese_text, layer)
 
 
-def test_hyphenated_words_doc(nlp):
+def test_hyphenated_words_document():
     source = "Во-первых, кот спит. По-видимому, он устал. Конечно, это так."
-    doc = nlp(source)
     expected = ["Во-первых", "По-видимому", "Конечно"]
-    assert [f for f, _ in fragments(doc, "parentheticals")] == expected
     assert [f for f, _ in fragments(source, "parentheticals")] == expected
-    assert "Во" not in [f for f, _ in fragments(doc, "stopwords")]
-    assert [
-        sent.n_words
-        for sent in count_sent_words(iter_doc_sents(get_document(doc)), get_doc_words(doc))
-    ] == [3, 3, 3]
+    for document in (get_document(source), parse_document(source)):
+        assert [f for f, _ in fragments(document, "parentheticals")] == expected
+        assert "Во" not in [f for f, _ in fragments(document, "stopwords")]
+        assert [
+            sent.n_words
+            for sent in count_sent_words(iter_doc_sents(document), get_doc_words(document))
+        ] == [3, 3, 3]
 
 
 def test_alliteration_runs_skip_stopwords():
@@ -765,13 +758,13 @@ def test_alliteration_runs_skip_stopwords():
     assert calc_alliteration_runs(["что", "это", "тот"], threshold=1.0) == []
 
 
-def test_byte_order_mark_doc():
-    """BOM перед первым словом не входит во фрагмент ни у строки, ни у Doc"""
+def test_byte_order_mark_document():
+    """BOM перед первым словом не входит во фрагмент ни у строки, ни у документа"""
     text = "﻿Осуществляет проверку."
-    for source in (text, spacy.blank("ru")(text)):
+    for source in (text, get_document(text)):
         words = highlight(source, layers=["complex_words"]).highlights
         assert words and words[0].start == 1
-    assert get_doc_words(spacy.blank("ru")(text))[0].start == 1
+    assert get_doc_words(get_document(text))[0].start == 1
 
 
 @pytest.mark.parametrize(

@@ -12,7 +12,7 @@ import anyts.morph_stats
 import rumorph
 from anyts.document import get_tree
 from anyts.morph_stats import MorphWord as MorphWord
-from anyts.utils import has_words, is_doc, is_document, safe_divide, source_type_error, unchecked
+from anyts.utils import has_words, is_document, safe_divide, source_type_error, unchecked
 
 from .constants import (
     ANSWER_PARTICLE_NEXT,
@@ -23,7 +23,6 @@ from .constants import (
     MORPHOLOGY_FEATURES,
     MORPHOLOGY_MARKERS_DESC,
     MORPHOLOGY_STATS_DESC,
-    UD_PERSONS,
 )
 from .exceptions import SourceTypeError
 from .utils import (
@@ -44,7 +43,6 @@ from .utils import (
 if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
-    from spacy.tokens import Doc
 
 # «нет» вне дефисных слов (нет-нет, нет‑с) с дефисами, которые склеивает токенизатор
 ANSWER_NET = re.compile(r"(?<!\w)(?<!\w[-‐‑‒])нет(?![\w\-‐‑‒])", re.IGNORECASE)
@@ -66,10 +64,10 @@ class MorphStats(anyts.morph_stats.MorphStats):
     Описание:
         Расширяет MorphStats ядра anyTS русским разбором слов и маркерами форм глагола.
         Часть речи и признаки - в терминах Universal Dependencies (NOUN, VERB; Nom, Gen):
-        для Doc и Document с разметкой частей речи - из части речи и признаков слова,
+        для Document с разметкой частей речи - из части речи и признаков слова,
         для строки - из разбора ruMorph в контексте предложения (стали - глагол или
-        существительное), для Doc и Document без разметки - так же в предложениях
-        с теми же словами, что у строки; иначе и с заданным экстрактором слов - из первого
+        существительное), для Document без разметки - так же в предложениях с теми же
+        словами, что у строки; иначе и с заданным экстрактором слов - из первого
         разбора ruMorph
         Переходность и совместность - признаки OpenCorpora, которых в русском UD нет:
         они берутся из помет ruMorph для глаголов и в tags записываются как Subcat
@@ -104,9 +102,9 @@ class MorphStats(anyts.morph_stats.MorphStats):
         'Aspect=Perf|Clusivity=Ex|Mood=Imp|Number=Plur|Person=2|Subcat=Intr|VerbForm=Fin|Voice=Mid'
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Doc и Document
+            если задан, применяется и к тексту Document
 
     Атрибуты:
         words (tuple[str]): Кортеж извлеченных слов
@@ -142,7 +140,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
         print_markers: Отображение долей грамматических форм глагола с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
+        SourceTypeError: Если источник данных не строка и не Document
         SourceError: Если в источнике данных отсутствуют слова
     """
 
@@ -163,41 +161,41 @@ class MorphStats(anyts.morph_stats.MorphStats):
     transitivity: tuple[str | None, ...]
 
     def __init__(
-        self, source: str | Doc | Document, words_extractor: anyts.WordsExtractor | None = None
+        self, source: str | Document, words_extractor: anyts.WordsExtractor | None = None
     ):
         if words_extractor is not None and not isinstance(words_extractor, anyts.WordsExtractor):
             raise SourceTypeError(self.messages["words_extractor_type"])
         self._words_extractor = words_extractor
         super().__init__(source)
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
 
-    def analyze(self, source: str | Doc | Document) -> list[MorphWord]:
+    def analyze(self, source: str | Document) -> list[MorphWord]:
         """
         Слова источника с частью речи и признаками UD
 
         Описание:
-            Источники разбираются, как в описании класса; слова Doc и Document -
-            слова их дерева с буквой или цифрой
+            Источники разбираются, как в описании класса; слова Document - слова
+            его дерева с буквой или цифрой
 
         Аргументы:
-            source (str|Doc|Document): Источник данных
+            source (str|Document): Источник данных
 
         Вывод:
             list[MorphWord]: Слова с частью речи и признаками
 
         Исключения:
-            SourceTypeError: Если источник данных не строка, не объект Doc и не Document
+            SourceTypeError: Если источник данных не строка и не Document
         """
         features: list[dict[str, str | None]]
         # Леммы выбранных разборов (в контексте), None - лемма по слову в lemmas
         chosen: list[str | None]
         extractor = self._words_extractor
-        parsed = is_doc(source) or is_document(source)
+        parsed = is_document(source)
         if parsed and extractor is not None:
-            source = cast("Doc | Document", source).text
+            source = cast("Document", source).text
             parsed = False
         if parsed:
             document = self._document(source)
@@ -505,9 +503,8 @@ def token_to_ud(token: TreeWord) -> dict[str, str | None]:
 
     Описание:
         Часть речи и признаки - из разметки слова (признак из нескольких значений -
-        через запятую, как в разметке); лицо First, Second, Third моделей
-        ru_core_news - 1, 2, 3; краткая форма - StyleVariant моделей ru_core_news
-        или Variant=Short разметки русского UD. Переходность и совместность глаголов
+        через запятую, как в разметке); краткая форма - Variant=Short разметки
+        русского UD. Переходность и совместность глаголов
         (VERB, AUX) - из помет разбора parse_verb с леммой и признаками слова
 
     Аргументы:
@@ -521,14 +518,9 @@ def token_to_ud(token: TreeWord) -> dict[str, str | None]:
     for stat, feature in MORPHOLOGY_FEATURES.items():
         value = morph.get(feature)
         features[stat] = value or None
-    features["person"] = UD_PERSONS.get(features["person"] or "", features["person"])
     if features["style_variant"] is None and "Short" in morph.get("Variant", "").split(","):
         features["style_variant"] = "Short"
-    # Лицо моделей ru_core_news (Second) - в обозначениях ruMorph (2), иначе разбор не найдется
-    feats = "|".join(
-        f"{name}={UD_PERSONS.get(value, value) if name == 'Person' else value}"
-        for name, value in morph.items()
-    )
+    feats = "|".join(f"{name}={value}" for name, value in morph.items())
     verb = parse_verb(token.form, token.lemma or "", feats) if token.upos in VERBAL_POS else None
     labels = verb.labels if verb else frozenset()
     for stat, values in LABEL_FEATURES.items():

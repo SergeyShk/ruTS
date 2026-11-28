@@ -1,9 +1,8 @@
 from __future__ import annotations
 
-from bisect import bisect_left
 from collections.abc import Callable, Mapping, Sequence
 from math import nan
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
 import anyts.corpus.compare
 import pandas as pd
@@ -11,7 +10,7 @@ from anyts.corpus.compare import (
     COMPARISON_COLUMNS as COMPARISON_COLUMNS,
 )
 from anyts.extractors import FixedSentsExtractor, FixedWordsExtractor
-from anyts.utils import check_sequence, count_words_by_spans, is_language
+from anyts.utils import check_bool, check_sequence, count_words_by_spans
 
 from ..basic_stats import BasicStats, punctuation_profile
 from ..cohesion_stats import CohesionStats
@@ -27,16 +26,9 @@ from ..exceptions import SourceError, SourceTypeError
 from ..morph_stats import MorphStats
 from ..readability_stats import ReadabilityStats
 from ..syntax_stats import SyntaxStats
-from ..utils import iter_text_sents, iter_text_words, with_core_messages
-
-if TYPE_CHECKING:
-    from spacy.language import Language
-    from spacy.tokens import Doc
-    from thinc.types import Ints2d
+from ..utils import iter_text_sents, iter_text_words, parse_document, with_core_messages
 
 Features = Callable[[str], Mapping[str, float]]
-# Компоненты моделей ru_core_news, разметка которых синтаксическим признакам не нужна
-_UNUSED_COMPONENTS = ("ner", "lemmatizer")
 
 # Меры разнообразия, неустойчивые на окне в тысячу слов: Orlov's Z, а MA-MTLD и MTLD-W
 # усредняют немногие завершенные факторы
@@ -140,7 +132,7 @@ def _check_windows(window: int | None, min_words: int | None) -> None:
     split_windows("", window, min_words)
 
 
-def text_features(text: str, nlp: Language | None = None) -> dict[str, float]:
+def text_features(text: str, syntax: bool = False) -> dict[str, float]:
     """
     Вычисление признаков текста для сравнения корпусов
 
@@ -158,36 +150,26 @@ def text_features(text: str, nlp: Language | None = None) -> dict[str, float]:
             sents_ - средняя длина предложения, ее разброс и автокорреляция соседних длин
             punct_ - частоты знаков на 1000 слов и доля буквы ё
             cohesion_ - статистики связности, кроме повторов между абзацами (CohesionStats)
-            syntax_ - с пайплайном nlp: синтаксические статистики его разбора по тем же
-                предложениям (SyntaxStats)
+            syntax_ - с syntax: синтаксические статистики разбора ruSyntax (SyntaxStats)
         Признаки, повторяющие другие, отброшены (REDUNDANT_FEATURES). Доли пробелов,
         букв и знаков считаются по символам как есть: верстку издания (отступы,
         двойные пробелы) стоит выровнять заранее
 
     Аргументы:
         text (str): Строка текста
-        nlp (Language): Пайплайн spaCy с парсером и частями речи для синтаксических
-            признаков; None - без них
+        syntax (bool): Добавить синтаксические признаки
 
     Вывод:
         dict[str, float]: Признаки; неопределенные значения - nan
 
     Исключения:
-        SourceTypeError: Если текст не строка или пайплайн не объект Language spaCy
-        SourceError: Если в тексте нет слов, текст длиннее max_length пайплайна
-            или разбор пайплайна без зависимостей или частей речи
+        SourceTypeError: Если текст не строка
+        ParameterError: Если syntax не логическое значение
+        SourceError: Если в тексте нет слов
     """
     if not isinstance(text, str):
         raise SourceTypeError(f"Ожидается строка текста, а не {type(text).__name__}")
-    if nlp is not None and not is_language(nlp):
-        raise SourceTypeError(
-            f"Пайплайн должен быть объектом Language spaCy, а не {type(nlp).__name__}"
-        )
-    if nlp is not None and len(text) > nlp.max_length:
-        raise SourceError(
-            f"Текст из {len(text)} символов длиннее предела пайплайна ({nlp.max_length}): "
-            "разбейте его на окна или увеличьте max_length своего пайплайна"
-        )
+    check_bool(syntax, "syntax", message=CORE_MESSAGES["bool_param"])
     positions = list(iter_text_words(text))
     spans = [(start, stop) for start, stop, sent in iter_text_sents(text) if sent.strip()]
     words = FixedWordsExtractor(tuple(word for _, _, word in positions))
@@ -239,36 +221,12 @@ def text_features(text: str, nlp: Language | None = None) -> dict[str, float]:
         for key, value in CohesionStats(text, sents).get_stats().items()
         if not key.endswith("_para")
     )
-    if nlp is not None:
-        doc = _set_sent_starts(nlp.make_doc(text), [start for start, _ in spans])
+    if syntax:
         features.update(
             (f"syntax_{key}", float(value))
-            for key, value in SyntaxStats(nlp(doc, disable=_UNUSED_COMPONENTS)).get_stats().items()
+            for key, value in SyntaxStats(parse_document(text)).get_stats().items()
         )
     return {key: value for key, value in features.items() if key not in REDUNDANT_FEATURES}
-
-
-def _set_sent_starts(doc: Doc, starts: Sequence[int]) -> Doc:
-    """Doc с началами предложений на первых непробельных токенах от позиций starts: парсер
-    их сохраняет, пробелы остаются в предыдущем предложении"""
-    import numpy
-    from spacy.attrs import SENT_START
-
-    if not len(doc):
-        return doc
-    words = [token.i for token in doc if not token.is_space]
-    begins = [doc[i].idx for i in words]
-    flags = [-1] * len(doc)
-    flags[0] = 1
-    for start in starts:
-        position = bisect_left(begins, start)
-        if 0 < position < len(words):
-            flags[words[position]] = 1
-    # Одной записью: каждое присваивание is_sent_start заставляет spaCy проходить весь Doc
-    doc.from_array(
-        [SENT_START], cast("Ints2d", numpy.array(flags, dtype="int64").astype("uint64"))
-    )
-    return doc
 
 
 def sentence_rhythm(lengths: Sequence[int]) -> dict[str, float]:

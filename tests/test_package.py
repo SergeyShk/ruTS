@@ -11,42 +11,32 @@ from ruts.corpus import sentence_rhythm, split_windows
 from ruts.diversity_stats import calc_ttr, calc_windowed, check_params
 from ruts.readability_stats import calc_reading_time
 from ruts.visualizers.highlight import HighlightedText
-from tests.pipelines import load_model_nlp
 
-# Публичные имена 0.15.0.dev7: переезд на ядро не должен терять ни одного
+# Публичные имена пакета: переезды не должны терять ни одного
 PACKAGE_NAMES = {
     "BasicStats",
-    "BasicStatsComponent",
     "CharNgramsExtractor",
     "CohesionStats",
-    "CohesionStatsComponent",
     "DataFileError",
     "DatasetNotFoundError",
     "DiversityStats",
-    "DiversityStatsComponent",
     "DownloadError",
     "LexicalStats",
-    "LexicalStatsComponent",
     "MorphStats",
-    "MorphStatsComponent",
     "ParameterError",
     "PhonStats",
-    "PhonStatsComponent",
     "ReadabilityStats",
-    "ReadabilityStatsComponent",
     "RutsError",
     "SentsExtractor",
     "SourceError",
     "SourceTypeError",
     "StyleStats",
-    "StyleStatsComponent",
     "SyntaxStats",
-    "SyntaxStatsComponent",
     "UnknownStatError",
     "VerseStats",
-    "VerseStatsComponent",
     "WordsExtractor",
     "__version__",
+    "parse_document",
 }
 SUBPACKAGE_NAMES = {
     "corpus": {
@@ -114,10 +104,7 @@ SUBPACKAGE_NAMES = {
 
 
 def test_package_names():
-    # Компоненты - атрибуты пакета, но не __all__: import * не грузит spaCy
-    components = {name for name in PACKAGE_NAMES if name.endswith("Component")}
-    assert set(ruts.__all__) >= PACKAGE_NAMES - components
-    assert not set(ruts.__all__) & components
+    assert set(ruts.__all__) >= PACKAGE_NAMES
     assert all(hasattr(ruts, name) for name in PACKAGE_NAMES | set(ruts.__all__))
 
 
@@ -151,7 +138,6 @@ CORE_MODULES = {
     "ruts.basic_stats": "anyts.basic_stats",
     "ruts.readability_stats": "anyts.readability_stats",
     "ruts.unadapted_readability_stats": "anyts.unadapted_readability_stats",
-    "ruts.components": "anyts.components",
     "ruts.phon_stats": "anyts.phon_stats",
     "ruts.datasets.dataset": "anyts.datasets",
     "ruts.visualizers": "anyts.visualizers",
@@ -319,28 +305,6 @@ RUSSIAN = {
         "UNADAPTED_READABILITY_STATS_DESC",
         "UnadaptedReadabilityStats",
     },
-    "ruts.components": {
-        "BasicStats",
-        "BasicStatsComponent",
-        "CohesionStats",
-        "CohesionStatsComponent",
-        "DiversityStatsComponent",
-        "LexicalStats",
-        "LexicalStatsComponent",
-        "MorphStats",
-        "MorphStatsComponent",
-        "PhonStats",
-        "PhonStatsComponent",
-        "ReadabilityStats",
-        "ReadabilityStatsComponent",
-        "StyleStats",
-        "StyleStatsComponent",
-        "SyntaxStats",
-        "SyntaxStatsComponent",
-        "UnadaptedReadabilityStats",
-        "UnadaptedReadabilityStatsComponent",
-        "is_number",
-    },
     "ruts.phon_stats": {
         "PHON_STATS_DESC",
         "PhonStats",
@@ -441,16 +405,6 @@ def test_no_words_message(name, text):
 def test_source_type_message(name):
     with pytest.raises(ruts.SourceTypeError, match=r"^Источник данных не может быть типа int$"):
         getattr(ruts, name)(5)
-
-
-@pytest.mark.parametrize("name", [*TEXT_STATS, "SyntaxStats"])
-def test_source_span_message(name):
-    """Span вместо Doc - подсказка as_doc, а не тип источника"""
-    import spacy
-
-    span = spacy.blank("ru")("Кот спит на окне.")[0:2]
-    with pytest.raises(ruts.SourceTypeError, match=r"^Источник данных не может быть Span"):
-        getattr(ruts, name)(span)
 
 
 @pytest.mark.parametrize("name", ["BasicStats", "ReadabilityStats"])
@@ -582,9 +536,9 @@ def _run(code: str) -> str:
 @pytest.mark.parametrize(
     ("statement", "absent"),
     [
-        ("import ruts", ("spacy", "thinc", "scipy", "pandas", "matplotlib")),
-        ("from ruts.visualizers import highlight", ("spacy", "pandas", "matplotlib")),
-        ("from ruts.corpus import kwic", ("spacy", "pandas", "matplotlib")),
+        ("import ruts", ("scipy", "pandas", "matplotlib")),
+        ("from ruts.visualizers import highlight", ("pandas", "matplotlib")),
+        ("from ruts.corpus import kwic", ("pandas", "matplotlib")),
     ],
 )
 def test_imports_are_light(statement, absent):
@@ -592,124 +546,8 @@ def test_imports_are_light(statement, absent):
     assert not set(absent) & set(loaded)
 
 
-def test_only_components_import_spacy():
-    """spaCy грузят документы пользователя и компоненты, а не импорт модулей ruTS"""
-    code = (
-        "import importlib, pkgutil, sys, ruts\n"
-        "names = [m.name for m in pkgutil.walk_packages(ruts.__path__, 'ruts.')]\n"
-        "for name in names:\n"
-        "    if name != 'ruts.components':\n"
-        "        importlib.import_module(name)\n"
-        "print(len(names), 'spacy' in sys.modules, 'thinc' in sys.modules)"
-    )
-    n_modules, spacy, thinc = _run(code).split()
-    assert int(n_modules) > 40
-    assert (spacy, thinc) == ("False", "False")
-
-
-def test_components_on_first_use():
-    code = (
-        "import sys, ruts\n"
-        "before = 'spacy' in sys.modules\n"
-        "component = ruts.StyleStatsComponent\n"
-        "print(before, 'spacy' in sys.modules, component.__module__)"
-    )
-    assert _run(code) == "False True ruts.components"
-
-
-def test_factories_without_import():
-    """Фабрики находятся по точкам входа spacy_factories, без import ruts"""
-    code = (
-        "import spacy\n"
-        "nlp = spacy.blank('ru')\n"
-        "nlp.add_pipe('ruts_style')\n"
-        "print(nlp('мама мыла раму')._.ruts_style.water)"
-    )
-    assert _run(code) == "0.0"
-
-
-@pytest.mark.parametrize(
-    "stub", ["sys.modules['spacy'] = None", "sys.modules['spacy'] = types.ModuleType('spacy')"]
-)
-def test_import_with_a_stub_of_spacy(stub):
-    """Пометка «spaCy недоступен» и заглушка spaCy (Pyodide) не мешают импорту"""
-    code = (
-        f"import sys, types\n{stub}\n"
-        "import ruts\n"
-        "print(ruts.StyleStats('Мама мыла раму.').water, 'ruts.components' in sys.modules)"
-    )
-    assert _run(code) == "0.0 False"
-
-
-def test_star_import_and_help_without_spacy():
-    code = (
-        "import pydoc, sys\n"
-        "from ruts import *\n"
-        "import ruts\n"
-        "pydoc.render_doc(ruts)\n"
-        "print('BasicStats' in dir(), 'spacy' in sys.modules, 'ruts.components' in sys.modules)"
-    )
-    assert _run(code) == "True False False"
-
-
 def test_lazy_packages_export_their_names():
     for package in (ruts, ruts.corpus, ruts.visualizers):
         assert set(package.__all__) <= set(dir(package))
         assert all(getattr(package, name) is not None for name in package.__all__)
     assert callable(ruts.visualizers.highlight) and callable(ruts.corpus.kwic)
-
-
-def test_factories_with_spacy_loaded_before():
-    """Точки входа, прочитанные до установки ruTS, не мешают: при загруженном spaCy
-    import ruts регистрирует фабрики сам"""
-    code = (
-        "import catalogue\n"
-        "catalogue.AVAILABLE_ENTRY_POINTS = {}\n"
-        "import spacy, ruts\n"
-        "nlp = spacy.blank('ru')\n"
-        "nlp.add_pipe('ruts_basic')\n"
-        "print(nlp('мама мыла раму')._.ruts_basic.n_words)"
-    )
-    assert _run(code) == "3"
-
-
-def test_doc_of_spacy_loaded_after():
-    """Doc распознается и тогда, когда spaCy загружен после import ruts"""
-    code = (
-        "import sys, ruts\n"
-        "before = 'spacy' in sys.modules\n"
-        "import spacy\n"
-        "doc = spacy.blank('ru')('Мама мыла раму. Кот спал.')\n"
-        "print(before, ruts.BasicStats(doc).n_sents, len(ruts.DiversityStats(doc).words),"
-        " len(ruts.StyleStats(doc).words))"
-    )
-    assert _run(code) == "False 2 5 5"
-
-
-def test_pipeline_without_morphologizer(tmp_path):
-    """Без морфологического анализатора части речи есть только у пробелов: классы читают Doc,
-    как Doc без разметки, - по ruMorph"""
-    import spacy
-
-    from ruts import CohesionStats, LexicalStats
-    from ruts.corpus import function_words_profile
-    from ruts.datasets import FreqDict
-    from ruts.visualizers.highlight import get_doc_words
-    from tests.datasets.test_freq2011 import write_dict
-
-    write_dict(tmp_path)
-    freq_dict = FreqDict(data_dir=tmp_path)
-
-    text = "Мама мыла раму, а папа читал книгу.\n\nДети играли во дворе. Они устали."
-    tagged = load_model_nlp(exclude=["morphologizer"])(text)
-    blank = spacy.blank("ru")
-    blank.add_pipe("sentencizer")
-    untagged = blank(text)
-    assert tagged.has_annotation("POS")
-    assert CohesionStats(tagged).get_stats() == CohesionStats(untagged).get_stats()
-    assert (
-        LexicalStats(tagged, freq_dict=freq_dict).get_stats()
-        == LexicalStats(untagged, freq_dict=freq_dict).get_stats()
-    )
-    assert function_words_profile(tagged) == function_words_profile(untagged)
-    assert all(word.pos is None for word in get_doc_words(tagged))

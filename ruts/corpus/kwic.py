@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import unicodedata
-from collections.abc import Callable, Iterable, Sequence
-from typing import TYPE_CHECKING, Any, cast
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING
 
 import anyts.corpus
 from anyseg import Document
@@ -11,7 +11,6 @@ from anyts.corpus.kwic import (
     format_kwic as core_format_kwic,
     print_kwic as core_print_kwic,
 )
-from anyts.utils import is_doc
 
 from ..constants import CORE_MESSAGES
 from ..utils import (
@@ -28,14 +27,13 @@ from ..utils import (
 
 if TYPE_CHECKING:
     from anyseg import Word
-    from spacy.tokens import Doc
 
 format_kwic = with_core_messages(core_format_kwic)
 print_kwic = with_core_messages(core_print_kwic)
 
 
 def kwic(
-    source: str | Doc | Document,
+    source: str | Document,
     keyword: str,
     window: int = 5,
     by_lemma: bool = False,
@@ -48,7 +46,7 @@ def kwic(
         Ищутся вхождения слова или словосочетания среди слов текста: по словоформе
         без учета регистра и буквы ё, с учетом регистра или по лемме ruMorph («кота»
         находится по «кот»). Лемма слова строки - разбора в контексте предложения,
-        слова Doc и Document с разметкой частей речи - с частью речи слова («стали» - «сталь»
+        слова Document с разметкой частей речи - с частью речи слова («стали» - «сталь»
         или «стать»); слово ключа совпадает по любой лемме своих разборов. Знаки
         препинания и символы словами не считаются; знаки ударения, мягкие переносы
         и точка сокращения при сравнении не учитываются («руб.» находится по «руб»)
@@ -58,7 +56,7 @@ def kwic(
         схлопнутыми в один пробел; вхождения не пересекаются
 
     Аргументы:
-        source (str|Doc|Document): Текст, объект Doc или Document
+        source (str|Document): Текст или Document
         keyword (str): Слово или словосочетание
         window (int): Число слов контекста с каждой стороны
         by_lemma (bool): Сравнивать леммы, а не словоформы
@@ -68,8 +66,8 @@ def kwic(
         list[Concordance]: Вхождения по порядку в тексте
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
-            или ключевое слово не строка
+        SourceTypeError: Если источник данных не строка и не Document или ключевое
+            слово не строка
         ParameterError: Если в ключевом слове нет слов или окно не целое число
             или отрицательно
 
@@ -96,18 +94,14 @@ def kwic(
 
 
 def _lemmatizer(source: object) -> Callable[[str, Sequence[Word]], str | tuple[str, ...]]:
-    """Лемматизатор источника: без частей речи у слов (строка, Document или Doc без
-    разметки) - в контексте предложений текста, как у строки"""
+    """Лемматизатор источника: без частей речи у слов (строка или Document без разметки) -
+    в контексте предложений текста, как у строки"""
     if isinstance(source, str):
         return _string_lemmatizer(source)
-    if isinstance(source, Document):
-        annotated = any(word.upos for word in source.words)
-    elif is_doc(source):
-        annotated = any(token.pos_ for token in cast(Iterable[Any], source))
-    else:
+    if not isinstance(source, Document):
         # Неверный источник проверяет ядро
         return _lemma
-    return _lemma if annotated else _string_lemmatizer(cast(Document, source).text)
+    return _lemma if any(word.upos for word in source.words) else _string_lemmatizer(source.text)
 
 
 def _fold_marks(word: str) -> str:
@@ -121,7 +115,7 @@ def _fold(word: str) -> str:
 
 
 def _lemma(word: str, tokens: Sequence[Word]) -> str | tuple[str, ...]:
-    """Лемма ruMorph с частью речи слова для токена Doc или Document из одного слова; у слова
+    """Лемма ruMorph с частью речи слова для токена Document из одного слова; у слова
     ключа (без слов) контекста нет - леммы всех его разборов"""
     if not tokens:
         return _key_lemmas(word)
@@ -135,7 +129,7 @@ def _key_lemmas(word: str) -> tuple[str, ...]:
 
 def _string_lemmatizer(text: str) -> Callable[[str, Sequence[Word]], str | tuple[str, ...]]:
     """Леммы слов текста в контексте предложений (analyze_words) по смещению токена: токены
-    Doc могут делить слово иначе, чем строка"""
+    Document могут делить слово иначе, чем строка"""
     positions = [(start, word) for start, _, word in iter_text_words(text)]
     by_start = {
         start: (word, analysis)

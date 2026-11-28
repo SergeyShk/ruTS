@@ -5,11 +5,11 @@ The library can be installed with `pip` or from the project repository with `git
 ## Dependencies
 
 *   `python` - 3.11 or newer
-*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 0.6.4 or newer within 0.6, the language-independent core ruTS is built on
-*   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.6 or newer within 0.6, the morphological analyzer
-*   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.4 or newer within 0.4, the segmenter into tokens and sentences
+*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 0.7 or newer within 0.7, the language-independent core ruTS is built on
+*   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.7 or newer within 0.7, the morphological analyzer
+*   [`rusyntax`](https://github.com/SergeyShk/ruSyntax) - 0.2 or newer within 0.2, the syntactic parser
+*   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.5 or newer within 0.5, the segmenter into tokens and sentences
 *   `scipy`
-*   `spaCy` - 3.8.17 or newer
 *   `numpy`
 *   `pandas`
 *   `matplotlib`
@@ -26,16 +26,7 @@ pip install ruts
 !!! warning "Graphviz"
     Only the [word tree](visualizers/word_tree.md) and the [collocation network](visualizers/corpus.md#collocation_network) need the [Graphviz](https://graphviz.org/download/) executables (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): the `graphviz` package among the dependencies is just a wrapper, and without them `render()` and displaying the graph in Jupyter fail with `ExecutableNotFound`.
 
-`import ruts` loads neither spaCy nor matplotlib nor pandas: they come on first use of a `Doc`, components, plots and corpus functions.
-
-!!! tip "spaCy model"
-    The [spaCy components](components.md), the [syntactic statistics](stats/syntax_stats.md) and the [recommended pipeline](components.md#load_pipeline) `ruts.load_pipeline()` need the Russian-language model, without it loading fails with `OSError: [E050]`. The model is installed separately:
-
-    ``` bash
-    python -m spacy download ru_core_news_sm
-    ```
-
-    The larger models `ru_core_news_md` and `ru_core_news_lg` (93 and 670 MB against 47) hardly change the ruTS statistics: on the gold Universal Dependencies annotation (Taiga and GSD) they are less than one UAS point more accurate than `sm`.
+`import ruts` loads neither matplotlib nor pandas: they come on first use of plots and corpus functions.
 
 !!! note "Datasets"
     The [datasets](datasets/sovchlit.md) are downloaded by default into the `ruts_data` directory next to the package (`DEFAULT_DATA_DIR` in `ruts.constants`), for an installation from a wheel into `site-packages/ruts_data`, where writing may be forbidden for a system Python. Your own directory is set by the `data_dir` argument of a dataset or by the `RUTS_DATA_DIR` environment variable before the package is imported:

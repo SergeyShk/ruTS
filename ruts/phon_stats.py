@@ -22,7 +22,6 @@ from .utils import document_words, get_document
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 VOICELESS = frozenset(letter.lower() for letter in RU_CONSONANTS_LOW)
 VOICED = frozenset(letter.lower() for letter in RU_CONSONANTS_HIGH)
@@ -78,9 +77,9 @@ class PhonStats(anyts.phon_stats.PhonStats):
         (('ног',), ('нет',), ('а',), ('хо', 'жу'))
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Doc и Document
+            если задан, применяется и к тексту Document
         window_len (int): Размер окна в словах для аллитерации и ассонанса
 
     Атрибуты:
@@ -120,7 +119,7 @@ class PhonStats(anyts.phon_stats.PhonStats):
         print_stats: Отображение вычисленных фоностатистик текста с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
+        SourceTypeError: Если источник данных не строка и не Document
             или экстрактор другого типа
         SourceError: Если в источнике данных отсутствуют слова
         ParameterError: Если размер окна не целое число или меньше 2
@@ -138,7 +137,7 @@ class PhonStats(anyts.phon_stats.PhonStats):
 
     def __init__(
         self,
-        source: str | Doc | Document,
+        source: str | Document,
         words_extractor: anyts.WordsExtractor | None = None,
         window_len: int = PHON_WINDOW_LEN,
     ):
@@ -146,7 +145,7 @@ class PhonStats(anyts.phon_stats.PhonStats):
         letters = "".join(self.words)
         self.n_marks = sum(map(letters.count, MARKS))
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
 

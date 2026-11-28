@@ -1,5 +1,4 @@
 import pytest
-import spacy
 
 from ruts import CharNgramsExtractor, WordsExtractor
 from ruts.constants import FUNCTION_UD_POS
@@ -7,7 +6,7 @@ from ruts.corpus import (
     delta,
     function_words_profile,
 )
-from tests.pipelines import load_nlp
+from ruts.utils import get_document, parse_document
 
 texts = {
     "А": "Кот сидел на окне и смотрел на птиц. Птицы улетели, и кот уснул на окне.",
@@ -38,9 +37,8 @@ def test_function_words_profile():
     assert profile["PART"] == pytest.approx(1 / 6)
     assert profile["SCONJ"] == pytest.approx(1 / 6)
     assert profile["DET"] == pytest.approx(1 / 6)
-    assert function_words_profile(spacy.blank("ru")(" ".join(words))) == profile
-    doc = spacy.blank("ru")(texts["А"])
-    assert function_words_profile(doc) == function_words_profile(corpus["А"])
+    assert function_words_profile(get_document(" ".join(words))) == profile
+    assert function_words_profile(get_document(texts["А"])) == function_words_profile(corpus["А"])
     with pytest.raises(ValueError):
         function_words_profile([",", "-"])
     with pytest.raises(ValueError):
@@ -48,7 +46,7 @@ def test_function_words_profile():
 
 
 def test_function_words_profile_tagged():
-    doc = load_nlp()("Он сказал, что кот спал, а пёс во-первых ел.")
+    doc = parse_document("Он сказал, что кот спал, а пёс во-первых ел.")
     profile = function_words_profile(doc)
     assert profile["PRON"] == pytest.approx(1 / 9)
     assert profile["SCONJ"] == pytest.approx(1 / 9)

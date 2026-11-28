@@ -4,7 +4,7 @@
 VerseStats(source, stress_dict=None)
 ```
 
-The verse statistics of a text: stresses, the meter and feet, rhyme, line endings and stanzas. The data source is a text with line breaks or a `Doc` object of the [spaCy](https://github.com/explosion/spaCy) library.
+The verse statistics of a text: stresses, the meter and feet, rhyme, line endings and stanzas. The data source is a text with line breaks or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg).
 
 Stanzas are separated by blank lines. The stresses are placed by the [`StressDict`](../datasets/stressdict.md) dictionary and fitted to the meter ([algorithm](#algorithm)). A stress mark in the text overrides the dictionary and is not moved to an ictus, so a text after the [`accentuate`](#accentuate) function, where the stresses are placed without a meter, gives other values than the same text without marks; a proclitic stressed by a mark takes away the stress of the word after it separated by a space (на́ сердце). The marks and soft hyphens themselves do not get into the lines.
 
@@ -12,7 +12,7 @@ The stress dictionary is downloaded once: `StressDict().download()` (10 MB). A t
 
 Raises:
 
-- `SourceTypeError` - a source that is neither a string nor a `Doc`, a stress dictionary of another type;
+- `SourceTypeError` - a source that is neither a string nor a `Document`, a stress dictionary of another type;
 - `SourceError` - a source without words (empty, digits and punctuation only);
 - `DatasetNotFoundError` - the stress dictionary is not downloaded.
 
@@ -52,7 +52,7 @@ Raises:
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `source` | `str` / `Doc` | - | Data source |
+| `source` | `str` / `Document` | - | Data source |
 | `stress_dict` | `StressDict` | `None` | Stress dictionary; `StressDict()` by default |
 
 ## Attributes

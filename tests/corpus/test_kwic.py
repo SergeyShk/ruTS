@@ -1,9 +1,8 @@
 import pytest
-import spacy
 
 from ruts.corpus import Concordance, format_kwic, kwic, print_kwic
 from ruts.exceptions import SourceTypeError
-from tests.pipelines import load_nlp
+from ruts.utils import get_document, parse_document
 
 text = "Кот сидел на окне. Кота звали Васька, и кот любил окно. Потому что кот спал."
 
@@ -51,18 +50,16 @@ def test_kwic_abbreviations():
         assert len(kwic(source, keyword, ignore_case=False)) == 1, keyword
 
 
-def test_kwic_doc(nlp):
-    blank = spacy.blank("ru")
-    assert kwic(blank(text), "кот", window=2) == kwic(text, "кот", window=2)
-    # Дефисное слово - один токен у anySeg, токенизатор spaCy его делит
-    doc = nlp("Во-первых, кот спал. Во-вторых, кот ел.")
-    assert kwic(doc, "во-первых") == [
+def test_kwic_document():
+    assert kwic(get_document(text), "кот", window=2) == kwic(text, "кот", window=2)
+    document = parse_document("Во-первых, кот спал. Во-вторых, кот ел.")
+    assert kwic(document, "во-первых") == [
         Concordance(0, 9, "", "Во-первых", ", кот спал. Во-вторых, кот ел")
     ]
 
 
-def test_kwic_doc_pos():
-    doc = load_nlp()("Из стали делают ножи, а мы стали друзьями.")
+def test_kwic_document_pos():
+    doc = parse_document("Из стали делают ножи, а мы стали друзьями.")
     assert [line.keyword for line in kwic(doc, "сталь", by_lemma=True)] == ["стали"]
     assert [line.start for line in kwic(doc, "стать", by_lemma=True)] == [27]
     # Строка - тоже по лемме в контексте: «из стали» - существительное
@@ -75,15 +72,11 @@ def test_kwic_doc_pos():
 
 
 def test_kwic_unannotated_by_lemma():
-    """Document и Doc без разметки - леммы в контексте, как у строки"""
-    from ruts.utils import get_document
-
+    """Document без разметки - леммы в контексте, как у строки"""
     sample = "Кто-то видел его вчера. Стали делать из стали."
-    # spaCy делит «Кто-то», а строка - нет: разбор берется по смещению токена
-    for source in (get_document(sample), spacy.blank("ru")(sample)):
-        for keyword in ("он", "стать", "сталь"):
-            found = [line.start for line in kwic(source, keyword, by_lemma=True)]
-            assert found == [line.start for line in kwic(sample, keyword, by_lemma=True)]
+    for keyword in ("он", "стать", "сталь"):
+        found = [line.start for line in kwic(get_document(sample), keyword, by_lemma=True)]
+        assert found == [line.start for line in kwic(sample, keyword, by_lemma=True)]
     assert [line.keyword for line in kwic(get_document(sample), "он", by_lemma=True)] == ["его"]
     with pytest.raises(SourceTypeError, match=r"^Источник данных не может быть типа list$"):
         kwic(["кот", "спит"], "кот", by_lemma=True)

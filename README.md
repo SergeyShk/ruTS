@@ -31,7 +31,7 @@
 
 **ruTS** считает по русскому тексту то, для чего обычно нужно несколько разных инструментов: от базовых статистик, удобочитаемости и лексического разнообразия до морфологии, синтаксиса, связности, стилометрии и корпусных мер - по опубликованным формулам, адаптированным для русского языка.
 
-Источник - строка, `Doc` [spaCy](https://github.com/explosion/spaCy) или документ [anySeg](https://github.com/SergeyShk/anySeg); каждая статистика доступна и как класс, и как компонент пайплайна spaCy.
+Источник - строка или документ [anySeg](https://github.com/SergeyShk/anySeg); морфологию даёт анализатор [ruMorph](https://github.com/SergeyShk/ruMorph), дерево зависимостей - синтаксический анализатор [ruSyntax](https://github.com/SergeyShk/ruSyntax).
 
 Попробовать без установки можно в [демо на Hugging Face Spaces](https://huggingface.co/spaces/SergeyShk/ruTS): класс удобочитаемости, метрики, графики и подсветка фрагментов вставленного текста.
 
@@ -42,14 +42,13 @@
 * **[Морфологические статистики](https://sergeyshk.github.io/ruTS/stats/morph_stats/)** - часть речи, падеж, наклонение, переходность и другие признаки в терминах Universal Dependencies
 * **[SEO-метрики стиля](https://sergeyshk.github.io/ruTS/stats/style_stats/)** - тошнота, водность, заспамленность, естественность по Ципфу, плотность ключевых слов, маркеры канцелярита
 * **[Фоностатистики](https://sergeyshk.github.io/ruTS/stats/phon_stats/)** - классы звуков, кластеры, зияния и стыки слов, аллитерация и ассонанс, слоги
-* **[Синтаксические статистики](https://sergeyshk.github.io/ruTS/stats/syntax_stats/)** - длины зависимостей, глубина дерева, клаузы, обороты, пассив, цепочки родительных падежей и другие маркеры канцелярита по разбору spaCy
+* **[Синтаксические статистики](https://sergeyshk.github.io/ruTS/stats/syntax_stats/)** - длины зависимостей, глубина дерева, клаузы, обороты, пассив, цепочки родительных падежей и другие маркеры канцелярита по разбору ruSyntax
 * **[Статистики связности](https://sergeyshk.github.io/ruTS/stats/cohesion_stats/)** - повторы слов между предложениями, данность, темпоральная связность, коннекторы
 * **[Статистики лексической сложности](https://sergeyshk.github.io/ruTS/stats/lexical_stats/)** - частотность слов по словарю Ляшевской и Шарова, частотные полосы, сюрпризал, лексическая плотность, доли имен собственных и сокращений
 * **[Стиховедческие статистики](https://sergeyshk.github.io/ruTS/stats/verse_stats/)** - ударения по словарю Козиева, метр, профиль ударности, схемы рифмовки, строфы
 * **[Корпусные меры](https://sergeyshk.github.io/ruTS/corpus/keyness/)** - ключевые слова, коллокации, дисперсия слов, конкорданс KWIC, стилометрия, сравнение корпусов по всем признакам с размерами эффектов
 * **[Наборы данных](https://sergeyshk.github.io/ruTS/datasets/sovchlit/)** - готовые предобработанные корпуса с фильтрацией
 * **[Визуализации](https://sergeyshk.github.io/ruTS/visualizers/zipf/)** - закон Ципфа, литературная дактилоскопия, дерево слов, подсветка текста в стиле Главреда, корпусные и стилометрические графики
-* **[Компоненты spaCy](https://sergeyshk.github.io/ruTS/components/)** - встраивание любой статистики в пайплайн
 
 ## Установка
 
@@ -64,14 +63,6 @@ pip install ruts
 ```bash
 uv add ruts
 ```
-
-Компонентам spaCy и синтаксическим статистикам нужна русскоязычная модель (большие `md` и `lg` статистики почти не меняют, подробнее - на странице [Установка](https://sergeyshk.github.io/ruTS/installation/)):
-
-```bash
-python -m spacy download ru_core_news_sm
-```
-
-Для `Doc` рекомендуется [конвейер](https://sergeyshk.github.io/ruTS/components/#load_pipeline) `ruts.load_pipeline()`: токены и предложения в нём даёт сегментатор [anySeg](https://github.com/SergeyShk/anySeg), морфологию - анализатор [ruMorph](https://github.com/SergeyShk/ruMorph), а модель - разбор зависимостей, так что `Doc` размечается как строка. С обычным `spacy.load("ru_core_news_sm")` токены, предложения и морфологию даёт модель.
 
 ## Быстрый старт
 
@@ -320,7 +311,7 @@ WindowStats(mean=0.9333333333333332, std=0.11547005383792512, lower=0.6464898180
 
 <br>
 
-Часть речи и 15 признаков - падеж, вид, время, наклонение, переходность и другие - в терминах [Universal Dependencies](https://universaldependencies.org/u/feat/): для `Doc` с разметкой из `token.pos_` и `token.morph`, для строки - из разбора [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения.
+Часть речи и 15 признаков - падеж, вид, время, наклонение, переходность и другие - в терминах [Universal Dependencies](https://universaldependencies.org/u/feat/) по разбору [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения.
 
 ```python
 >>> from pprint import pprint
@@ -470,7 +461,7 @@ SEO-метрики по общепринятым определениям (фо�
 
 <br>
 
-По дереву зависимостей spaCy (нужна модель с парсером и частями речи):
+По дереву зависимостей [ruSyntax](https://github.com/SergeyShk/ruSyntax):
 
 *   Длины зависимостей, глубина дерева, валентность глаголов
 *   Сочинительные цепочки, клаузы и придаточные, индексы L2SCA
@@ -480,16 +471,15 @@ SEO-метрики по общепринятым определениям (фо�
 *   Синтаксические маркеры канцелярита: расщеплённые сказуемые («осуществлять проверку»), отношение существительных к глаголам
 
 ```python
->>> from ruts import SyntaxStats, load_pipeline
+>>> from ruts import SyntaxStats
 
->>> nlp = load_pipeline()
 >>> text = "Дом, построенный рабочими в прошлом году, был продан. Он сказал, что не придёт, и ушёл, хлопнув дверью."
->>> ss = SyntaxStats(nlp(text))
+>>> ss = SyntaxStats(text)
 
 >>> ss.tree_depth, ss.mean_dependency_distance
-(4.0, 1.9333333333333333)
+(3.5, 2.1333333333333333)
 >>> ss.clauses_per_sent, ss.subordinate_clauses_per_sent
-(2.0, 1.0)
+(2.0, 0.5)
 >>> ss.participle_clauses_per_sent, ss.converb_clauses_per_sent, ss.p_passive
 (0.5, 0.5, 0.3333333333333333)
 ```
@@ -614,7 +604,7 @@ SEO-метрики по общепринятым определениям (фо�
 *   Дисперсия слов по частям текста: DP Гриса, D Жюйана и другие
 *   Конкорданс KWIC по словоформе или лемме; подгонка закона Ципфа-Мандельброта - `fit_zipf_mandelbrot` в `ruts.diversity_stats`
 *   Стилометрия: дельта Барроуза с вариантами и скользящая дельта, Zeta, хи-квадрат Килгарриффа, кривая Менденхолла, профиль служебных слов
-*   Сравнение корпусов `compare_corpora` по 145 признакам текста (с пайплайном spaCy - и по синтаксису): критерий Манна-Уитни с поправкой Холма, размеры эффектов и бутстрэп-интервалы
+*   Сравнение корпусов `compare_corpora` по 145 признакам текста, с синтаксисом - по 190: критерий Манна-Уитни с поправкой Холма, размеры эффектов и бутстрэп-интервалы
 
 ```python
 >>> from ruts import WordsExtractor
@@ -711,13 +701,11 @@ SEO-метрики по общепринятым определениям (фо�
 *   [Стилометрические графики](https://sergeyshk.github.io/ruTS/visualizers/stylometry/): дендрограмма и главные компоненты по дельте, скользящая дельта, маркеры Zeta, кривые Менденхолла
 *   [Рост словаря и спектр частот](https://sergeyshk.github.io/ruTS/visualizers/vocabulary/), [длины предложений](https://sergeyshk.github.io/ruTS/visualizers/sentences/) со скользящим средним, [ритм строк](https://sergeyshk.github.io/ruTS/visualizers/verse/) стиха
 
-Графики matplotlib принимают оси `ax` и возвращают `Axes`. Подсветка отображается в Jupyter как HTML с легендой; по умолчанию включены шесть слоёв, `layers="all"` включает все, синтаксическим слоям нужен `Doc` с разбором зависимостей:
+Графики matplotlib принимают оси `ax` и возвращают `Axes`. Подсветка отображается в Jupyter как HTML с легендой; по умолчанию включены шесть слоёв, `layers="all"` включает все:
 
 ```python
->>> from ruts import load_pipeline
 >>> from ruts.visualizers import highlight
 
->>> nlp = load_pipeline()
 >>> text = (
 ...     "Проект, подготовленный за неделю, был одобрен советом без обсуждения. "
 ...     "Повышение эффективности использования бюджетных средств обсуждалось, не выходя за рамки регламента. "
@@ -726,10 +714,10 @@ SEO-метрики по общепринятым определениям (фо�
 ...     "настаивало на собственной трактовке положений соглашения. "
 ...     "Споры стихли, в кулуарах шумно шептались и шушукались, а решение было отложено до следующего заседания."
 ... )
->>> ht = highlight(nlp(text))
+>>> ht = highlight(text)
 >>> ht.counts
-{'long_sents': 1, 'complex_words': 26, 'passive': 4, 'genitive_chains': 2, 'split_predicates': 0, 'cliches': 1}
->>> highlight(nlp(text), layers=["verbal_nouns", "connectors", "rare_words"]).counts
+{'long_sents': 1, 'complex_words': 26, 'passive': 3, 'genitive_chains': 2, 'split_predicates': 0, 'cliches': 1}
+>>> highlight(text, layers=["verbal_nouns", "connectors", "rare_words"]).counts
 {'rare_words': 3, 'verbal_nouns': 10, 'connectors': 4}
 >>> ht  # в Jupyter отобразится подсветка, разметка доступна через ht.to_html()
 ```
@@ -755,33 +743,6 @@ SEO-метрики по общепринятым определениям (фо�
 <p align="center">
   <img src="https://raw.githubusercontent.com/SergeyShk/ruTS/master/docs/img/zipf.png" alt="Закон Ципфа" width="520">
 </p>
-
-</details>
-
-<details>
-<summary><b>Компоненты spaCy</b></summary>
-
-<br>
-
-Каждый класс статистик, от `BasicStats` до `VerseStats`, встраивается в пайплайн компонентом (`ruts_basic`, `ruts_readability` и другие):
-
-```python
->>> import ruts
-
->>> nlp = ruts.load_pipeline()
->>> nlp.add_pipe("ruts_basic", name="basic", last=True)
-
->>> doc = nlp("Существуют три вида лжи: ложь, наглая ложь и статистика")
->>> doc._.basic.c_letters
-{1: 1, 3: 2, 4: 3, 6: 1, 10: 2}
-
->>> doc._.basic.n_words
-9
-```
-
-Значения совпадают с примером для строки выше.
-
-Подробнее - в [документации](https://sergeyshk.github.io/ruTS/components/).
 
 </details>
 
@@ -823,7 +784,6 @@ uv run pre-commit install
 *   **ruts**:
     *   basic_stats.py - базовые текстовые статистики
     *   cohesion_stats.py - статистики связности текста
-    *   components.py - компоненты spaCy
     *   constants.py - основные используемые константы
     *   diversity_stats.py - метрики лексического разнообразия текста
     *   exceptions.py - исключения библиотеки

@@ -27,8 +27,6 @@ The class extends the `SentsExtractor` of the [anyTS](https://sergeyshk.github.i
 
 --8<-- "extractors/sentences.md:SentsExtractor-parameters"
 
---8<-- "extractors/sentences.md:SentsExtractor-pipeline"
-
 ## Methods
 
 --8<-- "extractors/sentences.md:SentsExtractor-extract"

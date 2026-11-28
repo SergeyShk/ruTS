@@ -6,18 +6,17 @@ SyntaxStats(source)
 
 --8<-- "stats/syntax_stats.md:SyntaxStats"
 
-The class extends the `SyntaxStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) core with the Russian layer. The [Universal Dependencies](https://universaldependencies.org/u/dep/) relations come from the dependency parse of the spaCy model (`ru_core_news_sm`, `ru_core_news_md`, `ru_core_news_lg`), the parts of speech and features from the annotation of the pipeline: ruMorph in the [recommended pipeline](../components.md#load_pipeline), otherwise the model; the quality of the statistics is bounded by the quality of the parse. A string raises `SourceError`: ruTS does not parse it syntactically. The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The `print_stats` table and the error messages are in Russian (`SYNTAX_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
+The class extends the `SyntaxStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) core with the Russian layer. A string and a `Document` without a dependency parse are parsed by [`parse_document`](#parse_document): the parts of speech, features and lemmas come from the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence, the [Universal Dependencies](https://universaldependencies.org/u/dep/) relations from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) syntactic parser. The quality of the statistics is bounded by the quality of the parse. The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The `print_stats` table and the error messages are in Russian (`SYNTAX_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
-The cards of the metrics name the original features of the paper of Ivanov, Solnyshkina and Solovyev and their correlation with the grade of a school textbook. The functions of the tree and of the Russian constructions take the words of the tree of a document (`TreeWord`), such as `get_tree(get_document(doc)).words`, with `get_tree` of `anyts.document` and `get_document` of `ruts.utils`. A value that is no `TreeWord`, such as a spaCy token, raises `SourceTypeError`.
+The cards of the metrics name the original features of the paper of Ivanov, Solnyshkina and Solovyev and their correlation with the grade of a school textbook. The functions of the tree and of the Russian constructions take the words of the tree of a document (`TreeWord`), such as `get_tree(parse_document(text)).words`, with `get_tree` of `anyts.document` and `parse_document` of `ruts`. A value that is no `TreeWord` raises `SourceTypeError`.
 
 === "Code"
 
     ``` python
-    from ruts import SyntaxStats, load_pipeline
+    from ruts import SyntaxStats
 
-    nlp = load_pipeline()
     text = "Дом, построенный рабочими в прошлом году, был продан. Хлопнув дверью, он ушел и сказал, что не придет."
-    ss = SyntaxStats(nlp(text))
+    ss = SyntaxStats(text)
     ss.print_stats()
     ```
 
@@ -67,7 +66,7 @@ The cards of the metrics name the original features of the paper of Ivanov, Soln
     Отрицаний на предложение                                 |   0.50
     Расщеплённых сказуемых на предложение                    |   0.00
     Доля именных подлежащих перед вершиной                   |   1.00
-    Доля именных дополнений перед вершиной                   |   0.00
+    Доля именных дополнений перед вершиной                   |   nan
     Редакционное расстояние частей речи соседних предложений |   0.78
     Синтаксическая схожесть соседних предложений             |   0.06
     Отношение существительных к глаголам                     |   0.67
@@ -77,7 +76,7 @@ The cards of the metrics name the original features of the paper of Ivanov, Soln
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `source` | `Doc` / `Document` | - | Data source: a `Doc` or a `Document` with a dependency parse |
+| `source` | `str` / `Document` | - | Data source: a text or a `Document` |
 
 ## Attributes
 
@@ -108,12 +107,12 @@ The attributes of the constructions of ruTS are `n_genitive_chains`, `n_nominal_
      'cc': 1,
      'ccomp': 1,
      'conj': 1,
+     'iobj': 1,
      'mark': 1,
      'nsubj': 1,
      'nsubj:pass': 1,
-     'obj': 1,
-     'obl': 1,
      'obl:agent': 1,
+     'obl:tmod': 1,
      'root': 2}
     ['Дом', 'построенный', 'рабочими', 'в', 'прошлом', 'году', 'был', 'продан']
     ```
@@ -149,13 +148,13 @@ The mean dependency distance grows with sentence length, and the longest one is 
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import calc_dependency_distances
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Повышение эффективности использования ресурсов предприятия обсуждалось на совещании.")
-    calc_dependency_distances(get_tree(get_document(doc)).words)
+    document = parse_document(
+        "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
+    )
+    calc_dependency_distances(get_tree(document).words)
     ```
 
 === "Result"
@@ -240,7 +239,7 @@ The features of the paper: `SOCHIN_NUMBER` (r = 0.93), the number of chains per 
 is_clause_head(token)
 ```
 
-Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, and infinitives under a noun («желание уйти»). Under `xcomp` only an infinitive of `is_infinitive_clause` heads a clause. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» is a clause, while parenthetical words («например»), which spaCy models also attach as `parataxis`, are not.
+Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, and infinitives under a noun («желание уйти»). Under `xcomp` only an infinitive of `is_infinitive_clause` heads a clause. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» is a clause, while parenthetical words («например»), which the parser also attaches as `parataxis`, are not.
 
 ``` {.python .signature}
 is_infinitive_clause(token)
@@ -313,13 +312,10 @@ Checks whether a word heads an infinitive clause: an infinitive under `xcomp` th
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import is_clause_head, is_infinitive_clause_head, is_subordinate_clause_head
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Он хочет уйти, но может остаться, если его попросят.")
-    words = get_tree(get_document(doc)).words
+    words = get_tree(parse_document("Он хочет уйти, но может остаться, если его попросят.")).words
     [word.form for word in words if is_clause_head(word)]
     [word.form for word in words if is_subordinate_clause_head(word)]
     [word.form for word in words if is_infinitive_clause_head(word)]
@@ -401,13 +397,13 @@ Checks whether a word is a prepositionless genitive modifier: a word with the `n
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import calc_genitive_chains
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Повышение эффективности использования ресурсов предприятия обсуждалось на совещании.")
-    calc_genitive_chains(get_tree(get_document(doc)).words)
+    document = parse_document(
+        "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
+    )
+    calc_genitive_chains(get_tree(document).words)
     ```
 
 === "Result"
@@ -447,21 +443,19 @@ Checks whether a word is a link of a nominal chain: a prepositionless genitive m
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import calc_nominal_chains
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp(
+    document = parse_document(
         "Рост цен на нефть замедлился, и о повышении эффективности работы отдела больше не говорили."
     )
-    calc_nominal_chains(get_tree(get_document(doc)).words)
+    calc_nominal_chains(get_tree(document).words)
     ```
 
 === "Result"
 
     ```
-    [2, 4]
+    [4]
     ```
 
 </div>
@@ -519,7 +513,7 @@ Checks whether a word heads an adverbial participle clause: an adverbial partici
 
 --8<-- "stats/syntax_stats.md:is_agentless"
 
-In Russian the passive is a passive participle or the reflexive passive («обсуждалось»), and an agentless form is «дом построен», but not «дом построен рабочими».
+In Russian the passive is a passive participle or the reflexive passive («проводится»), and an agentless form is «дом построен», but not «дом построен рабочими».
 
 </div>
 
@@ -567,13 +561,10 @@ The split predicates are pairs of a verb and a noun in the order of the words: a
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import find_split_predicates, is_negation
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Проверка проводится ежегодно, но решение не принято.")
-    words = get_tree(get_document(doc)).words
+    words = get_tree(parse_document("Проверка проводится ежегодно, но решение не принято.")).words
     [(verb.form, noun.form) for verb, noun in find_split_predicates(words)]
     [word.form for word in words if is_negation(word)]
     ```
@@ -581,7 +572,7 @@ The split predicates are pairs of a verb and a noun in the order of the words: a
 === "Result"
 
     ```
-    [('проводится', 'Проверка'), ('принято', 'решение')]
+    [('проводится', 'Проверка')]
     ['не']
     ```
 
@@ -674,10 +665,40 @@ The methods `get_stats`, `to_dataframe`, [`by_parts`](basic_stats.md#by_parts), 
      'negations_per_sent': 0.5,
      'split_predicates_per_sent': 0.0,
      'p_preverbal_subjects': 1.0,
-     'p_preverbal_objects': 0.0,
+     'p_preverbal_objects': nan,
      'pos_edit_distance': 0.7777777777777778,
      'syntax_similarity': 0.0625,
      'noun_verb_ratio': 0.6666666666666666}
+    ```
+
+## Parsing a document { #parse_document }
+
+``` {.python .signature}
+parse_document(source)
+```
+
+The parse that `SyntaxStats` and the syntactic layers of the [highlighting](../visualizers/highlight.md) count: the anySeg document with the parts of speech, features, lemmas and dependency tree. A `Document` with a dependency parse is returned as it is, a `Document` without one is parsed as a copy with the same tokens and sentences. A source that is neither a string nor a `Document` raises `SourceTypeError`.
+
+| Parameter | Type | Default | Description |
+| :-------- | :--- | :------ | :---------- |
+| `source` | `str`, `Document` | - | Data source |
+
+=== "Code"
+
+    ``` python
+    from ruts import parse_document
+
+    document = parse_document("Мы стали друзьями.")
+    [(word.form, word.lemma, word.upos, word.head, word.deprel) for word in document.words]
+    ```
+
+=== "Result"
+
+    ```
+    [('Мы', 'мы', 'PRON', 2, 'nsubj'),
+     ('стали', 'стать', 'VERB', 0, 'root'),
+     ('друзьями', 'друг', 'NOUN', 2, 'xcomp'),
+     ('.', '.', 'PUNCT', 2, 'punct')]
     ```
 
 ## Words of a sequence { #get_words }
@@ -702,9 +723,9 @@ The methods `get_stats`, `to_dataframe`, [`by_parts`](basic_stats.md#by_parts), 
 
 ## Verb forms { #is_finite_verb }
 
---8<-- "utils/spacy.md:is_finite_verb"
+--8<-- "utils/tree.md:is_finite_verb"
 
---8<-- "utils/spacy.md:is_infinitive"
+--8<-- "utils/tree.md:is_infinitive"
 
 ``` {.python .signature}
 is_participle(token)
@@ -714,7 +735,7 @@ is_participle(token)
 is_converb(token)
 ```
 
-`is_participle` checks whether a word of the tree is a full participle (`VerbForm=Part` without `Variant=Short` and `StyleVariant=Short`), `is_converb` whether it is an adverbial participle (`VerbForm=Conv`); the argument is the same word of the tree.
+`is_participle` checks whether a word of the tree is a full participle (`VerbForm=Part` without `Variant=Short`), `is_converb` whether it is an adverbial participle (`VerbForm=Conv`); the argument is the same word of the tree.
 
 ## Predicate of a clause { #is_predicate }
 
@@ -740,7 +761,7 @@ is_converb(token)
 
 ## Helper functions { #helpers }
 
---8<-- "utils/spacy.md:has_feature"
+--8<-- "utils/tree.md:has_feature"
 
 ``` {.python .signature}
 get_lemma(token)

@@ -4,7 +4,6 @@ from math import inf, isnan, nextafter
 from pathlib import Path
 
 import pytest
-import spacy
 
 from ruts import StyleStats, WordsExtractor
 from ruts.constants import STYLE_NORMS, STYLE_STATS_DESC
@@ -61,13 +60,13 @@ def test_init_type_error(source):
         StyleStats(source)
 
 
-def test_init_doc():
+def test_init_document():
     riddle_text = (
         "Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"
     )
-    doc = spacy.blank("ru")(riddle_text)
-    assert StyleStats(doc).words == riddle
-    assert StyleStats(doc).get_stats() == StyleStats(riddle_text).get_stats()
+    document = get_document(riddle_text)
+    assert StyleStats(document).words == riddle
+    assert StyleStats(document).get_stats() == StyleStats(riddle_text).get_stats()
 
 
 def test_init_lexemes():
@@ -261,10 +260,8 @@ def test_is_parenthetical(word, expected):
     assert is_parenthetical(word) is expected
 
 
-def test_officialese_doc(os):
-    nlp = spacy.blank("ru")
-    doc_os = StyleStats(nlp(officialese))
-    assert doc_os.get_stats() == os.get_stats()
+def test_officialese_document(os):
+    assert StyleStats(get_document(officialese)).get_stats() == os.get_stats()
 
 
 def test_get_stats(ss):
@@ -343,12 +340,12 @@ def test_style_norms_follow_docs():
     }
 
 
-def test_hyphenated_words_doc(nlp):
+def test_hyphenated_words_document():
     source = "Во-первых, кот спит. По-видимому, он устал."
-    doc = nlp(source)
-    assert StyleStats(doc).words == ("во-первых", "кот", "спит", "по-видимому", "он", "устал")
+    document = get_document(source)
+    assert StyleStats(document).words == ("во-первых", "кот", "спит", "по-видимому", "он", "устал")
     assert (
-        StyleStats(doc).parentheticals
+        StyleStats(document).parentheticals
         == StyleStats(source).parentheticals
         == pytest.approx(200 / 6)
     )
@@ -427,14 +424,14 @@ def test_find_markers_empty():
 
 
 def test_markers_forms():
-    """Маркеры ищутся по словоформам forms, а не по словам экстрактора и не по токенам Doc"""
+    """Маркеры ищутся по словоформам forms, а не по словам экстрактора и не по токенам документа"""
     text = "В целях повышения качества проводится проверка решений, как правило, вовремя"
     expected = StyleStats(text).markers()
     assert expected["compound_prepositions"] == ("в целях",)
     lexemes = StyleStats(text, words_extractor=WordsExtractor(use_lexemes=True, lowercase=True))
     assert lexemes.words != lexemes.forms
     assert lexemes.markers() == expected
-    assert StyleStats(spacy.blank("ru")(text)).markers() == expected
+    assert StyleStats(get_document(text)).markers() == expected
 
 
 def test_markers_verbal_nouns_share():
@@ -481,9 +478,8 @@ def test_parenthetical_words():
     assert is_parenthetical("небось") and is_water_word("небось") and is_stopword("небось")
 
 
-def test_flags_in_context(nlp, model_nlp):
-    """Стоп-слова, «вода» и вводные слова класса - по разбору в контексте предложения, у Doc
-    конвейера - по его разметке; функции решают по первому разбору слова"""
+def test_flags_in_context():
+    """Флаги слов класса - по разбору в контексте или разметке, у функций - по первому разбору"""
     source = "Правда, он, наконец, пришёл. Это правда. Дом напротив школы. Напротив, всё хорошо."
     ss = StyleStats(source)
     assert ss.markers()["parentheticals"] == ("правда", "наконец", "напротив")
@@ -492,8 +488,15 @@ def test_flags_in_context(nlp, model_nlp):
     flags = ss.doc_flags(get_document(source))
     stopwords = [form for form, stop in zip(ss.forms, flags.stopword, strict=True) if stop]
     assert stopwords == ["правда", "он", "наконец", "это", "напротив", "напротив", "всё"]
-    for doc in (nlp(source), model_nlp(source)):
-        assert ss.doc_flags(get_document(doc)) == flags
+    # Разметка важнее контекста: «правда» в ней - вводное наречие, а не существительное
+    document = get_document("Это правда.")
+    document.set_columns(
+        upos=["PRON", "ADV", "PUNCT"],
+        lemma=["это", "правда", "."],
+        feats=["Animacy=Inan|Case=Nom|Gender=Neut|Number=Sing|PronType=Dem", "Degree=Pos", None],
+    )
+    assert ss.doc_flags(get_document("Это правда.")).parenthetical == (False, False)
+    assert ss.doc_flags(document).parenthetical == (False, True)
     by_words = StyleStats(source, words_extractor=WordsExtractor())
     assert by_words.water == pytest.approx(8 / 12 * 100)
     assert list(by_words.nausea_words()) == ["пришёл", "Дом", "школы", "хорошо"]

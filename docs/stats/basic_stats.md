@@ -4,18 +4,18 @@
 BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, complex_syl_factor=4, long_word_letter_factor=6, filter_nums=False)
 ```
 
-<!-- core: stats/basic_stats.md:BasicStats 259a268 -->
-Базовые статистики текста: количество его предложений, слов, символов, слогов и знаков препинания и распределения его слов. Источник данных - текст, объект `Doc` библиотеки [spaCy](https://github.com/explosion/spaCy) или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg). Буквы считаются по `str.isalpha`, поэтому цифры, дефисы и знаки внутри слова буквами не являются.
+<!-- core: stats/basic_stats.md:BasicStats 17474b0 -->
+Базовые статистики текста: количество его предложений, слов, символов, слогов и знаков препинания и распределения его слов. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg). Буквы считаются по `str.isalpha`, поэтому цифры, дефисы и знаки внутри слова буквами не являются.
 
-Слова и предложения дает [документ](https://sergeyshk.github.io/anyTS/document/) источника (`parse`): его токены без знаков препинания и символов вроде `€` или `%` (`doc_words`) и его предложения; переданный экстрактор вместо этого применяется к тексту. `Doc` сохраняет свои начала предложений, а `Doc` без начал предложений или с частичными (токен, у которого `is_sent_start` не задан) получает начала `parse`. Пустая строка завершает предложение любого источника, поскольку завершает абзац документа. Предложение без слов, например из одних знаков препинания, не считается.
+Слова и предложения дает [документ](https://sergeyshk.github.io/anyTS/document/) источника (`parse`): его токены без знаков препинания и символов вроде `€` или `%` (`doc_words`) и его предложения; переданный экстрактор вместо этого применяется к тексту. Пустая строка завершает предложение любого источника, поскольку завершает абзац документа. Предложение без слов, например из одних знаков препинания, не считается.
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка, не `Doc` и не `Document`, `parse`, который возвращает не `Document`, `doc_words`, который возвращает не последовательность строк, экстрактор другого типа;
+- `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, `doc_words`, который возвращает не последовательность строк, экстрактор другого типа;
 - `SourceError` - источник без слов;
 - `ParameterError` - порог, который не целое число не меньше единицы, `normalize`, который не `bool`.
 
-Класс расширяет `BasicStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/basic_stats/) для русского языка: документ источника дает `ruts.utils.get_document`, где строку делит сегментатор [anySeg](https://github.com/SergeyShk/anySeg), как в русских [`SentsExtractor`](../extractors/sentences.md) и [`WordsExtractor`](../extractors/words.md), слова документа - без точки сокращения (`ruts.utils.document_words`), слоги считает [`count_syllables`](../syllables.md#count_syllables), знаки препинания - [`count_punctuations`](#count_punctuations) ruTS. Слова `Doc` - его токены: у `Doc` [рекомендуемого конвейера](../components.md#load_pipeline) слова и предложения те же, что у строки, а токенизатор обычной модели spaCy делит дефисные слова (`во-первых` - два слова). Знаки ударения и мягкие переносы не считаются ни символами, ни частями слов, а й и ё из двух символов - одна буква (`ruts.utils.strip_marks`): текст с ударениями дает те же статистики, что без них. Статистики вычисляются при создании объекта, таблица `print_stats` - по-русски.
+Класс расширяет `BasicStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/basic_stats/) для русского языка: документ источника дает `ruts.utils.get_document`, где строку делит сегментатор [anySeg](https://github.com/SergeyShk/anySeg), как в русских [`SentsExtractor`](../extractors/sentences.md) и [`WordsExtractor`](../extractors/words.md), слова документа - без точки сокращения (`ruts.utils.document_words`), слоги считает [`count_syllables`](../syllables.md#count_syllables), знаки препинания - [`count_punctuations`](#count_punctuations) ruTS. Знаки ударения и мягкие переносы не считаются ни символами, ни частями слов, а й и ё из двух символов - одна буква (`ruts.utils.strip_marks`): текст с ударениями дает те же статистики, что без них. Статистики вычисляются при создании объекта, таблица `print_stats` - по-русски.
 
 === "Код"
 
@@ -51,10 +51,10 @@ BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, 
 
 ## Параметры
 
-<!-- core: stats/basic_stats.md:BasicStats-parameters 831bb3f -->
+<!-- core: stats/basic_stats.md:BasicStats-parameters e4a2afe -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `str` / `Doc` / `Document` | - | Источник данных |
+| `source` | `str` / `Document` | - | Источник данных |
 | `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений, применяется к тексту вместо предложений документа |
 | `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов, применяется к тексту вместо слов документа |
 | `normalize` | `bool` | `False` | Вычислять нормализованные статистики |

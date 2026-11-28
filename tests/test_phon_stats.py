@@ -2,7 +2,6 @@ import random
 from math import isnan, log2
 
 import pytest
-import spacy
 from anyts.phon_stats import calc_repetition_index
 
 from ruts import PhonStats
@@ -18,6 +17,7 @@ from ruts.phon_stats import (
     cv_pattern,
     is_open_syllable,
 )
+from ruts.utils import get_document
 
 text = "Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"
 
@@ -40,10 +40,10 @@ def test_init_type_error(source):
         PhonStats(source)
 
 
-def test_init_doc(ps):
-    doc = spacy.blank("ru")(text)
-    assert PhonStats(doc).words == ps.words
-    assert PhonStats(doc).get_stats() == ps.get_stats()
+def test_init_document(ps):
+    document = get_document(text)
+    assert PhonStats(document).words == ps.words
+    assert PhonStats(document).get_stats() == ps.get_stats()
 
 
 @pytest.mark.parametrize(

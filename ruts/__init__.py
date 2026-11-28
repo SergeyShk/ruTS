@@ -4,12 +4,7 @@
 # Автор: Шкарин Сергей <kouki.sergey@gmail.com>
 # URL: <https://github.com/SergeyShk/ruTS>
 
-import logging
-import sys
 from importlib.metadata import PackageNotFoundError, version
-from typing import TYPE_CHECKING
-
-from anyts.utils import make_lazy
 
 from .basic_stats import BasicStats
 from .cohesion_stats import CohesionStats
@@ -32,25 +27,8 @@ from .readability_stats import ReadabilityStats
 from .style_stats import StyleStats
 from .syntax_stats import SyntaxStats
 from .unadapted_readability_stats import UnadaptedReadabilityStats
-from .utils import load_pipeline
+from .utils import parse_document
 from .verse_stats import VerseStats
-
-if TYPE_CHECKING:
-    from .components import (
-        BasicStatsComponent as BasicStatsComponent,
-        CohesionStatsComponent as CohesionStatsComponent,
-        DiversityStatsComponent as DiversityStatsComponent,
-        LexicalStatsComponent as LexicalStatsComponent,
-        MorphStatsComponent as MorphStatsComponent,
-        PhonStatsComponent as PhonStatsComponent,
-        ReadabilityStatsComponent as ReadabilityStatsComponent,
-        StyleStatsComponent as StyleStatsComponent,
-        SyntaxStatsComponent as SyntaxStatsComponent,
-        UnadaptedReadabilityStatsComponent as UnadaptedReadabilityStatsComponent,
-        VerseStatsComponent as VerseStatsComponent,
-    )
-
-logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 # Метаданные
 
@@ -87,31 +65,5 @@ __all__ = [
     "VerseStats",
     "WordsExtractor",
     "__version__",
-    "load_pipeline",
+    "parse_document",
 ]
-
-# Компоненты регистрируют фабрики spaCy и импортируют его: модуль грузится при первом обращении,
-# а при уже загруженном spaCy - сразу: точки входа он мог прочитать до установки ruTS. Компонентов
-# нет в __all__, чтобы import * и help() не грузили spaCy; заглушка spaCy - не spaCy
-if sys.modules.get("spacy.language") is not None:
-    from . import components as components
-
-make_lazy(
-    __name__,
-    dict.fromkeys(
-        (
-            "BasicStatsComponent",
-            "CohesionStatsComponent",
-            "DiversityStatsComponent",
-            "LexicalStatsComponent",
-            "MorphStatsComponent",
-            "PhonStatsComponent",
-            "ReadabilityStatsComponent",
-            "StyleStatsComponent",
-            "SyntaxStatsComponent",
-            "UnadaptedReadabilityStatsComponent",
-            "VerseStatsComponent",
-        ),
-        "components",
-    ),
-)

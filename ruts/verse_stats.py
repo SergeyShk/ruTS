@@ -11,7 +11,7 @@ from math import nan
 from typing import TYPE_CHECKING
 
 from anyts.stats import Stats
-from anyts.utils import BLANK_LINE, is_doc, is_document, safe_divide, source_type_error
+from anyts.utils import BLANK_LINE, is_document, safe_divide, source_type_error
 
 from .constants import (
     CORE_MESSAGES,
@@ -39,7 +39,6 @@ from .utils import MARKED, _check_text, get_document, parse_word, take_marks
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 ACUTE = "\u0301"
 WORD_PATTERN = re.compile(r"[а-яё]+(?:-[а-яё]+)*", re.IGNORECASE)
@@ -153,7 +152,7 @@ class VerseStats(Stats):
         И лу́чше вы́думать не мо́г.
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         stress_dict (StressDict): Словарь ударений; если не задан, используется StressDict()
 
     Атрибуты:
@@ -188,7 +187,7 @@ class VerseStats(Stats):
         accentuate: Получение текста с расставленными ударениями
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
+        SourceTypeError: Если источник данных не строка и не Document
             или словарь ударений не StressDict
         SourceError: Если в источнике данных отсутствуют слова
         DatasetNotFoundError: Если словарь ударений не загружен
@@ -200,8 +199,8 @@ class VerseStats(Stats):
     # Предложения и строки документа не совпадают со строками стиха, строфа - абзац
     part_kinds = ("paragraphs",)
 
-    def __init__(self, source: str | Doc | Document, stress_dict: StressDict | None = None):
-        if is_doc(source) or is_document(source):
+    def __init__(self, source: str | Document, stress_dict: StressDict | None = None):
+        if is_document(source):
             text = source.text
         elif isinstance(source, str):
             text = source
@@ -305,7 +304,7 @@ class VerseStats(Stats):
                     vowels[_vowel(word.text, word.result)] += 1
         self.c_stressed_vowels = dict(sorted(vowels.items(), key=lambda item: -item[1]))
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
 

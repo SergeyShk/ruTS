@@ -6,7 +6,7 @@ from anyts.document import document_part
 import ruts
 from ruts.datasets import FreqDict, StressDict
 from ruts.datasets.stress_dict import FILENAME
-from ruts.utils import _document_analyses, get_document
+from ruts.utils import _document_analyses, get_document, parse_document
 from tests.datasets.test_freq2011 import write_dict
 from tests.test_verse_stats import ROWS
 
@@ -46,8 +46,8 @@ CLASSES = [
 
 
 @pytest.fixture(scope="module")
-def doc(nlp):
-    return nlp(TEXT)
+def parsed():
+    return parse_document(TEXT)
 
 
 @pytest.fixture(scope="module")
@@ -64,15 +64,15 @@ def params(tmp_path_factory):
     }
 
 
-def sources(doc):
-    return {"str": TEXT, "Document": get_document(TEXT), "Doc": doc}
+def sources(parsed):
+    return {"str": TEXT, "Document": get_document(TEXT), "parsed": parsed}
 
 
 @pytest.mark.parametrize("cls", list(ADDITIVE), ids=lambda cls: cls.__name__)
-@pytest.mark.parametrize("kind", ["str", "Document", "Doc"])
-def test_parts_add_up(cls, kind, doc, params):
+@pytest.mark.parametrize("kind", ["str", "Document", "parsed"])
+def test_parts_add_up(cls, kind, parsed, params):
     """Счетчики частей в сумме дают счетчики целого текста"""
-    source = sources(doc)[kind]
+    source = sources(parsed)[kind]
     whole = cls(source, **params.get(cls, {}))
     flat = whole.get_stats(flat=True)
     for parts in cls.part_kinds:
@@ -94,11 +94,11 @@ def test_parts_analyzed_as_whole():
 
 
 @pytest.mark.parametrize("cls", CLASSES, ids=lambda cls: cls.__name__)
-def test_by_parts(cls, doc, params):
-    """Строка таблицы на каждую часть каждого вида у строки, Document и Doc"""
+def test_by_parts(cls, parsed, params):
+    """Строка таблицы на каждую часть каждого вида у строки, Document и Document с разметкой"""
     document = get_document(TEXT)
     sizes = {"sentences": 5, "lines": 3, "paragraphs": 2}
-    for source in sources(doc).values():
+    for source in sources(parsed).values():
         for parts in cls.part_kinds:
             table = cls.by_parts(source, parts, **params.get(cls, {}))
             assert len(table) == sizes[parts]
@@ -107,11 +107,12 @@ def test_by_parts(cls, doc, params):
     assert list(paragraphs["start"]) == [0, len(VERSE) + 2]
 
 
-def test_by_parts_syntax(doc):
-    """SyntaxStats считает части Doc с разбором зависимостей"""
-    table = ruts.SyntaxStats.by_parts(doc)
-    assert len(table) == 5
-    assert table["tree_depth"].notna().all()
+def test_by_parts_syntax(parsed):
+    """SyntaxStats считает части строки, Document и Document с разбором зависимостей"""
+    for source in sources(parsed).values():
+        table = ruts.SyntaxStats.by_parts(source)
+        assert len(table) == 5
+        assert table["tree_depth"].notna().all()
 
 
 def test_by_parts_kinds():

@@ -1,7 +1,8 @@
+import re
 from math import e, isnan
 
 import pytest
-import spacy
+from anyseg import Document
 
 from ruts import DiversityStats, WordsExtractor
 from ruts.constants import DIVERSITY_STATS_DESC
@@ -14,6 +15,7 @@ from ruts.diversity_stats import (
     calc_mttr,
 )
 from ruts.exceptions import ParameterError, SourceError, SourceTypeError
+from ruts.utils import get_document
 
 TEXT = (
     "Тезаурусы - особый класс лексикографических ресурсов, для которых характерны следующие"
@@ -81,23 +83,24 @@ def test_init_extractor_type_error():
         DiversityStats(TEXT, words_extractor="слова")
 
 
-def test_init_doc_lowercase():
-    doc = spacy.blank("ru")(RIDDLE_TEXT)
-    assert DiversityStats(doc).words == DiversityStats(RIDDLE_TEXT).words == riddle
-    assert DiversityStats(doc).ttr == DiversityStats(RIDDLE_TEXT).ttr
+def test_init_document_lowercase():
+    document = get_document(RIDDLE_TEXT)
+    assert DiversityStats(document).words == DiversityStats(RIDDLE_TEXT).words == riddle
+    assert DiversityStats(document).ttr == DiversityStats(RIDDLE_TEXT).ttr
 
 
-def test_init_doc_hyphens(nlp):
-    """Слова Doc - его токены: anySeg держит дефисные слова, как в строке, а spaCy их делит"""
+def test_init_document_hyphens():
+    """Слова документа - его токены: anySeg держит дефисные слова, как в строке"""
     text = "Кто-то пришел, во-первых, по-видимому"
-    assert DiversityStats(nlp(text)).words == DiversityStats(text).words
-    assert DiversityStats(spacy.blank("ru")(text)).words[:2] == ("кто", "то")
+    assert DiversityStats(get_document(text)).words == DiversityStats(text).words
+    starts, ends = zip(*(match.span() for match in re.finditer(r"\w+|[^\w\s]", text)), strict=True)
+    assert DiversityStats(Document.from_tokens(text, starts, ends)).words[:2] == ("кто", "то")
 
 
 def test_init_byte_order_mark():
-    """Слова строки и ее Doc совпадают и с меткой порядка байтов"""
+    """Слова строки и ее документа совпадают и с меткой порядка байтов"""
     text = "﻿" + RIDDLE_TEXT
-    assert DiversityStats(text).words == DiversityStats(spacy.blank("ru")(text)).words == riddle
+    assert DiversityStats(text).words == DiversityStats(get_document(text)).words == riddle
 
 
 def test_init_extractor_lowercase():
@@ -109,12 +112,14 @@ def test_init_extractor_lowercase():
     assert custom.ttr == default.ttr == pytest.approx(3 / 6)
 
 
-def test_init_doc_with_extractor():
-    """Переданный экстрактор применяется к тексту Doc, а не к его токенам"""
-    doc = spacy.blank("ru")(RIDDLE_TEXT)
+def test_init_document_with_extractor():
+    """Переданный экстрактор применяется к тексту документа, а не к его токенам"""
+    document = get_document(RIDDLE_TEXT)
     extractor = WordsExtractor(stopwords=["а", "когда"])
-    assert DiversityStats(doc, extractor).words == DiversityStats(RIDDLE_TEXT, extractor).words
-    assert "а" not in DiversityStats(doc, extractor).words
+    assert (
+        DiversityStats(document, extractor).words == DiversityStats(RIDDLE_TEXT, extractor).words
+    )
+    assert "а" not in DiversityStats(document, extractor).words
 
 
 def test_init_params_checked_first():

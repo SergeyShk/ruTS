@@ -6,8 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
-import spacy
-from spacy.tokens import Doc
+from anyseg import Document
 
 from ruts import (
     BasicStats,
@@ -25,7 +24,13 @@ from ruts import (
 from ruts.basic_stats import punctuation_profile
 from ruts.corpus import collocations, dispersion, keyness, kwic
 from ruts.datasets import FreqDict
-from ruts.utils import get_document, iter_text_sents, strip_document_marks, strip_marks
+from ruts.utils import (
+    get_document,
+    iter_text_sents,
+    parse_document,
+    strip_document_marks,
+    strip_marks,
+)
 from ruts.visualizers import dispersion_plot, wordtree
 from tests.datasets.test_freq2011 import write_dict
 
@@ -70,17 +75,15 @@ def test_words():
 @pytest.mark.parametrize("stats", [DiversityStats, MorphStats, StyleStats, PhonStats])
 def test_stats(stats):
     """Текст со знаками ударения и мягкими переносами дает те же статистики, что без них"""
-    nlp = spacy.blank("ru")
     expected = stats(PLAIN).get_stats()
     assert same(stats(MARKED).get_stats(), expected)
-    assert same(stats(nlp(MARKED)).get_stats(), stats(nlp(PLAIN)).get_stats())
+    assert same(stats(get_document(MARKED)).get_stats(), stats(get_document(PLAIN)).get_stats())
 
 
 def test_lexical_stats(freq_dict):
-    nlp = spacy.blank("ru")
-    for source in (MARKED, nlp(MARKED)):
-        marked = LexicalStats(source, freq_dict=freq_dict)
-        plain = LexicalStats(PLAIN if isinstance(source, str) else nlp(PLAIN), freq_dict=freq_dict)
+    for parse in (str, get_document):
+        marked = LexicalStats(parse(MARKED), freq_dict=freq_dict)
+        plain = LexicalStats(parse(PLAIN), freq_dict=freq_dict)
         assert marked.lemmas == plain.lemmas
         assert same(marked.get_stats(), plain.get_stats())
 
@@ -134,9 +137,8 @@ def test_sentences():
 )
 def test_basic_readability(text):
     """Знаки, мягкие переносы и NFD не меняют ни слов, ни символов, ни предложений"""
-    nlp = spacy.blank("ru")
     plain = strip_marks(text)
-    for marked, clean in ((text, plain), (nlp(text), nlp(plain))):
+    for marked, clean in ((text, plain), (get_document(text), get_document(plain))):
         assert same(
             BasicStats(marked, normalize=True).get_stats(),
             BasicStats(clean, normalize=True).get_stats(),
@@ -187,21 +189,14 @@ def test_core_queries(node, words):
 
 def test_kwic_case_sensitive():
     text = "Стои́т моро́з. Моро́з и солнце. Мороз крепчал. Домá стоят."
-    for source in (text, spacy.blank("ru")(text)):
+    for source in (text, get_document(text)):
         assert len(kwic(source, "Мороз", ignore_case=False)) == 2
         assert len(kwic(source, "Дома", ignore_case=False)) == 1
         assert len(kwic(source, "мороз", ignore_case=False)) == 1
 
 
 def test_strip_document_marks():
-    nlp = spacy.blank("ru")
-    doc = Doc(
-        nlp.vocab,
-        words=["Моро́з", "­", "и", "солнце", ".", "День", "."],
-        spaces=[True, True, True, False, True, False, False],
-        sent_starts=[True, False, False, False, False, True, False],
-    )
-    clean = strip_document_marks(get_document(doc))
+    clean = strip_document_marks(get_document("Моро\u0301з \u00ad и солнце. День."))
     assert [token.text for token in clean.tokens] == ["Мороз", "и", "солнце", ".", "День", "."]
     assert clean.text == "Мороз  и солнце. День."
     assert [sentence.text for sentence in clean.sentences] == ["Мороз  и солнце.", "День."]
@@ -210,13 +205,14 @@ def test_strip_document_marks():
     leading = strip_document_marks(get_document("\u00adМороз"))
     assert [token.text for token in leading.tokens] == ["Мороз"]
     # Токен из одного знака ударения пропускается, слово вокруг него склеивается по тексту
-    marked = Doc(nlp.vocab, words=["Ма", "\u0301", "ма", "."], spaces=[False] * 4)
-    clean = strip_document_marks(get_document(marked))
+    marked = Document.from_tokens("Ма\u0301ма.", [0, 2, 3, 5], [2, 3, 5, 6])
+    clean = strip_document_marks(marked)
     assert clean.text == "Мама."
     assert [token.text for token in clean.tokens] == ["Ма", "ма", "."]
 
 
-def test_doc_with_marks_counts_as_string(nlp):
-    """Doc конвейера со знаками ударения считается, как строка: знаки не символы и не буквы"""
+def test_document_with_marks_counts_as_string():
+    """Документ со знаками ударения считается, как строка: знаки не символы и не буквы"""
     text = "Кот спит. Пёс лежит.\n\nМы ушли. Они при\u0301шли."
-    assert BasicStats(nlp(text)).get_stats() == BasicStats(text).get_stats()
+    for document in (get_document(text), parse_document(text)):
+        assert BasicStats(document).get_stats() == BasicStats(text).get_stats()
