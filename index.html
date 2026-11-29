@@ -390,26 +390,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2085,91 +2065,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2252,7 +2147,7 @@
 <h1 id="russian-texts-statistics-ruts">Russian Texts Statistics (ruTS)<a class="headerlink" href="#russian-texts-statistics-ruts" title="Permanent link">&para;</a></h1>
 <p><img alt="ruTS" src="img/ruts.svg" /></p>
 <p><strong>ruTS</strong> считает по русскому тексту то, для чего обычно нужно несколько разных инструментов: от базовых статистик, удобочитаемости и лексического разнообразия до морфологии, синтаксиса, связности, стилометрии и корпусных мер - по опубликованным формулам, адаптированным для русского языка.</p>
-<p>Источник - строка, <code>Doc</code> <a href="https://github.com/explosion/spaCy">spaCy</a> или документ <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; каждая статистика доступна и как класс, и как компонент пайплайна spaCy.</p>
+<p>Источник - строка или документ <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; морфологию дает анализатор <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a>, дерево зависимостей - синтаксический анализатор <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a>.</p>
 <p>Попробовать без установки можно в <a href="https://huggingface.co/spaces/SergeyShk/ruTS">демо на Hugging Face Spaces</a>: класс удобочитаемости, метрики, графики и подсветка фрагментов вставленного текста.</p>
 <h2 id="_1">Возможности<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <div class="grid cards">
@@ -2308,7 +2203,7 @@
 <li>
 <p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3h6v4H3zm12 7h6v4h-6zm0 7h6v4h-6zm-2-4H7v5h6v2H5V9h2v2h6z"/></svg></span> <strong>Синтаксис</strong></p>
 <hr />
-<p>Статистики дерева зависимостей spaCy: длины зависимостей, глубина дерева, клаузы, обороты, пассив, цепочки родительных падежей, порядок слов</p>
+<p>Статистики дерева зависимостей ruSyntax: длины зависимостей, глубина дерева, клаузы, обороты, пассив, цепочки родительных падежей, порядок слов</p>
 <p><a href="stats/syntax_stats/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Синтаксические статистики</a></p>
 </li>
 <li>
@@ -2352,12 +2247,6 @@
 <hr />
 <p>Статистики файлов таблицей, JSON или CSV, по частям текста и HTML-отчет командой <code>ruts</code></p>
 <p><a href="cli/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Командная строка</a></p>
-</li>
-<li>
-<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 14h-2v2h-6v-3h2v-2h-2V6a2 2 0 0 0-2-2H4V2H2v8h2V8h6v3H8v2h2v5a2 2 0 0 0 2 2h8v2h2"/></svg></span> <strong>Компоненты</strong></p>
-<hr />
-<p>Компоненты для встраивания статистик в пайплайны spaCy</p>
-<p><a href="components/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Компоненты</a></p>
 </li>
 <li>
 <p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm1-5C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 18a8 8 0 0 1-8-8 8 8 0 0 1 8-8 8 8 0 0 1 8 8 8 8 0 0 1-8 8"/></svg></span> <strong>Исключения</strong></p>

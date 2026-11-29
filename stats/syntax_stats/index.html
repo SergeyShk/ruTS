@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -1449,6 +1429,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parse_document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Разбор документа
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#get_words" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2456,91 +2447,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2849,6 +2755,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parse_document" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Разбор документа
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#get_words" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2992,23 +2909,22 @@
 <h1 id="_1">Синтаксические статистики<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">SyntaxStats</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: stats/syntax_stats.md:SyntaxStats f4a6e5b -->
-<p>Синтаксические статистики текста по его дереву зависимостей (<a href="https://dialogue-conf.org/media/4302/ivanovvv.pdf">Иванов, Солнышкина и Соловьёв 2018</a>): показатели дерева и синтаксических конструкций. Источник данных - текст, объект <code>Doc</code> библиотеки <a href="https://github.com/explosion/spaCy">spaCy</a> или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a> с разбором зависимостей и частями речи; строку библиотека языка разбирает в своем <code>parse</code>. Дерево - дерево его <a href="https://sergeyshk.github.io/anyTS/document/#get_tree">документа</a> (<code>get_tree</code>), а узлы дерева - слова Universal Dependencies документа с буквой или цифрой: знаки препинания и символы узлами не являются, а что считать словом, решают токены документа. Длины считаются в позициях слов. Единицы L2SCA, предложные цепочки и схожесть предложений вычисляются при первом обращении, поэтому подкласс, в <code>stats_desc</code> которого их нет, не тратит на них время.</p>
+<!-- core: stats/syntax_stats.md:SyntaxStats ad8de87 -->
+<p>Синтаксические статистики текста по его дереву зависимостей (<a href="https://dialogue-conf.org/media/4302/ivanovvv.pdf">Иванов, Солнышкина и Соловьёв 2018</a>): показатели дерева и синтаксических конструкций. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a> с разбором зависимостей и частями речи; строку библиотека языка разбирает в своем <code>parse</code>. Дерево - дерево его <a href="https://sergeyshk.github.io/anyTS/document/#get_tree">документа</a> (<code>get_tree</code>), а узлы дерева - слова Universal Dependencies документа с буквой или цифрой: знаки препинания и символы узлами не являются, а что считать словом, решают токены документа. Длины считаются в позициях слов. Единицы L2SCA, предложные цепочки и схожесть предложений вычисляются при первом обращении, поэтому подкласс, в <code>stats_desc</code> которого их нет, не тратит на них время.</p>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - источник, который не строка, не <code>Doc</code> и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, и <code>find_split_predicates</code>, который возвращает не пары объектов <code>TreeWord</code>;</li>
+<li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, и <code>find_split_predicates</code>, который возвращает не пары объектов <code>TreeWord</code>;</li>
 <li><code>SourceError</code> - источник без разбора зависимостей, без частей речи, без лемм, если класс их требует, или без слов.</li>
 </ul>
-<p>Класс расширяет <code>SyntaxStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/syntax_stats/">anyTS</a> русским слоем. Отношения <a href="https://universaldependencies.org/u/dep/">Universal Dependencies</a> берутся из разбора зависимостей модели spaCy (<code>ru_core_news_sm</code>, <code>ru_core_news_md</code>, <code>ru_core_news_lg</code>), части речи и признаки - из разметки пайплайна: в <a href="../../components/#load_pipeline">рекомендуемом конвейере</a> - ruMorph, иначе - модели; качество статистик ограничено качеством разбора. Строка дает <code>SourceError</code>: ruTS не разбирает ее синтаксически. Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>SYNTAX_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
-<p>Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (<code>TreeWord</code>), например <code>get_tree(get_document(doc)).words</code>, где <code>get_tree</code> - из <code>anyts.document</code>, а <code>get_document</code> - из <code>ruts.utils</code>. Значение не <code>TreeWord</code>, например токен spaCy, дает <code>SourceTypeError</code>.</p>
+<p>Класс расширяет <code>SyntaxStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/syntax_stats/">anyTS</a> русским слоем. Строку и <code>Document</code> без разбора зависимостей разбирает <a href="#parse_document"><code>parse_document</code></a>: части речи, признаки и леммы дает морфологический анализатор <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения, отношения <a href="https://universaldependencies.org/u/dep/">Universal Dependencies</a> - синтаксический парсер <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a>. Качество статистик ограничено качеством разбора. Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>SYNTAX_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
+<p>Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (<code>TreeWord</code>), например <code>get_tree(parse_document(text)).words</code>, где <code>get_tree</code> - из <code>anyts.document</code>, а <code>parse_document</code> - из <code>ruts</code>. Значение не <code>TreeWord</code> дает <code>SourceTypeError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyntaxStats</span><span class="p">,</span> <span class="n">load_pipeline</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">SyntaxStats</span>
 
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
 <span class="n">text</span> <span class="o">=</span> <span class="s2">"Дом, построенный рабочими в прошлом году, был продан. Хлопнув дверью, он ушел и сказал, что не придет."</span>
-<span class="n">ss</span> <span class="o">=</span> <span class="n">SyntaxStats</span><span class="p">(</span><span class="n">nlp</span><span class="p">(</span><span class="n">text</span><span class="p">))</span>
+<span class="n">ss</span> <span class="o">=</span> <span class="n">SyntaxStats</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 <span class="n">ss</span><span class="o">.</span><span class="n">print_stats</span><span class="p">()</span>
 </code></pre></div>
 </div>
@@ -3056,7 +2972,7 @@ T-единиц на предложение                                  |   
 Отрицаний на предложение                                 |   0.50
 Расщеплённых сказуемых на предложение                    |   0.00
 Доля именных подлежащих перед вершиной                   |   1.00
-Доля именных дополнений перед вершиной                   |   0.00
+Доля именных дополнений перед вершиной                   |   nan
 Редакционное расстояние частей речи соседних предложений |   0.78
 Синтаксическая схожесть соседних предложений             |   0.06
 Отношение существительных к глаголам                     |   0.67
@@ -3077,9 +2993,9 @@ T-единиц на предложение                                  |   
 <tbody>
 <tr>
 <td style="text-align: left;"><code>source</code></td>
-<td style="text-align: left;"><code>Doc</code> / <code>Document</code></td>
+<td style="text-align: left;"><code>str</code> / <code>Document</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Источник данных - объект <code>Doc</code> или <code>Document</code> с разбором зависимостей</td>
+<td style="text-align: left;">Источник данных - текст или <code>Document</code></td>
 </tr>
 </tbody>
 </table>
@@ -3213,12 +3129,12 @@ T-единиц на предложение                                  |   
  'cc': 1,
  'ccomp': 1,
  'conj': 1,
+ 'iobj': 1,
  'mark': 1,
  'nsubj': 1,
  'nsubj:pass': 1,
- 'obj': 1,
- 'obl': 1,
  'obl:agent': 1,
+ 'obl:tmod': 1,
  'root': 2}
 ['Дом', 'построенный', 'рабочими', 'в', 'прошлом', 'году', 'был', 'продан']
 </code></pre></div>
@@ -3554,13 +3470,13 @@ T-единиц на предложение                                  |   
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_dependency_distances</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_document</span>
 
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
-<span class="n">doc</span> <span class="o">=</span> <span class="n">nlp</span><span class="p">(</span><span class="s2">"Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."</span><span class="p">)</span>
-<span class="n">calc_dependency_distances</span><span class="p">(</span><span class="n">get_tree</span><span class="p">(</span><span class="n">get_document</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span><span class="o">.</span><span class="n">words</span><span class="p">)</span>
+<span class="n">document</span> <span class="o">=</span> <span class="n">parse_document</span><span class="p">(</span>
+    <span class="s2">"Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."</span>
+<span class="p">)</span>
+<span class="n">calc_dependency_distances</span><span class="p">(</span><span class="n">get_tree</span><span class="p">(</span><span class="n">document</span><span class="p">)</span><span class="o">.</span><span class="n">words</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -3672,7 +3588,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, и инфинитивов при существительном («желание уйти»). Со связью <code>xcomp</code> клаузу возглавляет только инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например»), на которые модели spaCy тоже вешают <code>parataxis</code>, - нет.</p>
+<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, и инфинитивов при существительном («желание уйти»). Со связью <code>xcomp</code> клаузу возглавляет только инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например»), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли инфинитив со связью <code>xcomp</code> свою клаузу («хочет уйти»): не возглавляет, если образует одну предикацию со своей вершиной (<code>is_infinitive_periphrasis</code>) или стоит в обороте («решивший уйти», «желая уйти»).</p>
@@ -3774,13 +3690,10 @@ T-единиц на предложение                                  |   
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_clause_head</span><span class="p">,</span> <span class="n">is_infinitive_clause_head</span><span class="p">,</span> <span class="n">is_subordinate_clause_head</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_document</span>
 
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
-<span class="n">doc</span> <span class="o">=</span> <span class="n">nlp</span><span class="p">(</span><span class="s2">"Он хочет уйти, но может остаться, если его попросят."</span><span class="p">)</span>
-<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">get_document</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
+<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Он хочет уйти, но может остаться, если его попросят."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">is_clause_head</span><span class="p">(</span><span class="n">word</span><span class="p">)]</span>
 <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">is_subordinate_clause_head</span><span class="p">(</span><span class="n">word</span><span class="p">)]</span>
 <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">is_infinitive_clause_head</span><span class="p">(</span><span class="n">word</span><span class="p">)]</span>
@@ -3886,13 +3799,13 @@ T-единиц на предложение                                  |   
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_genitive_chains</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_document</span>
 
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
-<span class="n">doc</span> <span class="o">=</span> <span class="n">nlp</span><span class="p">(</span><span class="s2">"Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."</span><span class="p">)</span>
-<span class="n">calc_genitive_chains</span><span class="p">(</span><span class="n">get_tree</span><span class="p">(</span><span class="n">get_document</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span><span class="o">.</span><span class="n">words</span><span class="p">)</span>
+<span class="n">document</span> <span class="o">=</span> <span class="n">parse_document</span><span class="p">(</span>
+    <span class="s2">"Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."</span>
+<span class="p">)</span>
+<span class="n">calc_genitive_chains</span><span class="p">(</span><span class="n">get_tree</span><span class="p">(</span><span class="n">document</span><span class="p">)</span><span class="o">.</span><span class="n">words</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -3907,7 +3820,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>nominal_chains_per_sent</code> · <code>max_nominal_chain_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_nominal_chains</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
 </code></pre></div>
-<p>Длины именных цепочек в порядке слов - цепочек <a href="#calc_modifier_chains"><code>calc_modifier_chains</code></a>, звенья которых - определения в родительном падеже и дополнения с предлогом в любом порядке: «рост цен на нефть» - цепочка длины 2. Предложная группа - сама звено, поэтому при глаголе та же группа дает цепочку длиннее, чем в роли подлежащего: «сидел во втором ряду кресел» - длина 2, «второй ряд кресел пустовал» - цепочки нет. Цепочки родительных падежей и предложные цепочки - частные случаи именной; на TextsByGrade именные цепочки связаны с классом текста сильнее (ρ = 0.76 против 0.65 и 0.63).</p>
+<p>Длины именных цепочек в порядке слов - цепочек <a href="#calc_modifier_chains"><code>calc_modifier_chains</code></a>, звенья которых - определения в родительном падеже и дополнения с предлогом в любом порядке: «запрет на ввоз товаров» - цепочка длины 2. Предложная группа - сама звено, поэтому при глаголе та же группа дает цепочку длиннее, чем в роли подлежащего: «сидел во втором ряду кресел» - длина 2, «второй ряд кресел пустовал» - цепочки нет. Цепочки родительных падежей и предложные цепочки - частные случаи именной; на TextsByGrade именные цепочки связаны с классом текста сильнее (ρ = 0.74 против 0.65 и 0.61).</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_nominal_chain_link</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово звеном именной цепочки: беспредложным определением в родительном падеже (<a href="#genitive_chains"><code>is_genitive_modifier</code></a>) или дополнением с предлогом (<code>is_prep_complement</code>).</p>
@@ -3940,15 +3853,13 @@ T-единиц на предложение                                  |   
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_nominal_chains</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_document</span>
 
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
-<span class="n">doc</span> <span class="o">=</span> <span class="n">nlp</span><span class="p">(</span>
-    <span class="s2">"Рост цен на нефть замедлился, и о повышении эффективности работы отдела больше не говорили."</span>
+<span class="n">document</span> <span class="o">=</span> <span class="n">parse_document</span><span class="p">(</span>
+    <span class="s2">"Запрет на ввоз товаров отменили, и о повышении эффективности работы отдела больше не говорили."</span>
 <span class="p">)</span>
-<span class="n">calc_nominal_chains</span><span class="p">(</span><span class="n">get_tree</span><span class="p">(</span><span class="n">get_document</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span><span class="o">.</span><span class="n">words</span><span class="p">)</span>
+<span class="n">calc_nominal_chains</span><span class="p">(</span><span class="n">get_tree</span><span class="p">(</span><span class="n">document</span><span class="p">)</span><span class="o">.</span><span class="n">words</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -4043,7 +3954,7 @@ T-единиц на предложение                                  |   
 <div class="signature highlight"><pre><span></span><code><span class="n">is_agentless</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово пассивной формой (<code>is_passive</code>) без агенса (<code>has_agent</code>), с тем же аргументом и ошибкой.</p>
-<p>В русском языке пассив - страдательные причастия и возвратный пассив («обсуждалось»), форма без агенса - «дом построен», но не «дом построен рабочими».</p>
+<p>В русском языке пассив - страдательные причастия и возвратный пассив («проводится»), форма без агенса - «дом построен», но не «дом построен рабочими».</p>
 </div>
 <div class="metric-card">
 <h3 id="constructions">Инфинитивы, отрицания и расщепленные сказуемые<a class="headerlink" href="#constructions" title="Permanent link">&para;</a></h3>
@@ -4097,19 +4008,16 @@ T-единиц на предложение                                  |   
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_split_predicates</span><span class="p">,</span> <span class="n">is_negation</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_document</span>
 
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
-<span class="n">doc</span> <span class="o">=</span> <span class="n">nlp</span><span class="p">(</span><span class="s2">"Проверка проводится ежегодно, но решение не принято."</span><span class="p">)</span>
-<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">get_document</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
+<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Проверка проводится ежегодно, но решение не принято."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[(</span><span class="n">verb</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">noun</span><span class="o">.</span><span class="n">form</span><span class="p">)</span> <span class="k">for</span> <span class="n">verb</span><span class="p">,</span> <span class="n">noun</span> <span class="ow">in</span> <span class="n">find_split_predicates</span><span class="p">(</span><span class="n">words</span><span class="p">)]</span>
 <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">is_negation</span><span class="p">(</span><span class="n">word</span><span class="p">)]</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>[('проводится', 'Проверка'), ('принято', 'решение')]
+<div class="highlight"><pre><span></span><code>[('проводится', 'Проверка')]
 ['не']
 </code></pre></div>
 </div>
@@ -4195,10 +4103,50 @@ T-единиц на предложение                                  |   
  'negations_per_sent': 0.5,
  'split_predicates_per_sent': 0.0,
  'p_preverbal_subjects': 1.0,
- 'p_preverbal_objects': 0.0,
+ 'p_preverbal_objects': nan,
  'pos_edit_distance': 0.7777777777777778,
  'syntax_similarity': 0.0625,
  'noun_verb_ratio': 0.6666666666666666}
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="parse_document">Разбор документа<a class="headerlink" href="#parse_document" title="Permanent link">&para;</a></h2>
+<div class="signature highlight"><pre><span></span><code><span class="n">parse_document</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+</code></pre></div>
+<p>Разбор, по которому считают <code>SyntaxStats</code> и синтаксические слои <a href="../../visualizers/highlight/">подсветки</a>: документ anySeg с частями речи, признаками, леммами и деревом зависимостей. <code>Document</code> с разбором зависимостей возвращается как есть, <code>Document</code> без разбора разбирается копией с теми же токенами и предложениями. Источник не строка и не <code>Document</code> дает <code>SourceTypeError</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>source</code></td>
+<td style="text-align: left;"><code>str</code>, <code>Document</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Источник данных</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="9:2"><input checked="checked" id="__tabbed_9_1" name="__tabbed_9" type="radio" /><input id="__tabbed_9_2" name="__tabbed_9" type="radio" /><div class="tabbed-labels"><label for="__tabbed_9_1">Код</label><label for="__tabbed_9_2">Результат</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+
+<span class="n">document</span> <span class="o">=</span> <span class="n">parse_document</span><span class="p">(</span><span class="s2">"Мы стали друзьями."</span><span class="p">)</span>
+<span class="p">[(</span><span class="n">word</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">word</span><span class="o">.</span><span class="n">lemma</span><span class="p">,</span> <span class="n">word</span><span class="o">.</span><span class="n">upos</span><span class="p">,</span> <span class="n">word</span><span class="o">.</span><span class="n">head</span><span class="p">,</span> <span class="n">word</span><span class="o">.</span><span class="n">deprel</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">document</span><span class="o">.</span><span class="n">words</span><span class="p">]</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>[('Мы', 'мы', 'PRON', 2, 'nsubj'),
+ ('стали', 'стать', 'VERB', 0, 'root'),
+ ('друзьями', 'друг', 'NOUN', 2, 'xcomp'),
+ ('.', '.', 'PUNCT', 2, 'punct')]
 </code></pre></div>
 </div>
 </div>
@@ -4304,7 +4252,7 @@ T-единиц на предложение                                  |   
 </code></pre></div>
 <p>Количество слов в поддереве слова: само слово и все его прямые и косвенные зависимые без знаков препинания; аргумент - тот же, что у <code>get_children</code>.</p>
 <h2 id="is_finite_verb">Формы глагола<a class="headerlink" href="#is_finite_verb" title="Permanent link">&para;</a></h2>
-<!-- core: utils/spacy.md:is_finite_verb d8742ce -->
+<!-- core: utils/tree.md:is_finite_verb d8742ce -->
 <div class="signature highlight"><pre><span></span><code><span class="n">is_finite_verb</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово дерева документа финитным глаголом: часть речи <code>VERB</code> с <code>VerbForm=Fin</code>, поэтому финитный вспомогательный глагол (<code>AUX</code>) им не является.</p>
@@ -4326,7 +4274,7 @@ T-единиц на предложение                                  |   
 </tr>
 </tbody>
 </table>
-<!-- core: utils/spacy.md:is_infinitive ce1791d -->
+<!-- core: utils/tree.md:is_infinitive ce1791d -->
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово дерева документа инфинитивом: <code>VerbForm=Inf</code> при любой части речи.</p>
@@ -4352,7 +4300,7 @@ T-единиц на предложение                                  |   
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_converb</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p><code>is_participle</code> проверяет, является ли слово дерева полным причастием (<code>VerbForm=Part</code> без <code>Variant=Short</code> и <code>StyleVariant=Short</code>), <code>is_converb</code> - деепричастием (<code>VerbForm=Conv</code>); аргумент - то же слово дерева.</p>
+<p><code>is_participle</code> проверяет, является ли слово дерева полным причастием (<code>VerbForm=Part</code> без <code>Variant=Short</code>), <code>is_converb</code> - деепричастием (<code>VerbForm=Conv</code>); аргумент - то же слово дерева.</p>
 <h2 id="is_predicate">Сказуемое клаузы<a class="headerlink" href="#is_predicate" title="Permanent link">&para;</a></h2>
 <!-- core: stats/syntax_stats.md:is_predicate c753c13 -->
 <div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
@@ -4501,7 +4449,7 @@ T-единиц на предложение                                  |   
 </table>
 <p>Предложения, которые не список коллекций, или элементы, которые нельзя хешировать, дают <code>SourceTypeError</code>.</p>
 <h2 id="helpers">Вспомогательные функции<a class="headerlink" href="#helpers" title="Permanent link">&para;</a></h2>
-<!-- core: utils/spacy.md:has_feature 962a76b -->
+<!-- core: utils/tree.md:has_feature 962a76b -->
 <div class="signature highlight"><pre><span></span><code><span class="n">has_feature</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, есть ли у слова дерева документа морфологический признак с заданным значением: <code>has_feature(word, "VerbForm", "Fin")</code>; признак с несколькими значениями (<code>PronType=Int,Rel</code>) несет каждое из них.</p>

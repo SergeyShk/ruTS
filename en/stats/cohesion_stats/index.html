@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../components/" class="md-tabs__link">
-          
-  
-  
-  Components
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2247,91 +2227,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Components
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Components
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2574,21 +2469,21 @@
 <h1 id="cohesion-statistics">Cohesion statistics<a class="headerlink" href="#cohesion-statistics" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">CohesionStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blank_lines</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
-<p>The cohesion statistics of a text in the manner of <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a> and <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a>: the overlap of the sentences, the givenness, the temporal cohesion and the connectors of a dictionary. The sentences are compared by lemmas. The data source is a text, a <code>Doc</code> object of <a href="https://github.com/explosion/spaCy">spaCy</a> or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
+<p>The cohesion statistics of a text in the manner of <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a> and <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a>: the overlap of the sentences, the givenness, the temporal cohesion and the connectors of a dictionary. The sentences are compared by lemmas. The data source is a text or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
 <p>Raises:</p>
 <ul>
-<li><code>SourceTypeError</code> - a source that is neither a string, a <code>Doc</code> nor a <code>Document</code>, an extractor of another type, connectors that are not a dictionary of phrases and pairs of strings;</li>
+<li><code>SourceTypeError</code> - a source that is neither a string nor a <code>Document</code>, an extractor of another type, connectors that are not a dictionary of phrases and pairs of strings;</li>
 <li><code>SourceError</code> - a source without words;</li>
 <li><code>ParameterError</code> - an unknown class or kind of a connector, a <code>blank_lines</code> that is not a <code>bool</code>.</li>
 </ul>
-<p>The class extends the <code>CohesionStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/cohesion_stats/">anyTS</a> core with the Russian layer. A string is split into sentences by the Russian <a href="../../extractors/sentences/"><code>SentsExtractor</code></a>, and its words come from the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a> or from the <code>words_extractor</code> given; the sentences and the words of a <code>Doc</code> and a <code>Document</code> come from their document (<code>ruts.utils.get_document</code>). The <a href="#word_info">features of the words</a> of a string come from the ruMorph analysis in the context of the sentence, those of a <code>Doc</code> of the <a href="../../components/#load_pipeline">recommended pipeline</a> from its ruMorph annotation, and with a plain model the part of speech, the tense and the aspect come from the annotation of the word, with the lemma by ruMorph. In a <code>Doc</code> and a <code>Document</code> without annotation the sentences whose words are those of the string are analyzed in context, and the other words, as with a word extractor given, get the first ruMorph analysis. The connectors are found by <a href="#ConnectorMatcher"><code>RussianConnectorMatcher</code></a> over the dictionary of <a href="#connectors"><code>load_connectors</code></a>. The <code>print_stats</code> table and the error messages are in Russian (<code>COHESION_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
-<p>The words are classified by the Universal Dependencies parts of speech and features - of the <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> analysis for a string or of the annotation of the words of a <code>Doc</code> and a <code>Document</code>:</p>
+<p>The class extends the <code>CohesionStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/cohesion_stats/">anyTS</a> core with the Russian layer. A string is split into sentences by the Russian <a href="../../extractors/sentences/"><code>SentsExtractor</code></a>, and its words come from the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a> or from the <code>words_extractor</code> given; the sentences and the words of a <code>Document</code> are its own. The <a href="#word_info">features of the words</a> of a string come from the ruMorph analysis in the context of the sentence, those of a <code>Document</code> with the ruMorph annotation (<code>parse_document</code>) from this annotation, and with another annotation the part of speech, the tense and the aspect come from the annotation of the word, with the lemma by ruMorph. In a <code>Document</code> without annotation the sentences whose words are those of the string are analyzed in context, and the other words, as with a word extractor given, get the first ruMorph analysis. The connectors are found by <a href="#ConnectorMatcher"><code>RussianConnectorMatcher</code></a> over the dictionary of <a href="#connectors"><code>load_connectors</code></a>. The <code>print_stats</code> table and the error messages are in Russian (<code>COHESION_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
+<p>The words are classified by the Universal Dependencies parts of speech and features - of the <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> analysis for a string or of the annotation of the words of a <code>Document</code>:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Notion</th>
 <th style="text-align: left;">String (ruMorph)</th>
-<th style="text-align: left;"><code>Doc</code> / <code>Document</code></th>
+<th style="text-align: left;"><code>Document</code></th>
 </tr>
 </thead>
 <tbody>
@@ -2688,7 +2583,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>source</code></td>
-<td style="text-align: left;"><code>str</code> / <code>Doc</code> / <code>Document</code></td>
+<td style="text-align: left;"><code>str</code> / <code>Document</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Data source</td>
 </tr>
@@ -2696,13 +2591,13 @@
 <td style="text-align: left;"><code>sents_extractor</code></td>
 <td style="text-align: left;"><code>SentsExtractor</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Sentence extraction tool; given, it splits a <code>Doc</code> and a <code>Document</code> too by their text in place of their sentences</td>
+<td style="text-align: left;">Sentence extraction tool; given, it splits a <code>Document</code> too by its text in place of its sentences</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>words_extractor</code></td>
 <td style="text-align: left;"><code>WordsExtractor</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Word extraction tool; given, it is applied to the text of a <code>Doc</code> and a <code>Document</code> too</td>
+<td style="text-align: left;">Word extraction tool; given, it is applied to the text of a <code>Document</code> too</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>connectors</code></td>
@@ -3091,7 +2986,7 @@
 </tr>
 </tbody>
 </table>
-<p>Segments that are a string, a <code>Doc</code>, an iterator or a segment that is not a list of strings raise <code>SourceTypeError</code>, a span that is not an integer above 0 <code>ParameterError</code>.</p>
+<p>Segments that are a string, an iterator or a segment that is not a list of strings raise <code>SourceTypeError</code>, a span that is not an integer above 0 <code>ParameterError</code>.</p>
 <p>In a poem a paragraph is a line of verse by default, and <code>blank_lines=True</code> gives the stanzas set off by blank lines, as in <a href="../verse_stats/"><code>VerseStats</code></a>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
 <div class="tabbed-content">
@@ -3256,7 +3151,7 @@
 </table>
 <p>The primary connectors (<code>primary</code>) are conjunctions, adverbs and particles (потому что, однако), the secondary ones (<code>secondary</code>) lexicalized phrases with nouns and verbs (с другой стороны, иными словами). The rules by which a word of the dictionary counts as a connector are those of the <a href="#ConnectorMatcher">matcher</a>.</p>
 </div>
-<p>A list of sentences that is a string, a <code>Doc</code>, an iterator, a set or a table raises <code>SourceTypeError</code>, and so does a sentence that is not a list of strings (<code>check_words</code>), such as a list of spaCy tokens. The overlaps (<code>calc_overlap</code>, <code>calc_proportional_overlap</code>, <code>calc_overlaps</code>) take a sentence as a set too; <code>count_given</code> and <code>calc_repetition</code> count the words in order and refuse a set.</p>
+<p>A list of sentences that is a string, an iterator, a set or a table raises <code>SourceTypeError</code>, and so does a sentence that is not a list of strings (<code>check_words</code>). The overlaps (<code>calc_overlap</code>, <code>calc_proportional_overlap</code>, <code>calc_overlaps</code>) take a sentence as a set too; <code>count_given</code> and <code>calc_repetition</code> count the words in order and refuse a set.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Code</label><label for="__tabbed_4_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -3417,9 +3312,9 @@
 </tr>
 </tbody>
 </table>
-<p>Words that are not a list of strings and parts of speech that are not a list of strings and <code>None</code> (the tags <code>token.pos_</code> of spaCy, not the numbers <code>token.pos</code>) and positions that are not a collection raise <code>SourceTypeError</code>, a number of the sentence or a position that is not an integer, a position of a mark that is not that of a word after the first, a blocked position that is not that of a word and parts of speech not as many as the words <code>ParameterError</code>.</p>
+<p>Words that are not a list of strings and parts of speech that are not a list of strings and <code>None</code> and positions that are not a collection raise <code>SourceTypeError</code>, a number of the sentence or a position that is not an integer, a position of a mark that is not that of a word after the first, a blocked position that is not that of a word and parts of speech not as many as the words <code>ParameterError</code>.</p>
 <p><code>is_subordinator(connector, pos=None)</code> checks whether an occurrence of a connector ties its clause or phrase to its own sentence: a connector of <code>subordinators</code>, or a one-word connector whose part of speech <code>pos</code> is <code>SCONJ</code> or <code>ADP</code>, but none of <code>parcellation</code>. The clause of a subordinating conjunction and the phrase of a preposition belong to the sentence of the connector wherever it stands, so a subordinator opening a sentence (<em>when he came, ...</em>, <em>despite the rain, ...</em>) does not link it to the ones before. A connector that is not a <code>Connector</code> raises <code>SourceTypeError</code>.</p>
-<p>The subordinators of ruTS besides the one-word ones tagged <code>SCONJ</code> and <code>ADP</code> are <code>CONNECTOR_SUBORDINATORS</code>: the multi-word conjunctions and prepositions (<em>так как</em>, <em>несмотря на</em>) and the one-word ones the spaCy models or ruMorph tag otherwise (<em>ежели</em>, <em>пока</em>). A conjunction of <code>CONNECTOR_PARCELLATION</code> (<em>ибо</em>) opening a sentence attaches it to the one before and is no subordinator.</p>
+<p>The subordinators of ruTS besides the one-word ones tagged <code>SCONJ</code> and <code>ADP</code> are <code>CONNECTOR_SUBORDINATORS</code>: the multi-word conjunctions and prepositions (<em>так как</em>, <em>несмотря на</em>) and the one-word ones an annotation may give another part of speech (<em>ежели</em>, <em>пока</em>). A conjunction of <code>CONNECTOR_PARCELLATION</code> (<em>ибо</em>) opening a sentence attaches it to the one before and is no subordinator.</p>
 <h2 id="find_connectors">Connector search<a class="headerlink" href="#find_connectors" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">find_connectors</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sent_index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">breaks</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blocked</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
@@ -3495,7 +3390,7 @@
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">word_text</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>The features of a word for the cohesion statistics, a <code>WordInfo</code> named tuple: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> and <code>aspect</code> after the table of the classes of words, <code>proper</code> (a proper noun) and <code>abbreviation</code> (an abbreviation). <code>word_info</code> takes them from the first ruMorph analysis, <code>analysis_info</code> from a given analysis, for example one chosen by context, <code>words_info</code> for the words of the sentences of a text: by the analysis of <code>analyses</code> when it is given, otherwise by the first one. <code>token_info</code> takes them from a word of the tree of a document (<code>TreeWord</code>, for example of <code>get_tree(get_document(doc)).words</code>, where <code>get_tree</code> comes from <code>anyts.document</code> and <code>get_document</code> from <code>ruts.utils</code>): from the ruMorph analysis the word is annotated with (the <code>rumorph</code> component), and without it from its part of speech and features of UD, <code>ud_info</code> from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. <code>word_text</code> gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.</p>
+<p>The features of a word for the cohesion statistics, a <code>WordInfo</code> named tuple: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> and <code>aspect</code> after the table of the classes of words, <code>proper</code> (a proper noun) and <code>abbreviation</code> (an abbreviation). <code>word_info</code> takes them from the first ruMorph analysis, <code>analysis_info</code> from a given analysis, for example one chosen by context, <code>words_info</code> for the words of the sentences of a text: by the analysis of <code>analyses</code> when it is given, otherwise by the first one. <code>token_info</code> takes them from a word of the tree of a document (<code>TreeWord</code>, for example of <code>get_tree(parse_document(text)).words</code>, where <code>get_tree</code> comes from <code>anyts.document</code> and <code>parse_document</code> from <code>ruts</code>): from the ruMorph analysis the word is annotated with (<code>parse_document</code>), and without it from its part of speech and features of UD, <code>ud_info</code> from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. <code>word_text</code> gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.</p>
 <table>
 <thead>
 <tr>
@@ -3561,13 +3456,11 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.cohesion_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">token_info</span><span class="p">,</span> <span class="n">word_info</span><span class="p">,</span> <span class="n">word_text</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_document</span>
 
 <span class="n">word_info</span><span class="p">(</span><span class="s2">"смотрел"</span><span class="p">)</span>
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
-<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">get_document</span><span class="p">(</span><span class="n">nlp</span><span class="p">(</span><span class="s2">"Он заплатил 5 руб."</span><span class="p">)))</span><span class="o">.</span><span class="n">words</span>
+<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Он заплатил 5 руб."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[</span><span class="n">word_text</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span><span class="p">]</span>
 <span class="n">token_info</span><span class="p">(</span><span class="n">words</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
 </code></pre></div>

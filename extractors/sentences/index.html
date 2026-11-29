@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2076,91 +2056,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2289,11 +2184,6 @@
 <div class="admonition note">
 <p class="admonition-title">Примечание</p>
 <p>Регулярное выражение в роли токенизатора - разделитель для <code>re.split</code>. Пустая строка (<code>BLANK_LINE</code>) завершает предложение любого токенизатора: текст сначала режется по пустым строкам и каждая часть отдается токенизатору, поэтому заголовок или абзац без конечного знака - отдельное предложение, как и часть без слов, например строка звездочек, которую статистики не считают. С краев предложений до проверки границ длины срезаются пробельные и управляющие символы и невидимые разделители (мягкий перенос, символы нулевой ширины, метка порядка байтов), а пустые предложения отбрасываются.</p>
-</div>
-<!-- core: extractors/sentences.md:SentsExtractor-pipeline 13ed66c -->
-<div class="admonition note">
-<p class="admonition-title">Примечание</p>
-<p>В качестве токенизатора можно передать пайплайн spaCy: <code>tokenizer=lambda text: (sent.text for sent in nlp(text).sents)</code>.</p>
 </div>
 <h2 id="_3">Методы<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <!-- core: extractors/sentences.md:SentsExtractor-extract 10444dc -->

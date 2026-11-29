@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../components/" class="md-tabs__link">
-          
-  
-  
-  Components
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2087,91 +2067,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Components
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Components
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2256,11 +2151,11 @@
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>python</code> - 3.11 or newer</li>
-<li><a href="https://sergeyshk.github.io/anyTS/"><code>anyts</code></a> - 0.6.4 or newer within 0.6, the language-independent core ruTS is built on</li>
-<li><a href="https://github.com/SergeyShk/ruMorph"><code>rumorph</code></a> - 0.6 or newer within 0.6, the morphological analyzer</li>
-<li><a href="https://github.com/SergeyShk/anySeg"><code>anyseg</code></a> - 0.4 or newer within 0.4, the segmenter into tokens and sentences</li>
+<li><a href="https://sergeyshk.github.io/anyTS/"><code>anyts</code></a> - 0.7 or newer within 0.7, the language-independent core ruTS is built on</li>
+<li><a href="https://github.com/SergeyShk/ruMorph"><code>rumorph</code></a> - 0.7 or newer within 0.7, the morphological analyzer</li>
+<li><a href="https://github.com/SergeyShk/ruSyntax"><code>rusyntax</code></a> - 0.2 or newer within 0.2, the syntactic parser</li>
+<li><a href="https://github.com/SergeyShk/anySeg"><code>anyseg</code></a> - 0.5 or newer within 0.5, the segmenter into tokens and sentences</li>
 <li><code>scipy</code></li>
-<li><code>spaCy</code> - 3.8.17 or newer</li>
 <li><code>numpy</code></li>
 <li><code>pandas</code></li>
 <li><code>matplotlib</code></li>
@@ -2274,14 +2169,7 @@
 <p class="admonition-title">Graphviz</p>
 <p>Only the <a href="../visualizers/word_tree/">word tree</a> and the <a href="../visualizers/corpus/#collocation_network">collocation network</a> need the <a href="https://graphviz.org/download/">Graphviz</a> executables (<code>brew install graphviz</code>, <code>apt install graphviz</code>, <code>conda install graphviz</code>): the <code>graphviz</code> package among the dependencies is just a wrapper, and without them <code>render()</code> and displaying the graph in Jupyter fail with <code>ExecutableNotFound</code>.</p>
 </div>
-<p><code>import ruts</code> loads neither spaCy nor matplotlib nor pandas: they come on first use of a <code>Doc</code>, components, plots and corpus functions.</p>
-<div class="admonition tip">
-<p class="admonition-title">spaCy model</p>
-<p>The <a href="../components/">spaCy components</a>, the <a href="../stats/syntax_stats/">syntactic statistics</a> and the <a href="../components/#load_pipeline">recommended pipeline</a> <code>ruts.load_pipeline()</code> need the Russian-language model, without it loading fails with <code>OSError: [E050]</code>. The model is installed separately:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>spacy<span class="w"> </span>download<span class="w"> </span>ru_core_news_sm
-</code></pre></div>
-<p>The larger models <code>ru_core_news_md</code> and <code>ru_core_news_lg</code> (93 and 670 MB against 47) hardly change the ruTS statistics: on the gold Universal Dependencies annotation (Taiga and GSD) they are less than one UAS point more accurate than <code>sm</code>.</p>
-</div>
+<p><code>import ruts</code> loads neither matplotlib nor pandas: they come on first use of plots and corpus functions.</p>
 <div class="admonition note">
 <p class="admonition-title">Datasets</p>
 <p>The <a href="../datasets/sovchlit/">datasets</a> are downloaded by default into the <code>ruts_data</code> directory next to the package (<code>DEFAULT_DATA_DIR</code> in <code>ruts.constants</code>), for an installation from a wheel into <code>site-packages/ruts_data</code>, where writing may be forbidden for a system Python. Your own directory is set by the <code>data_dir</code> argument of a dataset or by the <code>RUTS_DATA_DIR</code> environment variable before the package is imported:</p>

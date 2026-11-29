@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2131,91 +2111,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2372,16 +2267,16 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>                                        median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-cohesion_content_overlap_2_sent                0.068           0.112  -0.049   -0.035   -1.483       -0.836  0.082     0.0
-cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.202       -0.792  0.104     0.0
-cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.325       -0.756  0.122     0.0
-cohesion_content_overlap_adjacent              0.201           0.345  -0.171   -0.114   -1.226       -0.717  0.141     0.0
-cohesion_content_overlap_all                   0.096           0.181  -0.114   -0.061   -1.113       -0.711  0.145     0.0
+cohesion_content_overlap_2_sent                0.067           0.111  -0.049   -0.035   -1.478       -0.835  0.083     0.0
+cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.200       -0.793  0.104     0.0
+cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.319       -0.754  0.123     0.0
+cohesion_content_overlap_adjacent              0.201           0.345  -0.171   -0.114   -1.223       -0.716  0.142     0.0
+cohesion_content_overlap_all                   0.096           0.181  -0.113   -0.061   -1.113       -0.712  0.144     0.0
 punct_ellipsis                                12.000           2.000   4.000   20.012    2.037        0.703  0.852     0.0
-cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.038       -0.654  0.173     0.0
-cohesion_noun_overlap_all                      0.048           0.097  -0.068   -0.032   -0.909       -0.650  0.175     0.0
-cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.080   -1.008       -0.648  0.176     0.0
-cohesion_p_given                               0.312           0.368  -0.066   -0.033   -1.166       -0.638  0.181     0.0
+cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.030       -0.650  0.175     0.0
+cohesion_noun_overlap_all                      0.048           0.098  -0.068   -0.031   -0.908       -0.649  0.176     0.0
+cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.081   -1.006       -0.646  0.177     0.0
+cohesion_p_given                               0.312           0.367  -0.064   -0.033   -1.165       -0.638  0.181     0.0
 {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
 </code></pre></div>
 </div>
@@ -2440,9 +2335,9 @@ cohesion_p_given                               0.312           0.368  -0.066   -
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше <code>window</code>, метки, число выборок или зерно, которые не проходят <code>check_comparison_params</code>.</li>
 </ul>
 <h2 id="text_features">Признаки<a class="headerlink" href="#text_features" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">nlp</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
-<p>Возвращает 145 признаков текста с префиксом по источнику, с пайплайном <code>nlp</code> - 190; неопределенный признак равен <code>nan</code>.</p>
+<p>Возвращает 145 признаков текста с префиксом по источнику, с <code>syntax=True</code> - 190; неопределенный признак равен <code>nan</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2489,7 +2384,7 @@ cohesion_p_given                               0.312           0.368  -0.066   -
 </tr>
 <tr>
 <td style="text-align: left;"><code>syntax_</code></td>
-<td style="text-align: left;">все синтаксические статистики разбора, только с пайплайном <code>nlp</code>; листья, поддеревья, наибольшая длина зависимости и глубина дерева почти повторяют <code>sents_mean</code></td>
+<td style="text-align: left;">все синтаксические статистики разбора ruSyntax, только с <code>syntax=True</code>; листья, поддеревья, наибольшая длина зависимости и глубина дерева почти повторяют <code>sents_mean</code></td>
 <td style="text-align: left;"><a href="../../stats/syntax_stats/"><code>SyntaxStats</code></a></td>
 </tr>
 </tbody>
@@ -2512,17 +2407,18 @@ cohesion_p_given                               0.312           0.368  -0.066   -
 <td style="text-align: left;">Строка текста</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>nlp</code></td>
-<td style="text-align: left;"><code>Language</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Пайплайн spaCy с парсером и частями речи для признаков <code>syntax_</code>; <code>None</code> - без них</td>
+<td style="text-align: left;"><code>syntax</code></td>
+<td style="text-align: left;"><code>bool</code></td>
+<td style="text-align: left;"><code>False</code></td>
+<td style="text-align: left;">Добавить синтаксические признаки <code>syntax_</code></td>
 </tr>
 </tbody>
 </table>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - текст, который не строка, <code>nlp</code>, который не объект <code>Language</code> spaCy;</li>
-<li><code>SourceError</code> - текст без слов, текст длиннее <code>max_length</code> пайплайна, пайплайн без парсера или частей речи.</li>
+<li><code>SourceTypeError</code> - текст, который не строка;</li>
+<li><code>SourceError</code> - текст без слов;</li>
+<li><code>ParameterError</code> - <code>syntax</code>, который не <code>bool</code>.</li>
 </ul>
 <div class="signature highlight"><pre><span></span><code><span class="n">corpus_features</span><span class="p">(</span><span class="n">texts</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">text_features</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
@@ -2569,21 +2465,19 @@ cohesion_p_given                               0.312           0.368  -0.066   -
 <li><code>SourceError</code> - корпус без окна из <code>min_words</code> и более слов;</li>
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше <code>window</code>.</li>
 </ul>
-<p>Свои признаки передаются в <code>features</code> функцией текста, в том числе <code>text_features</code> с пайплайном; с разбором то же сравнение занимает около пяти минут:</p>
+<p>Свои признаки передаются в <code>features</code> функцией текста, в том числе <code>text_features</code> с <code>syntax=True</code>; с разбором то же сравнение занимает около двух с половиной минут:</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">compare_corpora</span><span class="p">,</span> <span class="n">text_features</span>
 
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">compare_corpora</span><span class="p">(</span>
     <span class="n">chekhov</span><span class="p">,</span>
     <span class="n">tolstoy</span><span class="p">,</span>
     <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-    <span class="n">features</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">text_features</span><span class="p">,</span> <span class="n">nlp</span><span class="o">=</span><span class="n">nlp</span><span class="p">),</span>
+    <span class="n">features</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">text_features</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
     <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s2">"Чехов"</span><span class="p">,</span> <span class="s2">"Толстой"</span><span class="p">),</span>
 <span class="p">)</span>
 <span class="n">result</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">like</span><span class="o">=</span><span class="s2">"syntax_"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
@@ -2591,11 +2485,11 @@ cohesion_p_given                               0.312           0.368  -0.066   -
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>                                    median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-syntax_converb_clauses_per_sent            0.111           0.216  -0.127   -0.091   -1.063       -0.633  0.183     0.0
-syntax_participle_clauses_per_sent         0.049           0.119  -0.093   -0.052   -0.814       -0.547  0.226     0.0
-syntax_nominal_chains_per_sent             0.087           0.162  -0.103   -0.053   -0.773       -0.531  0.235     0.0
-syntax_tree_depth                          3.096           3.667  -0.765   -0.352   -0.917       -0.524  0.238     0.0
-syntax_verb_phrases_per_t_unit             1.635           1.882  -0.342   -0.166   -0.815       -0.504  0.248     0.0
+syntax_converb_clauses_per_sent            0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
+syntax_participle_clauses_per_sent         0.047           0.119  -0.095   -0.052   -0.838       -0.562  0.219     0.0
+syntax_tree_depth                          3.091           3.689  -0.800   -0.388   -0.940       -0.542  0.229     0.0
+syntax_nominal_chains_per_sent             0.082           0.161  -0.105   -0.056   -0.776       -0.537  0.232     0.0
+syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.157   -0.768       -0.521  0.240     0.0
 </code></pre></div>
 </div>
 </div>

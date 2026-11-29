@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2247,91 +2227,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2574,21 +2469,21 @@
 <h1 id="_1">Статистики связности<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">CohesionStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blank_lines</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
-<p>Статистики связности текста по образцу <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a> и <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a>: повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст, объект <code>Doc</code> библиотеки <a href="https://github.com/explosion/spaCy">spaCy</a> или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
+<p>Статистики связности текста по образцу <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a> и <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a>: повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - источник, который не строка, не <code>Doc</code> и не <code>Document</code>, экстрактор другого типа, коннекторы, которые не словарь словосочетаний и пар строк;</li>
+<li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, экстрактор другого типа, коннекторы, которые не словарь словосочетаний и пар строк;</li>
 <li><code>SourceError</code> - источник без слов;</li>
 <li><code>ParameterError</code> - неизвестный класс или тип коннектора, <code>blank_lines</code>, который не <code>bool</code>.</li>
 </ul>
-<p>Класс расширяет <code>CohesionStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/cohesion_stats/">anyTS</a> русским слоем. Строку делит на предложения русский <a href="../../extractors/sentences/"><code>SentsExtractor</code></a>, а слова строки дает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a> или заданный <code>words_extractor</code>; предложения и слова <code>Doc</code> и <code>Document</code> - из их документа (<code>ruts.utils.get_document</code>). <a href="#word_info">Признаки слов</a> строки берутся из разбора ruMorph в контексте предложения, у <code>Doc</code> <a href="../../components/#load_pipeline">рекомендуемого конвейера</a> - из его разметки ruMorph, у обычной модели - часть речи, время и вид из разметки слова с леммой по ruMorph. У <code>Doc</code> и <code>Document</code> без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова, как и с заданным экстрактором слов, получают первый разбор ruMorph. Коннекторы ищет <a href="#ConnectorMatcher"><code>RussianConnectorMatcher</code></a> по словарю <a href="#connectors"><code>load_connectors</code></a>. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>COHESION_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
-<p>Слова классифицируются по частям речи и признакам Universal Dependencies - разбора <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> для строки или разметки слов <code>Doc</code> и <code>Document</code>:</p>
+<p>Класс расширяет <code>CohesionStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/cohesion_stats/">anyTS</a> русским слоем. Строку делит на предложения русский <a href="../../extractors/sentences/"><code>SentsExtractor</code></a>, а слова строки дает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a> или заданный <code>words_extractor</code>; предложения и слова <code>Document</code> - его собственные. <a href="#word_info">Признаки слов</a> строки берутся из разбора ruMorph в контексте предложения, у <code>Document</code> с разметкой ruMorph (<code>parse_document</code>) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У <code>Document</code> без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова, как и с заданным экстрактором слов, получают первый разбор ruMorph. Коннекторы ищет <a href="#ConnectorMatcher"><code>RussianConnectorMatcher</code></a> по словарю <a href="#connectors"><code>load_connectors</code></a>. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>COHESION_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
+<p>Слова классифицируются по частям речи и признакам Universal Dependencies - разбора <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> для строки или разметки слов <code>Document</code>:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Понятие</th>
 <th style="text-align: left;">Строка (ruMorph)</th>
-<th style="text-align: left;"><code>Doc</code> / <code>Document</code></th>
+<th style="text-align: left;"><code>Document</code></th>
 </tr>
 </thead>
 <tbody>
@@ -2688,7 +2583,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>source</code></td>
-<td style="text-align: left;"><code>str</code> / <code>Doc</code> / <code>Document</code></td>
+<td style="text-align: left;"><code>str</code> / <code>Document</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Источник данных</td>
 </tr>
@@ -2696,13 +2591,13 @@
 <td style="text-align: left;"><code>sents_extractor</code></td>
 <td style="text-align: left;"><code>SentsExtractor</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Инструмент для извлечения предложений; заданный, делит и <code>Doc</code> и <code>Document</code> по их тексту вместо их предложений</td>
+<td style="text-align: left;">Инструмент для извлечения предложений; заданный, делит и <code>Document</code> по его тексту вместо его предложений</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>words_extractor</code></td>
 <td style="text-align: left;"><code>WordsExtractor</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Инструмент для извлечения слов; заданный, применяется и к тексту <code>Doc</code> и <code>Document</code></td>
+<td style="text-align: left;">Инструмент для извлечения слов; заданный, применяется и к тексту <code>Document</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>connectors</code></td>
@@ -3067,7 +2962,7 @@
 <p class="metric-meta"><code>noun_overlap_2_sent</code> · <code>argument_overlap_2_sent</code> · <code>content_overlap_2_sent</code> · <code>noun_overlap_para</code> · <code>argument_overlap_para</code> · <code>content_overlap_para</code> · <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a></p>
 <!-- core: stats/cohesion_stats.md:CohesionStats-forward_overlap 7779dcb -->
 <p>Соседний повтор TAACO по леммам существительных, аргументов и знаменательных слов: доля разных лемм предложения, повторенных в одном из двух следующих предложений (<code>adjacent_overlap_2_*_sent</code>), и лемм абзаца, повторенных в следующем абзаце (<code>adjacent_overlap_*_para</code>), по всем предложениям или абзацам, у которых они есть (<code>calc_forward_overlap</code>). В отличие от бинарного повтора, пара сегментов учитывается по доле их общих лемм. Абзац - строка текста, как в TAACO, или часть между пустыми строками с <code>blank_lines</code> - для текста, строки которого переносятся внутри абзаца; его открывает слово с <code>paragraph_start</code>, в том числе внутри предложения, например когда парсер присоединяет заголовок к следующему предложению. Абзац без знаменательных слов, например номер главы, присоединяется к следующему, а последний такой - к предыдущему.</p>
-<!-- core: stats/cohesion_stats.md:calc_forward_overlap 7389f78 -->
+<!-- core: stats/cohesion_stats.md:calc_forward_overlap c36162e -->
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_forward_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="n">span</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 <p>Доля элементов сегмента, повторенных в следующих: разные элементы каждого сегмента, за которым идут еще <code>span</code> сегментов, встречающиеся в одном из этих сегментов, деленные на разные элементы таких сегментов; если сегментов не больше <code>span</code> или в них нет элементов, значение - <code>nan</code>.</p>
@@ -3098,7 +2993,7 @@
 </tr>
 </tbody>
 </table>
-<p>Сегменты, которые являются строкой, <code>Doc</code> или итератором, и сегмент, который не список строк, дают <code>SourceTypeError</code>, а <code>span</code>, который не целое число больше 0, - <code>ParameterError</code>.</p>
+<p>Сегменты, которые являются строкой или итератором, и сегмент, который не список строк, дают <code>SourceTypeError</code>, а <code>span</code>, который не целое число больше 0, - <code>ParameterError</code>.</p>
 <p>В стихах абзац по умолчанию - стих, а строфы, разделенные пустыми строками, как у <a href="../verse_stats/"><code>VerseStats</code></a>, дает <code>blank_lines=True</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
 <div class="tabbed-content">
@@ -3268,8 +3163,8 @@
 </table>
 <p>Первичные коннекторы (<code>primary</code>) - союзы, наречия и частицы (потому что, однако), вторичные (<code>secondary</code>) - лексикализованные обороты с существительными и глаголами (с другой стороны, иными словами). Правила, по которым слово словаря считается коннектором, - у <a href="#ConnectorMatcher">сопоставителя</a>.</p>
 </div>
-<!-- core: stats/cohesion_stats.md:cohesion-checks 47eaf98 -->
-<p>Список предложений, который является строкой, <code>Doc</code>, итератором, множеством или таблицей, дает <code>SourceTypeError</code>, как и предложение, которое не список строк (<code>check_words</code>), например список токенов spaCy. Функции повторов (<code>calc_overlap</code>, <code>calc_proportional_overlap</code>, <code>calc_overlaps</code>) принимают предложение и в виде множества; <code>count_given</code> и <code>calc_repetition</code> считают слова по порядку и множество не принимают.</p>
+<!-- core: stats/cohesion_stats.md:cohesion-checks 88d465a -->
+<p>Список предложений, который является строкой, итератором, множеством или таблицей, дает <code>SourceTypeError</code>, как и предложение, которое не список строк (<code>check_words</code>). Функции повторов (<code>calc_overlap</code>, <code>calc_proportional_overlap</code>, <code>calc_overlaps</code>) принимают предложение и в виде множества; <code>count_given</code> и <code>calc_repetition</code> считают слова по порядку и множество не принимают.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -3389,7 +3284,7 @@
 <li><code>ParameterError</code> - неизвестный класс или тип.</li>
 </ul>
 <p><code>RussianConnectorMatcher</code> - подкласс <code>ConnectorMatcher</code> ядра с правилами русского языка - списками <code>ruts.constants</code>, которые становятся атрибутами сопоставителя под именем без <code>CONNECTOR_</code> в нижнем регистре (<code>CONNECTOR_BLOCKED_AFTER</code> - <code>blocked_after</code>, <code>CONNECTOR_POS</code> ядра - <code>pos_tags</code>); атрибуты <code>not_after_pos</code> и <code>start_only_pos</code> в ruTS пусты. Слова и коннекторы сравниваются в нижнем регистре без буквы ё и знаков ударения. Однословному коннектору подходит часть речи из <code>CONNECTOR_POS</code> (<code>CCONJ</code>, <code>SCONJ</code>, <code>PART</code>, <code>ADV</code>, <code>ADP</code>, <code>INTJ</code>, <code>X</code>) или из <code>CONNECTOR_POS_EXTRA</code> для его формы (словом - <code>NOUN</code>, допустим - <code>VERB</code>): «раз» как существительное и «значит» как глагол коннекторами не считаются. Коннектор не засчитывается со словом после него из <code>CONNECTOR_BLOCKED_AFTER</code> (<em>пока что</em>), перед ним из <code>CONNECTOR_BLOCKED_BEFORE</code> (<em>ещё раз</em>) и с частью речи следующего слова из <code>CONNECTOR_BLOCKED_AFTER_POS</code> (<em>после обеда</em>); коннектор из <code>CONNECTOR_ONLY_AFTER</code> внутри предложения засчитывается только после заданных слов (<em>и отсюда</em>), а из <code>CONNECTOR_NOT_AT_START</code> не засчитывается в его начале (вопросительное <em>отчего</em>). Через знак препинания правила читают только у <code>CONNECTOR_READ_THROUGH_MARKS</code> (<em>не знал, отчего</em>), а знак между словами коннектора из <code>CONNECTOR_SPLIT_BY_MARKS</code> его разделяет (<em>так, как</em>).</p>
-<!-- core: stats/cohesion_stats.md:ConnectorMatcher-find 8e0022c -->
+<!-- core: stats/cohesion_stats.md:ConnectorMatcher-find 79b94cc -->
 <p><code>find(words, sent_index, pos, breaks, blocked)</code> возвращает вхождения коннекторов в предложении в порядке слов. Слова - слова одного предложения без знаков препинания, первое из них - его начало. С частями речи однословный коннектор засчитывается только при части речи из <code>pos_tags</code> или из <code>pos_extra</code> для его формы, никогда - после части речи из <code>not_after_pos</code>, а с частью речи из <code>start_only_pos</code> - только в начале предложения; слово без части речи (<code>None</code>) проходит. Без частей речи правила, которые их читают, пропускаются. Позиции знаков препинания <code>breaks</code> отделяют коннектор от соседей: правило не читает слово через знак, так что в <em>значит, пойдем</em> слово после запятой не запрещает коннектор и не разрешает его, если коннектор не из <code>read_through_marks</code>, а знак между словами коннектора из <code>split_by_marks</code> делает его не коннектором; без позиций слова читаются как соседние. Ни один коннектор не начинается со слова из <code>blocked</code>, которое язык исключает по большему, чем слова и их части речи, например по своему разбору.</p>
 <table>
 <thead>
@@ -3433,10 +3328,10 @@
 </tr>
 </tbody>
 </table>
-<p>Слова, которые не список строк, части речи, которые не список строк и <code>None</code> (теги <code>token.pos_</code> spaCy, а не числа <code>token.pos</code>), и позиции, которые не коллекция, дают <code>SourceTypeError</code>; номер предложения или позиция, которые не целое число, позиция знака, которая не позиция слова после первого, позиция из <code>blocked</code>, которая не позиция слова, и частей речи не столько, сколько слов, - <code>ParameterError</code>.</p>
+<p>Слова, которые не список строк, части речи, которые не список строк и <code>None</code>, и позиции, которые не коллекция, дают <code>SourceTypeError</code>; номер предложения или позиция, которые не целое число, позиция знака, которая не позиция слова после первого, позиция из <code>blocked</code>, которая не позиция слова, и частей речи не столько, сколько слов, - <code>ParameterError</code>.</p>
 <!-- core: stats/cohesion_stats.md:ConnectorMatcher-is_subordinator 6913020 -->
 <p><code>is_subordinator(connector, pos=None)</code> проверяет, привязывает ли вхождение коннектора свою клаузу или группу к собственному предложению: коннектор из <code>subordinators</code> или однословный коннектор с частью речи <code>pos</code> <code>SCONJ</code> или <code>ADP</code>, но не из <code>parcellation</code>. Клауза подчинительного союза и группа предлога принадлежат предложению коннектора, где бы он ни стоял, поэтому подчинительный, открывающий предложение (<em>когда он пришел, ...</em>, <em>вопреки ожиданиям, ...</em>), не связывает его с предыдущими. Коннектор, который не <code>Connector</code>, дает <code>SourceTypeError</code>.</p>
-<p>Подчинительные в ruTS сверх однословных с частью речи <code>SCONJ</code> и <code>ADP</code> - <code>CONNECTOR_SUBORDINATORS</code>: многословные союзы и предлоги (<em>так как</em>, <em>несмотря на</em>) и однословные, которые модели spaCy или ruMorph размечают иначе (<em>ежели</em>, <em>пока</em>). Союз из <code>CONNECTOR_PARCELLATION</code> (<em>ибо</em>) в начале предложения присоединяет его к предыдущему и подчинительным не считается.</p>
+<p>Подчинительные в ruTS сверх однословных с частью речи <code>SCONJ</code> и <code>ADP</code> - <code>CONNECTOR_SUBORDINATORS</code>: многословные союзы и предлоги (<em>так как</em>, <em>несмотря на</em>) и однословные, которые разметка может отнести к другой части речи (<em>ежели</em>, <em>пока</em>). Союз из <code>CONNECTOR_PARCELLATION</code> (<em>ибо</em>) в начале предложения присоединяет его к предыдущему и подчинительным не считается.</p>
 <h2 id="find_connectors">Поиск коннекторов<a class="headerlink" href="#find_connectors" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">find_connectors</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sent_index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">breaks</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blocked</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
@@ -3512,7 +3407,7 @@
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">word_text</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>Признаки слова для статистик связности - именованный кортеж <code>WordInfo</code>: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> и <code>aspect</code> по таблице классов слов, <code>proper</code> (имя собственное) и <code>abbreviation</code> (сокращение). <code>word_info</code> берет их из первого разбора ruMorph, <code>analysis_info</code> - из заданного разбора, например выбранного по контексту, <code>words_info</code> - для слов предложений текста: по разбору из <code>analyses</code>, если он задан, иначе по первому. <code>token_info</code> берет их у слова дерева документа (<code>TreeWord</code>, например из <code>get_tree(get_document(doc)).words</code>, где <code>get_tree</code> - из <code>anyts.document</code>, а <code>get_document</code> - из <code>ruts.utils</code>): из разбора ruMorph, которым размечено слово (компонент <code>rumorph</code>), а без него - из его части речи и признаков UD, <code>ud_info</code> - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. <code>word_text</code> дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.</p>
+<p>Признаки слова для статистик связности - именованный кортеж <code>WordInfo</code>: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> и <code>aspect</code> по таблице классов слов, <code>proper</code> (имя собственное) и <code>abbreviation</code> (сокращение). <code>word_info</code> берет их из первого разбора ruMorph, <code>analysis_info</code> - из заданного разбора, например выбранного по контексту, <code>words_info</code> - для слов предложений текста: по разбору из <code>analyses</code>, если он задан, иначе по первому. <code>token_info</code> берет их у слова дерева документа (<code>TreeWord</code>, например из <code>get_tree(parse_document(text)).words</code>, где <code>get_tree</code> - из <code>anyts.document</code>, а <code>parse_document</code> - из <code>ruts</code>): из разбора ruMorph, которым размечено слово (<code>parse_document</code>), а без него - из его части речи и признаков UD, <code>ud_info</code> - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. <code>word_text</code> дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.</p>
 <table>
 <thead>
 <tr>
@@ -3578,13 +3473,11 @@
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_pipeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.cohesion_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">token_info</span><span class="p">,</span> <span class="n">word_info</span><span class="p">,</span> <span class="n">word_text</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_document</span>
 
 <span class="n">word_info</span><span class="p">(</span><span class="s2">"смотрел"</span><span class="p">)</span>
-<span class="n">nlp</span> <span class="o">=</span> <span class="n">load_pipeline</span><span class="p">()</span>
-<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">get_document</span><span class="p">(</span><span class="n">nlp</span><span class="p">(</span><span class="s2">"Он заплатил 5 руб."</span><span class="p">)))</span><span class="o">.</span><span class="n">words</span>
+<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Он заплатил 5 руб."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[</span><span class="n">word_text</span><span class="p">(</span><span class="n">word</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span><span class="p">]</span>
 <span class="n">token_info</span><span class="p">(</span><span class="n">words</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
 </code></pre></div>

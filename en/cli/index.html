@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../components/" class="md-tabs__link">
-          
-  
-  
-  Components
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2076,91 +2056,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Components
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Components
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Components
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2274,7 +2169,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tr>
 <td style="text-align: left;"><code>-o</code>, <code>--output</code></td>
 <td style="text-align: left;">the standard output</td>
-<td style="text-align: left;">File of the output, replaced only by a result; the standard output for <code>-</code></td>
+<td style="text-align: left;">File of the output, written only by a result: without one an existing file keeps its text and a new one is not left; the standard output for <code>-</code>. A table, written as every text is counted, refuses one of its texts after the first</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-e</code>, <code>--encoding</code></td>
@@ -2288,7 +2183,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <p>Its command <code>report</code> writes the <a href="https://sergeyshk.github.io/anyTS/report/">HTML report</a> of a text, from a file or from the standard input, to <code>-o</code> or to the standard output, with the classes of <code>-s</code> and the title of <code>-t</code>, <code>--title</code>; its statistics, those of its table of sentences too, are counted as by <code>stats</code>, and a class that cannot count the text is left out of it.</p>
 <p><code>run(argv=None)</code> runs the command with the arguments, those of the command line by default, and returns the exit code: 0; 1 when a file cannot be read or written, a class cannot count a text or a dataset cannot be downloaded, whose error goes to the standard error while the others are counted, and when the reader of the output stops, as <code>head</code>, without a message; 2 for wrong arguments, an unknown encoding among them, with the help of <code>argparse</code>, and without a command, with the help of the command; 130 when interrupted. <code>-V</code>, <code>--version</code> prints the versions of the library and of the core.</p>
 <p>Raises <code>ParameterError</code> when a subclass is defined with texts that <code>check_messages</code> rejects against <code>CLI_TEXTS</code>, or with <code>default_stats</code> that names a class not in <code>stats_classes</code>.</p>
-<p>In ruTS anySeg splits the text (<code>get_document</code>), and the classes of <code>-s</code> are:</p>
+<p>In ruTS anySeg splits the text (<code>get_document</code>), the syntax counts its ruSyntax parse (<code>parse_document</code>), and the classes of <code>-s</code> are:</p>
 <table>
 <thead>
 <tr>
@@ -2334,12 +2229,16 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <td style="text-align: left;"><a href="../stats/cohesion_stats/"><code>CohesionStats</code></a></td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>syntax</code></td>
+<td style="text-align: left;"><a href="../stats/syntax_stats/"><code>SyntaxStats</code></a></td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>verse</code></td>
 <td style="text-align: left;"><a href="../stats/verse_stats/"><code>VerseStats</code></a>, only by its name in <code>-s</code></td>
 </tr>
 </tbody>
 </table>
-<p>The command has no syntactic statistics: <code>SyntaxStats</code> needs a <code>Doc</code> with a dependency parse. <code>ruts download</code> downloads the <a href="../datasets/freq2011/">frequency dictionary</a> <code>freq2011</code> for <code>lexical</code> and the <a href="../datasets/stressdict/">stress dictionary</a> <code>stress_dict</code> for <code>verse</code>; without its dictionary a class is not counted, and its error names this command.</p>
+<p><code>ruts download</code> downloads the <a href="../datasets/freq2011/">frequency dictionary</a> <code>freq2011</code> for <code>lexical</code> and the <a href="../datasets/stressdict/">stress dictionary</a> <code>stress_dict</code> for <code>verse</code>; without its dictionary a class is not counted, and its error names this command.</p>
 <h2 id="Report">Report<a class="headerlink" href="#Report" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">Report</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stats_classes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">skip_errors</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
@@ -2383,7 +2282,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tbody>
 <tr>
 <td style="text-align: left;"><code>source</code></td>
-<td style="text-align: left;"><code>str</code> / <code>Doc</code> / <code>Document</code></td>
+<td style="text-align: left;"><code>str</code> / <code>Document</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Data source</td>
 </tr>
@@ -2407,7 +2306,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 </tr>
 </tbody>
 </table>
-<p>The object keeps <code>document</code>, <code>title</code>, the statistics of every class by name, <code>stats</code>, and the errors of the classes left out, <code>errors</code>. <code>to_html()</code> returns the page, and <code>save(path)</code> writes it to a file in UTF-8, the encoding the page declares. A source a class cannot count raises the error of the class, unless <code>skip_errors</code>; a <code>skip_errors</code> that is not a <code>bool</code> and <code>stats_classes</code> that are not a dictionary of classes of statistics raise <code>ParameterError</code>.</p>
+<p>The object keeps its classes by name, <code>classes</code>, <code>document</code>, <code>title</code>, the statistics of every class by name, <code>stats</code>, and the errors of the classes left out, <code>errors</code>. <code>to_html()</code> returns the page, and <code>save(path)</code> writes it to a file in UTF-8, the encoding the page declares. A source a class cannot count raises the error of the class, unless <code>skip_errors</code>; a <code>skip_errors</code> that is not a <code>bool</code> and <code>stats_classes</code> that are not a dictionary of classes of statistics raise <code>ParameterError</code>.</p>
 <p>In ruTS <code>Report</code> is in <code>ruts.report</code>: its classes are <code>STATS_CLASSES</code> of the same module, the classes of the command but <code>verse</code>; the columns of the sentences are the characters, the words, the syllables, the Flesch reading ease and the water; the highlighting is <a href="../visualizers/highlight/"><code>HighlightedText</code></a> with its default layers.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">

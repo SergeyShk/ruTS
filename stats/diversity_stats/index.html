@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2511,91 +2491,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -3106,11 +3001,11 @@
 <p>Основные метрики <a href="https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%8D%D1%84%D1%84%D0%B8%D1%86%D0%B8%D0%B5%D0%BD%D1%82_%D0%BB%D0%B5%D0%BA%D1%81%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%80%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D1%8F">лексического разнообразия</a> текста, вычисляемые по его словам.</p>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - источник, который не строка, не <code>Doc</code> и не <code>Document</code>, экстрактор другого типа;</li>
+<li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, экстрактор другого типа;</li>
 <li><code>SourceError</code> - источник без слов;</li>
 <li><code>ParameterError</code> - параметр, который отвергает <code>check_params</code>.</li>
 </ul>
-<p>Класс расширяет <code>DiversityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/diversity_stats/">anyTS</a>: вместо списка слов он принимает текст, объект <code>Doc</code> библиотеки <a href="https://github.com/explosion/spaCy">spaCy</a> или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Слова без экстрактора - слова документа источника, как у <a href="../basic_stats/">базовых статистик</a>, а заданный экстрактор, например русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>, применяется к тексту. Слова приводятся к нижнему регистру. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски.</p>
+<p>Класс расширяет <code>DiversityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/diversity_stats/">anyTS</a>: вместо списка слов он принимает текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Слова без экстрактора - слова документа источника, как у <a href="../basic_stats/">базовых статистик</a>, а заданный экстрактор, например русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>, применяется к тексту. Слова приводятся к нижнему регистру. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -3175,7 +3070,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <tbody>
 <tr>
 <td style="text-align: left;"><code>source</code></td>
-<td style="text-align: left;"><code>str</code> / <code>Doc</code> / <code>Document</code></td>
+<td style="text-align: left;"><code>str</code> / <code>Document</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Источник данных</td>
 </tr>
@@ -3270,7 +3165,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 </table>
 <p>По Zenker и Kyle (2021) MATTR, MTLD и HD-D стабильны на текстах от 50-200 слов, MTLD-W, MA-MTLD и Maas нестабильны на коротких текстах, а семейство TTR не стабилизируется вовсе. Тексты разной длины сравниваются <a href="#windowed">оконным расчетом</a> с доверительными интервалами.</p>
 <h2 id="_3">Метрики<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<!-- core: stats/diversity_stats.md:DiversityStats-metrics 07cb8f8 -->
+<!-- core: stats/diversity_stats.md:DiversityStats-metrics a7cdc53 -->
 <p>Каждая метрика - свойство объекта, которое вычисляется при каждом обращении функцией из ее карточки с параметрами объекта, а <code>get_stats</code> дает их все.</p>
 <table>
 <thead>
@@ -3435,7 +3330,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <tr>
 <td style="text-align: left;"><a href="#orlov_z"><code>orlov_z</code></a></td>
 <td style="text-align: left;">Длина текста в словах, при которой закон Ципфа лучше всего описывает словарь</td>
-<td style="text-align: left;">больше 0, <code>nan</code> без решения, <code>inf</code> за пределами <code>float</code></td>
+<td style="text-align: left;">больше 0, <code>nan</code> без решения или когда словарь ее не определяет</td>
 <td style="text-align: left;">богаче словарь</td>
 </tr>
 <tr>
@@ -4328,10 +4223,10 @@ P = \frac{V_1}{N}
 <div class="metric-card">
 <h3 id="orlov_z">Мера Орлова (Orlov's Z)<a class="headerlink" href="#orlov_z" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>orlov_z</code> · <a href="https://doi.org/10.1023/A:1001749303137">Tweedie и Baayen (1998)</a></p>
-<!-- core: stats/diversity_stats.md:calc_orlov_z 45a9bb7 -->
+<!-- core: stats/diversity_stats.md:calc_orlov_z b613f6c -->
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_orlov_z</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
-<p>Длина текста, при которой закон Ципфа лучше всего описывает словарь (Орлов, 1983): решение <span class="arithmatex">\(Z\)</span> для <span class="arithmatex">\(N\)</span> слов, <span class="arithmatex">\(V\)</span> лексем и доли <span class="arithmatex">\(p\)</span> самой частой лексемы. У правой части есть минимум по <span class="arithmatex">\(Z\)</span>, и <span class="arithmatex">\(Z\)</span> - решение больше точки минимума; значение равно <code>nan</code>, если <span class="arithmatex">\(V\)</span> не больше этого минимума или каждое слово - отдельная лексема, и <code>inf</code>, если <span class="arithmatex">\(V\)</span> так близко к <span class="arithmatex">\(N\)</span>, что <span class="arithmatex">\(Z\)</span> выходит за пределы <code>float</code>. Вместе с Yule's K мера Z лучше всех мер, которые сравнивали Tweedie и Baayen, различала авторов. На тексте короче примерно десяти тысяч слов Z неустойчива и растет с длиной, а ее значения различаются на порядки: сравнивают тексты одной длины или ее логарифм.</p>
+<p>Длина текста, при которой закон Ципфа лучше всего описывает словарь (Орлов, 1983): решение <span class="arithmatex">\(Z\)</span> для <span class="arithmatex">\(N\)</span> слов, <span class="arithmatex">\(V\)</span> лексем и доли <span class="arithmatex">\(p\)</span> самой частой лексемы. У правой части есть минимум по <span class="arithmatex">\(Z\)</span>, и <span class="arithmatex">\(Z\)</span> - решение больше точки минимума; значение равно <code>nan</code>, если <span class="arithmatex">\(V\)</span> не больше этого минимума, если каждое слово - отдельная лексема или если <span class="arithmatex">\(Z\)</span>, увеличенная в десять раз, прибавила бы меньше одной лексемы: словарь не определяет <span class="arithmatex">\(Z\)</span>, как на коротком тексте почти из одних новых слов. Вместе с Yule's K мера Z лучше всех мер, которые сравнивали Tweedie и Baayen, различала авторов. На тексте короче примерно десяти тысяч слов Z неустойчива и растет с длиной, а ее значения различаются на порядки: сравнивают тексты одной длины или ее логарифм.</p>
 <div class="arithmatex">\[
 V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 \]</div>
@@ -4730,8 +4625,8 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 </table>
 <p><code>func</code>, который нельзя вызвать, дает <code>SourceTypeError</code>; <code>window_len</code> или <code>step</code>, которые не целое число не меньше единицы, и <code>confidence</code>, который не число в интервале (0, 1), дают <code>ParameterError</code>.</p>
 </div>
-<!-- core: stats/diversity_stats.md:diversity-checks 518d85e -->
-<p>Каждая функция проверяет слова с помощью <code>check_words</code>: <code>text</code>, который является строкой, <code>Doc</code>, итератором, множеством или таблицей или слова которого не строки, дает <code>SourceTypeError</code>; <code>fit_zipf_mandelbrot</code> принимает и счетчик.</p>
+<!-- core: stats/diversity_stats.md:diversity-checks 7b4fd23 -->
+<p>Каждая функция проверяет слова с помощью <code>check_words</code>: <code>text</code>, который является строкой, итератором, множеством или таблицей или слова которого не строки, дает <code>SourceTypeError</code>; <code>fit_zipf_mandelbrot</code> принимает и счетчик.</p>
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <!-- core: stats/diversity_stats.md:DiversityStats-windowed da979e4 -->
 <p><code>windowed(stat, window_len=100, step=None, confidence=0.95)</code> вычисляет метрику из <code>get_stats</code> по ее названию в окнах: <code>calc_windowed</code> с функцией метрики и параметрами объекта. Остальные аргументы, результат и ошибки - как у <code>calc_windowed</code>; неизвестное название дает <code>UnknownStatError</code>.</p>

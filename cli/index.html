@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2076,91 +2056,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2239,7 +2134,7 @@ cat<span class="w"> </span>текст.txt<span class="w"> </span><span class="p"
 ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span class="w"> </span>-t<span class="w"> </span><span class="s2">"Мой текст"</span><span class="w"> </span>-o<span class="w"> </span>отчет.html
 </code></pre></div>
 <h2 id="Command">Команда<a class="headerlink" href="#Command" title="Permanent link">&para;</a></h2>
-<!-- core: cli.md:Command 84cbecf -->
+<!-- core: cli.md:Command 473ed3a -->
 <div class="signature highlight"><pre><span></span><code><span class="n">Command</span><span class="p">()</span>
 </code></pre></div>
 <p>Командная строка статистик языковой библиотеки. Ее команда <code>stats</code> читает тексты из файлов, а без них или для <code>-</code> - из стандартного ввода, разбирает каждый текст один раз (<code>parse</code>) и выводит статистики классов <code>stats_classes</code>:</p>
@@ -2275,7 +2170,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tr>
 <td style="text-align: left;"><code>-o</code>, <code>--output</code></td>
 <td style="text-align: left;">стандартный вывод</td>
-<td style="text-align: left;">Файл вывода, который заменяется только результатом; для <code>-</code> - стандартный вывод</td>
+<td style="text-align: left;">Файл вывода, который пишется только результатом: без него существующий файл сохраняет свой текст, а новый не остается; для <code>-</code> - стандартный вывод. Таблица, которая пишется по мере подсчета каждого текста, не принимает файлом вывода ни один из своих текстов после первого</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-e</code>, <code>--encoding</code></td>
@@ -2289,7 +2184,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <p>Ее команда <code>report</code> записывает <a href="https://sergeyshk.github.io/anyTS/report/">HTML-отчет</a> о тексте из файла или стандартного ввода в <code>-o</code> или на стандартный вывод, с классами <code>-s</code> и заголовком <code>-t</code>, <code>--title</code>; его статистики, в том числе статистики таблицы предложений, считаются, как в <code>stats</code>, а класс, который не может посчитать текст, в отчет не входит.</p>
 <p><code>run(argv=None)</code> запускает команду с аргументами, по умолчанию - командной строки, и возвращает код выхода: 0; 1, если файл не удалось прочитать или записать, класс не смог посчитать текст или набор данных не удалось загрузить - ошибка уходит в стандартный поток ошибок, а остальные считаются, - и если читатель вывода, как <code>head</code>, остановился, без сообщения; 2 для неверных аргументов, среди них неизвестной кодировки, со справкой <code>argparse</code>, и без команды - со справкой команды; 130 при прерывании. <code>-V</code>, <code>--version</code> выводит версии библиотеки и ядра.</p>
 <p>Дает <code>ParameterError</code>, когда подкласс определен с текстами, которые <code>check_messages</code> отвергает по <code>CLI_TEXTS</code>, или с <code>default_stats</code>, где назван класс не из <code>stats_classes</code>.</p>
-<p>В ruTS текст делит anySeg (<code>get_document</code>), а классы <code>-s</code> такие:</p>
+<p>В ruTS текст делит anySeg (<code>get_document</code>), синтаксис считает его разбор ruSyntax (<code>parse_document</code>), а классы <code>-s</code> такие:</p>
 <table>
 <thead>
 <tr>
@@ -2335,14 +2230,18 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <td style="text-align: left;"><a href="../stats/cohesion_stats/"><code>CohesionStats</code></a></td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>syntax</code></td>
+<td style="text-align: left;"><a href="../stats/syntax_stats/"><code>SyntaxStats</code></a></td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>verse</code></td>
 <td style="text-align: left;"><a href="../stats/verse_stats/"><code>VerseStats</code></a>, только по имени в <code>-s</code></td>
 </tr>
 </tbody>
 </table>
-<p>Синтаксических статистик в команде нет: <code>SyntaxStats</code> нужен <code>Doc</code> с разбором зависимостей. <code>ruts download</code> загружает <a href="../datasets/freq2011/">частотный словарь</a> <code>freq2011</code> для <code>lexical</code> и <a href="../datasets/stressdict/">словарь ударений</a> <code>stress_dict</code> для <code>verse</code>; без словаря класс не считается, а его ошибка называет эту команду. Сообщения самого <code>argparse</code> о неверных аргументах, например «invalid choice», остаются английскими.</p>
+<p><code>ruts download</code> загружает <a href="../datasets/freq2011/">частотный словарь</a> <code>freq2011</code> для <code>lexical</code> и <a href="../datasets/stressdict/">словарь ударений</a> <code>stress_dict</code> для <code>verse</code>; без словаря класс не считается, а его ошибка называет эту команду. Сообщения самого <code>argparse</code> о неверных аргументах, например «invalid choice», остаются английскими.</p>
 <h2 id="Report">Отчет<a class="headerlink" href="#Report" title="Permanent link">&para;</a></h2>
-<!-- core: report.md:Report a4ff058 -->
+<!-- core: report.md:Report 588e77b -->
 <div class="signature highlight"><pre><span></span><code><span class="n">Report</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stats_classes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">skip_errors</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <p>HTML-отчет о статистиках текста. Текст разбирается один раз (<code>parse</code>), каждый класс считает его и его предложения методом <code>compute</code>, а разделы идут по <code>sections</code>, каждый - метод <code>section_&lt;name&gt;</code>, который дает фрагмент HTML:</p>
@@ -2385,7 +2284,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tbody>
 <tr>
 <td style="text-align: left;"><code>source</code></td>
-<td style="text-align: left;"><code>str</code> / <code>Doc</code> / <code>Document</code></td>
+<td style="text-align: left;"><code>str</code> / <code>Document</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Источник данных</td>
 </tr>
@@ -2409,7 +2308,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 </tr>
 </tbody>
 </table>
-<p>Объект хранит <code>document</code>, <code>title</code>, статистики каждого класса по имени, <code>stats</code>, и ошибки пропущенных классов, <code>errors</code>. <code>to_html()</code> возвращает страницу, а <code>save(path)</code> записывает ее в файл в UTF-8 - кодировке, которую страница объявляет. Источник, который класс не может посчитать, дает ошибку класса, если нет <code>skip_errors</code>; <code>skip_errors</code>, который не <code>bool</code>, и <code>stats_classes</code>, которые не словарь классов статистик, дают <code>ParameterError</code>.</p>
+<p>Объект хранит свои классы по именам, <code>classes</code>, <code>document</code>, <code>title</code>, статистики каждого класса по имени, <code>stats</code>, и ошибки пропущенных классов, <code>errors</code>. <code>to_html()</code> возвращает страницу, а <code>save(path)</code> записывает ее в файл в UTF-8 - кодировке, которую страница объявляет. Источник, который класс не может посчитать, дает ошибку класса, если нет <code>skip_errors</code>; <code>skip_errors</code>, который не <code>bool</code>, и <code>stats_classes</code>, которые не словарь классов статистик, дают <code>ParameterError</code>.</p>
 <p>В ruTS <code>Report</code> лежит в <code>ruts.report</code>: его классы - <code>STATS_CLASSES</code> того же модуля, классы команды без <code>verse</code>; столбцы предложений - символы, слова, слоги, индекс удобочитаемости Флеша и водность; подсветка - <a href="../visualizers/highlight/"><code>HighlightedText</code></a> со слоями по умолчанию.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">

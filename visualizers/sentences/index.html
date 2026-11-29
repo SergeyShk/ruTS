@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2076,91 +2056,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2244,7 +2139,7 @@
 </code></pre></div>
 <p><img alt="ruts" class="center" src="../../img/sentences.png" /></p>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/sentences.md:sentence_lengths_plot-parameters 1d34170 -->
+<!-- core: visualizers/sentences.md:sentence_lengths_plot-parameters 37ed42c -->
 <table>
 <thead>
 <tr>
@@ -2257,9 +2152,9 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>source</code></td>
-<td style="text-align: left;"><code>str</code> / <code>Doc</code> / <code>Document</code> / <code>Iterable[int]</code></td>
+<td style="text-align: left;"><code>str</code> / <code>Document</code> / <code>Iterable[int]</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Текст, объект Doc или Document либо длины предложений (список, массив numpy, Series)</td>
+<td style="text-align: left;">Текст, объект Document или длины предложений (список, массив numpy, Series)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>window</code></td>
@@ -2289,13 +2184,13 @@
 <td style="text-align: left;"><code>sents_extractor</code></td>
 <td style="text-align: left;"><code>SentsExtractor</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Инструмент для извлечения предложений строки или <code>Doc</code> без предложений вместо предложений документа</td>
+<td style="text-align: left;">Инструмент для извлечения предложений строки вместо предложений документа</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>words_extractor</code></td>
 <td style="text-align: left;"><code>WordsExtractor</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Инструмент для извлечения слов предложения строки или <code>Doc</code> без предложений вместо слов документа</td>
+<td style="text-align: left;">Инструмент для извлечения слов предложения строки вместо слов документа</td>
 </tr>
 </tbody>
 </table>
@@ -2303,8 +2198,8 @@
 <h2 id="sentence_lengths">Длины предложений<a class="headerlink" href="#sentence_lengths" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">sentence_lengths</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: visualizers/sentences.md:sentence_lengths ad94ae1 -->
-<p>Длины предложений в словах по порядку: предложения документа текста, <code>Doc</code> или <code>Document</code> (<code>to_document</code>) и их слова с буквой или цифрой либо, если задан экстрактор, предложения и слова экстракторов на тексте строки или <code>Doc</code> без собственных предложений (начало предложения задано не у всех токенов, нет ни крючка, ни разбора); <code>Doc</code> с предложениями и <code>Document</code> сохраняют свои. Предложения без слов пропускаются. Готовые длины (неотрицательные целые числа в последовательности или итераторе) используются как есть. Аргументы - те же, что у <code>sentence_lengths_plot</code>.</p>
+<!-- core: visualizers/sentences.md:sentence_lengths f184aff -->
+<p>Длины предложений в словах по порядку: предложения документа текста или <code>Document</code> (<code>to_document</code>) и их слова с буквой или цифрой либо, если задан экстрактор, предложения и слова экстракторов на строке; <code>Document</code> сохраняет свои предложения. Предложения без слов пропускаются. Готовые длины (неотрицательные целые числа в последовательности или итераторе) используются как есть. Аргументы - те же, что у <code>sentence_lengths_plot</code>.</p>
 <p>Таблица, множество, словарь, байты, длина, которая не целое число, и экстрактор другого типа дают <code>SourceTypeError</code>, отрицательная длина - <code>SourceError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">

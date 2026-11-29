@@ -392,26 +392,6 @@
   
 
       
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="../components/" class="md-tabs__link">
-          
-  
-  
-  Компоненты
-
-        </a>
-      </li>
-    
-  
-
-      
     </ul>
   </div>
 </nav>
@@ -2120,91 +2100,6 @@
   
 
     
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Компоненты
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../components/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Компоненты
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
   </ul>
 </nav>
                   </div>
@@ -2321,7 +2216,7 @@
 <p>Ноутбуки Jupyter в директории <a href="https://github.com/SergeyShk/ruTS/tree/master/examples">examples/</a> репозитория. Выводы ячеек сохранены, ноутбуки можно читать без запуска; кнопка открывает ноутбук в Google Colab, где он сам ставит все нужное.</p>
 <h2 id="_2">Сквозной разбор текста<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p><a href="https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
-<p><a href="https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb">01_text_walkthrough.ipynb</a> - рассказ Чехова «Смерть чиновника» через все инструменты библиотеки по порядку: экстракторы, все группы статистик, подсветка и графики. В конце статистики подключаются компонентами spaCy, и один проход <code>nlp.pipe</code> по набору <code>TextsByGrade</code> дает таблицу статистик по классам текста.</p>
+<p><a href="https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb">01_text_walkthrough.ipynb</a> - рассказ Чехова «Смерть чиновника» через все инструменты библиотеки по порядку: экстракторы, все группы статистик, подсветка и графики. В конце статистики всех текстов набора <code>TextsByGrade</code> сводятся в таблицу по классам текста.</p>
 <h2 id="_3">Сложность текста по ступеням обучения<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p><a href="https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
 <p><a href="https://github.com/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb">02_text_complexity_by_grade.ipynb</a> - 68 текстов <code>TextsByGrade</code> с меткой класса от 1 до 17 как ось сложности, на которую по очереди накладываются все группы статистик: формулы удобочитаемости и пресеты коэффициентов, лексика, синтаксис и морфология, связность. В конце - проверка на независимой хрестоматии для первого класса <code>SovChLit</code>.</p>
