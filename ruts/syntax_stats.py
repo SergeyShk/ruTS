@@ -73,6 +73,7 @@ count_noun_modifiers = _checked(anyts.syntax_stats.count_noun_modifiers)
 get_children = _checked(anyts.syntax_stats.get_children)
 has_agent = _checked(anyts.syntax_stats.has_agent)
 is_agentless = _checked(anyts.syntax_stats.is_agentless)
+is_parenthetical = _checked(anyts.syntax_stats.is_parenthetical)
 is_passive = _checked(anyts.syntax_stats.is_passive)
 is_predicate = _checked(anyts.syntax_stats.is_predicate)
 is_prep_complement = _checked(anyts.syntax_stats.is_prep_complement)
@@ -94,6 +95,7 @@ _get_words = unchecked(get_words)
 _has_feature = unchecked(has_feature)
 _is_infinitive = unchecked(is_infinitive)
 _is_root = unchecked(is_root)
+_is_parenthetical = unchecked(is_parenthetical)
 _is_predicate = unchecked(is_predicate)
 _is_prep_complement = unchecked(is_prep_complement)
 _subtree_len = unchecked(subtree_len)
@@ -403,7 +405,9 @@ def is_clause_head(token: TreeWord) -> bool:
         (is_infinitive_clause: хочет уйти, но не может уйти). Вставная конструкция
         (parataxis) и однородное сказуемое (conj от вершины клаузы) образуют свою
         клаузу, только если это глагол или слово со своим подлежащим или связкой
-        (is_predicate), поэтому вводное наречие (конечно) клаузы не образует
+        (is_predicate), поэтому вводное наречие (конечно) клаузы не образует, как и
+        вводный глагол без своего союза и подлежащего (is_parenthetical: кажется);
+        вводное предложение (как сказал министр) - клауза
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -432,7 +436,7 @@ def _is_clause_head(
             if dep not in CLAUSE_DEPS:
                 return False
             if dep == "parataxis":
-                return _is_predicate(token)
+                return _is_predicate(token) and not _is_parenthetical(token)
             if dep == "csubj" and _is_infinitive(token):
                 return not _is_infinitive_periphrasis(token)
             return not (token.deprel == "acl" and _is_infinitive(token))

@@ -20,4 +20,4 @@ keywords:
   - lexical diversity
   - stylometry
   - corpus linguistics
-abstract: "ruTS computes text statistics for Russian: basic counts, readability formulas, lexical diversity and sophistication, morphological, syntactic, cohesion, phonetic and style statistics, corpus measures and stylometry, with spaCy components, datasets and visualizations."
+abstract: "ruTS computes text statistics for Russian: basic counts, readability formulas, lexical diversity and sophistication, morphological, syntactic, cohesion, phonetic and style statistics, corpus measures and stylometry, with datasets and visualizations."
