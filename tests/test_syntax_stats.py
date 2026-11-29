@@ -29,6 +29,7 @@ from ruts.syntax_stats import (
     is_light_verb,
     is_negation,
     is_nominal_chain_link,
+    is_parenthetical,
     is_participle,
     is_participle_clause,
     is_passive,
@@ -851,6 +852,26 @@ def test_pickle():
     for clone in (pickle.loads(pickle.dumps(stats)), copy.deepcopy(stats)):
         assert repr(clone.get_stats()) == repr(stats.get_stats())
         assert [token.form for token in clone.sents[1]] == ["Он", "ушёл", "хлопнув", "дверью"]
+
+
+# Вводное слово и вводное предложение со своими союзом и подлежащим
+PARENTHETICALS = (
+    "Он , кажется , ушел , как сказал доцент .",
+    [5, 3, 5, 3, 0, 8, 8, 5, 8, 5],
+    [
+        "nsubj", "punct", "parataxis:discourse", "punct", "root", "punct", "mark",
+        "parataxis:discourse", "nsubj", "punct",
+    ],
+    ["PRON", "PUNCT", "VERB", "PUNCT", "VERB", "PUNCT", "SCONJ", "VERB", "NOUN", "PUNCT"],
+    ["Case=Nom", "", "VerbForm=Fin", "", "VerbForm=Fin", "", "", "VerbForm=Fin", "", ""],
+)  # fmt: skip
+
+
+def test_parenthetical_is_no_clause():
+    """Вводный глагол без своих союза и подлежащего - не клауза, вводное предложение - клауза"""
+    words = tree_words(build_document([PARENTHETICALS]))
+    assert [word.form for word in words if is_parenthetical(word)] == ["кажется"]
+    assert [word.form for word in words if is_clause_head(word)] == ["ушел", "сказал"]
 
 
 # Разборы, которых ruSyntax не дает: союз однородной или вставной клаузы, «что» со связью mark

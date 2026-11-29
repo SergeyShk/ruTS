@@ -6,7 +6,7 @@ SyntaxStats(source)
 
 --8<-- "stats/syntax_stats.md:SyntaxStats"
 
-The class extends the `SyntaxStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) core with the Russian layer. A string and a `Document` without a dependency parse are parsed by [`parse_document`](#parse_document): the parts of speech, features and lemmas come from the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence, the [Universal Dependencies](https://universaldependencies.org/u/dep/) relations from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) syntactic parser. The quality of the statistics is bounded by the quality of the parse. The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The `print_stats` table and the error messages are in Russian (`SYNTAX_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
+The class extends the `SyntaxStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) core with the Russian layer. A string and a `Document` without a dependency parse are parsed by [`parse_document`](#parse_document): the parts of speech, features and lemmas come from the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence, the [Universal Dependencies](https://universaldependencies.org/u/dep/) relations from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) syntactic parser. The quality of the statistics is bounded by the quality of the parse: on the gold trees of SynTagRus test (UD 2.19) with the gold tokens most statistics are off by no more than ±3 %, the passive is 14 % low (ruMorph tags the reflexive passive as the middle voice), the share of objects before the verb 12 % low, and the coordinate phrases per clause 6 % high. The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The `print_stats` table and the error messages are in Russian (`SYNTAX_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
 The cards of the metrics name the original features of the paper of Ivanov, Solnyshkina and Solovyev and their correlation with the grade of a school textbook. The functions of the tree and of the Russian constructions take the words of the tree of a document (`TreeWord`), such as `get_tree(parse_document(text)).words`, with `get_tree` of `anyts.document` and `parse_document` of `ruts`. A value that is no `TreeWord` raises `SourceTypeError`.
 
@@ -239,7 +239,7 @@ The features of the paper: `SOCHIN_NUMBER` (r = 0.93), the number of chains per 
 is_clause_head(token)
 ```
 
-Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, and infinitives under a noun («желание уйти»). Under `xcomp` only an infinitive of `is_infinitive_clause` heads a clause. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» is a clause, while parenthetical words («например»), which the parser also attaches as `parataxis`, are not.
+Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, and infinitives under a noun («желание уйти»). Under `xcomp` only an infinitive of `is_infinitive_clause` heads a clause. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; [`is_parenthetical`](#is_parenthetical)), which the parser also attaches as `parataxis`, are not, unlike a parenthetical clause («как сказал доцент»).
 
 ``` {.python .signature}
 is_infinitive_clause(token)
@@ -740,6 +740,10 @@ is_converb(token)
 ## Predicate of a clause { #is_predicate }
 
 --8<-- "stats/syntax_stats.md:is_predicate"
+
+## Parenthetical words { #is_parenthetical }
+
+--8<-- "stats/syntax_stats.md:is_parenthetical"
 
 ## Chains of modifiers { #calc_modifier_chains }
 
