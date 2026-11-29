@@ -20,6 +20,7 @@ from .datasets.freq2011 import Entry, FreqDict
 from .exceptions import SourceTypeError
 from .extractors import NUMBER_PATTERN
 from .utils import (
+    _agreeing_analyses,
     _analyze_document_words,
     analyze_text,
     get_document,
@@ -164,10 +165,14 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
             all_words = [word for word in get_tree(document).words if has_words(word.form)]
             texts = [_word_text(word) for word in all_words]
             keep = [not is_number(text) for text in texts]
-            kept = [word for word, flag in zip(all_words, keep, strict=True) if flag]
             words = [text for text, flag in zip(texts, keep, strict=True) if flag]
             if any(word.upos for word in all_words):
-                infos = [_token_info(word) for word in kept]
+                agreed = _agreeing_analyses(all_words, document)
+                infos = [
+                    analysis_info(analysis) if analysis is not None else _token_info(word)
+                    for word, analysis, flag in zip(all_words, agreed, keep, strict=True)
+                    if flag
+                ]
             else:
                 found = _analyze_document_words(
                     [(word.start, text) for word, text in zip(all_words, texts, strict=True)],

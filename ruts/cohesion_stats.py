@@ -61,6 +61,7 @@ from .extractors import SentsExtractor, WordsExtractor
 from .morph_stats import answer_particles
 from .utils import (
     BYTE_ORDER_MARK,
+    _agreeing_analyses,
     _analyze_document_words,
     _takes_word,
     _word_analysis,
@@ -346,7 +347,15 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         if (is_document(source)) and self.words_extractor is None:
             document = self._document(source)
             words = [word for word in get_tree(document).words if has_words(word.form)]
-            if not any(word.upos for word in words):
+            if any(word.upos for word in words):
+                self._context = {
+                    word.start: (analysis, False)
+                    for word, analysis in zip(
+                        words, _agreeing_analyses(words, document), strict=True
+                    )
+                    if analysis is not None
+                }
+            else:
                 # Слова без разметки - по разборам ruMorph в контексте предложений текста
                 found = [(word.start, _word_text(word)) for word in words]
                 particles = answer_particles([text for _, text in found], document.text)
@@ -399,10 +408,11 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
             в контексте предложения; ответное «нет» - частица
         """
         text = _word_text(word)
-        if word.upos:
-            return _cohesion_word(text, _token_info(word), word.upos)
         # Копия и объект после pickle разборов анализа не хранят
         analysis, particle = getattr(self, "_context", {}).get(word.start, (None, False))
+        if word.upos:
+            info = analysis_info(analysis) if analysis is not None else _token_info(word)
+            return _cohesion_word(text, info, word.upos)
         if analysis is not None:
             return _cohesion_word(text, analysis_info(analysis), analysis.pos)
         info = ud_info(text, "PART", None, None) if particle else word_info(text)

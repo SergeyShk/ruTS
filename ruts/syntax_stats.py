@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 import anyts.syntax_stats
 import anyts.utils
-from anyts.constants import CLAUSE_DEPS
+from anyts.constants import CLAUSE_DEPS, NOMINAL_FUNCTION_DEPS, VALENCY_IGNORED_DEPS
 from anyts.syntax_stats import (
     calc_edit_distance as calc_edit_distance,
     calc_multiset_similarity as calc_multiset_similarity,
@@ -78,6 +78,8 @@ is_passive = _checked(anyts.syntax_stats.is_passive)
 is_predicate = _checked(anyts.syntax_stats.is_predicate)
 is_prep_complement = _checked(anyts.syntax_stats.is_prep_complement)
 is_root = _checked(anyts.syntax_stats.is_root)
+get_phrase = _checked(anyts.syntax_stats.get_phrase)
+phrase_len = _checked(anyts.syntax_stats.phrase_len)
 subtree_len = _checked(anyts.syntax_stats.subtree_len)
 has_feature = _checked(anyts.utils.has_feature)
 is_finite_verb = _checked(anyts.utils.is_finite_verb)
@@ -98,7 +100,7 @@ _is_root = unchecked(is_root)
 _is_parenthetical = unchecked(is_parenthetical)
 _is_predicate = unchecked(is_predicate)
 _is_prep_complement = unchecked(is_prep_complement)
-_subtree_len = unchecked(subtree_len)
+_phrase_len = unchecked(phrase_len)
 _calc_valency = unchecked(calc_valency)
 _calc_modifier_chains = unchecked(calc_modifier_chains)
 _get_subtree = unchecked(get_subtree)
@@ -274,7 +276,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
     Исключения:
         SourceTypeError: Если источник данных не строка и не Document
         SourceError: Если в источнике данных нет слов, а в Document с разбором
-            зависимостей - частей речи или лемм
+            зависимостей - частей речи
     """
 
     subordinating_marks = SUBORDINATING_MARKS
@@ -289,7 +291,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         self.n_genitive_chains = len(genitive_chains)
         nominal_chains = [length for sent in self.sents for length in _calc_nominal_chains(sent)]
         self.n_nominal_chains = len(nominal_chains)
-        converb_clauses = [_subtree_len(token) for token in words if _is_converb_clause(token)]
+        converb_clauses = [_phrase_len(token) for token in words if _is_converb_clause(token)]
         self.n_converb_clauses = len(converb_clauses)
         self.genitive_chains_per_sent = self.n_genitive_chains / self.n_sents
         self.max_genitive_chain_len = max(genitive_chains, default=0)
@@ -400,14 +402,16 @@ def is_clause_head(token: TreeWord) -> bool:
     Описание:
         Клаузу возглавляет вершина предложения или слово со связью ccomp, advcl, acl,
         csubj и их подтипами, кроме полных причастий, деепричастий, инфинитивов
-        при существительном (желание уйти) и инфинитива-подлежащего при модальном слове
-        одной предикации (нужно уйти); со связью xcomp - инфинитив своей клаузы
+        при существительном (желание уйти), инфинитива-подлежащего при модальном слове
+        одной предикации (нужно уйти), обособленного определения и сравнения без своих
+        подлежащего и связки (событий, достойных революции; рассыпались, как горох); со связью
+        xcomp - инфинитив своей клаузы
         (is_infinitive_clause: хочет уйти, но не может уйти). Вставная конструкция
         (parataxis) и однородное сказуемое (conj от вершины клаузы) образуют свою
-        клаузу, только если это глагол или слово со своим подлежащим или связкой
-        (is_predicate), поэтому вводное наречие (конечно) клаузы не образует, как и
-        вводный глагол без своего союза и подлежащего (is_parenthetical: кажется);
-        вводное предложение (как сказал министр) - клауза
+        клаузу, только если это глагол, кроме частицы «бы» (ВКП(б)), или слово со своим
+        подлежащим или связкой (is_predicate), поэтому вводное наречие (конечно) клаузы
+        не образует, как и вводный глагол без своего союза и подлежащего
+        (is_parenthetical: кажется); вводное предложение (как сказал министр) - клауза
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -436,17 +440,36 @@ def _is_clause_head(
             if dep not in CLAUSE_DEPS:
                 return False
             if dep == "parataxis":
-                return _is_predicate(token) and not _is_parenthetical(token)
+                return _is_own_predicate(token) and not _is_parenthetical(token)
             if dep == "csubj" and _is_infinitive(token):
                 return not _is_infinitive_periphrasis(token)
+            if dep in ("acl", "advcl") and _is_attribute(token):
+                return False
             return not (token.deprel == "acl" and _is_infinitive(token))
-        if not _is_predicate(token):
+        if not _is_own_predicate(token):
             return False
         if token.head is None:
             return False
         seen.add(token.index)
         token = token.head
     return False
+
+
+def _is_own_predicate(token: TreeWord) -> bool:
+    """Сказуемое своей клаузы (is_predicate), кроме условной частицы «бы» (ВКП(б))"""
+    return _is_predicate(token) and not (
+        token.upos == "AUX" and token.feats.get("Mood") == "Cnd" and "VerbForm" not in token.feats
+    )
+
+
+def _is_attribute(token: TreeWord) -> bool:
+    """Определение или сравнение под acl или advcl: не сказуемое и не краткая форма;
+    относительное предложение (acl:relcl) - клауза"""
+    return (
+        token.deprel != "acl:relcl"
+        and not _is_predicate(token)
+        and "Short" not in token.feats.get("Variant", "").split(",")
+    )
 
 
 @_takes_word
@@ -752,7 +775,8 @@ def is_participle_clause(token: TreeWord) -> bool:
 
     Описание:
         Полное причастие хотя бы с одним зависимым словом, не считая
-        сочинительных и вставных связей (Иванов, Солнышкина, Соловьёв 2018)
+        сочинительных и вставных связей (Иванов, Солнышкина, Соловьёв 2018), а также
+        предлога и определителя причастия в роли существительного (между отмирающим)
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -760,7 +784,10 @@ def is_participle_clause(token: TreeWord) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _is_participle(token) and _calc_valency(token) > 0
+    return _is_participle(token) and any(
+        _base_dep(child) not in VALENCY_IGNORED_DEPS | NOMINAL_FUNCTION_DEPS
+        for child in _get_children(token)
+    )
 
 
 _is_participle_clause = unchecked(is_participle_clause)

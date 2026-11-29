@@ -174,6 +174,7 @@ RUSSIAN = {
         "count_noun_modifiers",
         "dependency_triples",
         "get_children",
+        "get_phrase",
         "get_words",
         "has_agent",
         "has_feature",
@@ -190,6 +191,7 @@ RUSSIAN = {
         "is_root",
         "is_subordinate_clause_head",
         "is_subordinating_mark",
+        "phrase_len",
         "subtree_len",
     },
     "ruts.style_stats": {

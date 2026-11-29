@@ -10,11 +10,13 @@ from ruts import (
     BasicStats,
     CohesionStats,
     DiversityStats,
+    LexicalStats,
     MorphStats,
     PhonStats,
     StyleStats,
     WordsExtractor,
 )
+from ruts.datasets import FreqDict
 from ruts.exceptions import SourceTypeError
 from ruts.morph_stats import word_to_ud
 from ruts.style_stats import is_water_word
@@ -39,6 +41,7 @@ from ruts.utils import (
     word_analysis,
     word_form,
 )
+from tests.datasets.test_freq2011 import write_dict
 
 
 def test_parse_yo_pronoun():
@@ -331,6 +334,36 @@ def test_parse_document():
     assert [s.text for s in copy.sentences] == [s.text for s in plain.sentences]
     with pytest.raises(SourceTypeError, match=r"^Источник данных не может быть типа int$"):
         parse_document(5)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Наконец щенок утомился и охрип. Однако вы сегодня какой-то злой.",
+        "Мы долго ждали, и наконец поезд пришёл. Поезд был длинный.",
+        "Дети кричат — есть просят.",
+    ],
+)
+def test_parse_document_counts_as_text(text, tmp_path):
+    """Классы на документе parse_document считают, как на строке: пометы ruMorph (вводное
+    «наконец», переходность) берутся из разбора в контексте, а не из словаря"""
+    write_dict(tmp_path)
+    freq_dict = FreqDict(data_dir=tmp_path)
+    parsed = parse_document(text)
+    for cls in (CohesionStats, MorphStats, StyleStats):
+        assert repr(cls(parsed).get_stats()) == repr(cls(text).get_stats()), cls.__name__
+    lexical = [LexicalStats(source, freq_dict=freq_dict).get_stats() for source in (parsed, text)]
+    assert repr(lexical[0]) == repr(lexical[1])
+
+
+def test_parse_document_without_stress_marks():
+    """ruSyntax разбирает слова без знаков ударения и в NFC, как ruMorph"""
+    text = "Мой дядя самых честных правил, когда не в шутку занемог, он уважать себя заставил."
+    plain = parse_document(text)
+    for marked in (text.replace("дядя", "дя\u0301дя"), unicodedata.normalize("NFD", text)):
+        assert [(w.head, w.deprel) for w in parse_document(marked).words] == [
+            (w.head, w.deprel) for w in plain.words
+        ]
 
 
 def test_document_words():

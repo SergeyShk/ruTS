@@ -562,26 +562,60 @@ def _analyze_spans(
 
 
 def _document_analyses(document: Document) -> list[rumorph.Analysis]:
-    """Разборы ruMorph слов document_words: разметки документа (как word_analysis), иначе
-    в контексте его предложений (_analyze_document_words), иначе первый"""
-    found = []
-    for token in document.tokens:
-        text = token.text
-        if anyts.utils.has_words(text):
-            first = token.words[0]
-            marked = (
-                _matching_analysis(first.form, first.lemma, first.upos or "", first.feats or "")
-                if first.lemma
-                else None
-            )
-            found.append((token.start, word_form(strip_marks(text)), marked))
-    in_context: Sequence[rumorph.Analysis | None] = [None] * len(found)
-    if any(marked is None for _, _, marked in found):
-        in_context = _analyze_document_words([(start, form) for start, form, _ in found], document)
-    return [
-        marked or analysis or parse_word(form)
-        for (_, form, marked), analysis in zip(found, in_context, strict=True)
+    """Разборы ruMorph слов document_words в контексте предложений документа
+    (_analyze_document_words); у слова, разметка которого с ним расходится, - разбор
+    с ее леммой, частью речи и признаками (word_analysis); иначе первый"""
+    found = [
+        (token.start, word_form(strip_marks(token.text)), token.words[0])
+        for token in document.tokens
+        if anyts.utils.has_words(token.text)
     ]
+    in_context = _analyze_document_words([(start, form) for start, form, _ in found], document)
+    analyses = []
+    for (_, form, word), analysis in zip(found, in_context, strict=True):
+        morph = word.feats or ""
+        if word.lemma and not (
+            analysis is not None
+            and _agrees(analysis, word.lemma, word.upos or "", _feats_dict(morph))
+        ):
+            analysis = (
+                _matching_analysis(word.form, word.lemma, word.upos or "", morph) or analysis
+            )
+        analyses.append(analysis or parse_word(form))
+    return analyses
+
+
+def _agreeing_analyses(
+    words: Sequence[TreeWord], document: Document
+) -> list[rumorph.Analysis | None]:
+    """Разборы ruMorph слов дерева в контексте предложений документа, где у разбора те же лемма,
+    часть речи и признаки, что в разметке слова (parse_document), иначе None: в UD нет помет
+    ruMorph, и словарный разбор word_analysis может нести другие (Prnt)"""
+    in_context = _analyze_document_words(
+        [
+            (word.start, word_form(strip_marks(word.form).lstrip(BYTE_ORDER_MARK)))
+            for word in words
+        ],
+        document,
+    )
+    return [
+        analysis
+        if analysis is not None and _agrees(analysis, word.lemma, word.upos or "", word.feats)
+        else None
+        for word, analysis in zip(words, in_context, strict=True)
+    ]
+
+
+def _agrees(
+    analysis: rumorph.Analysis, lemma: str | None, pos: str, feats: Mapping[str, str]
+) -> bool:
+    """Совпадает ли разбор с леммой, частью речи и признаками разметки"""
+    return (analysis.lemma, analysis.pos) == (lemma, pos) and dict(analysis.feats) == dict(feats)
+
+
+def _feats_dict(morph: str) -> dict[str, str]:
+    """Признаки UD строки CoNLL-U по именам"""
+    return dict(pair.split("=", 1) for pair in morph.split("|") if "=" in pair)
 
 
 @_takes_word
@@ -611,7 +645,7 @@ _word_analysis = unchecked(word_analysis)
 @lru_cache(maxsize=131072)
 def _matching_analysis(word: str, lemma: str, pos: str, morph: str) -> rumorph.Analysis | None:
     """Разбор ruMorph словоформы с заданными леммой, частью речи и признаками (word_analysis)"""
-    feats = dict(pair.split("=", 1) for pair in morph.split("|") if "=" in pair)
+    feats = _feats_dict(morph)
     return next(
         (
             analysis
@@ -880,9 +914,27 @@ _last_parse: tuple[Document, Document] | None = None
 
 
 def _annotated(document: Document) -> Document:
-    """Документ с разметкой ruMorph и ruSyntax (на месте)"""
+    """Документ с разметкой ruMorph и ruSyntax (на месте); ruSyntax получает слова без знаков
+    ударения (strip_marks), которые ruMorph снимает сам"""
     get_morph_analyzer().annotate(document)
-    get_syntax_parser().annotate(document)
+    forms = document.column("form")
+    if not any(MARKED.search(form) for form in forms):
+        get_syntax_parser().annotate(document)
+        return document
+    upos, feats = document.column("upos"), document.column("feats")
+    sentences = [[word.index for word in sentence.words] for sentence in document.sentences]
+    parsed = get_syntax_parser().parse_many(
+        (
+            [strip_marks(forms[index]) for index in words],
+            [upos[index] or "" for index in words],
+            [feats[index] for index in words],
+        )
+        for words in sentences
+    )
+    document.set_columns(
+        head=[head for sentence in parsed for head, _ in sentence],
+        deprel=[deprel for sentence in parsed for _, deprel in sentence],
+    )
     return document
 
 

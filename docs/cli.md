@@ -39,7 +39,7 @@ Command()
 
 Дает `ParameterError`, когда подкласс определен с текстами, которые `check_messages` отвергает по `CLI_TEXTS`, или с `default_stats`, где назван класс не из `stats_classes`.
 
-В ruTS текст делит anySeg (`get_document`), синтаксис считает его разбор ruSyntax (`parse_document`), а классы `-s` такие:
+В ruTS текст делит anySeg (`get_document`), синтаксис считает его разбор ruSyntax (`parse_document`) - самый долгий шаг расчета, который `-s` без `syntax` пропускает, а классы `-s` такие:
 
 | Имя | Класс |
 | :-- | :---- |

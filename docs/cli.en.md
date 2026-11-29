@@ -15,7 +15,7 @@ ruts report текст.txt -t "Мой текст" -o отчет.html
 
 --8<-- "cli.md:Command"
 
-In ruTS anySeg splits the text (`get_document`), the syntax counts its ruSyntax parse (`parse_document`), and the classes of `-s` are:
+In ruTS anySeg splits the text (`get_document`), the syntax counts its ruSyntax parse (`parse_document`), the longest step, which `-s` without `syntax` skips, and the classes of `-s` are:
 
 | Name | Class |
 | :--- | :---- |
