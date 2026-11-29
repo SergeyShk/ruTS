@@ -666,6 +666,12 @@ def test_cliches():
     assert find_cliches(get_text_words("имеет место быть"), None) == [
         Highlight(0, 16, "cliches", "штамп: «иметь место быть»")
     ]
+    # Штамп в своем контексте, как в StyleStats: «жил в свете» и «стояли на местах» - не штампы
+    sample = "В свете решений съезда работа пошла. Он жил в свете. Работники на местах. Все стояли на местах."
+    assert [sample[h.start : h.end] for h in find_cliches(get_text_words(sample))] == [
+        "В свете",
+        "на местах",
+    ]
 
 
 def test_parentheticals():

@@ -474,14 +474,20 @@ def find_verbal_nouns(words: Iterable[Word]) -> list[Highlight]:
 
 
 def find_phrase_highlights(
-    words: Sequence[Word], phrases: Collection[str] | Mapping[str, str], layer: str, label: str
+    words: Sequence[Word],
+    phrases: Collection[str] | Mapping[str, str],
+    layer: str,
+    label: str,
+    *,
+    is_match: Callable[[Sequence[str], str, int, int], bool] | None = None,
 ) -> list[Highlight]:
     """
     Поиск словосочетаний из списка
 
     Описание:
         Словосочетания ищутся без учета регистра и буквы ё, фрагмент покрывает слова
-        от первого до последнего; в подсказке - словарная форма словосочетания
+        от первого до последнего; в подсказке - словарная форма словосочетания. Вхождение
+        считается, если его принимает is_match
 
     Аргументы:
         words (list[Word]): Слова с позициями
@@ -489,6 +495,8 @@ def find_phrase_highlights(
             словосочетаний с их словарной формой (expand_phrases)
         layer (str): Слой подсветки
         label (str): Подпись фрагмента в подсказке
+        is_match (callable): Считается ли вхождение (слова текста, словосочетание списка,
+            границы вхождения) в своем контексте; если не задана - каждое
 
     Вывод:
         list[Highlight]: Фрагменты слоя
@@ -497,7 +505,12 @@ def find_phrase_highlights(
         SourceTypeError: Если словосочетания не список строк или словарь вариантов
     """
     return anyts.visualizers.highlight.find_phrase_highlights(
-        words, phrases, layer, lambda phrase: f"{label}: «{phrase}»", normalize_yo
+        words,
+        phrases,
+        layer,
+        lambda phrase: f"{label}: «{phrase}»",
+        normalize_yo,
+        is_match=is_match,
     )
 
 
@@ -529,7 +542,9 @@ def find_cliches(words: Sequence[Word], cliches: Collection[str] | None = None) 
     """
     phrases = OFFICIALESE_CLICHES if cliches is None else cliches
     expanded = expand_phrases([word.text for word in words], phrases)
-    return find_phrase_highlights(words, expanded, "cliches", "штамп")
+    return find_phrase_highlights(
+        words, expanded, "cliches", "штамп", is_match=style_stats.is_cliche_in_context
+    )
 
 
 def find_parentheticals(

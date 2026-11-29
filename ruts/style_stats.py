@@ -16,6 +16,8 @@ from anyts.style_stats import (
 from anyts.utils import check_words, safe_divide
 
 from .constants import (
+    CLICHES_BEFORE_GENITIVE,
+    CLICHES_NOT_AFTER_VERB,
     COMPOUND_PREPOSITIONS,
     CORE_MESSAGES,
     OFFICIALESE_CLICHES,
@@ -28,6 +30,7 @@ from .constants import (
 from .utils import (
     _document_analyses,
     _word_cache,
+    analyze_sentence,
     document_words,
     get_document,
     is_parenthetical_analysis,
@@ -38,6 +41,11 @@ from .utils import (
     parse_all,
     parse_word,
 )
+
+# Слов с каждой стороны вхождения штампа, по которым ruMorph разбирает его соседа
+CONTEXT_WINDOW = 4
+# Части речи слова в родительном падеже после штампа CLICHES_BEFORE_GENITIVE
+GENITIVE_POS = frozenset({"NOUN", "PROPN", "ADJ", "DET", "PRON", "NUM"})
 
 if TYPE_CHECKING:
     from anyseg import Document
@@ -172,6 +180,10 @@ class StyleStats(anyts.style_stats.StyleStats):
         """Словосочетания с формами их глаголов из текста (expand_phrases)"""
         return expand_phrases(text, phrases)
 
+    def is_phrase_match(self, text: Sequence[str], phrase: str, start: int, end: int) -> bool:
+        """Штамп в своем контексте (is_cliche_in_context)"""
+        return is_cliche_in_context(text, phrase, start, end)
+
     def nouns(self) -> list[tuple[str, str]]:
         """Существительные словоформ по первому разбору ruMorph с леммами"""
         return [
@@ -182,6 +194,46 @@ class StyleStats(anyts.style_stats.StyleStats):
     def is_verbal_noun(self, lemma: str) -> bool:
         """Отглагольное существительное (ruts.utils.is_verbal_noun)"""
         return is_verbal_noun(lemma)
+
+
+def is_cliche_in_context(text: Sequence[str], phrase: str, start: int, end: int) -> bool:
+    """
+    Проверка, считается ли вхождение штампа в своем контексте
+
+    Описание:
+        Штамп из CLICHES_BEFORE_GENITIVE - только перед словом в родительном падеже
+        (в свете решений, но жить в свете), из CLICHES_NOT_AFTER_VERB - только не после
+        глагола (работники на местах, но стояли на местах); соседние слова разбирает
+        ruMorph в окне из CONTEXT_WINDOW слов с каждой стороны. Остальные словосочетания
+        считаются всегда
+
+    Аргументы:
+        text (list[str]): Слова текста
+        phrase (str): Словосочетание списка, которому соответствует вхождение
+        start (int): Номер первого слова вхождения
+        end (int): Номер слова после него
+
+    Вывод:
+        bool: Результат проверки
+    """
+    if phrase in CLICHES_BEFORE_GENITIVE:
+        if end >= len(text):
+            return False
+        following = _context_analysis(text, end)
+        return following.pos in GENITIVE_POS and following.feats.get("Case") == "Gen"
+    if phrase in CLICHES_NOT_AFTER_VERB:
+        return start == 0 or _context_analysis(text, start - 1).pos not in ("VERB", "AUX")
+    return True
+
+
+def _context_analysis(text: Sequence[str], position: int) -> rumorph.Analysis:
+    """Разбор слова ruMorph в окне соседних слов; если окно делится на слова иначе - по слову"""
+    first = max(position - CONTEXT_WINDOW, 0)
+    window = text[first : position + CONTEXT_WINDOW + 1]
+    pairs = analyze_sentence(" ".join(window))
+    if len(pairs) == len(window):
+        return pairs[position - first][1]
+    return parse_word(text[position])
 
 
 @_word_cache(maxsize=65536)

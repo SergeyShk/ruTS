@@ -23,6 +23,7 @@ from ruts.style_stats import (
     find_nausea_words,
     find_parentheticals,
     find_verbal_nouns,
+    is_cliche_in_context,
     is_parenthetical,
     is_stopword,
     is_water_word,
@@ -394,6 +395,28 @@ def test_phrase_density_iterator():
 
 def test_phrase_density_all_lexemes():
     assert calc_phrase_density(["они", "стоят", "того"], ["стоить того"]) == pytest.approx(100 / 3)
+
+
+@pytest.mark.parametrize(
+    ("sample", "expected"),
+    [
+        ("В свете решений съезда работа пошла.", ("в свете",)),
+        ("Он жил в свете и скучал.", ()),
+        ("Работники на местах не справились.", ("на местах",)),
+        ("Все стояли на местах.", ()),
+        ("На местах ждут указаний.", ("на местах",)),
+        ("Свет погас в свете", ()),
+    ],
+)
+def test_cliches_in_context(sample, expected):
+    """«В свете» - штамп перед родительным падежом, «на местах» - не после глагола"""
+    assert StyleStats(sample).markers()["cliches"] == expected
+    assert (StyleStats(sample).cliches > 0) == bool(expected)
+
+
+def test_cliche_in_context_other_phrases():
+    """Словосочетания без своего правила считаются всегда"""
+    assert is_cliche_in_context(["в", "настоящее", "время"], "в настоящее время", 0, 3)
 
 
 def test_markers():

@@ -226,7 +226,7 @@ The share of the verbal nouns among the nouns, in percent; `nan` for a text with
 calc_phrase_density(text, phrases)
 ```
 
-The occurrences of the phrases of a list per 100 words. A phrase starting with an infinitive (after «не» too) is found in any form of its verb, participles and gerunds included («имело место», «доведено до сведения»); `expand_phrases(text, phrases)` gives these variants from the text with their phrases. `StyleStats` counts this way the compound prepositions of `COMPOUND_PREPOSITIONS` (в целях, в связи с) and the cliches `cliches`, by default of `OFFICIALESE_CLICHES` (на сегодняшний день, иметь место).
+The occurrences of the phrases of a list per 100 words. A phrase starting with an infinitive (after «не» too) is found in any form of its verb, participles and gerunds included («имело место», «доведено до сведения»); `expand_phrases(text, phrases)` gives these variants from the text with their phrases. `StyleStats` counts this way the compound prepositions of `COMPOUND_PREPOSITIONS` (в целях, в связи с) and the cliches `cliches`, by default of `OFFICIALESE_CLICHES` (на сегодняшний день, иметь место). The cliche «в свете» counts only before a word in the genitive (в свете решений, but not жить в свете), «на местах» only after no verb (работники на местах, but not стояли на местах): ruMorph parses the neighbouring word (`is_cliche_in_context`, the hook `is_phrase_match` of the core).
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
