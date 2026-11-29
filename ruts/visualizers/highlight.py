@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
@@ -241,7 +242,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
             ),
             "verbal_nouns": lambda: find_verbal_nouns(words),
             "compound_prepositions": lambda: find_compound_prepositions(words),
-            "cliches": lambda: find_cliches(words, self._cliches),
+            "cliches": lambda: find_cliches(words, self._cliches, sents),
             "parentheticals": lambda: find_parentheticals(
                 words, flags=self._doc_flags(doc).parenthetical
             ),
@@ -474,14 +475,20 @@ def find_verbal_nouns(words: Iterable[Word]) -> list[Highlight]:
 
 
 def find_phrase_highlights(
-    words: Sequence[Word], phrases: Collection[str] | Mapping[str, str], layer: str, label: str
+    words: Sequence[Word],
+    phrases: Collection[str] | Mapping[str, str],
+    layer: str,
+    label: str,
+    *,
+    is_match: Callable[[Sequence[str], str, int, int], bool] | None = None,
 ) -> list[Highlight]:
     """
     Поиск словосочетаний из списка
 
     Описание:
         Словосочетания ищутся без учета регистра и буквы ё, фрагмент покрывает слова
-        от первого до последнего; в подсказке - словарная форма словосочетания
+        от первого до последнего; в подсказке - словарная форма словосочетания. Вхождение
+        считается, если его принимает is_match
 
     Аргументы:
         words (list[Word]): Слова с позициями
@@ -489,6 +496,8 @@ def find_phrase_highlights(
             словосочетаний с их словарной формой (expand_phrases)
         layer (str): Слой подсветки
         label (str): Подпись фрагмента в подсказке
+        is_match (callable): Считается ли вхождение (слова текста, словосочетание списка,
+            границы вхождения) в своем контексте; если не задана - каждое
 
     Вывод:
         list[Highlight]: Фрагменты слоя
@@ -497,7 +506,12 @@ def find_phrase_highlights(
         SourceTypeError: Если словосочетания не список строк или словарь вариантов
     """
     return anyts.visualizers.highlight.find_phrase_highlights(
-        words, phrases, layer, lambda phrase: f"{label}: «{phrase}»", normalize_yo
+        words,
+        phrases,
+        layer,
+        lambda phrase: f"{label}: «{phrase}»",
+        normalize_yo,
+        is_match=is_match,
     )
 
 
@@ -516,20 +530,35 @@ def find_compound_prepositions(words: Sequence[Word]) -> list[Highlight]:
     )
 
 
-def find_cliches(words: Sequence[Word], cliches: Collection[str] | None = None) -> list[Highlight]:
+def find_cliches(
+    words: Sequence[Word],
+    cliches: Collection[str] | None = None,
+    sents: Sequence[Sent] | None = None,
+) -> list[Highlight]:
     """
     Поиск штампов
+
+    Описание:
+        Штамп в своем контексте, как в StyleStats (ruts.style_stats.is_cliche_in_context):
+        соседнее слово - из предложения вхождения
 
     Аргументы:
         words (list[Word]): Слова с позициями
         cliches (list[str]): Список штампов; если не задан, используется OFFICIALESE_CLICHES
+        sents (list[Sent]): Предложения с позициями; без них текст - одно предложение
 
     Вывод:
         list[Highlight]: Фрагменты слоя cliches
     """
     phrases = OFFICIALESE_CLICHES if cliches is None else cliches
     expanded = expand_phrases([word.text for word in words], phrases)
-    return find_phrase_highlights(words, expanded, "cliches", "штамп")
+    starts = [sent.start for sent in sents or ()]
+    sentences = [bisect_right(starts, word.start) for word in words] if sents else None
+
+    def in_context(text: Sequence[str], phrase: str, start: int, end: int) -> bool:
+        return style_stats.is_cliche_in_context(text, phrase, start, end, sentences)
+
+    return find_phrase_highlights(words, expanded, "cliches", "штамп", is_match=in_context)
 
 
 def find_parentheticals(

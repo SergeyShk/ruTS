@@ -24,7 +24,7 @@ The function `highlight` returns a `HighlightedText` object of ruTS with the lay
 | | `split_predicates` | Split predicates from the verb to the nominal part | [SyntaxStats](../stats/syntax_stats.md) |
 | Officialese | `verbal_nouns` | Verbal nouns | [StyleStats](../stats/style_stats.md) |
 | | `compound_prepositions` | Compound prepositions from the `COMPOUND_PREPOSITIONS` list | [StyleStats](../stats/style_stats.md) |
-| | `cliches` | Clichés from the `OFFICIALESE_CLICHES` list or the `cliches` parameter | [StyleStats](../stats/style_stats.md) |
+| | `cliches` | Clichés from the `OFFICIALESE_CLICHES` list or the `cliches` parameter, in context as in `StyleStats` | [StyleStats](../stats/style_stats.md#phrase_density) |
 | Style | `stopwords` | Water words, as in the water content, or the words of the given list | [StyleStats](../stats/style_stats.md) |
 | | `parentheticals` | Parenthetical words and phrases | [StyleStats](../stats/style_stats.md) |
 | | `connectors` | Connectives by part of speech from the `Document` annotation or ruMorph, the tooltip shows the class and type | [CohesionStats](../stats/cohesion_stats.md) |

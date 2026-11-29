@@ -998,6 +998,9 @@ OFFICIALESE_CLICHES = (
     "стоит отметить",
     "нельзя не сказать",
 )
+# Штампы только в своем контексте (ruts.style_stats.is_cliche_in_context)
+CLICHES_BEFORE_GENITIVE = frozenset({"в свете"})
+CLICHES_NOT_AFTER_VERB = frozenset({"на местах"})
 LIGHT_VERBS = frozenset(
     {
         "осуществлять",

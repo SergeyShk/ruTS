@@ -31,7 +31,7 @@ highlight(source, layers=None, long_sent_word_factor=20, complex_syl_factor=4, s
 | | `split_predicates` | Расщепленные сказуемые от глагола до именной части | [SyntaxStats](../stats/syntax_stats.md) |
 | Канцелярит | `verbal_nouns` | Отглагольные существительные | [StyleStats](../stats/style_stats.md) |
 | | `compound_prepositions` | Производные предлоги по списку `COMPOUND_PREPOSITIONS` | [StyleStats](../stats/style_stats.md) |
-| | `cliches` | Штампы по списку `OFFICIALESE_CLICHES` или параметру `cliches` | [StyleStats](../stats/style_stats.md) |
+| | `cliches` | Штампы по списку `OFFICIALESE_CLICHES` или параметру `cliches`, в контексте, как в `StyleStats` | [StyleStats](../stats/style_stats.md#phrase_density) |
 | Стиль | `stopwords` | Слова «воды», как в водности, или слова переданного списка | [StyleStats](../stats/style_stats.md) |
 | | `parentheticals` | Вводные слова и обороты | [StyleStats](../stats/style_stats.md) |
 | | `connectors` | Коннекторы по части речи из разметки `Document` или ruMorph, в подсказке класс и тип | [CohesionStats](../stats/cohesion_stats.md) |
