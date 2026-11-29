@@ -3601,7 +3601,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word heads a clause: the head of the sentence or a word with <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> and their subtypes (<code>anyts.constants.CLAUSE_DEPS</code>), except full participles and adverbial participles, whose clauses are counted apart, and infinitives under a noun («желание уйти»). Under <code>xcomp</code> only an infinitive of <code>is_infinitive_clause</code> heads a clause. An infinitive subject (<code>csubj</code>) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (<code>parataxis</code>) and a coordinated predicate (a <code>conj</code> relation from the clause head) form their own clause only if they can be a predicate (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), which the parser also attaches as <code>parataxis</code>, are not.</p>
+<p>Checks whether a word heads a clause: the head of the sentence or a word with <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> and their subtypes (<code>anyts.constants.CLAUSE_DEPS</code>), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under <code>xcomp</code> only an infinitive of <code>is_infinitive_clause</code> heads a clause. An infinitive subject (<code>csubj</code>) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (<code>parataxis</code>) and a coordinated predicate (a <code>conj</code> relation from the clause head) form their own clause only if they can be a predicate (<a href="#is_predicate"><code>is_predicate</code></a>), the particle «бы» aside («ВКП(б)»): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), which the parser also attaches as <code>parataxis</code>, are not.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Checks whether an infinitive under <code>xcomp</code> heads a clause of its own («хочет уйти»): it does not when it makes one predicate with its head (<code>is_infinitive_periphrasis</code>) or stands in a participial or adverbial participle clause («решивший уйти», «желая уйти»).</p>
@@ -3882,10 +3882,10 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="participle_clauses">Participial clauses<a class="headerlink" href="#participle_clauses" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>participle_clauses_per_sent</code> · <code>mean_participle_clause_len</code></p>
-<p>The clauses headed by the words of the hook <code>is_participle_clause</code>; the length of a clause is the number of the words in the subtree of its head (<code>subtree_len</code>).</p>
+<p>The clauses headed by the words of the hook <code>is_participle_clause</code>; the length of a clause is the number of the words of the phrase of its head (<code>phrase_len</code>), so each of the homogeneous clauses counts alone.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_participle_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word heads a participial clause: a full participle (<a href="#is_finite_verb"><code>is_participle</code></a>) with at least one dependent word, the coordination and parenthetical relations left out. The features of the paper are <code>PRICH_RATE</code> (r = 0.91) and <code>PRICH_V</code>.</p>
+<p>Checks whether a word heads a participial clause: a full participle (<a href="#is_finite_verb"><code>is_participle</code></a>) with at least one dependent word, the coordination and parenthetical relations left out, as are the preposition and the determiner of a participle used as a noun («между отмирающим»). The features of the paper are <code>PRICH_RATE</code> (r = 0.91) and <code>PRICH_V</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3910,7 +3910,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>converb_clauses_per_sent</code> · <code>mean_converb_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_converb_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word heads an adverbial participle clause: an adverbial participle (<a href="#is_finite_verb"><code>is_converb</code></a>) with at least one dependent word, the coordination and parenthetical relations left out. The length of a clause is the number of the words in the subtree of the adverbial participle (<code>subtree_len</code>). The features of the paper are <code>DEEPRICH_RATE</code> (r = 0.44) and <code>DEEPRICH_V</code>.</p>
+<p>Checks whether a word heads an adverbial participle clause: an adverbial participle (<a href="#is_finite_verb"><code>is_converb</code></a>) with at least one dependent word, the coordination and parenthetical relations left out. The length of a clause is the number of the words of the phrase of the adverbial participle (<code>phrase_len</code>). The features of the paper are <code>DEEPRICH_RATE</code> (r = 0.44) and <code>DEEPRICH_V</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4016,13 +4016,13 @@ T-единиц на предложение                                  |   
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_split_predicates</span><span class="p">,</span> <span class="n">is_negation</span>
 
-<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Проверка проводится ежегодно, но решение не принято."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
+<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Проверка проводится ежегодно, но решение не было принято."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[(</span><span class="n">verb</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">noun</span><span class="o">.</span><span class="n">form</span><span class="p">)</span> <span class="k">for</span> <span class="n">verb</span><span class="p">,</span> <span class="n">noun</span> <span class="ow">in</span> <span class="n">find_split_predicates</span><span class="p">(</span><span class="n">words</span><span class="p">)]</span>
 <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">is_negation</span><span class="p">(</span><span class="n">word</span><span class="p">)]</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>[('проводится', 'Проверка')]
+<div class="highlight"><pre><span></span><code>[('проводится', 'Проверка'), ('принято', 'решение')]
 ['не']
 </code></pre></div>
 </div>
@@ -4116,7 +4116,7 @@ T-единиц на предложение                                  |   
 <h2 id="parse_document">Parsing a document<a class="headerlink" href="#parse_document" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">parse_document</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
-<p>The parse that <code>SyntaxStats</code> and the syntactic layers of the <a href="../../visualizers/highlight/">highlighting</a> count: the anySeg document with the parts of speech, features, lemmas and dependency tree. A <code>Document</code> with a dependency parse is returned as it is, a <code>Document</code> without one is parsed as a copy with the same tokens and sentences. A source that is neither a string nor a <code>Document</code> raises <code>SourceTypeError</code>.</p>
+<p>The parse that <code>SyntaxStats</code> and the syntactic layers of the <a href="../../visualizers/highlight/">highlighting</a> count: the anySeg document with the parts of speech, features, lemmas and dependency tree. A <code>Document</code> with a dependency parse is returned as it is, a <code>Document</code> without one is parsed as a copy with the same tokens and sentences; a parse of one's own is an anySeg document from CoNLL-U (<code>anyseg.read_conllu</code>) annotated by Universal Dependencies. A source that is neither a string nor a <code>Document</code> raises <code>SourceTypeError</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4247,6 +4247,12 @@ T-единиц на предложение                                  |   
 <div class="signature highlight"><pre><span></span><code><span class="n">subtree_len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>The number of words in the subtree of a word: the word itself and all of its direct and indirect dependents, punctuation left out; the argument is that of <code>get_children</code>.</p>
+<div class="signature highlight"><pre><span></span><code><span class="n">phrase_len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>The number of words in the phrase of a word (<code>get_phrase</code>), punctuation left out; the argument is that of <code>get_children</code>.</p>
+<div class="signature highlight"><pre><span></span><code><span class="n">get_phrase</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>The words of the phrase of a word in the order of the text: its subtree (<code>get_subtree</code>) without its conjuncts and coordinating conjunctions (<code>conj</code>, <code>cc</code>, <code>anyts.constants.PHRASE_SKIPPED_DEPS</code>) with their subtrees, so each of the homogeneous phrases (<em>lifting the sword and starting to wave it</em>) stands alone; the argument is that of <code>get_children</code>.</p>
 <h2 id="is_finite_verb">Verb forms<a class="headerlink" href="#is_finite_verb" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_finite_verb</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>

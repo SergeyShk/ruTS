@@ -3610,7 +3610,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, и инфинитивов при существительном («желание уйти»). Со связью <code>xcomp</code> клаузу возглавляет только инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
+<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью <code>xcomp</code> клаузу возглавляет только инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>), кроме частицы «бы» («ВКП(б)»): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли инфинитив со связью <code>xcomp</code> свою клаузу («хочет уйти»): не возглавляет, если образует одну предикацию со своей вершиной (<code>is_infinitive_periphrasis</code>) или стоит в обороте («решивший уйти», «желая уйти»).</p>
@@ -3894,11 +3894,11 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="participle_clauses">Причастные обороты<a class="headerlink" href="#participle_clauses" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>participle_clauses_per_sent</code> · <code>mean_participle_clause_len</code></p>
-<!-- core: stats/syntax_stats.md:SyntaxStats-participle_clauses 098c370 -->
-<p>Обороты, которые возглавляют слова крючка <code>is_participle_clause</code>; длина оборота - число слов в поддереве его вершины (<code>subtree_len</code>).</p>
+<!-- core: stats/syntax_stats.md:SyntaxStats-participle_clauses 7e84531 -->
+<p>Обороты, которые возглавляют слова крючка <code>is_participle_clause</code>; длина оборота - число слов фразы его вершины (<code>phrase_len</code>), так что каждый из однородных оборотов считается отдельно.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_participle_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово причастный оборот: полное причастие (<a href="#is_finite_verb"><code>is_participle</code></a>) хотя бы с одним зависимым словом, не считая сочинительных и вставных связей. Признаки работы - <code>PRICH_RATE</code> (r = 0.91) и <code>PRICH_V</code>.</p>
+<p>Проверяет, возглавляет ли слово причастный оборот: полное причастие (<a href="#is_finite_verb"><code>is_participle</code></a>) хотя бы с одним зависимым словом, не считая сочинительных и вставных связей, а также предлога и определителя причастия в роли существительного («между отмирающим»). Признаки работы - <code>PRICH_RATE</code> (r = 0.91) и <code>PRICH_V</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3923,7 +3923,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>converb_clauses_per_sent</code> · <code>mean_converb_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_converb_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово деепричастный оборот: деепричастие (<a href="#is_finite_verb"><code>is_converb</code></a>) хотя бы с одним зависимым словом, не считая сочинительных и вставных связей. Длина оборота - число слов в поддереве деепричастия (<code>subtree_len</code>). Признаки работы - <code>DEEPRICH_RATE</code> (r = 0.44) и <code>DEEPRICH_V</code>.</p>
+<p>Проверяет, возглавляет ли слово деепричастный оборот: деепричастие (<a href="#is_finite_verb"><code>is_converb</code></a>) хотя бы с одним зависимым словом, не считая сочинительных и вставных связей. Длина оборота - число слов фразы деепричастия (<code>phrase_len</code>). Признаки работы - <code>DEEPRICH_RATE</code> (r = 0.44) и <code>DEEPRICH_V</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4033,13 +4033,13 @@ T-единиц на предложение                                  |   
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_split_predicates</span><span class="p">,</span> <span class="n">is_negation</span>
 
-<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Проверка проводится ежегодно, но решение не принято."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
+<span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Проверка проводится ежегодно, но решение не было принято."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[(</span><span class="n">verb</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">noun</span><span class="o">.</span><span class="n">form</span><span class="p">)</span> <span class="k">for</span> <span class="n">verb</span><span class="p">,</span> <span class="n">noun</span> <span class="ow">in</span> <span class="n">find_split_predicates</span><span class="p">(</span><span class="n">words</span><span class="p">)]</span>
 <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">is_negation</span><span class="p">(</span><span class="n">word</span><span class="p">)]</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>[('проводится', 'Проверка')]
+<div class="highlight"><pre><span></span><code>[('проводится', 'Проверка'), ('принято', 'решение')]
 ['не']
 </code></pre></div>
 </div>
@@ -4136,7 +4136,7 @@ T-единиц на предложение                                  |   
 <h2 id="parse_document">Разбор документа<a class="headerlink" href="#parse_document" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">parse_document</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
-<p>Разбор, по которому считают <code>SyntaxStats</code> и синтаксические слои <a href="../../visualizers/highlight/">подсветки</a>: документ anySeg с частями речи, признаками, леммами и деревом зависимостей. <code>Document</code> с разбором зависимостей возвращается как есть, <code>Document</code> без разбора разбирается копией с теми же токенами и предложениями. Источник не строка и не <code>Document</code> дает <code>SourceTypeError</code>.</p>
+<p>Разбор, по которому считают <code>SyntaxStats</code> и синтаксические слои <a href="../../visualizers/highlight/">подсветки</a>: документ anySeg с частями речи, признаками, леммами и деревом зависимостей. <code>Document</code> с разбором зависимостей возвращается как есть, <code>Document</code> без разбора разбирается копией с теми же токенами и предложениями; свой разбор - документ anySeg из CoNLL-U (<code>anyseg.read_conllu</code>) с разметкой Universal Dependencies. Источник не строка и не <code>Document</code> дает <code>SourceTypeError</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4273,6 +4273,14 @@ T-единиц на предложение                                  |   
 <div class="signature highlight"><pre><span></span><code><span class="n">subtree_len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Количество слов в поддереве слова: само слово и все его прямые и косвенные зависимые без знаков препинания; аргумент - тот же, что у <code>get_children</code>.</p>
+<!-- core: stats/syntax_stats.md:phrase_len 1eb9059 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">phrase_len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>Количество слов во фразе слова (<code>get_phrase</code>) без знаков препинания; аргумент - тот же, что у <code>get_children</code>.</p>
+<!-- core: stats/syntax_stats.md:get_phrase c7b1434 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">get_phrase</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>Слова фразы слова в порядке текста: его поддерево (<code>get_subtree</code>) без его однородных членов и сочинительных союзов (<code>conj</code>, <code>cc</code>, <code>anyts.constants.PHRASE_SKIPPED_DEPS</code>) с их поддеревьями, так что каждый из однородных оборотов («вынимая саблю и начиная махать ею») стоит отдельно; аргумент - тот же, что у <code>get_children</code>.</p>
 <h2 id="is_finite_verb">Формы глагола<a class="headerlink" href="#is_finite_verb" title="Permanent link">&para;</a></h2>
 <!-- core: utils/tree.md:is_finite_verb d8742ce -->
 <div class="signature highlight"><pre><span></span><code><span class="n">is_finite_verb</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
