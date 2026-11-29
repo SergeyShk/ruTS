@@ -2239,7 +2239,7 @@
 </code></pre></div>
 <p>Сравнивает два корпуса русских текстов по всем признакам текста сразу: какие статистики различают авторов, жанры, переводы, человеческие и сгенерированные тексты - и насколько. Для отдельных слов то же делает <a href="../keyness/"><code>keyness</code></a>, для расстояний между текстами - <a href="../stylometry/#delta"><code>delta</code></a>.</p>
 <p>Тексты режутся на окна по <code>window</code> слов функцией <a href="#split_windows"><code>split_windows</code></a>, признаки каждого окна считает <a href="#text_features"><code>text_features</code></a> или своя функция, а таблицы двух корпусов сравнивает <a href="#compare_features"><code>compare_features</code></a> ядра <a href="https://sergeyshk.github.io/anyTS/corpus/compare/">anyTS</a>.</p>
-<p>Чехов против Толстого по прозе из набора <a href="../../datasets/russianliterature/"><code>RussianLiterature</code></a>: 75 и 42 произведения, 220 и 1335 окон по 1000 слов, около минуты.</p>
+<p>Чехов против Толстого по прозе из набора <a href="../../datasets/russianliterature/"><code>RussianLiterature</code></a>: 75 и 42 произведения, 220 и 1335 окон по 1000 слов, около двух с половиной минут.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2276,14 +2276,14 @@ punct_ellipsis                                12.000           2.000   4.000   2
 cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.030       -0.650  0.175     0.0
 cohesion_noun_overlap_all                      0.048           0.098  -0.068   -0.031   -0.908       -0.649  0.176     0.0
 cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.081   -1.006       -0.646  0.177     0.0
-cohesion_p_given                               0.312           0.367  -0.064   -0.033   -1.165       -0.638  0.181     0.0
+syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
 {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>Сильнее всего корпуса различает связность: Толстой чаще повторяет существительные и знаменательные слова в соседних и следующих предложениях, а у Чехова в разы больше многоточий и восклицаний на 1000 слов. Повторы в соседних и всех парах предложений отчасти повторяют длину предложения (ρ Спирмена <code>cohesion_content_overlap_all</code> с <code>sents_mean</code> по окнам Чехова - 0.86, Толстого - 0.76), а доля повторенных лемм в двух следующих предложениях (<code>cohesion_content_overlap_2_sent</code>) связана с ней слабо (0.18 и 0.30). Двадцать произведений Чехова и одно Толстого короче окна, так что окна - из 55 и 41 произведения.</p>
-<p>p-значения считают 1555 окон независимыми (см. <a href="#statistics">предупреждение</a> ниже): у 105 из 145 признаков поправленное p-значение ниже 0.01, но большой эффект по дельте Клиффа только у 20. Интервал разности медиан пересэмплирует целые произведения и надежнее: он не включает нуль у 78 из этих 105 признаков, а для длины предложения охватывает от −4.6 до −1.1 слова, тогда как по одним окнам вышло бы от −3.7 до −2.4.</p>
+<p>Сильнее всего корпуса различает связность: Толстой чаще повторяет существительные и знаменательные слова в соседних и следующих предложениях, а у Чехова в разы больше многоточий и восклицаний на 1000 слов; деепричастных оборотов у Толстого вдвое больше на предложение. Повторы в соседних и всех парах предложений отчасти повторяют длину предложения (ρ Спирмена <code>cohesion_content_overlap_all</code> с <code>sents_mean</code> по окнам Чехова - 0.86, Толстого - 0.76), а доля повторенных лемм в двух следующих предложениях (<code>cohesion_content_overlap_2_sent</code>) связана с ней слабо (0.18 и 0.30). Двадцать произведений Чехова и одно Толстого короче окна, так что окна - из 55 и 41 произведения.</p>
+<p>p-значения считают 1555 окон независимыми (см. <a href="#statistics">предупреждение</a> ниже): у 143 из 190 признаков поправленное p-значение ниже 0.01, но большой эффект по дельте Клиффа только у 27. Интервал разности медиан пересэмплирует целые произведения и надежнее: он не включает нуль у 112 из этих 143 признаков, а для длины предложения охватывает от −4.6 до −1.1 слова, тогда как по одним окнам вышло бы от −3.7 до −2.4.</p>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2335,9 +2335,9 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше <code>window</code>, метки, число выборок или зерно, которые не проходят <code>check_comparison_params</code>.</li>
 </ul>
 <h2 id="text_features">Признаки<a class="headerlink" href="#text_features" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<p>Возвращает 145 признаков текста с префиксом по источнику, с <code>syntax=True</code> - 190; неопределенный признак равен <code>nan</code>.</p>
+<p>Возвращает 190 признаков текста с префиксом по источнику, с <code>syntax=False</code> - 145; неопределенный признак равен <code>nan</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2384,12 +2384,12 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 </tr>
 <tr>
 <td style="text-align: left;"><code>syntax_</code></td>
-<td style="text-align: left;">все синтаксические статистики разбора ruSyntax, только с <code>syntax=True</code>; листья, поддеревья, наибольшая длина зависимости и глубина дерева почти повторяют <code>sents_mean</code></td>
+<td style="text-align: left;">все синтаксические статистики разбора ruSyntax; листья, поддеревья, наибольшая длина зависимости и глубина дерева почти повторяют <code>sents_mean</code></td>
 <td style="text-align: left;"><a href="../../stats/syntax_stats/"><code>SyntaxStats</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>На окно в 1000 слов уходит около 0.04 с. Доли пробелов, букв и знаков (<code>basic_p_spaces</code>, <code>basic_p_letters</code>, <code>basic_p_punctuations</code>) считаются по символам как есть, с отступами и двойными пробелами издания; в корпусе из разных источников их стоит схлопнуть заранее, например <code>re.sub(r"[^\S\n]+", " ", text)</code>.</p>
+<p>На окно в 1000 слов уходит около 0.08 с, без синтаксиса - около 0.03 с. Доли пробелов, букв и знаков (<code>basic_p_spaces</code>, <code>basic_p_letters</code>, <code>basic_p_punctuations</code>) считаются по символам как есть, с отступами и двойными пробелами издания; в корпусе из разных источников их стоит схлопнуть заранее, например <code>re.sub(r"[^\S\n]+", " ", text)</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2409,8 +2409,8 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <tr>
 <td style="text-align: left;"><code>syntax</code></td>
 <td style="text-align: left;"><code>bool</code></td>
-<td style="text-align: left;"><code>False</code></td>
-<td style="text-align: left;">Добавить синтаксические признаки <code>syntax_</code></td>
+<td style="text-align: left;"><code>True</code></td>
+<td style="text-align: left;">Считать синтаксические признаки <code>syntax_</code>; <code>False</code> - без разбора, быстрее</td>
 </tr>
 </tbody>
 </table>
@@ -2465,35 +2465,7 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <li><code>SourceError</code> - корпус без окна из <code>min_words</code> и более слов;</li>
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше <code>window</code>.</li>
 </ul>
-<p>Свои признаки передаются в <code>features</code> функцией текста, в том числе <code>text_features</code> с <code>syntax=True</code>; с разбором то же сравнение занимает около двух с половиной минут:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">compare_corpora</span><span class="p">,</span> <span class="n">text_features</span>
-
-<span class="n">result</span> <span class="o">=</span> <span class="n">compare_corpora</span><span class="p">(</span>
-    <span class="n">chekhov</span><span class="p">,</span>
-    <span class="n">tolstoy</span><span class="p">,</span>
-    <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-    <span class="n">features</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">text_features</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-    <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s2">"Чехов"</span><span class="p">,</span> <span class="s2">"Толстой"</span><span class="p">),</span>
-<span class="p">)</span>
-<span class="n">result</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">like</span><span class="o">=</span><span class="s2">"syntax_"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>                                    median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-syntax_converb_clauses_per_sent            0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
-syntax_participle_clauses_per_sent         0.047           0.119  -0.095   -0.052   -0.838       -0.562  0.219     0.0
-syntax_tree_depth                          3.091           3.689  -0.800   -0.388   -0.940       -0.542  0.229     0.0
-syntax_nominal_chains_per_sent             0.082           0.161  -0.105   -0.056   -0.776       -0.537  0.232     0.0
-syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.157   -0.768       -0.521  0.240     0.0
-</code></pre></div>
-</div>
-</div>
-</div>
+<p>Свои признаки передаются в <code>features</code> функцией текста, например признаки без синтаксиса - <code>partial(text_features, syntax=False)</code>.</p>
 <h2 id="compare_features">Сравнение таблиц признаков<a class="headerlink" href="#compare_features" title="Permanent link">&para;</a></h2>
 <!-- core: corpus/compare.md:compare_features 7ae32fb -->
 <div class="signature highlight"><pre><span></span><code><span class="n">compare_features</span><span class="p">(</span><span class="n">table_a</span><span class="p">,</span> <span class="n">table_b</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
@@ -2773,7 +2745,7 @@ syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.15
 </tbody>
 </table>
 <p>P-значение, которое не число и не пропуск, и p-значения, которые не плоский список, дают <code>SourceTypeError</code>, а p-значение вне [0, 1] - <code>ParameterError</code>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_cliff_delta</span><span class="p">,</span> <span class="n">calc_cohen_d</span><span class="p">,</span> <span class="n">holm_correction</span>
@@ -2831,7 +2803,7 @@ syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.15
 <li><code>SourceTypeError</code> - текст, который не строка;</li>
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше окна.</li>
 </ul>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_windows</span>
@@ -2874,7 +2846,7 @@ syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.15
 <li><code>SourceTypeError</code> - длины, которые не список целых чисел;</li>
 <li><code>ParameterError</code> - отрицательная длина.</li>
 </ul>
-<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Код</label><label for="__tabbed_5_2">Результат</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">sentence_rhythm</span>

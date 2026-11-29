@@ -2239,7 +2239,7 @@
 </code></pre></div>
 <p>Compares two corpora of Russian texts by every feature of a text at once: which statistics tell authors, genres, translations, human and generated texts apart - and by how much. For single words <a href="../keyness/"><code>keyness</code></a> does the same, for the distances between texts - <a href="../stylometry/#delta"><code>delta</code></a>.</p>
 <p>The texts are cut into windows of <code>window</code> words by <a href="#split_windows"><code>split_windows</code></a>, the features of every window come from <a href="#text_features"><code>text_features</code></a> or a function of one's own, and <a href="#compare_features"><code>compare_features</code></a> of the <a href="https://sergeyshk.github.io/anyTS/corpus/compare/">anyTS</a> core compares the tables of the two corpora.</p>
-<p>Chekhov versus Tolstoy over the prose of the <a href="../../datasets/russianliterature/"><code>RussianLiterature</code></a> dataset: 75 and 42 works, 220 and 1335 windows of 1000 words, about a minute.</p>
+<p>Chekhov versus Tolstoy over the prose of the <a href="../../datasets/russianliterature/"><code>RussianLiterature</code></a> dataset: 75 and 42 works, 220 and 1335 windows of 1000 words, about two and a half minutes.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2276,14 +2276,14 @@ punct_ellipsis                                12.000           2.000   4.000   2
 cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.030       -0.650  0.175     0.0
 cohesion_noun_overlap_all                      0.048           0.098  -0.068   -0.031   -0.908       -0.649  0.176     0.0
 cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.081   -1.006       -0.646  0.177     0.0
-cohesion_p_given                               0.312           0.367  -0.064   -0.033   -1.165       -0.638  0.181     0.0
+syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
 {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often, and Chekhov has several times more ellipses and exclamations per 1000 words. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of <code>cohesion_content_overlap_all</code> with <code>sents_mean</code> over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (<code>cohesion_content_overlap_2_sent</code>) repeats it only weakly (0.18 and 0.30). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.</p>
-<p>The p-values take the 1555 windows for independent (see the <a href="#statistics">warning</a> below): 105 of the 145 features have a corrected p-value below 0.01, but only 20 show a large effect by Cliff's delta. The interval of the difference of the medians resamples whole works and is the safer guide: it excludes zero for 78 of those 105 features, and for the length of a sentence it spans −4.6 to −1.1 words, where the windows alone would give −3.7 to −2.4.</p>
+<p>Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often, and Chekhov has several times more ellipses and exclamations per 1000 words; Tolstoy has twice as many converb clauses per sentence. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of <code>cohesion_content_overlap_all</code> with <code>sents_mean</code> over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (<code>cohesion_content_overlap_2_sent</code>) repeats it only weakly (0.18 and 0.30). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.</p>
+<p>The p-values take the 1555 windows for independent (see the <a href="#statistics">warning</a> below): 143 of the 190 features have a corrected p-value below 0.01, but only 27 show a large effect by Cliff's delta. The interval of the difference of the medians resamples whole works and is the safer guide: it excludes zero for 112 of those 143 features, and for the length of a sentence it spans −4.6 to −1.1 words, where the windows alone would give −3.7 to −2.4.</p>
 <h2 id="parameters">Parameters<a class="headerlink" href="#parameters" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2335,9 +2335,9 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <li><code>ParameterError</code> - a <code>window</code> or <code>min_words</code> that is not an integer of at least one, <code>min_words</code> above <code>window</code>, labels, a number of samples or a seed that <code>check_comparison_params</code> rejects.</li>
 </ul>
 <h2 id="text_features">Features<a class="headerlink" href="#text_features" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
-<p>Returns 145 features of a text prefixed by source, 190 with <code>syntax=True</code>; an undefined feature is <code>nan</code>.</p>
+<p>Returns 190 features of a text prefixed by source, 145 with <code>syntax=False</code>; an undefined feature is <code>nan</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2384,12 +2384,12 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 </tr>
 <tr>
 <td style="text-align: left;"><code>syntax_</code></td>
-<td style="text-align: left;">all syntactic statistics of the ruSyntax parse, only with <code>syntax=True</code>; the leaves, the subtrees, the longest dependency and the depth of the tree nearly repeat <code>sents_mean</code></td>
+<td style="text-align: left;">all syntactic statistics of the ruSyntax parse; the leaves, the subtrees, the longest dependency and the depth of the tree nearly repeat <code>sents_mean</code></td>
 <td style="text-align: left;"><a href="../../stats/syntax_stats/"><code>SyntaxStats</code></a></td>
 </tr>
 </tbody>
 </table>
-<p>A 1000-word window takes about 0.04 s. The shares of spaces, letters and punctuation marks (<code>basic_p_spaces</code>, <code>basic_p_letters</code>, <code>basic_p_punctuations</code>) count the characters as they are, with the indents and double spaces of the edition; in a corpus from different sources collapse them beforehand, for example <code>re.sub(r"[^\S\n]+", " ", text)</code>.</p>
+<p>A 1000-word window takes about 0.08 s, about 0.03 s without the syntax. The shares of spaces, letters and punctuation marks (<code>basic_p_spaces</code>, <code>basic_p_letters</code>, <code>basic_p_punctuations</code>) count the characters as they are, with the indents and double spaces of the edition; in a corpus from different sources collapse them beforehand, for example <code>re.sub(r"[^\S\n]+", " ", text)</code>.</p>
 <table>
 <thead>
 <tr>
@@ -2409,8 +2409,8 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <tr>
 <td style="text-align: left;"><code>syntax</code></td>
 <td style="text-align: left;"><code>bool</code></td>
-<td style="text-align: left;"><code>False</code></td>
-<td style="text-align: left;">Add the syntactic features <code>syntax_</code></td>
+<td style="text-align: left;"><code>True</code></td>
+<td style="text-align: left;">Compute the syntactic features <code>syntax_</code>; <code>False</code> - no parse, faster</td>
 </tr>
 </tbody>
 </table>
@@ -2465,35 +2465,7 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <li><code>SourceError</code> - a corpus without a window of <code>min_words</code> words or more;</li>
 <li><code>ParameterError</code> - a <code>window</code> or <code>min_words</code> that is not an integer of at least one, <code>min_words</code> above <code>window</code>.</li>
 </ul>
-<p>Features of your own go to <code>features</code> as a function of a text, <code>text_features</code> with <code>syntax=True</code> among them; with the parse the same comparison takes about two and a half minutes:</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Code</label><label for="__tabbed_2_2">Result</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">compare_corpora</span><span class="p">,</span> <span class="n">text_features</span>
-
-<span class="n">result</span> <span class="o">=</span> <span class="n">compare_corpora</span><span class="p">(</span>
-    <span class="n">chekhov</span><span class="p">,</span>
-    <span class="n">tolstoy</span><span class="p">,</span>
-    <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
-    <span class="n">features</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">text_features</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-    <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s2">"Чехов"</span><span class="p">,</span> <span class="s2">"Толстой"</span><span class="p">),</span>
-<span class="p">)</span>
-<span class="n">result</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">like</span><span class="o">=</span><span class="s2">"syntax_"</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
-</code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>                                    median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-syntax_converb_clauses_per_sent            0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
-syntax_participle_clauses_per_sent         0.047           0.119  -0.095   -0.052   -0.838       -0.562  0.219     0.0
-syntax_tree_depth                          3.091           3.689  -0.800   -0.388   -0.940       -0.542  0.229     0.0
-syntax_nominal_chains_per_sent             0.082           0.161  -0.105   -0.056   -0.776       -0.537  0.232     0.0
-syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.157   -0.768       -0.521  0.240     0.0
-</code></pre></div>
-</div>
-</div>
-</div>
+<p>Features of your own go to <code>features</code> as a function of a text, such as the features without the syntax, <code>partial(text_features, syntax=False)</code>.</p>
 <h2 id="compare_features">Comparison of feature tables<a class="headerlink" href="#compare_features" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">compare_features</span><span class="p">(</span><span class="n">table_a</span><span class="p">,</span> <span class="n">table_b</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
@@ -2765,7 +2737,7 @@ syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.15
 </tbody>
 </table>
 <p>A p-value that is neither a number nor a missing one and p-values that are not a flat list raise <code>SourceTypeError</code>, and a p-value outside [0, 1] <code>ParameterError</code>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Code</label><label for="__tabbed_2_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_cliff_delta</span><span class="p">,</span> <span class="n">calc_cohen_d</span><span class="p">,</span> <span class="n">holm_correction</span>
@@ -2823,7 +2795,7 @@ syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.15
 <li><code>SourceTypeError</code> - a text that is not a string;</li>
 <li><code>ParameterError</code> - a <code>window</code> or <code>min_words</code> that is not an integer of at least one, <code>min_words</code> above the window.</li>
 </ul>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Code</label><label for="__tabbed_4_2">Result</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_windows</span>
@@ -2866,7 +2838,7 @@ syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.15
 <li><code>SourceTypeError</code> - lengths that are not a list of integers;</li>
 <li><code>ParameterError</code> - a negative length.</li>
 </ul>
-<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Code</label><label for="__tabbed_5_2">Result</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Code</label><label for="__tabbed_4_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">sentence_rhythm</span>
