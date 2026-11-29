@@ -114,7 +114,16 @@ def test_split_windows_closing_marks(source, expected):
 def test_text_features():
     features = text_features(text)
     prefixes = {key.split("_", 1)[0] for key in features}
-    assert prefixes == {"basic", "readability", "diversity", "morph", "sents", "punct", "cohesion"}
+    assert prefixes == {
+        "basic",
+        "readability",
+        "diversity",
+        "morph",
+        "sents",
+        "punct",
+        "cohesion",
+        "syntax",
+    }
     assert features["sents_mean"] == 6.0
     for duplicate in ("basic_words_per_sent", "basic_p_unique_words"):
         assert duplicate not in features
@@ -129,7 +138,8 @@ def test_text_features():
     # morph_pos_AUX, morph_mood_Cnd, morph_voice_Mid - значимые доли ruMorph, общего рода у него нет
     assert sum(1 for key in features if key.startswith("morph_")) == 50
     assert "morph_gender_Com" not in features and "morph_voice_Mid" in features
-    assert len(features) == 145
+    assert len(features) == 190
+    assert len(text_features(text, syntax=False)) == 145
     # Orlov's Z, MA-MTLD и MTLD-W на окне неустойчивы
     assert "diversity_burstiness" in features
     assert {"diversity_orlov_z", "diversity_mamtld", "diversity_mtldw"}.isdisjoint(features)
@@ -150,13 +160,13 @@ def test_text_features():
 
 
 def test_text_features_syntax():
-    """С syntax - синтаксические признаки разбора ruSyntax, без него их нет"""
-    features = text_features(text, syntax=True)
+    """Синтаксические признаки - разбора ruSyntax, без syntax их нет"""
+    features = text_features(text)
     syntax = {key: value for key, value in features.items() if key.startswith("syntax_")}
     assert len(syntax) == len(SYNTAX_STATS_DESC)
     assert syntax["syntax_clauses_per_sent"] == SyntaxStats(parse_document(text)).clauses_per_sent
     assert {key: value for key, value in features.items() if key not in syntax} == pytest.approx(
-        text_features(text), nan_ok=True
+        text_features(text, syntax=False), nan_ok=True
     )
     with pytest.raises(ParameterError, match=r"^Параметр syntax должен быть логическим"):
         text_features(text, syntax="да")
@@ -167,7 +177,7 @@ def test_text_features_syntax_sentences(separator):
     """Предложения разбора - те же, что у остальных групп, и через пустую строку, и через
     перевод строки"""
     dialogue = separator.join(["— Ты пришел?", "— Пришел.", "— Ну и хорошо."])
-    assert text_features(dialogue, syntax=True)["syntax_clauses_per_sent"] == 1.0
+    assert text_features(dialogue)["syntax_clauses_per_sent"] == 1.0
 
 
 def test_text_features_blank_lines():

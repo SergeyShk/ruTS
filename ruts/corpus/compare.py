@@ -132,7 +132,7 @@ def _check_windows(window: int | None, min_words: int | None) -> None:
     split_windows("", window, min_words)
 
 
-def text_features(text: str, syntax: bool = False) -> dict[str, float]:
+def text_features(text: str, syntax: bool = True) -> dict[str, float]:
     """
     Вычисление признаков текста для сравнения корпусов
 
@@ -150,14 +150,14 @@ def text_features(text: str, syntax: bool = False) -> dict[str, float]:
             sents_ - средняя длина предложения, ее разброс и автокорреляция соседних длин
             punct_ - частоты знаков на 1000 слов и доля буквы ё
             cohesion_ - статистики связности, кроме повторов между абзацами (CohesionStats)
-            syntax_ - с syntax: синтаксические статистики разбора ruSyntax (SyntaxStats)
+            syntax_ - синтаксические статистики разбора ruSyntax (SyntaxStats)
         Признаки, повторяющие другие, отброшены (REDUNDANT_FEATURES). Доли пробелов,
         букв и знаков считаются по символам как есть: верстку издания (отступы,
         двойные пробелы) стоит выровнять заранее
 
     Аргументы:
         text (str): Строка текста
-        syntax (bool): Добавить синтаксические признаки
+        syntax (bool): Считать синтаксические признаки; False - без разбора ruSyntax, быстрее
 
     Вывод:
         dict[str, float]: Признаки; неопределенные значения - nan

@@ -8,7 +8,7 @@ Compares two corpora of Russian texts by every feature of a text at once: which 
 
 The texts are cut into windows of `window` words by [`split_windows`](#split_windows), the features of every window come from [`text_features`](#text_features) or a function of one's own, and [`compare_features`](#compare_features) of the [anyTS](https://sergeyshk.github.io/anyTS/corpus/compare/) core compares the tables of the two corpora.
 
-Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/russianliterature.md) dataset: 75 and 42 works, 220 and 1335 windows of 1000 words, about a minute.
+Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/russianliterature.md) dataset: 75 and 42 works, 220 and 1335 windows of 1000 words, about two and a half minutes.
 
 === "Code"
 
@@ -48,13 +48,13 @@ Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/r
     cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.030       -0.650  0.175     0.0
     cohesion_noun_overlap_all                      0.048           0.098  -0.068   -0.031   -0.908       -0.649  0.176     0.0
     cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.081   -1.006       -0.646  0.177     0.0
-    cohesion_p_given                               0.312           0.367  -0.064   -0.033   -1.165       -0.638  0.181     0.0
+    syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
     {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
     ```
 
-Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often, and Chekhov has several times more ellipses and exclamations per 1000 words. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of `cohesion_content_overlap_all` with `sents_mean` over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (`cohesion_content_overlap_2_sent`) repeats it only weakly (0.18 and 0.30). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.
+Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often and builds converb clauses twice as often, and Chekhov has several times more ellipses and exclamations per 1000 words. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of `cohesion_content_overlap_all` with `sents_mean` over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (`cohesion_content_overlap_2_sent`) repeats it only weakly (0.18 and 0.30). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.
 
-The p-values take the 1555 windows for independent (see the [warning](#statistics) below): 105 of the 145 features have a corrected p-value below 0.01, but only 20 show a large effect by Cliff's delta. The interval of the difference of the medians resamples whole works and is the safer guide: it excludes zero for 78 of those 105 features, and for the length of a sentence it spans −4.6 to −1.1 words, where the windows alone would give −3.7 to −2.4.
+The p-values take the 1555 windows for independent (see the [warning](#statistics) below): 143 of the 190 features have a corrected p-value below 0.01, but only 27 show a large effect by Cliff's delta. The interval of the difference of the medians resamples whole works and is the safer guide: it excludes zero for 112 of those 143 features, and for the length of a sentence it spans −4.6 to −1.1 words, where the windows alone would give −3.7 to −2.4.
 
 ## Parameters
 
@@ -77,10 +77,10 @@ Raises:
 ## Features { #text_features }
 
 ``` {.python .signature}
-text_features(text, syntax=False)
+text_features(text, syntax=True)
 ```
 
-Returns 145 features of a text prefixed by source, 190 with `syntax=True`; an undefined feature is `nan`.
+Returns 190 features of a text prefixed by source, 145 with `syntax=False`; an undefined feature is `nan`.
 
 | Prefix | Features | Source |
 | :----- | :------- | :----- |
@@ -91,14 +91,14 @@ Returns 145 features of a text prefixed by source, 190 with `syntax=True`; an un
 | `sents_` | mean sentence length in words, standard deviation, coefficient of variation, autocorrelation of adjacent lengths ([`sentence_rhythm`](#sentence_rhythm)) | [`sentence_lengths`](../visualizers/sentences.md) |
 | `punct_` | frequencies of punctuation marks by type per 1000 words and the share of the letter ё | [`punctuation_profile`](../stats/basic_stats.md#punctuation) |
 | `cohesion_` | the overlap of the sentences, pronouns, givenness, temporal cohesion and connectors, without the overlaps between paragraphs (`*_para`) | [`CohesionStats`](../stats/cohesion_stats.md) by ruMorph |
-| `syntax_` | all syntactic statistics of the ruSyntax parse, only with `syntax=True`; the leaves, the subtrees, the longest dependency and the depth of the tree nearly repeat `sents_mean` | [`SyntaxStats`](../stats/syntax_stats.md) |
+| `syntax_` | all syntactic statistics of the ruSyntax parse; the leaves, the subtrees, the longest dependency and the depth of the tree nearly repeat `sents_mean` | [`SyntaxStats`](../stats/syntax_stats.md) |
 
-A 1000-word window takes about 0.04 s. The shares of spaces, letters and punctuation marks (`basic_p_spaces`, `basic_p_letters`, `basic_p_punctuations`) count the characters as they are, with the indents and double spaces of the edition; in a corpus from different sources collapse them beforehand, for example `re.sub(r"[^\S\n]+", " ", text)`.
+A 1000-word window takes about 0.08 s, about 0.03 s without the syntax. The shares of spaces, letters and punctuation marks (`basic_p_spaces`, `basic_p_letters`, `basic_p_punctuations`) count the characters as they are, with the indents and double spaces of the edition; in a corpus from different sources collapse them beforehand, for example `re.sub(r"[^\S\n]+", " ", text)`.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `text` | `str` | - | Text string |
-| `syntax` | `bool` | `False` | Add the syntactic features `syntax_` |
+| `syntax` | `bool` | `True` | Compute the syntactic features `syntax_`; `False` - no parse, faster |
 
 Raises:
 
@@ -125,35 +125,7 @@ Raises:
 - `SourceError` - a corpus without a window of `min_words` words or more;
 - `ParameterError` - a `window` or `min_words` that is not an integer of at least one, `min_words` above `window`.
 
-Features of your own go to `features` as a function of a text, `text_features` with `syntax=True` among them; with the parse the same comparison takes about two and a half minutes:
-
-=== "Code"
-
-    ``` python
-    from functools import partial
-
-    from ruts.corpus import compare_corpora, text_features
-
-    result = compare_corpora(
-        chekhov,
-        tolstoy,
-        window=1000,
-        features=partial(text_features, syntax=True),
-        labels=("Чехов", "Толстой"),
-    )
-    result.filter(like="syntax_", axis=0)[columns].head(5).round(3)
-    ```
-
-=== "Result"
-
-    ```
-                                        median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-    syntax_converb_clauses_per_sent            0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
-    syntax_participle_clauses_per_sent         0.047           0.119  -0.095   -0.052   -0.838       -0.562  0.219     0.0
-    syntax_tree_depth                          3.091           3.689  -0.800   -0.388   -0.940       -0.542  0.229     0.0
-    syntax_nominal_chains_per_sent             0.082           0.161  -0.105   -0.056   -0.776       -0.537  0.232     0.0
-    syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.157   -0.768       -0.521  0.240     0.0
-    ```
+Features of your own go to `features` as a function of a text; without the syntax, with `features=partial(text_features, syntax=False)`, the same comparison takes about a minute.
 
 ## Comparison of feature tables { #compare_features }
 
