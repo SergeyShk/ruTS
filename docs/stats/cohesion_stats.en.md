@@ -4,19 +4,19 @@
 CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
 ```
 
-The cohesion statistics of a text in the manner of [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) and [TAACO](https://doi.org/10.3758/s13428-015-0651-7): the overlap of the sentences, the givenness, the temporal cohesion and the connectors of a dictionary. The sentences are compared by lemmas. The data source is a text, a `Doc` object of [spaCy](https://github.com/explosion/spaCy) or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg).
+The cohesion statistics of a text in the manner of [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) and [TAACO](https://doi.org/10.3758/s13428-015-0651-7): the overlap of the sentences, the givenness, the temporal cohesion and the connectors of a dictionary. The sentences are compared by lemmas. The data source is a text or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg).
 
 Raises:
 
-- `SourceTypeError` - a source that is neither a string, a `Doc` nor a `Document`, an extractor of another type, connectors that are not a dictionary of phrases and pairs of strings;
+- `SourceTypeError` - a source that is neither a string nor a `Document`, an extractor of another type, connectors that are not a dictionary of phrases and pairs of strings;
 - `SourceError` - a source without words;
 - `ParameterError` - an unknown class or kind of a connector, a `blank_lines` that is not a `bool`.
 
-The class extends the `CohesionStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) core with the Russian layer. A string is split into sentences by the Russian [`SentsExtractor`](../extractors/sentences.md), and its words come from the Russian [`WordsExtractor`](../extractors/words.md) or from the `words_extractor` given; the sentences and the words of a `Doc` and a `Document` come from their document (`ruts.utils.get_document`). The [features of the words](#word_info) of a string come from the ruMorph analysis in the context of the sentence, those of a `Doc` of the [recommended pipeline](../components.md#load_pipeline) from its ruMorph annotation, and with a plain model the part of speech, the tense and the aspect come from the annotation of the word, with the lemma by ruMorph. In a `Doc` and a `Document` without annotation the sentences whose words are those of the string are analyzed in context, and the other words, as with a word extractor given, get the first ruMorph analysis. The connectors are found by [`RussianConnectorMatcher`](#ConnectorMatcher) over the dictionary of [`load_connectors`](#connectors). The `print_stats` table and the error messages are in Russian (`COHESION_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
+The class extends the `CohesionStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) core with the Russian layer. A string is split into sentences by the Russian [`SentsExtractor`](../extractors/sentences.md), and its words come from the Russian [`WordsExtractor`](../extractors/words.md) or from the `words_extractor` given; the sentences and the words of a `Document` are its own. The [features of the words](#word_info) of a string come from the ruMorph analysis in the context of the sentence, those of a `Document` with the ruMorph annotation (`parse_document`) from this annotation, and with another annotation the part of speech, the tense and the aspect come from the annotation of the word, with the lemma by ruMorph. In a `Document` without annotation the sentences whose words are those of the string are analyzed in context, and the other words, as with a word extractor given, get the first ruMorph analysis. The connectors are found by [`RussianConnectorMatcher`](#ConnectorMatcher) over the dictionary of [`load_connectors`](#connectors). The `print_stats` table and the error messages are in Russian (`COHESION_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
-The words are classified by the Universal Dependencies parts of speech and features - of the [ruMorph](https://github.com/SergeyShk/ruMorph) analysis for a string or of the annotation of the words of a `Doc` and a `Document`:
+The words are classified by the Universal Dependencies parts of speech and features - of the [ruMorph](https://github.com/SergeyShk/ruMorph) analysis for a string or of the annotation of the words of a `Document`:
 
-| Notion | String (ruMorph) | `Doc` / `Document` |
+| Notion | String (ruMorph) | `Document` |
 | :----- | :--------------- | :---- |
 | Nouns | `NOUN`, `PROPN` | `NOUN`, `PROPN` |
 | Pronouns | `PRON`, `DET`, lemmas of `DEMONSTRATIVE_LEMMAS` | `PRON`, `DET`, lemmas of `DEMONSTRATIVE_LEMMAS` |
@@ -81,9 +81,9 @@ The words of a connector of several words (*так как*, *то есть*) cou
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `source` | `str` / `Doc` / `Document` | - | Data source |
-| `sents_extractor` | `SentsExtractor` | `None` | Sentence extraction tool; given, it splits a `Doc` and a `Document` too by their text in place of their sentences |
-| `words_extractor` | `WordsExtractor` | `None` | Word extraction tool; given, it is applied to the text of a `Doc` and a `Document` too |
+| `source` | `str` / `Document` | - | Data source |
+| `sents_extractor` | `SentsExtractor` | `None` | Sentence extraction tool; given, it splits a `Document` too by its text in place of its sentences |
+| `words_extractor` | `WordsExtractor` | `None` | Word extraction tool; given, it is applied to the text of a `Document` too |
 | `connectors` | `dict[str, tuple[str, str]]` | `None` | Class and kind by connector; the dictionary of `load_connectors` by default |
 | `blank_lines` | `bool` | `False` | Start the paragraphs after the blank lines alone, for a text whose lines are wrapped inside its paragraphs; a paragraph is a line by default |
 
@@ -343,7 +343,7 @@ RussianConnectorMatcher(connectors)
 
 --8<-- "stats/cohesion_stats.md:ConnectorMatcher-is_subordinator"
 
-The subordinators of ruTS besides the one-word ones tagged `SCONJ` and `ADP` are `CONNECTOR_SUBORDINATORS`: the multi-word conjunctions and prepositions (*так как*, *несмотря на*) and the one-word ones the spaCy models or ruMorph tag otherwise (*ежели*, *пока*). A conjunction of `CONNECTOR_PARCELLATION` (*ибо*) opening a sentence attaches it to the one before and is no subordinator.
+The subordinators of ruTS besides the one-word ones tagged `SCONJ` and `ADP` are `CONNECTOR_SUBORDINATORS`: the multi-word conjunctions and prepositions (*так как*, *несмотря на*) and the one-word ones an annotation may give another part of speech (*ежели*, *пока*). A conjunction of `CONNECTOR_PARCELLATION` (*ибо*) opening a sentence attaches it to the one before and is no subordinator.
 
 ## Connector search { #find_connectors }
 
@@ -412,7 +412,7 @@ ud_info(word, pos, tense, aspect, feats=None)
 word_text(word)
 ```
 
-The features of a word for the cohesion statistics, a `WordInfo` named tuple: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` and `aspect` after the table of the classes of words, `proper` (a proper noun) and `abbreviation` (an abbreviation). `word_info` takes them from the first ruMorph analysis, `analysis_info` from a given analysis, for example one chosen by context, `words_info` for the words of the sentences of a text: by the analysis of `analyses` when it is given, otherwise by the first one. `token_info` takes them from a word of the tree of a document (`TreeWord`, for example of `get_tree(get_document(doc)).words`, where `get_tree` comes from `anyts.document` and `get_document` from `ruts.utils`): from the ruMorph analysis the word is annotated with (the `rumorph` component), and without it from its part of speech and features of UD, `ud_info` from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. `word_text` gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.
+The features of a word for the cohesion statistics, a `WordInfo` named tuple: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` and `aspect` after the table of the classes of words, `proper` (a proper noun) and `abbreviation` (an abbreviation). `word_info` takes them from the first ruMorph analysis, `analysis_info` from a given analysis, for example one chosen by context, `words_info` for the words of the sentences of a text: by the analysis of `analyses` when it is given, otherwise by the first one. `token_info` takes them from a word of the tree of a document (`TreeWord`, for example of `get_tree(parse_document(text)).words`, where `get_tree` comes from `anyts.document` and `parse_document` from `ruts`): from the ruMorph analysis the word is annotated with (`parse_document`), and without it from its part of speech and features of UD, `ud_info` from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. `word_text` gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -430,13 +430,11 @@ The features of a word for the cohesion statistics, a `WordInfo` named tuple: `l
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.cohesion_stats import token_info, word_info, word_text
-    from ruts.utils import get_document
 
     word_info("смотрел")
-    nlp = load_pipeline()
-    words = get_tree(get_document(nlp("Он заплатил 5 руб."))).words
+    words = get_tree(parse_document("Он заплатил 5 руб.")).words
     [word_text(word) for word in words]
     token_info(words[3])
     ```

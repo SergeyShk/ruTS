@@ -4,19 +4,19 @@
 CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
 ```
 
-Статистики связности текста по образцу [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) и [TAACO](https://doi.org/10.3758/s13428-015-0651-7): повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст, объект `Doc` библиотеки [spaCy](https://github.com/explosion/spaCy) или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
+Статистики связности текста по образцу [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) и [TAACO](https://doi.org/10.3758/s13428-015-0651-7): повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка, не `Doc` и не `Document`, экстрактор другого типа, коннекторы, которые не словарь словосочетаний и пар строк;
+- `SourceTypeError` - источник, который не строка и не `Document`, экстрактор другого типа, коннекторы, которые не словарь словосочетаний и пар строк;
 - `SourceError` - источник без слов;
 - `ParameterError` - неизвестный класс или тип коннектора, `blank_lines`, который не `bool`.
 
-Класс расширяет `CohesionStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) русским слоем. Строку делит на предложения русский [`SentsExtractor`](../extractors/sentences.md), а слова строки дает русский [`WordsExtractor`](../extractors/words.md) или заданный `words_extractor`; предложения и слова `Doc` и `Document` - из их документа (`ruts.utils.get_document`). [Признаки слов](#word_info) строки берутся из разбора ruMorph в контексте предложения, у `Doc` [рекомендуемого конвейера](../components.md#load_pipeline) - из его разметки ruMorph, у обычной модели - часть речи, время и вид из разметки слова с леммой по ruMorph. У `Doc` и `Document` без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова, как и с заданным экстрактором слов, получают первый разбор ruMorph. Коннекторы ищет [`RussianConnectorMatcher`](#ConnectorMatcher) по словарю [`load_connectors`](#connectors). Таблица `print_stats` и сообщения об ошибках - по-русски (`COHESION_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
+Класс расширяет `CohesionStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) русским слоем. Строку делит на предложения русский [`SentsExtractor`](../extractors/sentences.md), а слова строки дает русский [`WordsExtractor`](../extractors/words.md) или заданный `words_extractor`; предложения и слова `Document` - его собственные. [Признаки слов](#word_info) строки берутся из разбора ruMorph в контексте предложения, у `Document` с разметкой ruMorph (`parse_document`) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У `Document` без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова, как и с заданным экстрактором слов, получают первый разбор ruMorph. Коннекторы ищет [`RussianConnectorMatcher`](#ConnectorMatcher) по словарю [`load_connectors`](#connectors). Таблица `print_stats` и сообщения об ошибках - по-русски (`COHESION_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
-Слова классифицируются по частям речи и признакам Universal Dependencies - разбора [ruMorph](https://github.com/SergeyShk/ruMorph) для строки или разметки слов `Doc` и `Document`:
+Слова классифицируются по частям речи и признакам Universal Dependencies - разбора [ruMorph](https://github.com/SergeyShk/ruMorph) для строки или разметки слов `Document`:
 
-| Понятие | Строка (ruMorph) | `Doc` / `Document` |
+| Понятие | Строка (ruMorph) | `Document` |
 | :------ | :--------------- | :---- |
 | Существительные | `NOUN`, `PROPN` | `NOUN`, `PROPN` |
 | Местоимения | `PRON`, `DET`, леммы из `DEMONSTRATIVE_LEMMAS` | `PRON`, `DET`, леммы из `DEMONSTRATIVE_LEMMAS` |
@@ -81,9 +81,9 @@ CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=Non
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `str` / `Doc` / `Document` | - | Источник данных |
-| `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений; заданный, делит и `Doc` и `Document` по их тексту вместо их предложений |
-| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; заданный, применяется и к тексту `Doc` и `Document` |
+| `source` | `str` / `Document` | - | Источник данных |
+| `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений; заданный, делит и `Document` по его тексту вместо его предложений |
+| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; заданный, применяется и к тексту `Document` |
 | `connectors` | `dict[str, tuple[str, str]]` | `None` | Класс и тип по коннектору; по умолчанию словарь `load_connectors` |
 | `blank_lines` | `bool` | `False` | Абзацы только после пустых строк - для текста, строки которого переносятся внутри абзаца; по умолчанию абзац - строка |
 
@@ -231,7 +231,7 @@ $$
 <!-- core: stats/cohesion_stats.md:CohesionStats-forward_overlap 7779dcb -->
 Соседний повтор TAACO по леммам существительных, аргументов и знаменательных слов: доля разных лемм предложения, повторенных в одном из двух следующих предложений (`adjacent_overlap_2_*_sent`), и лемм абзаца, повторенных в следующем абзаце (`adjacent_overlap_*_para`), по всем предложениям или абзацам, у которых они есть (`calc_forward_overlap`). В отличие от бинарного повтора, пара сегментов учитывается по доле их общих лемм. Абзац - строка текста, как в TAACO, или часть между пустыми строками с `blank_lines` - для текста, строки которого переносятся внутри абзаца; его открывает слово с `paragraph_start`, в том числе внутри предложения, например когда парсер присоединяет заголовок к следующему предложению. Абзац без знаменательных слов, например номер главы, присоединяется к следующему, а последний такой - к предыдущему.
 
-<!-- core: stats/cohesion_stats.md:calc_forward_overlap 7389f78 -->
+<!-- core: stats/cohesion_stats.md:calc_forward_overlap c36162e -->
 ``` {.python .signature}
 calc_forward_overlap(sets, span=1)
 ```
@@ -247,7 +247,7 @@ $$
 | `sets` | `list[set[str]]` | - | Элементы каждого сегмента |
 | `span` | `int` | `1` | Число $k$ следующих сегментов, с которыми сравнивается сегмент |
 
-Сегменты, которые являются строкой, `Doc` или итератором, и сегмент, который не список строк, дают `SourceTypeError`, а `span`, который не целое число больше 0, - `ParameterError`.
+Сегменты, которые являются строкой или итератором, и сегмент, который не список строк, дают `SourceTypeError`, а `span`, который не целое число больше 0, - `ParameterError`.
 
 В стихах абзац по умолчанию - стих, а строфы, разделенные пустыми строками, как у [`VerseStats`](verse_stats.md), дает `blank_lines=True`.
 
@@ -382,8 +382,8 @@ load_connectors()
 
 </div>
 
-<!-- core: stats/cohesion_stats.md:cohesion-checks 47eaf98 -->
-Список предложений, который является строкой, `Doc`, итератором, множеством или таблицей, дает `SourceTypeError`, как и предложение, которое не список строк (`check_words`), например список токенов spaCy. Функции повторов (`calc_overlap`, `calc_proportional_overlap`, `calc_overlaps`) принимают предложение и в виде множества; `count_given` и `calc_repetition` считают слова по порядку и множество не принимают.
+<!-- core: stats/cohesion_stats.md:cohesion-checks 88d465a -->
+Список предложений, который является строкой, итератором, множеством или таблицей, дает `SourceTypeError`, как и предложение, которое не список строк (`check_words`). Функции повторов (`calc_overlap`, `calc_proportional_overlap`, `calc_overlaps`) принимают предложение и в виде множества; `count_given` и `calc_repetition` считают слова по порядку и множество не принимают.
 
 === "Код"
 
@@ -496,7 +496,7 @@ RussianConnectorMatcher(connectors)
 
 `RussianConnectorMatcher` - подкласс `ConnectorMatcher` ядра с правилами русского языка - списками `ruts.constants`, которые становятся атрибутами сопоставителя под именем без `CONNECTOR_` в нижнем регистре (`CONNECTOR_BLOCKED_AFTER` - `blocked_after`, `CONNECTOR_POS` ядра - `pos_tags`); атрибуты `not_after_pos` и `start_only_pos` в ruTS пусты. Слова и коннекторы сравниваются в нижнем регистре без буквы ё и знаков ударения. Однословному коннектору подходит часть речи из `CONNECTOR_POS` (`CCONJ`, `SCONJ`, `PART`, `ADV`, `ADP`, `INTJ`, `X`) или из `CONNECTOR_POS_EXTRA` для его формы (словом - `NOUN`, допустим - `VERB`): «раз» как существительное и «значит» как глагол коннекторами не считаются. Коннектор не засчитывается со словом после него из `CONNECTOR_BLOCKED_AFTER` (*пока что*), перед ним из `CONNECTOR_BLOCKED_BEFORE` (*ещё раз*) и с частью речи следующего слова из `CONNECTOR_BLOCKED_AFTER_POS` (*после обеда*); коннектор из `CONNECTOR_ONLY_AFTER` внутри предложения засчитывается только после заданных слов (*и отсюда*), а из `CONNECTOR_NOT_AT_START` не засчитывается в его начале (вопросительное *отчего*). Через знак препинания правила читают только у `CONNECTOR_READ_THROUGH_MARKS` (*не знал, отчего*), а знак между словами коннектора из `CONNECTOR_SPLIT_BY_MARKS` его разделяет (*так, как*).
 
-<!-- core: stats/cohesion_stats.md:ConnectorMatcher-find 8e0022c -->
+<!-- core: stats/cohesion_stats.md:ConnectorMatcher-find 79b94cc -->
 `find(words, sent_index, pos, breaks, blocked)` возвращает вхождения коннекторов в предложении в порядке слов. Слова - слова одного предложения без знаков препинания, первое из них - его начало. С частями речи однословный коннектор засчитывается только при части речи из `pos_tags` или из `pos_extra` для его формы, никогда - после части речи из `not_after_pos`, а с частью речи из `start_only_pos` - только в начале предложения; слово без части речи (`None`) проходит. Без частей речи правила, которые их читают, пропускаются. Позиции знаков препинания `breaks` отделяют коннектор от соседей: правило не читает слово через знак, так что в *значит, пойдем* слово после запятой не запрещает коннектор и не разрешает его, если коннектор не из `read_through_marks`, а знак между словами коннектора из `split_by_marks` делает его не коннектором; без позиций слова читаются как соседние. Ни один коннектор не начинается со слова из `blocked`, которое язык исключает по большему, чем слова и их части речи, например по своему разбору.
 
 | Параметр | Тип | По умолчанию | Описание |
@@ -507,12 +507,12 @@ RussianConnectorMatcher(connectors)
 | `breaks` | `set[int]` | `None` | Позиции слов, перед которыми стоит знак препинания |
 | `blocked` | `set[int]` | `None` | Позиции слов, с которых не начинается коннектор |
 
-Слова, которые не список строк, части речи, которые не список строк и `None` (теги `token.pos_` spaCy, а не числа `token.pos`), и позиции, которые не коллекция, дают `SourceTypeError`; номер предложения или позиция, которые не целое число, позиция знака, которая не позиция слова после первого, позиция из `blocked`, которая не позиция слова, и частей речи не столько, сколько слов, - `ParameterError`.
+Слова, которые не список строк, части речи, которые не список строк и `None`, и позиции, которые не коллекция, дают `SourceTypeError`; номер предложения или позиция, которые не целое число, позиция знака, которая не позиция слова после первого, позиция из `blocked`, которая не позиция слова, и частей речи не столько, сколько слов, - `ParameterError`.
 
 <!-- core: stats/cohesion_stats.md:ConnectorMatcher-is_subordinator 6913020 -->
 `is_subordinator(connector, pos=None)` проверяет, привязывает ли вхождение коннектора свою клаузу или группу к собственному предложению: коннектор из `subordinators` или однословный коннектор с частью речи `pos` `SCONJ` или `ADP`, но не из `parcellation`. Клауза подчинительного союза и группа предлога принадлежат предложению коннектора, где бы он ни стоял, поэтому подчинительный, открывающий предложение (*когда он пришел, ...*, *вопреки ожиданиям, ...*), не связывает его с предыдущими. Коннектор, который не `Connector`, дает `SourceTypeError`.
 
-Подчинительные в ruTS сверх однословных с частью речи `SCONJ` и `ADP` - `CONNECTOR_SUBORDINATORS`: многословные союзы и предлоги (*так как*, *несмотря на*) и однословные, которые модели spaCy или ruMorph размечают иначе (*ежели*, *пока*). Союз из `CONNECTOR_PARCELLATION` (*ибо*) в начале предложения присоединяет его к предыдущему и подчинительным не считается.
+Подчинительные в ruTS сверх однословных с частью речи `SCONJ` и `ADP` - `CONNECTOR_SUBORDINATORS`: многословные союзы и предлоги (*так как*, *несмотря на*) и однословные, которые разметка может отнести к другой части речи (*ежели*, *пока*). Союз из `CONNECTOR_PARCELLATION` (*ибо*) в начале предложения присоединяет его к предыдущему и подчинительным не считается.
 
 ## Поиск коннекторов { #find_connectors }
 
@@ -581,7 +581,7 @@ ud_info(word, pos, tense, aspect, feats=None)
 word_text(word)
 ```
 
-Признаки слова для статистик связности - именованный кортеж `WordInfo`: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` и `aspect` по таблице классов слов, `proper` (имя собственное) и `abbreviation` (сокращение). `word_info` берет их из первого разбора ruMorph, `analysis_info` - из заданного разбора, например выбранного по контексту, `words_info` - для слов предложений текста: по разбору из `analyses`, если он задан, иначе по первому. `token_info` берет их у слова дерева документа (`TreeWord`, например из `get_tree(get_document(doc)).words`, где `get_tree` - из `anyts.document`, а `get_document` - из `ruts.utils`): из разбора ruMorph, которым размечено слово (компонент `rumorph`), а без него - из его части речи и признаков UD, `ud_info` - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. `word_text` дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.
+Признаки слова для статистик связности - именованный кортеж `WordInfo`: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` и `aspect` по таблице классов слов, `proper` (имя собственное) и `abbreviation` (сокращение). `word_info` берет их из первого разбора ruMorph, `analysis_info` - из заданного разбора, например выбранного по контексту, `words_info` - для слов предложений текста: по разбору из `analyses`, если он задан, иначе по первому. `token_info` берет их у слова дерева документа (`TreeWord`, например из `get_tree(parse_document(text)).words`, где `get_tree` - из `anyts.document`, а `parse_document` - из `ruts`): из разбора ruMorph, которым размечено слово (`parse_document`), а без него - из его части речи и признаков UD, `ud_info` - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. `word_text` дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
@@ -599,13 +599,11 @@ word_text(word)
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.cohesion_stats import token_info, word_info, word_text
-    from ruts.utils import get_document
 
     word_info("смотрел")
-    nlp = load_pipeline()
-    words = get_tree(get_document(nlp("Он заплатил 5 руб."))).words
+    words = get_tree(parse_document("Он заплатил 5 руб.")).words
     [word_text(word) for word in words]
     token_info(words[3])
     ```

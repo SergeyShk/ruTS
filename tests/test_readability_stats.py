@@ -5,7 +5,7 @@ from pathlib import Path
 import anyts.basic_stats
 import anyts.constants
 import pytest
-import spacy
+from anyseg import Document
 
 from ruts import BasicStats, ReadabilityStats, SentsExtractor, WordsExtractor
 from ruts.constants import (
@@ -46,6 +46,7 @@ from ruts.readability_stats import (
     level_norms,
     scale_level,
 )
+from ruts.utils import get_document
 
 text = "Тезаурусы - особый класс лексикографических ресурсов, для которых характерны следующие черты: полнота\
         значений словарного состава языка или какого-либо его сегмента; тематический, или идеографический способ\
@@ -85,7 +86,7 @@ def test_basic_stats_of_another_library():
         ReadabilityStats(Foreign("The cat sleeps."))
 
 
-@pytest.mark.parametrize("preset", ["unknown", None, ["plainrussian"]])
+@pytest.mark.parametrize("preset", ["unknown", ["plainrussian"]])
 def test_init_preset_error(preset):
     with pytest.raises(ValueError, match=r"^(Неизвестный пресет коэффициентов|Пресет должен)"):
         ReadabilityStats(text, preset=preset)
@@ -111,8 +112,9 @@ def test_init_basic_stats(rs):
 
 
 def test_default_preset(rs):
-    assert rs.preset == "plainrussian"
+    assert rs.preset == ReadabilityStats.default_preset == "plainrussian"
     assert rs.coefficients == READABILITY_PRESETS["plainrussian"]
+    assert ReadabilityStats(text, preset=None).preset == "plainrussian"
 
 
 def test_coefficients_copy():
@@ -552,14 +554,15 @@ def test_level_features():
     assert features["p_smog_complex_words"] == pytest.approx(2 / bs.n_words)
 
 
-def test_level_features_of_doc():
-    """Признаки Doc - по его тексту, как нормы, а не по границам предложений spaCy"""
-    nlp = spacy.blank("ru")
-    nlp.add_pipe("sentencizer")
+def test_level_features_of_document():
+    """Признаки документа - по его тексту, как нормы, а не по его границам предложений"""
     text = "Кот, т. е. зверь, спит на окне. Пёс лает во дворе."
-    doc = nlp(text)
-    assert BasicStats(doc).n_sents != BasicStats(text).n_sents
-    assert level_features(doc) == level_features(text)
+    tokens = get_document(text).tokens
+    starts, ends = [token.start for token in tokens], [token.end for token in tokens]
+    # Предложения, как у деления по точкам: «т.» и «е.» тоже их заканчивают
+    document = Document.from_tokens(text, starts, ends, sentence_starts=[0, 3, 4, 10])
+    assert BasicStats(document).n_sents != BasicStats(text).n_sents
+    assert level_features(document) == level_features(text)
 
 
 def test_tuldava(rs):

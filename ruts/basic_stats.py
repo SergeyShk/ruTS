@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import anyts
 import anyts.basic_stats
 from anyts.basic_stats import dash_pattern
-from anyts.utils import check_integer, is_doc, is_document
+from anyts.utils import check_integer, is_document
 
 from .constants import (
     BASIC_STATS_DESC,
@@ -22,7 +22,6 @@ from .utils import document_words, get_document, strip_document_marks, strip_mar
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 PUNCTUATION_MARKS = {**anyts.basic_stats.PUNCTUATION_MARKS, "„": "straight_quotes"}
 DASH_PATTERN = dash_pattern(("и", "или", "либо"), hanging_before_comma=True)
@@ -69,13 +68,12 @@ class BasicStats(anyts.basic_stats.BasicStats):
                             'other': 0}}
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document);
-            у Doc и Document слова - токены, предложения - из разметки, без нее - через
-            SentsExtractor; знаки ударения и мягкие переносы не считаются (strip_marks)
+        source (str|Document): Источник данных (строка или Document);
+            у Document слова - токены, предложения - его; знаки ударения и мягкие переносы не считаются (strip_marks)
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений;
-            если задан, применяется и к тексту Doc
+            если задан, применяется и к тексту Document
         words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Doc
+            если задан, применяется и к тексту Document
         normalize (bool): Вычислять нормализованные статистики
         complex_syl_factor (int): Минимальное количество слогов в сложном слове
         long_word_letter_factor (int): Минимальное количество букв в длинном слове
@@ -122,7 +120,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
         print_stats: Отображение вычисленных статистик текста с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
+        SourceTypeError: Если источник данных не строка и не Document
             или экстрактор другого типа
         SourceError: Если в источнике данных отсутствуют слова
         ParameterError: Если порог не целое число или меньше 1 или filter_nums не bool
@@ -135,7 +133,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
 
     def __init__(
         self,
-        source: str | Doc | Document,
+        source: str | Document,
         sents_extractor: anyts.SentsExtractor | None = None,
         words_extractor: anyts.WordsExtractor | None = None,
         normalize: bool = False,
@@ -145,7 +143,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
     ):
         if isinstance(source, str):
             source = strip_marks(source)
-        elif is_doc(source) or is_document(source):
+        elif is_document(source):
             source = strip_document_marks(get_document(source))
         super().__init__(
             source,
@@ -157,7 +155,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
             filter_nums,
         )
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
 

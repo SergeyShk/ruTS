@@ -6,11 +6,11 @@ import re
 
 import pandas as pd
 import pytest
-import spacy
 
 from ruts import corpus
 from ruts.corpus import FrequencyReference
 from ruts.exceptions import RutsError
+from ruts.utils import get_document
 
 WORDS = ["кот", "спит", "кот"]
 UNITS = {"a": ["кот"], "b": ["пес"]}
@@ -20,7 +20,7 @@ NAMES = {
     "words", "target", "reference", "samples", "corpora", "preferred", "avoided", "window",
     "step", "top_n", "n", "n_mfw", "segment_size", "n_bootstrap", "seed", "culling",
     "positive", "min_freq", "size", "missing", "key", "keep", "fold", "width", "values_a",
-    "p_values", "left", "right", "str", "int", "NoneType", "Doc", "DataFrame", "Generator",
+    "p_values", "left", "right", "str", "int", "NoneType", "Document", "DataFrame", "Generator",
     "numpy", "FrequencyReference", "WordsExtractor", "x", "up", "corpus", "list",
     "N", "p", "side", "node", "texts", "a", "source",
 }  # fmt: skip
@@ -34,7 +34,7 @@ CALLS = [
     lambda: corpus.collocations([]),
     lambda: corpus.collocations(WORDS, measure="x"),
     lambda: corpus.collocations(WORDS, node="кот", side="up"),
-    lambda: corpus.collocations(spacy.blank("ru")("Кот спит")),
+    lambda: corpus.collocations(get_document("Кот спит")),
     lambda: corpus.dispersion([], 10),
     lambda: corpus.dispersion(WORDS, 10),
     lambda: corpus.dispersion(WORDS, [1, 1]),

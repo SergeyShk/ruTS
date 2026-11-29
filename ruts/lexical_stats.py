@@ -12,7 +12,7 @@ import rumorph
 from anyts.constants import FREQUENCY_BANDS as FREQUENCY_BANDS
 from anyts.document import get_tree
 from anyts.lexical_stats import LexicalWord
-from anyts.utils import has_words, is_doc, is_document, source_type_error
+from anyts.utils import has_words, is_document, source_type_error
 
 from .cohesion_stats import WordInfo, _token_info, _word_text, analysis_info, word_info
 from .constants import CORE_MESSAGES, LEXICAL_STATS_DESC, RESOURCES_DIR
@@ -29,7 +29,6 @@ from .utils import (
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 TOP_LEMMAS_FILE = RESOURCES_DIR / "sharoff_top10000.txt"
 DICTIONARY_WORD = re.compile(r"[а-яё'-]*[а-яё][а-яё'-]*", re.IGNORECASE)
@@ -44,9 +43,9 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
 
     Описание:
         Частотность - по частотному словарю Ляшевской и Шарова (FreqDict), частотные
-        полосы - по вшитому списку 10 000 лемм Шарова, леммы - ruMorph: у Doc и Document
+        полосы - по вшитому списку 10 000 лемм Шарова, леммы - ruMorph: у Document
         с разметкой частей речи - по части речи слова, у строки - в контексте предложения,
-        у Doc и Document без разметки - так же в предложениях с теми же словами, что
+        у Document без разметки - так же в предложениях с теми же словами, что
         у строки; с words_extractor и для остальных слов - первый разбор. Числа (2020, 5.5, 3-й) словами не считаются. Полосы
         и лексическая плотность считаются без загруженного FreqDict
 
@@ -80,9 +79,9 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
         {1000: 0.7142857142857143, 2000: 0.8571428571428571, 5000: 1.0, 10000: 1.0}
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Doc и Document
+            если задан, применяется и к тексту Document
         freq_dict (FreqDict): Частотный словарь; если не задан, используется FreqDict()
             из директории по умолчанию
 
@@ -124,7 +123,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
         print_stats: Отображение вычисленных статистик с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document,
+        SourceTypeError: Если источник данных не строка и не Document,
             экстрактор или частотный словарь другого типа
         SourceError: Если в источнике данных отсутствуют слова
         DatasetNotFoundError: При обращении к метрикам по словарю, если словарь не загружен
@@ -138,7 +137,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
 
     def __init__(
         self,
-        source: str | Doc | Document,
+        source: str | Document,
         words_extractor: anyts.WordsExtractor | None = None,
         freq_dict: FreqDict | None = None,
     ):
@@ -147,18 +146,18 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
         self._words_extractor = words_extractor
         super().__init__(source, freq_dict)
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
 
-    def analyze(self, source: str | Doc | Document) -> list[LexicalWord]:
+    def analyze(self, source: str | Document) -> list[LexicalWord]:
         """Слова без чисел с леммами ruMorph (у строки - в контексте предложения) и признаками
         знаменательного слова, имени собственного и аббревиатуры"""
         extractor = self._words_extractor
         infos: list[WordInfo]
-        parsed = is_doc(source) or is_document(source)
+        parsed = is_document(source)
         if parsed and extractor is not None:
-            source = cast("Doc | Document", source).text
+            source = cast("Document", source).text
             parsed = False
         if parsed:
             document = self._document(source)

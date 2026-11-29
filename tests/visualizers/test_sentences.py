@@ -3,9 +3,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
-import spacy
 from matplotlib.axes import Axes
 
+from ruts.utils import get_document
 from ruts.visualizers import sentence_lengths, sentence_lengths_plot
 
 matplotlib.use("Agg")
@@ -15,10 +15,7 @@ text = "Кот сидел на окне. Он смотрел на птиц, а �
 
 def test_sentence_lengths():
     assert sentence_lengths(text) == [4, 7, 2, 7]
-    assert sentence_lengths(spacy.blank("ru")(text)) == [4, 7, 2, 7]
-    nlp = spacy.blank("ru")
-    nlp.add_pipe("sentencizer")
-    assert sentence_lengths(nlp(text)) == [4, 7, 2, 7]
+    assert sentence_lengths(get_document(text)) == [4, 7, 2, 7]
     assert sentence_lengths([3, 5, 2]) == [3, 5, 2]
     assert sentence_lengths(np.array([3, 5, 2])) == [3, 5, 2]
     assert sentence_lengths(pd.Series([3, 5, 2])) == [3, 5, 2]

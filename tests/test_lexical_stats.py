@@ -1,7 +1,8 @@
+import re
 from math import isnan, log2, log10
 
 import pytest
-import spacy
+from anyseg import Document
 
 from ruts import LexicalStats, WordsExtractor
 from ruts.constants import LEXICAL_STATS_DESC
@@ -16,7 +17,7 @@ from ruts.lexical_stats import (
     is_number,
     load_top_lemmas,
 )
-from ruts.utils import parse_word
+from ruts.utils import get_document, parse_document, parse_word
 from tests.datasets.test_freq2011 import write_dict
 
 text = "Кот сидел на окне и смотрел на птиц"
@@ -134,8 +135,8 @@ def test_numbers(freq_dict):
     assert ls.words == ("В", "году", "котов", "и", "кот")
     assert ls.n_words == 5
     assert ls.coverage == pytest.approx(3 / 5)
-    doc = spacy.blank("ru")("В 2020 году 5 котов и 3-й кот")
-    assert LexicalStats(doc, freq_dict=freq_dict).words == ls.words
+    document = get_document("В 2020 году 5 котов и 3-й кот")
+    assert LexicalStats(document, freq_dict=freq_dict).words == ls.words
     with pytest.raises(ValueError):
         LexicalStats("2020 5.5 3-й", freq_dict=freq_dict)
     assert is_number("2020") and is_number("5,5") and is_number("3-й")
@@ -143,11 +144,11 @@ def test_numbers(freq_dict):
 
 
 def test_byte_order_mark(freq_dict):
-    """BOM, приклеенный spaCy к числу в начале текста, не делает его словом Doc"""
+    """BOM перед числом в начале текста не делает его словом ни у строки, ни у документа"""
     text = "\ufeff2020 год был трудным"
     words = LexicalStats(text, freq_dict=freq_dict).words
     assert words == ("год", "был", "трудным")
-    assert LexicalStats(spacy.blank("ru")(text), freq_dict=freq_dict).words == words
+    assert LexicalStats(get_document(text), freq_dict=freq_dict).words == words
 
 
 def test_without_dict(tmp_path):
@@ -160,25 +161,26 @@ def test_without_dict(tmp_path):
         ls.get_stats()
 
 
-def test_init_doc_blank(ls, freq_dict):
-    doc = spacy.blank("ru")(text)
-    doc_ls = LexicalStats(doc, freq_dict=freq_dict)
+def test_init_document(ls, freq_dict):
+    doc_ls = LexicalStats(get_document(text), freq_dict=freq_dict)
     assert doc_ls.lemmas == ls.lemmas
     assert doc_ls.get_stats() == ls.get_stats()
-    # Предложение с «т.е.» одним токеном spaCy разбирается по слову, соседнее - в контексте
-    blank = spacy.blank("ru")("Нож из стали, т.е. из металла. Мост сделан из стали.")
-    lemmas = LexicalStats(blank, freq_dict=freq_dict).lemmas
+    # Предложение с «т.е.» одним токеном разбирается по слову, соседнее - в контексте
+    source = "Нож из стали, т.е. из металла. Мост сделан из стали."
+    spans = [match.span() for match in re.finditer(r"т\.е\.|\w+|[^\w\s]", source)]
+    starts, ends = zip(*spans, strict=True)
+    document = Document.from_tokens(source, starts, ends, sentence_starts=[0, 8])
+    lemmas = LexicalStats(document, freq_dict=freq_dict).lemmas
     assert (lemmas[2], lemmas[-1]) == ("стать", "сталь")
 
 
-def test_init_doc_model(nlp, freq_dict):
-    ls = LexicalStats(nlp("Нож сделан из стали. Мы стали ждать."), freq_dict=freq_dict)
+def test_init_document_annotated(freq_dict):
+    source = "Нож сделан из стали. Мы стали ждать."
+    ls = LexicalStats(parse_document(source), freq_dict=freq_dict)
     assert ls.lemmas == ("нож", "сделать", "из", "сталь", "мы", "стать", "ждать")
     assert ls.n_content_words == 5
-    # Строка разбирается в контексте, как Doc
-    assert LexicalStats("Нож сделан из стали. Мы стали ждать.", freq_dict=freq_dict).lemmas[3] == (
-        "сталь"
-    )
+    # Строка разбирается в контексте, как документ
+    assert LexicalStats(source, freq_dict=freq_dict).lemmas[3] == "сталь"
 
 
 def test_init_extractor(freq_dict):
@@ -268,6 +270,7 @@ def test_dictionary_lemma_proper(word):
         ("счастием", "счастие"),
         ("нашли", "найти"),
         ("основных", "основной"),
+        ("основною", "основной"),
         ("поле", "поле"),
         ("вниманье", "вниманье"),
     ],
@@ -325,23 +328,26 @@ def test_dictionary_lemma_patronymic(word, expected):
     assert dictionary_lemma(word, parse_word(word).lemma, vocabulary) == expected
 
 
-def test_doc_pipeline_as_string(nlp, freq_dict):
-    """Doc рекомендуемого конвейера - те же леммы и знаменательные слова, что у строки"""
+def test_document_as_string(freq_dict):
+    """Документ без разметки - те же леммы и знаменательные слова, что у строки"""
     text = "Там, конечно, можно было жить. Где он тогда работал, так и остался."
     doc_ls, text_ls = (
-        LexicalStats(nlp(text), freq_dict=freq_dict),
+        LexicalStats(get_document(text), freq_dict=freq_dict),
         LexicalStats(text, freq_dict=freq_dict),
     )
     assert doc_ls.lemmas == text_ls.lemmas
     assert doc_ls.lexical_density == text_ls.lexical_density == pytest.approx(4 / 12)
 
 
-def test_proper_nouns_and_abbreviations(freq_dict, nlp):
-    """Доли имен собственных и аббревиатур - по разбору ruMorph в контексте, у Doc - по разметке"""
+def test_proper_nouns_and_abbreviations(freq_dict):
+    """Имена собственные и аббревиатуры - по разбору ruMorph, у документа с разметкой - по ней"""
     text = "Маша приехала в Москву из СССР в 1990 г. Петров помог."
-    stats = LexicalStats(text, freq_dict=freq_dict)
-    assert stats.n_words == 10
-    assert stats.p_proper_nouns == 0.4  # Маша, Москву, СССР, Петров
-    assert stats.p_abbreviations == 0.2  # СССР, г
-    doc = LexicalStats(nlp(text), freq_dict=freq_dict)
-    assert (doc.p_proper_nouns, doc.p_abbreviations) == (0.4, 0.2)
+    for source in (text, get_document(text)):
+        stats = LexicalStats(source, freq_dict=freq_dict)
+        assert stats.n_words == 10
+        assert stats.p_proper_nouns == 0.4  # Маша, Москву, СССР, Петров
+        assert stats.p_abbreviations == 0.2  # СССР, г
+    document = get_document("Петров из СССР")
+    document.set_columns(upos=["NOUN", "ADP", "PROPN"], feats=[None, None, "Abbr=Yes"])
+    stats = LexicalStats(document, freq_dict=freq_dict)
+    assert stats.p_proper_nouns == stats.p_abbreviations == pytest.approx(1 / 3)

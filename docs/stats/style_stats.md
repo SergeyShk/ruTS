@@ -4,14 +4,14 @@
 StyleStats(source, words_extractor=None, stopwords=None, top_n=10, cliches=None, nausea_stopwords=None)
 ```
 
-<!-- core: stats/style_stats.md:StyleStats 8cd38b0 -->
-Метрики стиля текста: SEO-метрики Advego и Text.ru и маркеры канцелярита. Формулы сервисов не опубликованы, поэтому взяты общепринятые определения. Источник данных - текст, объект `Doc` библиотеки [spaCy](https://github.com/explosion/spaCy) или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
+<!-- core: stats/style_stats.md:StyleStats 104a73b -->
+Метрики стиля текста: SEO-метрики Advego и Text.ru и маркеры канцелярита. Формулы сервисов не опубликованы, поэтому взяты общепринятые определения. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
 
 SEO-метрики считаются по словам [документа](https://sergeyshk.github.io/anyTS/document/) источника в нижнем регистре (`doc_words`) или по словам явно переданного экстрактора, который применяется к тексту. Маркеры считаются по словам документа (`forms`) независимо от экстрактора.
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка, не `Doc` и не `Document`, `parse`, который возвращает не `Document`, `doc_words`, который возвращает не последовательность строк, экстрактор другого типа, список, который не список строк;
+- `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, `doc_words`, который возвращает не последовательность строк, экстрактор другого типа, список, который не список строк;
 - `SourceError` - источник без слов;
 - `ParameterError` - `top_n`, который не целое число не меньше единицы.
 
@@ -44,10 +44,10 @@ SEO-метрики считаются по словам [документа](htt
 
 ## Параметры
 
-<!-- core: stats/style_stats.md:StyleStats-parameters de03c76 -->
+<!-- core: stats/style_stats.md:StyleStats-parameters 5a74677 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `str` / `Doc` / `Document` | - | Источник данных |
+| `source` | `str` / `Document` | - | Источник данных |
 | `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов, применяется к тексту вместо слов документа |
 | `stopwords` | `list[str]` | `None` | Слова «воды»; без них решает `is_water_word` |
 | `top_n` | `int` | `10` | Количество самых частых слов академической тошноты и естественности по закону Ципфа (`NAUSEA_TOP_N`) |

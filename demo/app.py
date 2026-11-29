@@ -10,9 +10,8 @@ import gradio as gr
 import matplotlib
 import matplotlib.pyplot as plt
 import pandas as pd
-import spacy
+from anyseg import Document
 from PIL import Image
-from spacy.tokens import Doc
 
 from ruts import (
     BasicStats,
@@ -26,7 +25,6 @@ from ruts import (
     SyntaxStats,
     VerseStats,
     WordsExtractor,
-    load_pipeline,
 )
 from ruts.constants import (
     BASIC_STATS_DESC,
@@ -47,6 +45,7 @@ from ruts.corpus import collocations, keyness
 from ruts.datasets import FreqDict, StressDict
 from ruts.exceptions import SourceError
 from ruts.style_stats import is_stopword
+from ruts.utils import get_document
 from ruts.visualizers import highlight, sentence_lengths_plot, zipf
 
 matplotlib.use("Agg")
@@ -166,7 +165,6 @@ DEFAULT_GROUP_LAYERS = [
     [layer for layer in group if layer in HIGHLIGHT_DEFAULT_LAYERS]
     for group in HIGHLIGHT_LAYER_GROUPS.values()
 ]
-nlp = load_pipeline(exclude=["ner"])
 freq_dict = FreqDict()
 if not freq_dict.filepath:
     try:
@@ -183,8 +181,9 @@ plot_lock = threading.Lock()
 
 
 @lru_cache(maxsize=32)
-def parse(text: str) -> Doc:
-    return nlp(text)
+def parse(text: str) -> Document:
+    # Синтаксис и подсветка разбирают документ ruSyntax сами, остальные классы читают его как строку
+    return get_document(text)
 
 
 def format_value(value: float | int | str | None) -> str:
@@ -229,7 +228,7 @@ def readability_summary(rs: ReadabilityStats) -> str:
     )
 
 
-def lexical_table(doc: Doc) -> pd.DataFrame:
+def lexical_table(doc: Document) -> pd.DataFrame:
     try:
         ls = LexicalStats(doc, freq_dict=freq_dict)
     except SourceError:
@@ -294,7 +293,7 @@ def collocations_table(words: tuple[str, ...]) -> pd.DataFrame:
     )
 
 
-def verse_tables(doc: Doc) -> tuple[pd.DataFrame, str]:
+def verse_tables(doc: Document) -> tuple[pd.DataFrame, str]:
     if not stress_dict.filepath:
         return pd.DataFrame(columns=["Метрика", "Значение"]), "*Словарь ударений недоступен.*"
     try:
@@ -355,7 +354,7 @@ def zipf_image(counter: Counter[str]) -> Image.Image:
         return figure_image(fig)
 
 
-def sentences_image(doc: Doc) -> Image.Image:
+def sentences_image(doc: Document) -> Image.Image:
     with plot_lock:
         fig, ax = plt.subplots(figsize=(7, 3.5))
         sentence_lengths_plot(doc, window=SENTENCES_WINDOW, ax=ax)
@@ -459,7 +458,7 @@ HEADER = """
 """
 FOOTER = (
     f"ruts {version('ruts')} · anySeg {version('anyseg')} · ruMorph {version('rumorph')} · "
-    f"spaCy {spacy.__version__} · ru_core_news_sm {nlp.meta['version']}"
+    f"ruSyntax {version('rusyntax')}"
 )
 CSS = """
 .ruts-highlight { font-size: 1.05em; }

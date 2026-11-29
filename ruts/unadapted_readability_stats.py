@@ -38,7 +38,7 @@ class UnadaptedReadabilityStats(anyts.unadapted_readability_stats.UnadaptedReada
         (13.0, 65.67)
 
     Аргументы:
-        source (str|Doc|Document|BasicStats): Источник данных - строка, объект Doc,
+        source (str|Document|BasicStats): Источник данных - строка,
             Document или готовый объект BasicStats
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений; не
             используется для готовых основных статистик
@@ -72,7 +72,7 @@ class UnadaptedReadabilityStats(anyts.unadapted_readability_stats.UnadaptedReada
         print_stats: Отображение вычисленных формул с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc, не Document
+        SourceTypeError: Если источник данных не строка, не Document
             и не BasicStats или экстрактор другого типа
         SourceError: Если в источнике данных отсутствуют слова или предложения
         ParameterError: Если filter_nums не bool или расходится с готовыми основными

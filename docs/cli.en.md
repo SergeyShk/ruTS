@@ -15,7 +15,7 @@ ruts report текст.txt -t "Мой текст" -o отчет.html
 
 --8<-- "cli.md:Command"
 
-In ruTS anySeg splits the text (`get_document`), and the classes of `-s` are:
+In ruTS anySeg splits the text (`get_document`), the syntax counts its ruSyntax parse (`parse_document`), and the classes of `-s` are:
 
 | Name | Class |
 | :--- | :---- |
@@ -28,9 +28,10 @@ In ruTS anySeg splits the text (`get_document`), and the classes of `-s` are:
 | `style` | [`StyleStats`](stats/style_stats.md) |
 | `phon` | [`PhonStats`](stats/phon_stats.md) |
 | `cohesion` | [`CohesionStats`](stats/cohesion_stats.md) |
+| `syntax` | [`SyntaxStats`](stats/syntax_stats.md) |
 | `verse` | [`VerseStats`](stats/verse_stats.md), only by its name in `-s` |
 
-The command has no syntactic statistics: `SyntaxStats` needs a `Doc` with a dependency parse. `ruts download` downloads the [frequency dictionary](datasets/freq2011.md) `freq2011` for `lexical` and the [stress dictionary](datasets/stressdict.md) `stress_dict` for `verse`; without its dictionary a class is not counted, and its error names this command.
+`ruts download` downloads the [frequency dictionary](datasets/freq2011.md) `freq2011` for `lexical` and the [stress dictionary](datasets/stressdict.md) `stress_dict` for `verse`; without its dictionary a class is not counted, and its error names this command.
 
 ## Report { #Report }
 

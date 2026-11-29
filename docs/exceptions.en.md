@@ -7,7 +7,7 @@ All library exceptions inherit the base class `RutsError` and one of the built-i
 | Exception | Built-in class | When raised |
 | :-------- | :------------- | :---------- |
 | `RutsError` | `Exception` | Base class, never raised itself |
-| `SourceTypeError` | `TypeError` | An argument of a wrong type: the data source is neither a string nor a `Doc`, the frequency counter is not a `Counter`, the tokenizer is not callable and the like |
+| `SourceTypeError` | `TypeError` | An argument of a wrong type: the data source is neither a string nor a `Document`, the frequency counter is not a `Counter`, the tokenizer is not callable and the like |
 | `SourceError` | `ValueError` | The source has no words, sentences, texts, collocations or dependency parse, has fewer texts than the measure needs, or nothing is left after culling |
 | `ParameterError` | `ValueError` | A parameter value is out of range; an unknown measure, preset, layer, dataset category and the like |
 | `UnknownStatError` | `ParameterError`, `KeyError` | An unknown statistic is requested by name (`describe`, `DiversityStats.windowed`, `MorphStats.get_stats` and others) |

@@ -1,12 +1,12 @@
+import re
 import unicodedata
 from math import isnan
 
 import pytest
-import spacy
+from anyseg import Document
 from anyts.document import get_tree
-from spacy.tokens import Doc
 
-from ruts import BasicStats, CohesionStats, SentsExtractor, WordsExtractor
+from ruts import CohesionStats, SentsExtractor, WordsExtractor
 from ruts.cohesion_stats import (
     Connector,
     WordInfo,
@@ -31,8 +31,7 @@ from ruts.constants import (
     CONNECTOR_TYPES,
 )
 from ruts.exceptions import ParameterError, SourceError
-from ruts.utils import get_document, lemmatize, normalize_yo
-from tests.pipelines import load_model_nlp
+from ruts.utils import get_document, lemmatize, normalize_yo, parse_document
 
 text = (
     "Кот сидел на окне. Он смотрел на птиц. Птицы улетели, и кот уснул. "
@@ -45,11 +44,23 @@ def cs():
     return CohesionStats(text)
 
 
-def test_answer_particle_tense(nlp):
+def tokens_document(text, pattern, sentence_starts):
+    """Документ с токенами по регулярному выражению и заданными началами предложений"""
+    spans = [match.span() for match in re.finditer(pattern, text)]
+    return Document.from_tokens(
+        text,
+        [start for start, _ in spans],
+        [end for _, end in spans],
+        sentence_starts=sentence_starts,
+    )
+
+
+def test_answer_particle_tense():
     """Ответное «нет» - частица без времени, бытийное у ruMorph - тоже без времени"""
     answers = "Нет, я его видел. Нет, она придёт завтра."
     assert CohesionStats(answers).tense_repetition == 0.0
-    assert CohesionStats(nlp(answers)).tense_repetition == 0.0
+    assert CohesionStats(get_document(answers)).tense_repetition == 0.0
+    assert CohesionStats(parse_document(answers)).tense_repetition == 0.0
     assert isnan(CohesionStats("Денег нет. Хлеба нет.").tense_repetition)
 
 
@@ -64,21 +75,24 @@ def test_init_type_error(source):
         CohesionStats(source)
 
 
-def test_init_doc(cs):
-    nlp = spacy.blank("ru")
-    nlp.add_pipe("sentencizer")
-    doc_cs = CohesionStats(nlp(text))
-    assert doc_cs.words == cs.words
-    assert doc_cs.lemmas == cs.lemmas
-    assert doc_cs.get_stats() == cs.get_stats()
-    # Предложение с «т.е.» одним токеном spaCy разбирается по слову, соседнее - в контексте
-    lemmas = CohesionStats(nlp("Нож из стали, т.е. из металла. Мост сделан из стали.")).lemmas
+def test_init_document(cs):
+    document_cs = CohesionStats(get_document(text))
+    assert document_cs.words == cs.words
+    assert document_cs.lemmas == cs.lemmas
+    assert document_cs.get_stats() == cs.get_stats()
+    # Предложение с «т.е.» одним токеном разбирается по слову, соседнее - в контексте
+    document = tokens_document(
+        "Нож из стали, т.е. из металла. Мост сделан из стали.", r"т\.е\.|\w+|[^\w\s]", [0, 8]
+    )
+    lemmas = CohesionStats(document).lemmas
     assert (lemmas[0][2], lemmas[1][-1]) == ("стать", "сталь")
 
 
-def test_init_doc_model(nlp):
-    doc = nlp("Мы стали ждать поезда. Нож сделан из стали. Эта сталь очень прочна.")
-    cs = CohesionStats(doc)
+def test_init_parsed_document():
+    document = parse_document(
+        "Мы стали ждать поезда. Нож сделан из стали. Эта сталь очень прочна."
+    )
+    cs = CohesionStats(document)
     assert cs.lemmas == (
         ("мы", "стать", "ждать", "поезд"),
         ("нож", "сделать", "из", "сталь"),
@@ -93,9 +107,9 @@ def test_init_doc_model(nlp):
     assert cs.argument_overlap_all == pytest.approx(1 / 3)
     assert cs.tense_repetition == 1
     assert cs.aspect_repetition == 1
-    # Строка разбирается в контексте, как Doc; по слову «стали» - глагол
-    assert CohesionStats(doc.text).noun_overlap_adjacent == pytest.approx(1 / 2)
-    by_word = CohesionStats(doc.text, words_extractor=WordsExtractor())
+    # Строка разбирается в контексте, как документ; по слову «стали» - глагол
+    assert CohesionStats(document.text).noun_overlap_adjacent == pytest.approx(1 / 2)
+    by_word = CohesionStats(document.text, words_extractor=WordsExtractor())
     assert by_word.noun_overlap_adjacent == 0
 
 
@@ -132,8 +146,8 @@ def _tree_words(source):
     return get_tree(get_document(source)).words
 
 
-def test_token_info(nlp):
-    words = _tree_words(nlp("Иван читает эту книгу."))
+def test_token_info():
+    words = _tree_words(parse_document("Иван читает эту книгу."))
     assert token_info(words[0]) == WordInfo(
         "иван", True, False, False, True, True, None, None, True, False
     )
@@ -148,15 +162,16 @@ def test_token_info(nlp):
     )
 
 
-def test_init_doc_without_lemmatizer(nlp):
-    tagger_nlp = load_model_nlp(exclude=["ner"])
+def test_init_document_without_lemmas():
+    """Разметка частей речи и признаков без лемм - леммы ruMorph с той же частью речи"""
     text = "Мы стали ждать поезда. Нож сделан из стали. Эта сталь очень прочна."
-    doc = tagger_nlp(text)
-    assert not doc.has_annotation("LEMMA")
-    cs = CohesionStats(doc)
+    document = parse_document(text)
+    document.set_columns(lemma=[None] * len(document.words))
+    cs = CohesionStats(document)
     assert cs.lemmas[1] == ("нож", "сделать", "из", "сталь")
     assert cs.noun_overlap_adjacent == pytest.approx(1 / 2)
-    assert cs.get_stats() == pytest.approx(CohesionStats(nlp(text)).get_stats(), nan_ok=True)
+    expected = CohesionStats(parse_document(text)).get_stats()
+    assert cs.get_stats() == pytest.approx(expected, nan_ok=True)
 
 
 def test_lemmatize():
@@ -391,24 +406,25 @@ def test_connectors():
     assert cs.connectors_intra == pytest.approx(5 / 34 * 1000)
 
 
-def test_connectors_doc(nlp):
-    doc = nlp(connectors_text)
-    doc_cs = CohesionStats(doc)
-    assert [connector.text for connector in doc_cs.connector_spans] == [
+def test_connectors_document():
+    document_cs = CohesionStats(get_document(connectors_text))
+    assert [connector.text for connector in document_cs.connector_spans] == [
         connector.text for connector in CohesionStats(connectors_text).connector_spans
     ]
-    assert doc_cs.words[4] == ("Во-первых", "из-за", "этого", "он", "голоден")
-    assert doc_cs.connector_spans[6] == Connector(4, 0, 1, "во-первых", "additive", "primary")
-    assert doc_cs.connector_spans[7] == Connector(4, 1, 3, "из-за этого", "causal", "secondary")
-    assert doc_cs.n_words == CohesionStats(connectors_text).n_words
-    assert doc_cs.n_inter_connectors == 3
+    assert document_cs.words[4] == ("Во-первых", "из-за", "этого", "он", "голоден")
+    assert document_cs.connector_spans[6] == Connector(4, 0, 1, "во-первых", "additive", "primary")
+    assert document_cs.connector_spans[7] == Connector(
+        4, 1, 3, "из-за этого", "causal", "secondary"
+    )
+    assert document_cs.n_words == CohesionStats(connectors_text).n_words
+    assert document_cs.n_inter_connectors == 3
 
 
-def test_connectors_hyphens_and_dots(nlp):
+def test_connectors_hyphens_and_dots():
     text = "Из-за этого мы опоздали, т.е. пришли позже. Всё-таки успели."
     expected = ["из-за этого", "т.е.", "позже", "всё-таки"]
-    assert [connector.text for connector in CohesionStats(text).connector_spans] == expected
-    assert [connector.text for connector in CohesionStats(nlp(text)).connector_spans] == expected
+    for source in (text, get_document(text), parse_document(text)):
+        assert [connector.text for connector in CohesionStats(source).connector_spans] == expected
     assert find_connectors(["во", "первых"]) == [
         Connector(0, 0, 2, "во-первых", "additive", "primary")
     ]
@@ -455,8 +471,8 @@ def test_connectors_hyphens_and_dots(nlp):
         ("Ради бога, простите.", [], 0),
     ],
 )
-def test_connector_rules(nlp, text, found, inter):
-    for source in (text, nlp(text)):
+def test_connector_rules(text, found, inter):
+    for source in (text, get_document(text), parse_document(text)):
         cs = CohesionStats(source)
         assert [connector.text for connector in cs.connector_spans] == found
         assert cs.n_inter_connectors == inter
@@ -478,9 +494,11 @@ def test_connector_rules_with_stress_marks(text):
         assert [connector.text for connector in CohesionStats(marked).connector_spans] == plain
 
 
-def test_connectors_pos(nlp):
+def test_connectors_pos():
     text = "Раз он пришёл, значит, всё хорошо. В тот раз это значит много. Словом, пусть идёт."
-    assert [connector.text for connector in CohesionStats(nlp(text)).connector_spans] == [
+    assert [
+        connector.text for connector in CohesionStats(parse_document(text)).connector_spans
+    ] == [
         "раз",
         "значит",
         "словом",
@@ -521,8 +539,8 @@ def test_connectors_pos(nlp):
         find_connectors(["раз"], blocked={1})
 
 
-def test_connector_context_rules(nlp):
-    """Предлоги и омонимы коннекторов не считаются ни в строке, ни в Doc"""
+def test_connector_context_rules():
+    """Предлоги и омонимы коннекторов не считаются ни в строке, ни в документе"""
     text = (
         "После обеда он уснул, а после проснулся. Пока что тихо, пока он спит. "
         "Не правда ли, он устал? Правда, ненадолго. Ещё раз прошу. "
@@ -543,15 +561,14 @@ def test_connector_context_rules(nlp):
         (12, "коли"),
         (13, "ежели"),
     ]
-    for source in (text, nlp(text)):
+    for source in (text, get_document(text), parse_document(text)):
         spans = CohesionStats(source).connector_spans
         assert [(connector.sent, connector.text) for connector in spans] == expected
-    # Разметка «того», «его», «только» у ruMorph и spaCy расходится, итог - нет
     text = (
         "После того я уехал. После его смерти дом опустел. Накануне её отъезда шёл дождь. "
         "Едва только он вошёл, все встали. Он говорил едва слышно. Мне было всё равно."
     )
-    for source in (text, nlp(text)):
+    for source in (text, get_document(text), parse_document(text)):
         spans = CohesionStats(source).connector_spans
         assert [(connector.sent, connector.text) for connector in spans] == [
             (0, "после"),
@@ -564,7 +581,7 @@ def test_connector_context_rules(nlp):
     assert [c.text for c in find_connectors(["и", "отсюда"])] == ["и", "отсюда"]
 
 
-def test_connectors_by_place(nlp):
+def test_connectors_by_place():
     """Подчинительный союз в начале предложения начинает его придаточное"""
     text = (
         "Что касается денег, их нет. Для того чтобы успеть, он бежал. Так как он устал, "
@@ -572,7 +589,7 @@ def test_connectors_by_place(nlp):
         "Однако дождь шёл. Ежели устал, сядь. Коли хочешь, иди. Пока он спал, шёл дождь. "
         "Независимо от того, придёт ли он, мы начнём."
     )
-    for source in (text, nlp(text)):
+    for source in (text, get_document(text), parse_document(text)):
         cs = CohesionStats(source)
         # Межпредложенческие: что касается, потому что, как бы там ни было, однако
         assert [connector.start for connector in cs.connector_spans] == [0] * 11
@@ -598,37 +615,14 @@ def test_connector_rules_dictionary():
             assert all(word == normalize_yo(word) for word in words), words
 
 
-def test_hyphenated_verb_doc(nlp):
-    """Слова через дефис Doc конвейера - те же, что у строки: anySeg делит «жили-были»
+def test_hyphenated_verb_document():
+    """Слова через дефис документа - те же, что у строки: anySeg делит «жили-были»
     и частицы «-ка», «-то»"""
     text = "Жили-были дед и баба. Они жили долго. Назовите-ка их, говорить-то легко."
-    cs = CohesionStats(nlp(text))
+    cs = CohesionStats(get_document(text))
     assert cs.words == CohesionStats(text).words
     assert cs.words[0] == ("Жили", "были", "дед", "и", "баба")
     assert cs.lemmas == CohesionStats(text).lemmas
-
-
-def test_doc_without_sents(model_nlp):
-    """Doc с разметкой без границ предложений делится экстрактором предложений"""
-    text = "Раз он пришёл, значит, всё хорошо. Кое-как птицы улетели, т.е. исчезли."
-    doc = model_nlp(text)
-    tagged = load_model_nlp(exclude=["parser"])(text)
-    assert not tagged.has_annotation("SENT_START") and tagged.has_annotation("POS")
-    cs = CohesionStats(tagged)
-    assert cs.words == CohesionStats(doc).words
-    # Токенизатор модели делит «Кое-как», и слова не склеиваются
-    assert cs.n_words == BasicStats(tagged).n_words == 12
-    assert cs.lemmas == CohesionStats(doc).lemmas
-    # «т.е.» у токенизатора и теггера модели - один токен PUNCT, не коннектор
-    assert [connector.text for connector in cs.connector_spans] == ["раз", "значит"]
-    blank = spacy.blank("ru")(text)
-    assert CohesionStats(blank).words == cs.words
-    assert CohesionStats(blank).n_words == 12
-    short = "Кот сидел. Пёс спал."
-    with pytest.raises(SourceError):
-        CohesionStats(short, sents_extractor=SentsExtractor(min_len=50))
-    with pytest.raises(SourceError):
-        CohesionStats(spacy.blank("ru")(short), sents_extractor=SentsExtractor(min_len=50))
 
 
 def test_find_connectors():
@@ -675,19 +669,21 @@ def test_connectors_single_sentence_words(cs):
     assert cs.connectors_additive == pytest.approx(1 / 21 * 1000)
 
 
-def test_sents_extractor_of_string_and_doc():
-    """Экстрактор предложений делит и строку, и Doc; атрибут класса 0.4 - ошибка"""
-    import re
-
+def test_sents_extractor_of_string_and_document():
+    """Экстрактор предложений делит и строку, и документ; атрибут класса 0.4 - ошибка"""
     lines = SentsExtractor(tokenizer=re.compile(r"; "))
     text = "Кот спит, пёс лежит; мы ушли"
-    blank = spacy.blank("ru")(text)
+    document = get_document(text)
     counts = {
         CohesionStats(text, lines).n_sents,
-        CohesionStats(blank, lines).n_sents,
-        CohesionStats(blank, lines, words_extractor=WordsExtractor()).n_sents,
+        CohesionStats(document, lines).n_sents,
+        CohesionStats(document, lines, words_extractor=WordsExtractor()).n_sents,
     }
     assert counts == {2}
+    short = "Кот сидел. Пёс спал."
+    for source in (short, get_document(short)):
+        with pytest.raises(SourceError):
+            CohesionStats(source, sents_extractor=SentsExtractor(min_len=50))
     with pytest.raises(ParameterError, match="sents_extractor_class, который больше не читается"):
 
         class LineCohesion(CohesionStats):
@@ -706,20 +702,20 @@ def test_forward_overlap(cs):
 paragraphs = "Кот сидел на окне.\n\nКот смотрел на птиц. Птицы улетели.\n\nПтицы вернулись к коту."
 
 
-def test_paragraphs(nlp):
-    """Абзацы после пустой строки - у строки, Doc и Doc с экстрактором слов"""
-    doc = nlp(paragraphs)
+def test_paragraphs():
+    """Абзацы после пустой строки - у строки, документа и документа с экстрактором слов"""
+    document = parse_document(paragraphs)
     sources = [
         CohesionStats(paragraphs),
-        CohesionStats(doc),
-        CohesionStats(spacy.blank("ru")(paragraphs)),
-        CohesionStats(doc, words_extractor=WordsExtractor()),
+        CohesionStats(document),
+        CohesionStats(get_document(paragraphs)),
+        CohesionStats(document, words_extractor=WordsExtractor()),
     ]
-    # Экстрактор, который меняет слова, не теряет абзацы: у Doc пустая строка - хвост предложения
+    # Экстрактор, который меняет слова, не теряет абзацы
     for extractor in (WordsExtractor(lowercase=True), WordsExtractor(use_lexemes=True)):
         sources += [
             CohesionStats(paragraphs, words_extractor=extractor),
-            CohesionStats(doc, words_extractor=extractor),
+            CohesionStats(document, words_extractor=extractor),
         ]
     for stats in sources:
         assert stats.n_paragraphs == 3
@@ -730,26 +726,26 @@ def test_paragraphs(nlp):
 lines = "Кот сидел на окне.\nКот смотрел на птиц. Птицы улетели.\nПтицы вернулись к коту."
 
 
-def test_paragraphs_are_lines(nlp):
+def test_paragraphs_are_lines():
     """Абзац - строка, как в TAACO, а с blank_lines - часть между пустыми строками"""
-    doc = nlp(lines)
-    sources = [lines, lines.replace("\n", "\r\n"), doc, spacy.blank("ru")(lines)]
+    document = parse_document(lines)
+    sources = [lines, lines.replace("\n", "\r\n"), document, get_document(lines)]
     for source in sources:
         stats = CohesionStats(source)
         assert stats.n_paragraphs == 3 and not stats.blank_lines
         assert stats.noun_overlap_para == pytest.approx(3 / 4)
         assert CohesionStats(source, blank_lines=True).n_paragraphs == 1
-    assert CohesionStats(doc, words_extractor=WordsExtractor()).n_paragraphs == 3
+    assert CohesionStats(document, words_extractor=WordsExtractor()).n_paragraphs == 3
     assert CohesionStats(paragraphs, blank_lines=True).n_paragraphs == 3
     with pytest.raises(ParameterError, match=r"^Параметр blank_lines должен быть логическим"):
         CohesionStats(lines, blank_lines="да")
 
 
-def test_paragraph_without_content_words(nlp):
+def test_paragraph_without_content_words():
     """Строка без знаменательных слов - номер главы - присоединяется к следующему абзацу,
     последняя - к предыдущему"""
     text = "1\nКот сидел на окне.\nXII\nКот смотрел на птиц.\n2"
-    for source in (text, nlp(text)):
+    for source in (text, get_document(text), parse_document(text)):
         stats = CohesionStats(source)
         assert stats.n_paragraphs == 2
         # {кот, окно} -> {кот, птица}: 1 из 2
@@ -764,34 +760,25 @@ def test_paragraph_without_content_words(nlp):
         ("Кот спал.\r\n\r\nКот ушел.", 2),
     ],
 )
-def test_paragraphs_without_words(nlp, text, n_paragraphs):
+def test_paragraphs_without_words(text, n_paragraphs):
     """Абзац, который начинается строкой без слов, открывает первое слово после нее"""
-    assert CohesionStats(text).n_paragraphs == n_paragraphs
-    assert CohesionStats(nlp(text)).n_paragraphs == n_paragraphs
+    for source in (text, get_document(text), parse_document(text)):
+        assert CohesionStats(source).n_paragraphs == n_paragraphs
 
 
 def test_paragraph_inside_sentence_with_lemmas():
-    """Пустая строка внутри предложения Doc: начало абзаца - по числу слов частей, а не поиском
-    слова в тексте (лемма «церковь» нашлась бы внутри «Церковью»)"""
-    words = ["Церковью", "гордились", ".", "\n\n", "Все", "пришли", "к", "церкви", "."]
-    words += ["Пес", "спал", "."]
-    spaces = [True, False, False, False, True, True, True, False, True, True, False, False]
-    starts = [True] + [False] * 8 + [True, False, False]
-    doc = Doc(spacy.blank("ru").vocab, words=words, spaces=spaces, sent_starts=starts)
+    """Перевод строки внутри предложения документа: начало абзаца - по числу слов частей,
+    а не поиском слова в тексте (лемма «церковь» нашлась бы внутри «Церковью»)"""
+    document = tokens_document(
+        "Церковью гордились.\nВсе пришли к церкви. Пес спал.", r"\w+|[^\w\s]", [0, 8]
+    )
     for extractor in (None, WordsExtractor(), WordsExtractor(use_lexemes=True)):
-        stats = CohesionStats(doc, words_extractor=extractor)
+        stats = CohesionStats(document, words_extractor=extractor)
         opened = [
-            word.word for sent in stats.analyze(doc) for word in sent if word.paragraph_start
+            word.word for sent in stats.analyze(document) for word in sent if word.paragraph_start
         ]
         assert stats.n_paragraphs == 2
         assert [normalize_yo(word) for word in opened] == ["все"]
-
-
-def test_paragraph_inside_sentence(model_nlp):
-    """Пустая строка внутри предложения Doc (парсер модели их склеивает) тоже открывает абзац"""
-    doc = model_nlp("Глава первая\n\nКот сидел на окне.")
-    assert len(list(doc.sents)) == 1
-    assert CohesionStats(doc).n_paragraphs == 2
 
 
 def test_qa_word_classes():
@@ -813,23 +800,20 @@ def test_qa_word_classes():
 
 def test_token_without_morph():
     """Токен с частью речи без признаков - знаменательность по части речи"""
-    doc = Doc(
-        spacy.blank("ru").vocab,
-        words=["Кот", "спит", ".", "Кот", "ест", "."],
-        pos=["NOUN", "VERB", "PUNCT", "NOUN", "VERB", "PUNCT"],
-    )
-    assert [token_info(word).content for word in _tree_words(doc)] == [True, True, False] * 2
+    document = tokens_document("Кот спит. Кот ест.", r"\w+|[^\w\s]", [0, 3])
+    document.set_columns(upos=["NOUN", "VERB", "PUNCT", "NOUN", "VERB", "PUNCT"])
+    assert [token_info(word).content for word in _tree_words(document)] == [True, True, False] * 2
 
 
-def test_doc_pipeline_as_string(nlp):
-    """Doc рекомендуемого конвейера - те же признаки слов, что у строки"""
+def test_document_as_string():
+    """Документ без разметки - те же признаки слов, что у строки"""
     text = (
         "Там, конечно, можно было жить. Стоит подождать, банки закрыты. "
         "Физики спорят о политике, кстати. Банки и политики молчат."
     )
-    assert CohesionStats(nlp(text)).lemmas == CohesionStats(text).lemmas
-    doc_stats, text_stats = CohesionStats(nlp(text)).get_stats(), CohesionStats(text).get_stats()
-    assert doc_stats == pytest.approx(text_stats, nan_ok=True)
+    document = get_document(text)
+    assert CohesionStats(document).lemmas == CohesionStats(text).lemmas
+    assert repr(CohesionStats(document).get_stats()) == repr(CohesionStats(text).get_stats())
 
 
 def test_copy_and_pickle_keep_word_info():
@@ -837,17 +821,17 @@ def test_copy_and_pickle_keep_word_info():
     import copy
     import pickle
 
-    doc = spacy.blank("ru")("Кот спит. Он устал.")
-    cs = CohesionStats(doc)
-    words = _tree_words(doc)
+    document = get_document("Кот спит. Он устал.")
+    cs = CohesionStats(document)
+    words = _tree_words(document)
     for clone in (copy.copy(cs), pickle.loads(pickle.dumps(cs))):
         assert clone.words == cs.words
         assert [clone.word_info(word) for word in words] == [cs.word_info(word) for word in words]
 
 
-def test_word_text(nlp):
+def test_word_text():
     """Текст слова дерева - без знаков ударения и точки сокращения"""
-    words = _tree_words(nlp("Ма\u0301ма заплатила 5 руб. за хлеб."))
+    words = _tree_words(get_document("Ма\u0301ма заплатила 5 руб. за хлеб."))
     assert [word_text(word) for word in words] == [
         "Мама",
         "заплатила",

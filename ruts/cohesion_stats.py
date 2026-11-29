@@ -31,7 +31,6 @@ from anyts.utils import (
     find_marks,
     find_paragraph_starts,
     has_words,
-    is_doc,
     is_document,
     source_type_error,
     unchecked,
@@ -79,9 +78,8 @@ from .utils import (
 if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
-    from spacy.tokens import Doc
 
-# Римское число - номер главы, который модели размечают прилагательным или существительным
+# Римское число - номер главы, который разметка может отнести к прилагательным или существительным
 ROMAN_NUMERAL = re.compile(r"(?=[MDCLXVI])M{0,3}(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3})")
 
 CONNECTORS_FILE = RESOURCES_DIR / "connectors.tsv"
@@ -157,9 +155,9 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
 
     Описание:
         Расширяет CohesionStats ядра anyTS для русского языка. Леммы, части речи, время
-        и вид для Doc и Document с разметкой частей речи - по части речи и признакам
+        и вид для Document с разметкой частей речи - по части речи и признакам
         слова с леммой разбора ruMorph с той же частью речи, для строки - по разбору
-        ruMorph в контексте предложения, для Doc и Document без разметки - так же
+        ruMorph в контексте предложения, для Document без разметки - так же
         в предложениях с теми же словами, что у строки; иначе и с заданным экстрактором
         слов - по первому разбору ruMorph. Словарь
         коннекторов - resources/connectors.tsv
@@ -214,11 +212,11 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         (Connector(sent=2, start=2, end=3, text='и', cls='additive', kind='primary'),)
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений;
-            если задан, применяется и к тексту Doc и Document
+            если задан, применяется и к тексту Document
         words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Doc и Document
+            если задан, применяется и к тексту Document
         connectors (dict[str, tuple[str, str]]): Словарь коннекторов - класс и тип
             по коннектору; если не задан, используется словарь из resources
         blank_lines (bool): Абзацы только после пустых строк - для текста, строки
@@ -292,7 +290,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         print_stats: Отображение вычисленных статистик связности текста с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document,
+        SourceTypeError: Если источник данных не строка и не Document,
             экстрактор другого типа или словарь коннекторов задан неверно
         SourceError: Если в источнике данных отсутствуют слова
         ParameterError: Если в словаре коннекторов неизвестный класс или тип или
@@ -308,7 +306,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
 
     def __init__(
         self,
-        source: str | Doc | Document,
+        source: str | Document,
         sents_extractor: anyts.SentsExtractor | None = None,
         words_extractor: anyts.WordsExtractor | None = None,
         connectors: Mapping[str, tuple[str, str]] | None = None,
@@ -326,7 +324,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         state.pop("_context", None)
         return state
 
-    def parse(self, source: str | Doc | Document) -> Document:
+    def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
 
@@ -335,7 +333,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         """Словарь коннекторов resources/connectors.tsv (load_connectors)"""
         return load_connectors()
 
-    def analyze(self, source: str | Doc | Document) -> Iterable[Sequence[CohesionWord]]:
+    def analyze(self, source: str | Document) -> Iterable[Sequence[CohesionWord]]:
         """
         Слова предложений с признаками по разметке документа или по ruMorph
 
@@ -345,7 +343,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
             по словам документа без экстрактора слов (analyze ядра), иначе по тексту
             предложений
         """
-        if (is_doc(source) or is_document(source)) and self.words_extractor is None:
+        if (is_document(source)) and self.words_extractor is None:
             document = self._document(source)
             words = [word for word in get_tree(document).words if has_words(word.form)]
             if not any(word.upos for word in words):
@@ -365,7 +363,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         if isinstance(source, str):
             text = source
             texts = (self.sents_extractor or SentsExtractor()).extract(text)
-        elif is_doc(source) or is_document(source):
+        elif is_document(source):
             document = get_document(source)
             text = document.text
             texts = (
@@ -734,8 +732,8 @@ def token_info(token: TreeWord) -> WordInfo:
 
     Описание:
         Признаки - как у word_info, по части речи и признакам слова (ud_info). Слово,
-        разметка которого - разбор ruMorph (компонент rumorph), получает признаки этого
-        разбора (analysis_info), как слово строки; у слова другой модели лемма берется
+        разметка которого - разбор ruMorph (parse_document), получает признаки этого
+        разбора (analysis_info), как слово строки; у слова с другой разметкой лемма берется
         из разбора ruMorph с частью речи слова (lemmatize), а не из его леммы
 
     Аргументы:

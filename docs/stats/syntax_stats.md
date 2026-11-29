@@ -4,26 +4,25 @@
 SyntaxStats(source)
 ```
 
-<!-- core: stats/syntax_stats.md:SyntaxStats f4a6e5b -->
-Синтаксические статистики текста по его дереву зависимостей ([Иванов, Солнышкина и Соловьёв 2018](https://dialogue-conf.org/media/4302/ivanovvv.pdf)): показатели дерева и синтаксических конструкций. Источник данных - текст, объект `Doc` библиотеки [spaCy](https://github.com/explosion/spaCy) или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg) с разбором зависимостей и частями речи; строку библиотека языка разбирает в своем `parse`. Дерево - дерево его [документа](https://sergeyshk.github.io/anyTS/document/#get_tree) (`get_tree`), а узлы дерева - слова Universal Dependencies документа с буквой или цифрой: знаки препинания и символы узлами не являются, а что считать словом, решают токены документа. Длины считаются в позициях слов. Единицы L2SCA, предложные цепочки и схожесть предложений вычисляются при первом обращении, поэтому подкласс, в `stats_desc` которого их нет, не тратит на них время.
+<!-- core: stats/syntax_stats.md:SyntaxStats ad8de87 -->
+Синтаксические статистики текста по его дереву зависимостей ([Иванов, Солнышкина и Соловьёв 2018](https://dialogue-conf.org/media/4302/ivanovvv.pdf)): показатели дерева и синтаксических конструкций. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg) с разбором зависимостей и частями речи; строку библиотека языка разбирает в своем `parse`. Дерево - дерево его [документа](https://sergeyshk.github.io/anyTS/document/#get_tree) (`get_tree`), а узлы дерева - слова Universal Dependencies документа с буквой или цифрой: знаки препинания и символы узлами не являются, а что считать словом, решают токены документа. Длины считаются в позициях слов. Единицы L2SCA, предложные цепочки и схожесть предложений вычисляются при первом обращении, поэтому подкласс, в `stats_desc` которого их нет, не тратит на них время.
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка, не `Doc` и не `Document`, `parse`, который возвращает не `Document`, и `find_split_predicates`, который возвращает не пары объектов `TreeWord`;
+- `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, и `find_split_predicates`, который возвращает не пары объектов `TreeWord`;
 - `SourceError` - источник без разбора зависимостей, без частей речи, без лемм, если класс их требует, или без слов.
 
-Класс расширяет `SyntaxStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) русским слоем. Отношения [Universal Dependencies](https://universaldependencies.org/u/dep/) берутся из разбора зависимостей модели spaCy (`ru_core_news_sm`, `ru_core_news_md`, `ru_core_news_lg`), части речи и признаки - из разметки пайплайна: в [рекомендуемом конвейере](../components.md#load_pipeline) - ruMorph, иначе - модели; качество статистик ограничено качеством разбора. Строка дает `SourceError`: ruTS не разбирает ее синтаксически. Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица `print_stats` и сообщения об ошибках - по-русски (`SYNTAX_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
+Класс расширяет `SyntaxStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) русским слоем. Строку и `Document` без разбора зависимостей разбирает [`parse_document`](#parse_document): части речи, признаки и леммы дает морфологический анализатор [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения, отношения [Universal Dependencies](https://universaldependencies.org/u/dep/) - синтаксический парсер [ruSyntax](https://github.com/SergeyShk/ruSyntax). Качество статистик ограничено качеством разбора. Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица `print_stats` и сообщения об ошибках - по-русски (`SYNTAX_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
-Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (`TreeWord`), например `get_tree(get_document(doc)).words`, где `get_tree` - из `anyts.document`, а `get_document` - из `ruts.utils`. Значение не `TreeWord`, например токен spaCy, дает `SourceTypeError`.
+Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (`TreeWord`), например `get_tree(parse_document(text)).words`, где `get_tree` - из `anyts.document`, а `parse_document` - из `ruts`. Значение не `TreeWord` дает `SourceTypeError`.
 
 === "Код"
 
     ``` python
-    from ruts import SyntaxStats, load_pipeline
+    from ruts import SyntaxStats
 
-    nlp = load_pipeline()
     text = "Дом, построенный рабочими в прошлом году, был продан. Хлопнув дверью, он ушел и сказал, что не придет."
-    ss = SyntaxStats(nlp(text))
+    ss = SyntaxStats(text)
     ss.print_stats()
     ```
 
@@ -73,7 +72,7 @@ SyntaxStats(source)
     Отрицаний на предложение                                 |   0.50
     Расщеплённых сказуемых на предложение                    |   0.00
     Доля именных подлежащих перед вершиной                   |   1.00
-    Доля именных дополнений перед вершиной                   |   0.00
+    Доля именных дополнений перед вершиной                   |   nan
     Редакционное расстояние частей речи соседних предложений |   0.78
     Синтаксическая схожесть соседних предложений             |   0.06
     Отношение существительных к глаголам                     |   0.67
@@ -83,7 +82,7 @@ SyntaxStats(source)
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `Doc` / `Document` | - | Источник данных - объект `Doc` или `Document` с разбором зависимостей |
+| `source` | `str` / `Document` | - | Источник данных - текст или `Document` |
 
 ## Атрибуты
 
@@ -135,12 +134,12 @@ SyntaxStats(source)
      'cc': 1,
      'ccomp': 1,
      'conj': 1,
+     'iobj': 1,
      'mark': 1,
      'nsubj': 1,
      'nsubj:pass': 1,
-     'obj': 1,
-     'obl': 1,
      'obl:agent': 1,
+     'obl:tmod': 1,
      'root': 2}
     ['Дом', 'построенный', 'рабочими', 'в', 'прошлом', 'году', 'был', 'продан']
     ```
@@ -228,13 +227,13 @@ calc_dependency_distances(words)
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import calc_dependency_distances
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Повышение эффективности использования ресурсов предприятия обсуждалось на совещании.")
-    calc_dependency_distances(get_tree(get_document(doc)).words)
+    document = parse_document(
+        "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
+    )
+    calc_dependency_distances(get_tree(document).words)
     ```
 
 === "Результат"
@@ -352,7 +351,7 @@ calc_coordination_chains(words)
 is_clause_head(token)
 ```
 
-Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` и их подтипами (`anyts.constants.CLAUSE_DEPS`), кроме полных причастий и деепричастий, обороты которых считаются отдельно, и инфинитивов при существительном («желание уйти»). Со связью `xcomp` клаузу возглавляет только инфинитив `is_infinitive_clause`. Инфинитив-подлежащее (`csubj`) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (`parataxis`) и однородное сказуемое (связь `conj` от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» - клауза, а вводные слова («например»), на которые модели spaCy тоже вешают `parataxis`, - нет.
+Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` и их подтипами (`anyts.constants.CLAUSE_DEPS`), кроме полных причастий и деепричастий, обороты которых считаются отдельно, и инфинитивов при существительном («желание уйти»). Со связью `xcomp` клаузу возглавляет только инфинитив `is_infinitive_clause`. Инфинитив-подлежащее (`csubj`) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (`parataxis`) и однородное сказуемое (связь `conj` от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» - клауза, а вводные слова («например»), на которые парсер тоже вешает `parataxis`, - нет.
 
 ``` {.python .signature}
 is_infinitive_clause(token)
@@ -425,13 +424,10 @@ is_infinitive_clause_head(token)
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import is_clause_head, is_infinitive_clause_head, is_subordinate_clause_head
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Он хочет уйти, но может остаться, если его попросят.")
-    words = get_tree(get_document(doc)).words
+    words = get_tree(parse_document("Он хочет уйти, но может остаться, если его попросят.")).words
     [word.form for word in words if is_clause_head(word)]
     [word.form for word in words if is_subordinate_clause_head(word)]
     [word.form for word in words if is_infinitive_clause_head(word)]
@@ -537,13 +533,13 @@ is_genitive_modifier(token)
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import calc_genitive_chains
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Повышение эффективности использования ресурсов предприятия обсуждалось на совещании.")
-    calc_genitive_chains(get_tree(get_document(doc)).words)
+    document = parse_document(
+        "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
+    )
+    calc_genitive_chains(get_tree(document).words)
     ```
 
 === "Результат"
@@ -565,7 +561,7 @@ is_genitive_modifier(token)
 calc_nominal_chains(tokens)
 ```
 
-Длины именных цепочек в порядке слов - цепочек [`calc_modifier_chains`](#calc_modifier_chains), звенья которых - определения в родительном падеже и дополнения с предлогом в любом порядке: «рост цен на нефть» - цепочка длины 2. Предложная группа - сама звено, поэтому при глаголе та же группа дает цепочку длиннее, чем в роли подлежащего: «сидел во втором ряду кресел» - длина 2, «второй ряд кресел пустовал» - цепочки нет. Цепочки родительных падежей и предложные цепочки - частные случаи именной; на TextsByGrade именные цепочки связаны с классом текста сильнее (ρ = 0.76 против 0.65 и 0.63).
+Длины именных цепочек в порядке слов - цепочек [`calc_modifier_chains`](#calc_modifier_chains), звенья которых - определения в родительном падеже и дополнения с предлогом в любом порядке: «запрет на ввоз товаров» - цепочка длины 2. Предложная группа - сама звено, поэтому при глаголе та же группа дает цепочку длиннее, чем в роли подлежащего: «сидел во втором ряду кресел» - длина 2, «второй ряд кресел пустовал» - цепочки нет. Цепочки родительных падежей и предложные цепочки - частные случаи именной; на TextsByGrade именные цепочки связаны с классом текста сильнее (ρ = 0.74 против 0.65 и 0.61).
 
 ``` {.python .signature}
 is_nominal_chain_link(token)
@@ -583,15 +579,13 @@ is_nominal_chain_link(token)
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import calc_nominal_chains
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp(
-        "Рост цен на нефть замедлился, и о повышении эффективности работы отдела больше не говорили."
+    document = parse_document(
+        "Запрет на ввоз товаров отменили, и о повышении эффективности работы отдела больше не говорили."
     )
-    calc_nominal_chains(get_tree(get_document(doc)).words)
+    calc_nominal_chains(get_tree(document).words)
     ```
 
 === "Результат"
@@ -675,7 +669,7 @@ is_agentless(word)
 
 Проверяет, является ли слово пассивной формой (`is_passive`) без агенса (`has_agent`), с тем же аргументом и ошибкой.
 
-В русском языке пассив - страдательные причастия и возвратный пассив («обсуждалось»), форма без агенса - «дом построен», но не «дом построен рабочими».
+В русском языке пассив - страдательные причастия и возвратный пассив («проводится»), форма без агенса - «дом построен», но не «дом построен рабочими».
 
 </div>
 
@@ -724,13 +718,10 @@ is_split_predicate_noun(token, verb=None)
     ``` python
     from anyts.document import get_tree
 
-    from ruts import load_pipeline
+    from ruts import parse_document
     from ruts.syntax_stats import find_split_predicates, is_negation
-    from ruts.utils import get_document
 
-    nlp = load_pipeline()
-    doc = nlp("Проверка проводится ежегодно, но решение не принято.")
-    words = get_tree(get_document(doc)).words
+    words = get_tree(parse_document("Проверка проводится ежегодно, но решение не принято.")).words
     [(verb.form, noun.form) for verb, noun in find_split_predicates(words)]
     [word.form for word in words if is_negation(word)]
     ```
@@ -738,7 +729,7 @@ is_split_predicate_noun(token, verb=None)
 === "Результат"
 
     ```
-    [('проводится', 'Проверка'), ('принято', 'решение')]
+    [('проводится', 'Проверка')]
     ['не']
     ```
 
@@ -848,10 +839,40 @@ $$
      'negations_per_sent': 0.5,
      'split_predicates_per_sent': 0.0,
      'p_preverbal_subjects': 1.0,
-     'p_preverbal_objects': 0.0,
+     'p_preverbal_objects': nan,
      'pos_edit_distance': 0.7777777777777778,
      'syntax_similarity': 0.0625,
      'noun_verb_ratio': 0.6666666666666666}
+    ```
+
+## Разбор документа { #parse_document }
+
+``` {.python .signature}
+parse_document(source)
+```
+
+Разбор, по которому считают `SyntaxStats` и синтаксические слои [подсветки](../visualizers/highlight.md): документ anySeg с частями речи, признаками, леммами и деревом зависимостей. `Document` с разбором зависимостей возвращается как есть, `Document` без разбора разбирается копией с теми же токенами и предложениями. Источник не строка и не `Document` дает `SourceTypeError`.
+
+| Параметр | Тип | По умолчанию | Описание |
+| :------- | :-- | :----------- | :------- |
+| `source` | `str`, `Document` | - | Источник данных |
+
+=== "Код"
+
+    ``` python
+    from ruts import parse_document
+
+    document = parse_document("Мы стали друзьями.")
+    [(word.form, word.lemma, word.upos, word.head, word.deprel) for word in document.words]
+    ```
+
+=== "Результат"
+
+    ```
+    [('Мы', 'мы', 'PRON', 2, 'nsubj'),
+     ('стали', 'стать', 'VERB', 0, 'root'),
+     ('друзьями', 'друг', 'NOUN', 2, 'xcomp'),
+     ('.', '.', 'PUNCT', 2, 'punct')]
     ```
 
 ## Слова последовательности { #get_words }
@@ -922,7 +943,7 @@ subtree_len(word)
 
 ## Формы глагола { #is_finite_verb }
 
-<!-- core: utils/spacy.md:is_finite_verb d8742ce -->
+<!-- core: utils/tree.md:is_finite_verb d8742ce -->
 ``` {.python .signature}
 is_finite_verb(word)
 ```
@@ -933,7 +954,7 @@ is_finite_verb(word)
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
 
-<!-- core: utils/spacy.md:is_infinitive ce1791d -->
+<!-- core: utils/tree.md:is_infinitive ce1791d -->
 ``` {.python .signature}
 is_infinitive(word)
 ```
@@ -952,7 +973,7 @@ is_participle(token)
 is_converb(token)
 ```
 
-`is_participle` проверяет, является ли слово дерева полным причастием (`VerbForm=Part` без `Variant=Short` и `StyleVariant=Short`), `is_converb` - деепричастием (`VerbForm=Conv`); аргумент - то же слово дерева.
+`is_participle` проверяет, является ли слово дерева полным причастием (`VerbForm=Part` без `Variant=Short`), `is_converb` - деепричастием (`VerbForm=Conv`); аргумент - то же слово дерева.
 
 ## Сказуемое клаузы { #is_predicate }
 
@@ -1041,7 +1062,7 @@ calc_multiset_similarity(sents)
 
 ## Вспомогательные функции { #helpers }
 
-<!-- core: utils/spacy.md:has_feature 962a76b -->
+<!-- core: utils/tree.md:has_feature 962a76b -->
 ``` {.python .signature}
 has_feature(word, field, value)
 ```

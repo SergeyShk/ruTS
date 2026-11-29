@@ -42,9 +42,8 @@ from ruts.style_stats import (
     is_stopword,
 )
 from ruts.syllables import count_syllables, stress_type, syllabify
-from ruts.utils import find_phrases
+from ruts.utils import find_phrases, get_document, parse_document
 from ruts.visualizers import fingerprinting, highlight, sentence_lengths, sentence_lengths_plot
-from tests.pipelines import load_nlp
 
 TEXT = "Кот спит на окне. Собака ест на полу, и кот на нее смотрит."
 WORDS = ["кот", "спит", "на", "окне", "собака", "ест", "на", "полу"]
@@ -214,22 +213,24 @@ EXTRACTED_WORDS = {
 
 
 @pytest.fixture(scope="module")
-def doc():
-    return load_nlp()(TEXT)
+def documents():
+    return get_document(TEXT), parse_document(TEXT)
 
 
 @pytest.mark.parametrize("words", EXTRACTED_WORDS.values(), ids=EXTRACTED_WORDS)
-def test_words_extractor_applies_to_doc(doc, words):
+def test_words_extractor_applies_to_document(documents, words):
     extractor = WordsExtractor(stopwords=["и", "на"], lowercase=True)
-    assert words(doc, extractor) == words(TEXT, extractor)
-    assert words(doc, extractor) != words(doc, None)
+    for document in documents:
+        assert words(document, extractor) == words(TEXT, extractor)
+        assert words(document, extractor) != words(document, None)
 
 
-def test_sents_extractor_applies_to_doc(doc):
+def test_sents_extractor_applies_to_document(documents):
     extractor = SentsExtractor(min_len=20)
-    assert CohesionStats(doc, sents_extractor=extractor).n_sents == 1
-    assert (
-        CohesionStats(doc, sents_extractor=extractor).words
-        == CohesionStats(TEXT, sents_extractor=extractor).words
-    )
-    assert CohesionStats(doc).n_sents == 2
+    for document in documents:
+        assert CohesionStats(document, sents_extractor=extractor).n_sents == 1
+        assert (
+            CohesionStats(document, sents_extractor=extractor).words
+            == CohesionStats(TEXT, sents_extractor=extractor).words
+        )
+        assert CohesionStats(document).n_sents == 2

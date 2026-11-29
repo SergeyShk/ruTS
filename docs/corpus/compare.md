@@ -39,16 +39,16 @@ compare_corpora(a, b, window=1000, features=None, labels=('A', 'B'), n_bootstrap
 
     ```
                                             median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-    cohesion_content_overlap_2_sent                0.068           0.112  -0.049   -0.035   -1.483       -0.836  0.082     0.0
-    cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.202       -0.792  0.104     0.0
-    cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.325       -0.756  0.122     0.0
-    cohesion_content_overlap_adjacent              0.201           0.345  -0.171   -0.114   -1.226       -0.717  0.141     0.0
-    cohesion_content_overlap_all                   0.096           0.181  -0.114   -0.061   -1.113       -0.711  0.145     0.0
+    cohesion_content_overlap_2_sent                0.067           0.111  -0.049   -0.035   -1.478       -0.835  0.083     0.0
+    cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.200       -0.793  0.104     0.0
+    cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.319       -0.754  0.123     0.0
+    cohesion_content_overlap_adjacent              0.201           0.345  -0.171   -0.114   -1.223       -0.716  0.142     0.0
+    cohesion_content_overlap_all                   0.096           0.181  -0.113   -0.061   -1.113       -0.712  0.144     0.0
     punct_ellipsis                                12.000           2.000   4.000   20.012    2.037        0.703  0.852     0.0
-    cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.038       -0.654  0.173     0.0
-    cohesion_noun_overlap_all                      0.048           0.097  -0.068   -0.032   -0.909       -0.650  0.175     0.0
-    cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.080   -1.008       -0.648  0.176     0.0
-    cohesion_p_given                               0.312           0.368  -0.066   -0.033   -1.166       -0.638  0.181     0.0
+    cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.030       -0.650  0.175     0.0
+    cohesion_noun_overlap_all                      0.048           0.098  -0.068   -0.031   -0.908       -0.649  0.176     0.0
+    cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.081   -1.006       -0.646  0.177     0.0
+    cohesion_p_given                               0.312           0.367  -0.064   -0.033   -1.165       -0.638  0.181     0.0
     {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
     ```
 
@@ -77,10 +77,10 @@ p-значения считают 1555 окон независимыми (см. 
 ## Признаки { #text_features }
 
 ``` {.python .signature}
-text_features(text, nlp=None)
+text_features(text, syntax=False)
 ```
 
-Возвращает 145 признаков текста с префиксом по источнику, с пайплайном `nlp` - 190; неопределенный признак равен `nan`.
+Возвращает 145 признаков текста с префиксом по источнику, с `syntax=True` - 190; неопределенный признак равен `nan`.
 
 | Префикс | Признаки | Источник |
 | :------ | :------- | :------- |
@@ -91,19 +91,20 @@ text_features(text, nlp=None)
 | `sents_` | средняя длина предложения в словах, стандартное отклонение, коэффициент вариации, автокорреляция соседних длин ([`sentence_rhythm`](#sentence_rhythm)) | [`sentence_lengths`](../visualizers/sentences.md) |
 | `punct_` | частоты знаков по типам на 1000 слов и доля буквы ё | [`punctuation_profile`](../stats/basic_stats.md#punctuation) |
 | `cohesion_` | повторы слов в предложениях, местоимения, данность, темпоральная связность и коннекторы, без повторов между абзацами (`*_para`) | [`CohesionStats`](../stats/cohesion_stats.md) по ruMorph |
-| `syntax_` | все синтаксические статистики разбора, только с пайплайном `nlp`; листья, поддеревья, наибольшая длина зависимости и глубина дерева почти повторяют `sents_mean` | [`SyntaxStats`](../stats/syntax_stats.md) |
+| `syntax_` | все синтаксические статистики разбора ruSyntax, только с `syntax=True`; листья, поддеревья, наибольшая длина зависимости и глубина дерева почти повторяют `sents_mean` | [`SyntaxStats`](../stats/syntax_stats.md) |
 
 На окно в 1000 слов уходит около 0.04 с. Доли пробелов, букв и знаков (`basic_p_spaces`, `basic_p_letters`, `basic_p_punctuations`) считаются по символам как есть, с отступами и двойными пробелами издания; в корпусе из разных источников их стоит схлопнуть заранее, например `re.sub(r"[^\S\n]+", " ", text)`.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `str` | - | Строка текста |
-| `nlp` | `Language` | `None` | Пайплайн spaCy с парсером и частями речи для признаков `syntax_`; `None` - без них |
+| `syntax` | `bool` | `False` | Добавить синтаксические признаки `syntax_` |
 
 Исключения:
 
-- `SourceTypeError` - текст, который не строка, `nlp`, который не объект `Language` spaCy;
-- `SourceError` - текст без слов, текст длиннее `max_length` пайплайна, пайплайн без парсера или частей речи.
+- `SourceTypeError` - текст, который не строка;
+- `SourceError` - текст без слов;
+- `ParameterError` - `syntax`, который не `bool`.
 
 ``` {.python .signature}
 corpus_features(texts, window=1000, features=text_features, min_words=None)
@@ -124,22 +125,20 @@ corpus_features(texts, window=1000, features=text_features, min_words=None)
 - `SourceError` - корпус без окна из `min_words` и более слов;
 - `ParameterError` - `window` или `min_words`, который не целое число не меньше единицы, `min_words` больше `window`.
 
-Свои признаки передаются в `features` функцией текста, в том числе `text_features` с пайплайном; с разбором то же сравнение занимает около пяти минут:
+Свои признаки передаются в `features` функцией текста, в том числе `text_features` с `syntax=True`; с разбором то же сравнение занимает около двух с половиной минут:
 
 === "Код"
 
     ``` python
     from functools import partial
 
-    from ruts import load_pipeline
     from ruts.corpus import compare_corpora, text_features
 
-    nlp = load_pipeline()
     result = compare_corpora(
         chekhov,
         tolstoy,
         window=1000,
-        features=partial(text_features, nlp=nlp),
+        features=partial(text_features, syntax=True),
         labels=("Чехов", "Толстой"),
     )
     result.filter(like="syntax_", axis=0)[columns].head(5).round(3)
@@ -149,11 +148,11 @@ corpus_features(texts, window=1000, features=text_features, min_words=None)
 
     ```
                                         median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-    syntax_converb_clauses_per_sent            0.111           0.216  -0.127   -0.091   -1.063       -0.633  0.183     0.0
-    syntax_participle_clauses_per_sent         0.049           0.119  -0.093   -0.052   -0.814       -0.547  0.226     0.0
-    syntax_nominal_chains_per_sent             0.087           0.162  -0.103   -0.053   -0.773       -0.531  0.235     0.0
-    syntax_tree_depth                          3.096           3.667  -0.765   -0.352   -0.917       -0.524  0.238     0.0
-    syntax_verb_phrases_per_t_unit             1.635           1.882  -0.342   -0.166   -0.815       -0.504  0.248     0.0
+    syntax_converb_clauses_per_sent            0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
+    syntax_participle_clauses_per_sent         0.047           0.119  -0.095   -0.052   -0.838       -0.562  0.219     0.0
+    syntax_tree_depth                          3.091           3.689  -0.800   -0.388   -0.940       -0.542  0.229     0.0
+    syntax_nominal_chains_per_sent             0.082           0.161  -0.105   -0.056   -0.776       -0.537  0.232     0.0
+    syntax_mean_converb_clause_len             4.867           6.286  -1.800   -1.157   -0.768       -0.521  0.240     0.0
     ```
 
 ## Сравнение таблиц признаков { #compare_features }

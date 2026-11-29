@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 import anyts.document
 import anyts.utils
 import rumorph
+import rusyntax
 from anyseg import Document, Segmenter
 from anyts.document import to_document
 from anyts.utils import check_sequence, check_tree_word, is_punctuation, unchecked
@@ -26,8 +27,6 @@ from .exceptions import SourceTypeError
 
 if TYPE_CHECKING:
     from anyts.document import TreeWord
-    from spacy.language import Language
-    from spacy.tokens import Doc
 
 F = TypeVar("F", bound=Callable[..., Any])
 BYTE_ORDER_MARK = "\ufeff"
@@ -591,8 +590,8 @@ def word_analysis(word: TreeWord) -> rumorph.Analysis | None:
     Получение разбора ruMorph, которым размечено слово документа
 
     Описание:
-        Разбор словоформы с леммой, частью речи и признаками слова, как у компонента
-        rumorph; у слова обычной модели такого разбора обычно нет
+        Разбор словоформы с леммой, частью речи и признаками слова, как в разметке
+        ruMorph (parse_document); у слова без леммы или с чужой разметкой - None
 
     Аргументы:
         word (TreeWord): Слово дерева документа
@@ -795,23 +794,22 @@ def iter_text_sents(text: str) -> Iterator[tuple[int, int, str]]:
     )
 
 
-def get_document(source: str | Doc | Document) -> Document:
+def get_document(source: str | Document) -> Document:
     """
     Получение документа anySeg источника данных
 
     Описание:
-        Строку делит anySeg (токены iter_tokens, предложения iter_text_sents); Doc
-        сохраняет свои токены, разметку и предложения, а Doc без предложений получает
-        предложения iter_text_sents (to_document ядра); Document возвращается как есть
+        Строку делит anySeg (токены iter_tokens, предложения iter_text_sents); Document
+        возвращается как есть
 
     Аргументы:
-        source (str|Doc|Document): Источник данных
+        source (str|Document): Источник данных
 
     Вывод:
         Document: Документ anySeg
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не Doc и не Document
+        SourceTypeError: Если источник данных не строка и не Document
 
     Пример использования:
         >>> from ruts.utils import get_document
@@ -823,7 +821,86 @@ def get_document(source: str | Doc | Document) -> Document:
     """
     if isinstance(source, str):
         return SEGMENTER.segment(source)
-    return to_document(source, sentenize=iter_text_sents, messages=CORE_MESSAGES)
+    return to_document(source, messages=CORE_MESSAGES)
+
+
+@lru_cache(maxsize=1)
+def get_syntax_parser() -> rusyntax.Parser:
+    """
+    Получение синтаксического анализатора ruSyntax
+
+    Вывод:
+        Parser: Синтаксический анализатор
+    """
+    return rusyntax.Parser()
+
+
+def parse_document(source: str | Document) -> Document:
+    """
+    Получение документа anySeg с морфологией и синтаксисом
+
+    Описание:
+        Документ get_document с частями речи, признаками и леммами ruMorph и деревом
+        зависимостей ruSyntax. Document с разбором зависимостей возвращается как есть,
+        без разбора - разбирается копия с теми же токенами и предложениями; копия
+        последнего такого документа запоминается, так что синтаксис и подсветка одного
+        документа разбирают его один раз
+
+    Аргументы:
+        source (str|Document): Источник данных
+
+    Вывод:
+        Document: Документ anySeg с разбором
+
+    Исключения:
+        SourceTypeError: Если источник данных не строка и не Document
+
+    Пример использования:
+        >>> from ruts import parse_document
+        >>> document = parse_document("Мы стали друзьями.")
+        >>> [(word.form, word.lemma, word.upos, word.head, word.deprel) for word in document.words]
+        [('Мы', 'мы', 'PRON', 2, 'nsubj'), ('стали', 'стать', 'VERB', 0, 'root'), ('друзьями', 'друг', 'NOUN', 2, 'xcomp'), ('.', '.', 'PUNCT', 2, 'punct')]
+    """
+    global _last_parse
+    document = get_document(source)
+    if isinstance(source, str):
+        return _annotated(document)
+    if any(head is not None for head in document.column("head")):
+        return document
+    last = _last_parse
+    if last is not None and last[0] is document:
+        return last[1]
+    parsed = _annotated(_copy_tokens(document))
+    _last_parse = (document, parsed)
+    return parsed
+
+
+# Документ без разбора и его разобранная копия из последнего вызова parse_document
+_last_parse: tuple[Document, Document] | None = None
+
+
+def _annotated(document: Document) -> Document:
+    """Документ с разметкой ruMorph и ruSyntax (на месте)"""
+    get_morph_analyzer().annotate(document)
+    get_syntax_parser().annotate(document)
+    return document
+
+
+def _copy_tokens(document: Document) -> Document:
+    """Документ с токенами и предложениями document, без разметки слов"""
+    tokens = document.tokens
+    starts: list[int] = []
+    sentence = -1
+    for number, token in enumerate(tokens):
+        if token.sentence.index != sentence:
+            starts.append(number)
+            sentence = token.sentence.index
+    return Document.from_tokens(
+        document.text,
+        [token.start for token in tokens],
+        [token.end for token in tokens],
+        sentence_starts=starts,
+    )
 
 
 def document_words(document: Document) -> tuple[str, ...]:
@@ -886,51 +963,3 @@ def strip_document_marks(document: Document) -> Document:
         starts.append(start)
         ends.append(end)
     return Document.from_tokens(stripped, starts, ends, sentence_starts=sentence_starts)
-
-
-def load_pipeline(
-    model: str = "ru_core_news_sm", exclude: str | Iterable[str] = (), **kwargs: Any
-) -> Language:
-    """
-    Загрузка рекомендуемого конвейера spaCy
-
-    Описание:
-        Модель spaCy с токенизатором anyseg.Tokenizer.v1, компонентами anyseg_sentencizer
-        первым и rumorph за ним вместо morphologizer и lemmatizer модели; парсер
-        и остальные компоненты - модели. Сохраненный конвейер с этими компонентами
-        загружается как есть. Предложения, слова, части речи и признаки Doc такого
-        конвейера - те же, что у строки
-
-    Аргументы:
-        model (str): Имя или путь модели spaCy: ru_core_news_sm, ru_core_news_md, ru_core_news_lg
-        exclude (str|list[str]): Еще компоненты модели, которые не загружаются, например ner
-        **kwargs: Остальные параметры spacy.load; в config токенизатор заменяется на anySeg
-
-    Вывод:
-        Language: Конвейер
-
-    Исключения:
-        OSError: Если модель не установлена
-
-    Пример использования:
-        >>> from ruts import load_pipeline
-        >>> nlp = load_pipeline()
-        >>> nlp.pipe_names
-        ['anyseg_sentencizer', 'rumorph', 'tok2vec', 'parser', 'attribute_ruler', 'ner']
-        >>> [(token.text, token.pos_, token.lemma_) for token in nlp("Нож из стали.")]
-        [('Нож', 'NOUN', 'нож'), ('из', 'ADP', 'из'), ('стали', 'NOUN', 'сталь'), ('.', 'PUNCT', '.')]
-    """
-    import spacy
-
-    excluded = [exclude] if isinstance(exclude, str) else list(exclude)
-    config = dict(kwargs.pop("config", {}))
-    config["nlp"] = {**config.get("nlp", {}), "tokenizer": {"@tokenizers": "anyseg.Tokenizer.v1"}}
-    nlp = spacy.load(
-        model, exclude=["morphologizer", "lemmatizer", *excluded], config=config, **kwargs
-    )
-    # rumorph разбирает слова в контексте предложений Doc, поэтому предложения anySeg - до него
-    if "anyseg_sentencizer" not in nlp.component_names:
-        nlp.add_pipe("anyseg_sentencizer", first=True)
-    if "rumorph" not in nlp.component_names:
-        nlp.add_pipe("rumorph", after="anyseg_sentencizer")
-    return nlp

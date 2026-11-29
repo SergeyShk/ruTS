@@ -41,13 +41,13 @@ from .utils import (
     lemmatize,
     normalize_yo,
     parse_all,
+    parse_document,
     strip_marks,
 )
 
 if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
-    from spacy.tokens import Doc
 
 
 def _is_word(word: TreeWord) -> bool:
@@ -111,20 +111,19 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
     Описание:
         Расширяет SyntaxStats ядра anyTS правилами русского языка для клауз, причастных
         оборотов, отрицаний и расщепленных сказуемых и своими статистиками: цепочками
-        родительных падежей, именными цепочками и деепричастными оборотами. Источник -
-        Doc spaCy или Document anySeg с разбором зависимостей и частями речи
-        Universal Dependencies (конвейер load_pipeline или модели ru_core_news).
-        Определения признаков следуют работе Иванова, Солнышкиной и Соловьёва (2018)
+        родительных падежей, именными цепочками и деепричастными оборотами. Строку и
+        Document без разбора зависимостей разбирают ruMorph и ruSyntax (parse_document),
+        Document с разбором читается как есть. Определения признаков следуют работе
+        Иванова, Солнышкиной и Соловьёва (2018)
 
     Ссылки:
         https://universaldependencies.org/u/dep/
         https://dialogue-conf.org/media/4302/ivanovvv.pdf
 
     Пример использования:
-        >>> from ruts import SyntaxStats, load_pipeline
-        >>> nlp = load_pipeline()
+        >>> from ruts import SyntaxStats
         >>> text = "Дом, построенный рабочими в прошлом году, был продан. Хлопнув дверью, он ушел и сказал, что не придет."
-        >>> ss = SyntaxStats(nlp(text))
+        >>> ss = SyntaxStats(text)
         >>> ss.get_stats()
         {'mean_dependency_distance': 2.066666666666667,
         'std_dependency_distance': 1.6110727964792764,
@@ -167,7 +166,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         'negations_per_sent': 0.5,
         'split_predicates_per_sent': 0.0,
         'p_preverbal_subjects': 1.0,
-        'p_preverbal_objects': 0.0,
+        'p_preverbal_objects': nan,
         'pos_edit_distance': 0.7777777777777778,
         'syntax_similarity': 0.0625,
         'noun_verb_ratio': 0.6666666666666666}
@@ -175,8 +174,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         {0: 9, 1: 2, 2: 5, 3: 1}
 
     Аргументы:
-        source (Doc|Document): Источник данных (объект Doc или Document с разбором
-            зависимостей и частями речи)
+        source (str|Document): Источник данных (строка или Document)
 
     Атрибуты:
         sents (tuple[tuple[TreeWord, ...], ...]): Слова предложений
@@ -272,9 +270,9 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         print_stats: Отображение вычисленных синтаксических статистик текста с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
-        SourceError: Если в источнике данных (и в любой строке) отсутствуют разбор
-            зависимостей, части речи или слова
+        SourceTypeError: Если источник данных не строка и не Document
+        SourceError: Если в источнике данных нет слов, а в Document с разбором
+            зависимостей - частей речи или лемм
     """
 
     subordinating_marks = SUBORDINATING_MARKS
@@ -282,7 +280,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
     stats_headers = ("Статистика", "Значение")
     messages = CORE_MESSAGES
 
-    def __init__(self, source: Doc | Document):
+    def __init__(self, source: str | Document):
         super().__init__(source)
         words = [token for sent in self.sents for token in sent]
         genitive_chains = [length for sent in self.sents for length in _calc_genitive_chains(sent)]
@@ -297,6 +295,10 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         self.max_nominal_chain_len = max(nominal_chains, default=0)
         self.converb_clauses_per_sent = self.n_converb_clauses / self.n_sents
         self.mean_converb_clause_len = fmean(converb_clauses) if converb_clauses else nan
+
+    def parse(self, source: str | Document) -> Document:
+        """Документ anySeg с разбором ruMorph и ruSyntax (ruts.utils.parse_document)"""
+        return parse_document(source)
 
     def is_clause_head(self, token: TreeWord) -> bool:
         """Вершина клаузы по правилам русского языка с крючком is_infinitive_periphrasis"""
@@ -339,9 +341,7 @@ def is_participle(token: TreeWord) -> bool:
     """
     if not _has_feature(token, "VerbForm", "Part"):
         return False
-    return not (
-        _has_feature(token, "Variant", "Short") or _has_feature(token, "StyleVariant", "Short")
-    )
+    return not _has_feature(token, "Variant", "Short")
 
 
 _is_participle = unchecked(is_participle)
@@ -497,9 +497,7 @@ def is_infinitive_periphrasis(token: TreeWord) -> bool:
     lemmas = _pos_lemmas(head)
     if not lemmas.isdisjoint(INFINITIVE_PERIPHRASES):
         return True
-    if not lemmas.isdisjoint(MODAL_SHORT_ADJECTIVES) and (
-        _has_feature(head, "StyleVariant", "Short") or _has_feature(head, "Variant", "Short")
-    ):
+    if not lemmas.isdisjoint(MODAL_SHORT_ADJECTIVES) and _has_feature(head, "Variant", "Short"):
         return True
     return head.form.lower() in HORTATIVE_WORDS and not any(
         _is_negation(child) for child in head.children
@@ -705,8 +703,8 @@ def is_nominal_chain_link(token: TreeWord) -> bool:
 
     Описание:
         Беспредложное определение в родительном падеже (is_genitive_modifier)
-        или дополнение с предлогом (is_prep_complement): цен и нефть в «рост цен
-        на нефть»
+        или дополнение с предлогом (is_prep_complement): ввоз и товаров в «запрет
+        на ввоз товаров»
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -728,7 +726,7 @@ def calc_nominal_chains(tokens: Iterable[TreeWord]) -> list[int]:
     Описание:
         Цепочка calc_modifier_chains, звенья которой - определения в родительном
         падеже и дополнения с предлогом в любом порядке (is_nominal_chain_link):
-        «рост цен на нефть» - длина 2. Предложная группа - сама звено, и при глаголе
+        «запрет на ввоз товаров» - длина 2. Предложная группа - сама звено, и при глаголе
         тоже: «сидел во втором ряду кресел» - длина 2, а «второй ряд кресел» - не цепочка
 
     Аргументы:

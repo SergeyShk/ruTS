@@ -4,12 +4,12 @@
 PhonStats(source, words_extractor=None, window_len=3)
 ```
 
-<!-- core: stats/phon_stats.md:PhonStats 1a12443 -->
-Фоностатистики текста: его звуки по классам, их кластеры, последовательности и повторы, его слоги. Звук - по умолчанию буква слова, а если библиотека дает транскрипцию, звук транскрипции. Источник данных - текст, объект `Doc` библиотеки [spaCy](https://github.com/explosion/spaCy) или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg); слова - слова его [документа](https://sergeyshk.github.io/anyTS/document/) в нижнем регистре (`doc_words`) или слова явно переданного экстрактора, который применяется к тексту.
+<!-- core: stats/phon_stats.md:PhonStats 87eda9f -->
+Фоностатистики текста: его звуки по классам, их кластеры, последовательности и повторы, его слоги. Звук - по умолчанию буква слова, а если библиотека дает транскрипцию, звук транскрипции. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg); слова - слова его [документа](https://sergeyshk.github.io/anyTS/document/) в нижнем регистре (`doc_words`) или слова явно переданного экстрактора, который применяется к тексту.
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка, не `Doc` и не `Document`, `parse`, который возвращает не `Document`, `doc_words`, `syllabify` или `transcribe`, которые возвращают не строки, экстрактор другого типа;
+- `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, `doc_words`, `syllabify` или `transcribe`, которые возвращают не строки, экстрактор другого типа;
 - `SourceError` - источник без слов;
 - `ParameterError` - окно, которое не целое число не меньше 2.
 
@@ -57,10 +57,10 @@ PhonStats(source, words_extractor=None, window_len=3)
 
 ## Параметры
 
-<!-- core: stats/phon_stats.md:PhonStats-parameters e3fdd09 -->
+<!-- core: stats/phon_stats.md:PhonStats-parameters 5338ac1 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `str` / `Doc` / `Document` | - | Источник данных |
+| `source` | `str` / `Document` | - | Источник данных |
 | `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов, применяется к тексту вместо слов документа |
 | `window_len` | `int` | `3` | Окно в словах для аллитерации и ассонанса (`PHON_WINDOW_LEN`) |
 

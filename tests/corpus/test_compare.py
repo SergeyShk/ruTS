@@ -2,7 +2,6 @@ from math import isnan
 
 import numpy as np
 import pytest
-import spacy
 
 from ruts import ReadabilityStats, SyntaxStats
 from ruts.constants import SYNTAX_STATS_DESC
@@ -15,7 +14,7 @@ from ruts.corpus import (
 )
 from ruts.corpus.compare import COMPARISON_COLUMNS, REDUNDANT_FEATURES
 from ruts.exceptions import ParameterError, SourceError, SourceTypeError
-from tests.pipelines import load_nlp
+from ruts.utils import parse_document
 
 text = "Кот сидел на окне. Он смотрел на птиц, а птицы улетели. Кот уснул. Завтра он снова будет сидеть на окне и смотреть на птиц."
 short = [
@@ -150,33 +149,25 @@ def test_text_features():
         text_features("...")
 
 
-def test_text_features_syntax(nlp):
-    """С пайплайном spaCy - синтаксические признаки его разбора, без него их нет"""
-    features = text_features(text, nlp=nlp)
+def test_text_features_syntax():
+    """С syntax - синтаксические признаки разбора ruSyntax, без него их нет"""
+    features = text_features(text, syntax=True)
     syntax = {key: value for key, value in features.items() if key.startswith("syntax_")}
     assert len(syntax) == len(SYNTAX_STATS_DESC)
-    assert syntax["syntax_clauses_per_sent"] == SyntaxStats(nlp(text)).clauses_per_sent
+    assert syntax["syntax_clauses_per_sent"] == SyntaxStats(parse_document(text)).clauses_per_sent
     assert {key: value for key, value in features.items() if key not in syntax} == pytest.approx(
         text_features(text), nan_ok=True
     )
-    with pytest.raises(TypeError, match=r"^Пайплайн должен быть объектом Language spaCy"):
-        text_features(text, nlp="ru_core_news_sm")
-    with pytest.raises(ValueError):
-        text_features(text, nlp=spacy.blank("ru"))
-    short = load_nlp()
-    short.max_length = 10
-    with pytest.raises(
-        ValueError, match=r"^Текст из \d+ символов длиннее предела пайплайна \(10\)"
-    ):
-        text_features(text, nlp=short)
+    with pytest.raises(ParameterError, match=r"^Параметр syntax должен быть логическим"):
+        text_features(text, syntax="да")
 
 
 @pytest.mark.parametrize("separator", ["\n\n", "\n"])
-def test_text_features_syntax_sentences(nlp, separator):
+def test_text_features_syntax_sentences(separator):
     """Предложения разбора - те же, что у остальных групп, и через пустую строку, и через
-    перевод строки, который парсер склеивает"""
+    перевод строки"""
     dialogue = separator.join(["— Ты пришел?", "— Пришел.", "— Ну и хорошо."])
-    assert text_features(dialogue, nlp=nlp)["syntax_clauses_per_sent"] == 1.0
+    assert text_features(dialogue, syntax=True)["syntax_clauses_per_sent"] == 1.0
 
 
 def test_text_features_blank_lines():
@@ -296,15 +287,6 @@ def test_min_words_above_window():
     ):
         split_windows(text, 5, min_words=6)
     assert split_windows(text, None, min_words=100) == []
-
-
-def test_set_sent_starts_keeps_whitespace():
-    """Начала предложений - на первых непробельных токенах, ведущие пробелы - в первом"""
-    from ruts.corpus.compare import _set_sent_starts
-
-    nlp = spacy.blank("ru")
-    doc = _set_sent_starts(nlp.make_doc("  Кот спит.  Пёс лежит!"), [2, 13])
-    assert [sent.text for sent in doc.sents] == ["  Кот спит.  ", "Пёс лежит!"]
 
 
 def test_text_features_readability_without_numbers():

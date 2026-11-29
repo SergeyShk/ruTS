@@ -9,6 +9,7 @@ from ruts.datasets import StressDict
 from ruts.datasets.stress_dict import FILENAME
 from ruts.exceptions import SourceError, SourceTypeError
 from ruts.syllables import stress_type, word_stress, word_stresses
+from ruts.utils import get_document
 from ruts.verse_stats import (
     _ending_key,
     _group_labels,
@@ -413,8 +414,8 @@ def test_stanzas(stress_dict):
     assert split_stanzas("  \n\n") == []
 
 
-def test_doc(stress_dict, nlp):
-    vs = VerseStats(nlp(STORM), stress_dict)
+def test_document(stress_dict):
+    vs = VerseStats(get_document(STORM), stress_dict)
     assert vs.meter == "хорей"
     assert vs.lines == tuple(STORM.split("\n"))
 

@@ -6,7 +6,7 @@ Jupyter notebooks in the [examples/](https://github.com/SergeyShk/ruTS/tree/mast
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)
 
-[01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) - Chekhov's short story "The Death of a Government Clerk" through every tool of the library in turn: extractors, every group of statistics, highlighting and plots. At the end the statistics are attached as spaCy components, and a single `nlp.pipe` pass over the `TextsByGrade` dataset yields a table of statistics by text grade.
+[01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) - Chekhov's short story "The Death of a Government Clerk" through every tool of the library in turn: extractors, every group of statistics, highlighting and plots. At the end the statistics of every text of the `TextsByGrade` dataset are gathered into a table by text grade.
 
 ## Text complexity by school grade
 

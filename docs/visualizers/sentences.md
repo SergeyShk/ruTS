@@ -23,16 +23,16 @@ sentence_lengths_plot(text, window=10)
 
 ## Параметры
 
-<!-- core: visualizers/sentences.md:sentence_lengths_plot-parameters 1d34170 -->
+<!-- core: visualizers/sentences.md:sentence_lengths_plot-parameters 37ed42c -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `str` / `Doc` / `Document` / `Iterable[int]` | - | Текст, объект Doc или Document либо длины предложений (список, массив numpy, Series) |
+| `source` | `str` / `Document` / `Iterable[int]` | - | Текст, объект Document или длины предложений (список, массив numpy, Series) |
 | `window` | `int` | `10` | Окно скользящего среднего в предложениях |
 | `inset` | `bool` | `True` | Показывать врезку с гистограммой |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel`, `length` (кривая), `average` (строка формата с `window`), `distribution` (врезка) |
-| `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений строки или `Doc` без предложений вместо предложений документа |
-| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов предложения строки или `Doc` без предложений вместо слов документа |
+| `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений строки вместо предложений документа |
+| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов предложения строки вместо слов документа |
 
 Источник и экстракторы дают ошибки `sentence_lengths`, а отсутствие предложений - `SourceError`; `window`, который не целое число не меньше единицы, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
@@ -42,8 +42,8 @@ sentence_lengths_plot(text, window=10)
 sentence_lengths(source, sents_extractor=None, words_extractor=None)
 ```
 
-<!-- core: visualizers/sentences.md:sentence_lengths ad94ae1 -->
-Длины предложений в словах по порядку: предложения документа текста, `Doc` или `Document` (`to_document`) и их слова с буквой или цифрой либо, если задан экстрактор, предложения и слова экстракторов на тексте строки или `Doc` без собственных предложений (начало предложения задано не у всех токенов, нет ни крючка, ни разбора); `Doc` с предложениями и `Document` сохраняют свои. Предложения без слов пропускаются. Готовые длины (неотрицательные целые числа в последовательности или итераторе) используются как есть. Аргументы - те же, что у `sentence_lengths_plot`.
+<!-- core: visualizers/sentences.md:sentence_lengths f184aff -->
+Длины предложений в словах по порядку: предложения документа текста или `Document` (`to_document`) и их слова с буквой или цифрой либо, если задан экстрактор, предложения и слова экстракторов на строке; `Document` сохраняет свои предложения. Предложения без слов пропускаются. Готовые длины (неотрицательные целые числа в последовательности или итераторе) используются как есть. Аргументы - те же, что у `sentence_lengths_plot`.
 
 Таблица, множество, словарь, байты, длина, которая не целое число, и экстрактор другого типа дают `SourceTypeError`, отрицательная длина - `SourceError`.
 

@@ -63,6 +63,7 @@ from ..utils import (
     BYTE_ORDER_MARK,
     get_document,
     normalize_yo,
+    parse_document,
     parse_word,
     strip_marks,
     word_form,
@@ -71,7 +72,6 @@ from ..utils import (
 if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
-    from spacy.tokens import Doc
 
 RUSSIAN_WORD = re.compile(r"[а-яёА-ЯЁ][а-яёА-ЯЁ-]+")
 ALLITERATION_FREQUENCIES = {
@@ -102,29 +102,29 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
             connectors - коннекторы с классом и типом в подсказке
             alliteration - повторы согласной в соседних словах, маловероятные при
                 частотах букв русского языка
-        Синтаксические слои (от passive до split_predicates) доступны только для объекта
-        Doc или Document с разбором зависимостей; строка и Doc без границ предложений
-        делятся на предложения anySeg. Фрагменты разных слоев могут пересекаться. В Jupyter
-        результат отображается как HTML с легендой
+        Для синтаксических слоев (от passive до split_predicates) строку и Document без
+        разбора зависимостей разбирают ruMorph и ruSyntax (parse_document). Фрагменты
+        разных слоев могут пересекаться. В Jupyter результат отображается как HTML
+        с легендой
 
     Пример использования:
         >>> from ruts.visualizers import highlight
         >>> text = "Чуть слышно, бесшумно шуршат камыши. Повышение эффективности использования ресурсов обсуждалось."
         >>> ht = highlight(text)
         >>> ht.counts
-        {'long_sents': 0, 'complex_words': 4, 'cliches': 0}
+        {'long_sents': 0, 'complex_words': 4, 'passive': 0, 'genitive_chains': 1, 'split_predicates': 0, 'cliches': 0}
         >>> ht = highlight(text, layers="all")
         >>> ht.counts
-        {'long_sents': 0, 'complex_words': 4, 'rare_words': 2, 'verbal_nouns': 2, 'compound_prepositions': 0, 'cliches': 0, 'stopwords': 0, 'parentheticals': 0, 'connectors': 0, 'alliteration': 1}
+        {'long_sents': 0, 'complex_words': 4, 'rare_words': 2, 'passive': 0, 'participle_clauses': 0, 'converb_clauses': 0, 'genitive_chains': 1, 'split_predicates': 0, 'verbal_nouns': 2, 'compound_prepositions': 0, 'cliches': 0, 'stopwords': 0, 'parentheticals': 0, 'connectors': 0, 'alliteration': 1}
         >>> ht.highlights[0]
         Highlight(start=5, end=35, layer='alliteration', note='аллитерация на «ш»')
         >>> highlight(text, layers="alliteration").to_html(legend=False, css=False)
         '<div class="ruts-highlight"><div class="ruts-highlight-text">Чуть <span class="ruts-hl ruts-hl-alliteration" title="аллитерация на «ш»">слышно, бесшумно шуршат камыши</span>. ...'
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         layers (list[str]|str): Слои подсветки; если не заданы, включаются слои
-            HIGHLIGHT_DEFAULT_LAYERS, доступные источнику; "all" - все доступные
+            HIGHLIGHT_DEFAULT_LAYERS; "all" - все
         long_sent_word_factor (int): Минимальное количество слов в длинном предложении
         complex_syl_factor (int): Минимальное количество слогов в сложном слове
         stopwords (list[str]): Список слов «воды»; если не задан, они определяются
@@ -144,11 +144,10 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         css: Получение стилей слоев
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document,
-            а стоп-слова или штампы - набором строк
+        SourceTypeError: Если источник данных не строка и не Document, а стоп-слова
+            или штампы - набором строк
         SourceError: Если в источнике данных отсутствуют слова
-        ParameterError: Если задан неизвестный или недоступный источнику слой
-            или пороги слоев заданы некорректно
+        ParameterError: Если задан неизвестный слой или пороги слоев заданы некорректно
     """
 
     layers_desc = HIGHLIGHT_LAYERS_DESC
@@ -161,8 +160,8 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
 
     def __init__(
         self,
-        source: str | Doc | Document,
-        layers: Sequence[str] | str | None = None,
+        source: str | Document,
+        layers: Iterable[str] | str | None = None,
         long_sent_word_factor: int = LONG_SENT_WORD_FACTOR,
         complex_syl_factor: int = COMPLEX_SYL_FACTOR,
         stopwords: Collection[str] | None = None,
@@ -187,20 +186,31 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         self._cliches = cliches
         self._alliteration_threshold = alliteration_threshold
         self._flags: WordFlags | None = None
-        super().__init__(source, layers)
+        self._plain: Document | None = None
+        # Генератор или множество слоев читаются дважды: здесь и в ядре
+        chosen = (
+            tuple(layers)
+            if isinstance(layers, Iterable) and not isinstance(layers, str | Sequence)
+            else layers
+        )
+        self._tree = _needs_tree(self.default_layers if chosen is None else chosen)
+        super().__init__(source, chosen)
 
-    def parse(self, source: str | Doc | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
+    def parse(self, source: str | Document) -> Document:
+        """Документ anySeg (ruts.utils.get_document), для синтаксических слоев - его разбор
+        ruMorph и ruSyntax (ruts.utils.parse_document)"""
+        self._plain = get_document(source)
+        return parse_document(self._plain) if self._tree else self._plain
 
     def doc_words(self, document: Document) -> list[Word]:
-        """Слова документа с позициями по get_doc_words"""
-        return get_doc_words(document)
+        """Слова документа parse без разбора, как у строки, с позициями по get_doc_words"""
+        return get_doc_words(document if self._plain is None else self._plain)
 
     def _doc_flags(self, doc: Document) -> WordFlags:
-        """Флаги слов документа по разборам в контексте (ruts.style_stats._doc_flags), один раз"""
+        """Флаги слов документа без разбора по разборам в контексте (ruts.style_stats._doc_flags),
+        один раз"""
         if self._flags is None:
-            self._flags = _doc_flags(doc)
+            self._flags = _doc_flags(doc if self._plain is None else self._plain)
         return self._flags
 
     def find(
@@ -241,9 +251,18 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         return finders[layer]()
 
 
+def _needs_tree(layers: object) -> bool:
+    """Нужен ли слоям разбор зависимостей; неверные слои проверяет ядро"""
+    if isinstance(layers, str):
+        return layers == "all" or layers in HIGHLIGHT_LAYER_ANNOTATIONS
+    return isinstance(layers, Sequence) and any(
+        isinstance(layer, str) and layer in HIGHLIGHT_LAYER_ANNOTATIONS for layer in layers
+    )
+
+
 def highlight(
-    source: str | Doc | Document,
-    layers: Sequence[str] | str | None = None,
+    source: str | Document,
+    layers: Iterable[str] | str | None = None,
     long_sent_word_factor: int = LONG_SENT_WORD_FACTOR,
     complex_syl_factor: int = COMPLEX_SYL_FACTOR,
     stopwords: Collection[str] | None = None,
@@ -257,9 +276,9 @@ def highlight(
         Слои и их доступность описаны в классе HighlightedText
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document)
+        source (str|Document): Источник данных (строка или Document)
         layers (list[str]|str): Слои подсветки; если не заданы, включаются слои
-            HIGHLIGHT_DEFAULT_LAYERS, доступные источнику; "all" - все доступные
+            HIGHLIGHT_DEFAULT_LAYERS; "all" - все
         long_sent_word_factor (int): Минимальное количество слов в длинном предложении
         complex_syl_factor (int): Минимальное количество слогов в сложном слове
         stopwords (list[str]): Список слов «воды»; если не задан, они определяются
@@ -282,7 +301,7 @@ def highlight(
     )
 
 
-def get_doc_words(source: Doc | Document) -> list[Word]:
+def get_doc_words(source: Document) -> list[Word]:
     """
     Извлечение слов с позициями из документа anySeg
 
@@ -291,7 +310,7 @@ def get_doc_words(source: Doc | Document) -> list[Word]:
         сокращения (word_form); при разметке у слова есть часть речи UD и лемма
 
     Аргументы:
-        source (Doc|Document): Объект Doc или документ anySeg (get_document)
+        source (Document): Документ anySeg (get_document)
 
     Вывод:
         list[Word]: Слова с позициями

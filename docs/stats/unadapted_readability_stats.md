@@ -4,12 +4,12 @@
 UnadaptedReadabilityStats(source, sents_extractor=None, words_extractor=None, filter_nums=None)
 ```
 
-<!-- core: stats/unadapted_readability_stats.md:UnadaptedReadabilityStats 966a27a -->
-Формулы удобочитаемости, созданные для английского, немецкого или итальянского языка, считаются по базовым статистикам текста с опубликованными коэффициентами (Linsear Write - в форме textstat), без калибровки под язык текста. Их значения сравнивают тексты одного языка между собой, но классами обучения для другого языка не являются. Слово без слогов (число, предлог из одной согласной) в FORCAST и венских формулах считается односложным, а в Linsear Write - легким, как в textstat. Источник данных - текст, объект `Doc` библиотеки [spaCy](https://github.com/explosion/spaCy), `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg) или готовый объект `BasicStats`, как у `ReadabilityStats`.
+<!-- core: stats/unadapted_readability_stats.md:UnadaptedReadabilityStats 92a362e -->
+Формулы удобочитаемости, созданные для английского, немецкого или итальянского языка, считаются по базовым статистикам текста с опубликованными коэффициентами (Linsear Write - в форме textstat), без калибровки под язык текста. Их значения сравнивают тексты одного языка между собой, но классами обучения для другого языка не являются. Слово без слогов (число, предлог из одной согласной) в FORCAST и венских формулах считается односложным, а в Linsear Write - легким, как в textstat. Источник данных - текст, `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg) или готовый объект `BasicStats`, как у `ReadabilityStats`.
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка, не `Doc`, не `Document` и не объект `BasicStats`, базовые статистики не того класса, экстрактор другого типа, источник, кроме базовых статистик, для класса без `basic_stats_class`;
+- `SourceTypeError` - источник, который не строка, не `Document` и не объект `BasicStats`, базовые статистики не того класса, экстрактор другого типа, источник, кроме базовых статистик, для класса без `basic_stats_class`;
 - `SourceError` - источник без слов или без предложений.
 
 Класс расширяет `UnadaptedReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) [базовыми статистиками](basic_stats.md) ruTS, которые считают слоги и буквы русских слов. Таблица `print_stats` и сообщения об ошибках - по-русски.
@@ -49,10 +49,10 @@ UnadaptedReadabilityStats(source, sents_extractor=None, words_extractor=None, fi
 
 ## Параметры
 
-<!-- core: stats/unadapted_readability_stats.md:UnadaptedReadabilityStats-parameters 4597d80 -->
+<!-- core: stats/unadapted_readability_stats.md:UnadaptedReadabilityStats-parameters 45a1802 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `str` / `Doc` / `Document` / `BasicStats` | - | Источник данных (строка, объект Doc или Document или готовые базовые статистики) |
+| `source` | `str` / `Document` / `BasicStats` | - | Источник данных (строка, объект Document или готовые базовые статистики) |
 | `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений, не используется для готовых базовых статистик |
 | `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов, не используется для готовых базовых статистик |
 | `filter_nums` | `bool` | `None` | Не считать числа словами; `None` - атрибут класса `filter_nums`, для готовых базовых статистик - как в них, другое значение дает `ParameterError` |

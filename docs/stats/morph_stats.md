@@ -4,15 +4,15 @@
 MorphStats(source, words_extractor=None)
 ```
 
-<!-- core: stats/morph_stats.md:MorphStats e18b976 -->
-Морфологические статистики текста: часть речи и признаки [Universal Dependencies](https://universaldependencies.org/u/feat/) каждого слова, посчитанные по значениям или данные по словам. Источник данных - текст, объект `Doc` библиотеки [spaCy](https://github.com/explosion/spaCy) или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg); слова - слова Universal Dependencies его [документа](https://sergeyshk.github.io/anyTS/document/) с буквой или цифрой (испанское `del` дает `de` и `el`), а их части речи и признаки - его столбцы `upos` и `feats`. Языковая библиотека размечает строку в своем `parse` или читает признаки в своем `analyze`.
+<!-- core: stats/morph_stats.md:MorphStats b75981e -->
+Морфологические статистики текста: часть речи и признаки [Universal Dependencies](https://universaldependencies.org/u/feat/) каждого слова, посчитанные по значениям или данные по словам. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg); слова - слова Universal Dependencies его [документа](https://sergeyshk.github.io/anyTS/document/) с буквой или цифрой (испанское `del` дает `de` и `el`), а их части речи и признаки - его столбцы `upos` и `feats`. Языковая библиотека размечает строку в своем `parse` или читает признаки в своем `analyze`.
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка, не `Doc` и не `Document`, `parse`, который возвращает не `Document`, `analyze`, который дает не объекты `MorphWord`;
+- `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, `analyze`, который дает не объекты `MorphWord`;
 - `SourceError` - слова без частей речи, источник без слов.
 
-В ruTS разметка частей речи у `Doc` и `Document` не обязательна, поэтому `SourceError` дает только источник без слов; `SourceTypeError` дает также экстрактор другого типа.
+В ruTS разметка частей речи у `Document` не обязательна, поэтому `SourceError` дает только источник без слов; `SourceTypeError` дает также экстрактор другого типа.
 
 Класс расширяет `MorphStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/morph_stats/) русским разбором слов и [маркерами форм глагола](#markers). Слова строки извлекает русский [`WordsExtractor`](../extractors/words.md) или заданный экстрактор. Таблицы `print_stats` и `print_markers` и сообщения об ошибках - по-русски (`MORPHOLOGY_STATS_DESC`, `MORPHOLOGY_MARKERS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
@@ -52,8 +52,8 @@ MorphStats(source, words_extractor=None)
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `source` | `str` / `Doc` / `Document` | - | Источник данных |
-| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; применяется и к `Doc` и `Document`, к их тексту |
+| `source` | `str` / `Document` | - | Источник данных |
+| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; применяется и к `Document`, к его тексту |
 
 ## Атрибуты
 
@@ -69,7 +69,7 @@ MorphStats(source, words_extractor=None)
 
 ## Статистики
 
-Статистики - часть речи `pos` и признаки из таблицы ниже (`MORPHOLOGY_FEATURES` из `ruts.constants`). Для `Doc` и `Document` с разметкой частей речи значения берутся из части речи и признаков слова, для строки - из разбора морфологического анализатора [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения (части речи и признаки UD по соглашениям корпуса SynTagRus), для `Doc` и `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки. Остальные слова, как и с заданным экстрактором слов, получают первый разбор без учета соседних.
+Статистики - часть речи `pos` и признаки из таблицы ниже (`MORPHOLOGY_FEATURES` из `ruts.constants`). Для `Document` с разметкой частей речи значения берутся из части речи и признаков слова, для строки - из разбора морфологического анализатора [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения (части речи и признаки UD по соглашениям корпуса SynTagRus), для `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки. Остальные слова, как и с заданным экстрактором слов, получают первый разбор без учета соседних.
 
 | Статистика | Признак | Значения |
 | :--------- | :------ | :------- |
@@ -90,7 +90,7 @@ MorphStats(source, words_extractor=None)
 | `verb_form` | Форма глагола | `Fin`, `Inf`, `Part`, `Conv` |
 | `voice` | Залог | `Act`, `Pass`, `Mid` |
 
-Для `Doc` [рекомендуемого конвейера](../components.md#load_pipeline) значения - те же, что у строки: разметку в нем дает ruMorph. У обычной модели spaCy они могут отличаться: омонимию она снимает своей моделью и местами по другим соглашениям (бытийному «нет» ставит настоящее время).
+У документа `ruts.parse_document` значения - те же, что у строки: его размечает ruMorph.
 
 <div class="metric-card" markdown>
 
@@ -239,7 +239,12 @@ MorphStats(source, words_extractor=None)
      'tense': {'Pres': 1, 'Fut': 1, 'Past': 1},
      'number': {'Plur': 3, 'Sing': 5},
      'person': {'2': 2, '3': 1}}
-    {'pos_VERB': 6, 'pos_PRON': 4, 'pos_ADV': 1, 'tense_Pres': 1, 'tense_Fut': 1, 'tense_Past': 1}
+    {'pos_VERB': 6,
+     'pos_PRON': 4,
+     'pos_ADV': 1,
+     'tense_Pres': 1,
+     'tense_Fut': 1,
+     'tense_Past': 1}
     (('Постарайтесь', {'pos': 'VERB', 'number': 'Plur', 'person': '2'}),
      ('получить', {'pos': 'VERB'}),
      ('то', {'pos': 'PRON', 'number': 'Sing'}),

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, cast
 import anyts.corpus.stylometry
 from anyts.corpus.stylometry import ZetaScore as ZetaScore
 from anyts.document import get_tree
-from anyts.utils import check_words, has_words, is_doc, is_document, is_punctuation
+from anyts.utils import check_words, has_words, is_document, is_punctuation
 
 from ..constants import CORE_MESSAGES, FUNCTION_UD_POS
 from ..exceptions import SourceError
@@ -15,7 +15,6 @@ from ..utils import get_document, parse_word, with_core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 frequency_table = with_core_messages(anyts.corpus.stylometry.frequency_table)
 z_scores = with_core_messages(anyts.corpus.stylometry.z_scores)
@@ -29,18 +28,18 @@ mendenhall_curve = with_core_messages(anyts.corpus.stylometry.mendenhall_curve)
 mendenhall_distance = with_core_messages(anyts.corpus.stylometry.mendenhall_distance)
 
 
-def function_words_profile(source: Sequence[str] | Doc | Document) -> dict[str, float]:
+def function_words_profile(source: Sequence[str] | Document) -> dict[str, float]:
     """
     Вычисление профиля служебных слов - долей служебных частей речи
 
     Описание:
         Доли предлогов, сочинительных и подчинительных союзов, частиц, местоимений,
         детерминативов и междометий (FUNCTION_UD_POS) среди слов текста без знаков
-        препинания; части речи - из разметки Doc или Document, без нее - по первому разбору
+        препинания; части речи - из разметки Document, без нее - по первому разбору
         ruMorph
 
     Аргументы:
-        source (list[str]|Doc|Document): Слова текста, объект Doc или Document
+        source (list[str]|Document): Слова текста или Document
 
     Вывод:
         dict[str, float]: Доли по частям речи из FUNCTION_UD_POS
@@ -49,7 +48,7 @@ def function_words_profile(source: Sequence[str] | Doc | Document) -> dict[str, 
         SourceTypeError: Если слова не список строк
         SourceError: Если слов нет
     """
-    if is_doc(source) or is_document(source):
+    if is_document(source):
         tree_words = [
             word for word in get_tree(get_document(source)).words if has_words(word.form)
         ]

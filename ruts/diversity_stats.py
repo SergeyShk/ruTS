@@ -56,7 +56,7 @@ from anyts.diversity_stats import (
     fit_zipf_mandelbrot as fit_zipf_mandelbrot,
     vocabulary_growth as vocabulary_growth,
 )
-from anyts.utils import is_doc, is_document, source_type_error
+from anyts.utils import is_document, source_type_error
 
 from .constants import CORE_MESSAGES, DIVERSITY_STATS_DESC
 from .exceptions import SourceTypeError
@@ -64,7 +64,6 @@ from .utils import core_messages, document_words, get_document
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from spacy.tokens import Doc
 
 
 def check_params(
@@ -164,10 +163,10 @@ class DiversityStats(anyts.DiversityStats):
         WindowStats(mean=0.9333, std=0.1155, lower=0.6465, upper=1.2202, n_windows=3)
 
     Аргументы:
-        source (str|Doc|Document): Источник данных (строка, объект Doc или Document);
+        source (str|Document): Источник данных (строка или Document);
             слова всегда приводятся к нижнему регистру
-        words_extractor (WordsExtractor): Инструмент для извлечения слов; для Doc
-            и Document применяется к их тексту, без него слова - токены документа
+        words_extractor (WordsExtractor): Инструмент для извлечения слов; для Document
+            применяется к его тексту, без него слова - токены документа
             с буквой или цифрой
         window_len (int): Размер окна для MATTR и сегмента для MSTTR, по умолчанию 50 слов
         mtld_threshold (float): Порог TTR для MTLD, MA-MTLD и MTLD-W, по умолчанию 0.72
@@ -224,7 +223,7 @@ class DiversityStats(anyts.DiversityStats):
         print_stats: Отображение вычисленных метрик с описанием на экран
 
     Исключения:
-        SourceTypeError: Если источник данных не строка, не объект Doc и не Document
+        SourceTypeError: Если источник данных не строка и не Document
             или экстрактор не WordsExtractor
         SourceError: Если в источнике данных отсутствуют слова
         ParameterError: Если параметры метрик заданы некорректно
@@ -236,7 +235,7 @@ class DiversityStats(anyts.DiversityStats):
 
     def __init__(
         self,
-        source: str | Doc | Document,
+        source: str | Document,
         words_extractor: anyts.WordsExtractor | None = None,
         window_len: int = MATTR_WINDOW_LEN,
         mtld_threshold: float = MTLD_TTR_THRESHOLD,
@@ -254,7 +253,7 @@ class DiversityStats(anyts.DiversityStats):
             log_base,
             messages=self.messages,
         )
-        if not (isinstance(source, str) or is_doc(source) or is_document(source)):
+        if not (isinstance(source, str) or is_document(source)):
             raise source_type_error(self.messages, source)
         words: Sequence[str] = (
             document_words(get_document(source))

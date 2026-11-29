@@ -4,7 +4,7 @@
 
 **ruTS** computes for Russian texts what usually takes several different tools: from basic statistics, readability and lexical diversity to morphology, syntax, cohesion, stylometry and corpus measures - by published formulas adapted to the Russian language.
 
-The source is a string, a [spaCy](https://github.com/explosion/spaCy) `Doc` or an [anySeg](https://github.com/SergeyShk/anySeg) document; every statistic is available both as a class and as a spaCy pipeline component.
+The source is a string or an [anySeg](https://github.com/SergeyShk/anySeg) document; the morphology comes from the [ruMorph](https://github.com/SergeyShk/ruMorph) analyzer, the dependency tree from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) parser.
 
 Try it without installing in the [demo on Hugging Face Spaces](https://huggingface.co/spaces/SergeyShk/ruTS): the readability grade, metrics, plots and highlighted fragments of a pasted text.
 
@@ -80,7 +80,7 @@ Try it without installing in the [demo on Hugging Face Spaces](https://huggingfa
 
     ---
 
-    Statistics of the spaCy dependency tree: dependency distances, tree depth, clauses, participial clauses, passive voice, genitive chains, word order
+    Statistics of the ruSyntax dependency tree: dependency distances, tree depth, clauses, participial clauses, passive voice, genitive chains, word order
 
     [:octicons-arrow-right-24: Syntactic statistics](stats/syntax_stats.md)
 
@@ -139,14 +139,6 @@ Try it without installing in the [demo on Hugging Face Spaces](https://huggingfa
     Statistics of files as a table, JSON or CSV, by parts of a text, and an HTML report with the command `ruts`
 
     [:octicons-arrow-right-24: Command line](cli.md)
-
--   :material-pipe:{ .lg .middle } __Components__
-
-    ---
-
-    Components that put the statistics into spaCy pipelines
-
-    [:octicons-arrow-right-24: Components](components.md)
 
 -   :material-alert-circle-outline:{ .lg .middle } __Exceptions__
 

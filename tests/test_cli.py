@@ -9,11 +9,12 @@ from importlib.metadata import entry_points
 import pytest
 from anyts.constants import CLI_TEXTS as CORE_CLI_TEXTS, REPORT_TEXTS as CORE_REPORT_TEXTS
 
+from ruts import StyleStats, SyntaxStats
 from ruts.cli import Command
 from ruts.constants import _RU_CLI_TEXTS, _RU_REPORT_TEXTS
 from ruts.datasets import FreqDict, StressDict
 from ruts.datasets.stress_dict import FILENAME
-from ruts.report import STATS_CLASSES
+from ruts.report import STATS_CLASSES, Report
 from tests.datasets.test_freq2011 import write_dict
 from tests.test_verse_stats import ROWS
 
@@ -89,6 +90,28 @@ def test_report(tmp_path, text_file, dictionaries):
     for heading in ("Базовые статистики", "Предложения", "Подсветка текста", "Графики"):
         assert f">{heading}<" in page
     assert "Водность (%)" in page
+
+
+def test_syntax(capsys, text_file, dictionaries):
+    """Синтаксис - разбором ruSyntax; классы рядом с ним считают тот же документ без разметки,
+    как строку"""
+    assert Command().run(["stats", "-s", "style,syntax", "-f", "json", text_file]) == 0
+    found = json.loads(capsys.readouterr().out)[text_file]
+    assert found["syntax"] == finite(SyntaxStats(TEXT).get_stats(flat=True))
+    assert found["style"] == finite(StyleStats(TEXT).get_stats(flat=True))
+    assert (
+        Command().run(["stats", "-s", "syntax", "-p", "sentences", "-f", "json", text_file]) == 0
+    )
+    rows = json.loads(capsys.readouterr().out)[text_file]["syntax"]
+    assert [row["tree_depth"] for row in rows] == list(SyntaxStats.by_parts(TEXT)["tree_depth"])
+
+
+def test_report_syntax(dictionaries):
+    """Синтаксис - в отчете по умолчанию, остальные классы - как у строки"""
+    report = Report(TEXT)
+    assert report.stats["syntax"].get_stats() == SyntaxStats(TEXT).get_stats()
+    assert report.stats["style"].get_stats() == StyleStats(TEXT).get_stats()
+    assert ">Синтаксические статистики<" in report.to_html()
 
 
 def test_report_of_verse(capsys, text_file, dictionaries):

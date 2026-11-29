@@ -6,7 +6,7 @@ MorphStats(source, words_extractor=None)
 
 --8<-- "stats/morph_stats.md:MorphStats"
 
-In ruTS a `Doc` and a `Document` need no part-of-speech annotation, so only a source without words raises `SourceError`; an extractor of another type raises `SourceTypeError` too.
+In ruTS a `Document` needs no part-of-speech annotation, so only a source without words raises `SourceError`; an extractor of another type raises `SourceTypeError` too.
 
 The class extends the `MorphStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/morph_stats/) core with the Russian analysis of the words and the [markers of the verb forms](#markers). The words of a string are extracted by the Russian [`WordsExtractor`](../extractors/words.md) or by a given extractor. The `print_stats` and `print_markers` tables and the error messages are in Russian (`MORPHOLOGY_STATS_DESC`, `MORPHOLOGY_MARKERS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
@@ -46,8 +46,8 @@ The class extends the `MorphStats` of the [anyTS](https://sergeyshk.github.io/an
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `source` | `str` / `Doc` / `Document` | - | Data source |
-| `words_extractor` | `WordsExtractor` | `None` | Word extraction tool; used for a `Doc` and a `Document` too, on their text |
+| `source` | `str` / `Document` | - | Data source |
+| `words_extractor` | `WordsExtractor` | `None` | Word extraction tool; used for a `Document` too, on its text |
 
 ## Attributes
 
@@ -57,7 +57,7 @@ ruTS also has the attribute `lemmas` (`tuple[str]`) - the lemmas of the words by
 
 ## Statistics
 
-The statistics are the part of speech `pos` and the features of the table below (`MORPHOLOGY_FEATURES` of `ruts.constants`). For a `Doc` and a `Document` with part-of-speech annotation the values are taken from the part of speech and the features of the word, for a string from the analysis of the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence (UD parts of speech and features by the conventions of the SynTagRus corpus), for a `Doc` and a `Document` without annotation the same in the sentences whose words are those of the string. The other words, as with a words extractor given, get the first analysis without their neighbours.
+The statistics are the part of speech `pos` and the features of the table below (`MORPHOLOGY_FEATURES` of `ruts.constants`). For a `Document` with part-of-speech annotation the values are taken from the part of speech and the features of the word, for a string from the analysis of the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence (UD parts of speech and features by the conventions of the SynTagRus corpus), for a `Document` without annotation the same in the sentences whose words are those of the string. The other words, as with a words extractor given, get the first analysis without their neighbours.
 
 | Statistic | Feature | Values |
 | :-------- | :------ | :----- |
@@ -78,7 +78,7 @@ The statistics are the part of speech `pos` and the features of the table below 
 | `verb_form` | Verb form | `Fin`, `Inf`, `Part`, `Conv` |
 | `voice` | Voice | `Act`, `Pass`, `Mid` |
 
-For a `Doc` of the [recommended pipeline](../components.md#load_pipeline) the values are those of the string: ruMorph annotates it. With a plain spaCy model they may differ: it resolves homonymy with its own model and in places by other conventions (it gives the existential нет the present tense).
+For a document of `ruts.parse_document` the values are those of the string: ruMorph annotates it.
 
 <div class="metric-card" markdown>
 
@@ -224,7 +224,12 @@ The conditional mood is detected by the particle бы (б), so the words extract
      'tense': {'Pres': 1, 'Fut': 1, 'Past': 1},
      'number': {'Plur': 3, 'Sing': 5},
      'person': {'2': 2, '3': 1}}
-    {'pos_VERB': 6, 'pos_PRON': 4, 'pos_ADV': 1, 'tense_Pres': 1, 'tense_Fut': 1, 'tense_Past': 1}
+    {'pos_VERB': 6,
+     'pos_PRON': 4,
+     'pos_ADV': 1,
+     'tense_Pres': 1,
+     'tense_Fut': 1,
+     'tense_Past': 1}
     (('Постарайтесь', {'pos': 'VERB', 'number': 'Plur', 'person': '2'}),
      ('получить', {'pos': 'VERB'}),
      ('то', {'pos': 'PRON', 'number': 'Sing'}),

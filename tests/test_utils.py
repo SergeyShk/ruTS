@@ -1,7 +1,8 @@
 import unicodedata
 
 import pytest
-import spacy
+from anyseg import Document
+from anyts.document import get_tree
 
 import ruts.utils
 import ruts.verse_stats
@@ -32,6 +33,7 @@ from ruts.utils import (
     lemmatize,
     normalize_yo,
     parse_all,
+    parse_document,
     parse_word,
     strip_marks,
     word_analysis,
@@ -105,12 +107,11 @@ def test_analyze_text():
     text = "Мост сделан из стали.\n\nМы стали ждать, т.е. сидеть."
     pairs = analyze_text(text)
     assert [word for word, _ in pairs] == list(WordsExtractor().extract(text))
-    # Слова spaCy получают разборы в контексте в предложениях, где совпали со словами строки
-    doc = spacy.blank("ru")(text)
-    words = [(token.idx, token.text) for token in doc if not (token.is_punct or token.is_space)]
+    # Слова получают разборы в контексте в предложениях, где совпали со словами строки
+    words = [(0, "Мост"), (5, "сделан"), (12, "из"), (15, "стали"), (23, "Мы"), (26, "ста")]
     found = analyze_words(words, text)
     assert found[:4] == [analysis for _, analysis in pairs[:4]]
-    assert found[4:] == [None] * 5
+    assert found[4:] == [None] * 2
 
 
 def test_analyze_sents_shared():
@@ -232,16 +233,17 @@ def test_lone_surrogate():
     assert list(iter_text_sents(text)) == [(0, 13, "Привет \ud83d мир."), (14, 18, "Ещё.")]
 
 
-def test_lone_surrogate_not_a_word(nlp):
-    """Одиночный суррогат - не слово статистик ни в строке, ни в Doc конвейера"""
+def test_lone_surrogate_not_a_word():
+    """Одиночный суррогат - не слово статистик ни в строке, ни в разобранном документе"""
     text = "Привет \ud83d мир. Ещё."
     words = ("Привет", "мир", "Ещё")
-    assert document_words(get_document(text)) == document_words(get_document(nlp(text))) == words
-    assert BasicStats(text).n_words == BasicStats(nlp(text)).n_words == 3
+    parsed = parse_document(text)
+    assert document_words(get_document(text)) == document_words(parsed) == words
+    assert BasicStats(text).n_words == BasicStats(parsed).n_words == 3
     assert WordsExtractor().extract(text) == words
     assert [word for *_, word in iter_text_words(text)] == list(words)
     for cls in (DiversityStats, PhonStats, StyleStats):
-        assert len(cls(text).words) == len(cls(nlp(text)).words) == 3
+        assert len(cls(text).words) == len(cls(parsed).words) == 3
 
 
 @pytest.mark.parametrize(
@@ -291,7 +293,7 @@ def test_text_must_be_a_string(func, value):
 
 
 def test_get_document():
-    """Документ строки - anySeg, Doc и Document - со своими токенами и предложениями"""
+    """Документ строки - anySeg, Document - как есть"""
     document = get_document("Цена - 5 руб. Хватит?\n\nДа")
     assert [token.text for token in document.tokens] == [
         "Цена",
@@ -305,10 +307,30 @@ def test_get_document():
     ]
     assert [sentence.text for sentence in document.sentences] == ["Цена - 5 руб.", "Хватит?", "Да"]
     assert get_document(document) is document
-    doc = spacy.blank("ru")("Кот спит. Пёс ест")
-    assert [sentence.text for sentence in get_document(doc).sentences] == ["Кот спит.", "Пёс ест"]
-    with pytest.raises(SourceTypeError):
+    with pytest.raises(SourceTypeError, match=r"^Источник данных не может быть типа int$"):
         get_document(5)
+
+
+def test_parse_document():
+    """Строка и документ без разбора получают разметку ruMorph и дерево ruSyntax; документ
+    с разбором - как есть, документ без него не меняется"""
+    text = "Нож из стали. Мы стали друзьями."
+    parsed = parse_document(text)
+    assert [(word.form, word.upos, word.lemma) for word in parsed.words][2:3] == [
+        ("стали", "NOUN", "сталь")
+    ]
+    assert all(word.head is not None and word.deprel for word in parsed.words)
+    assert parse_document(parsed) is parsed
+    plain = get_document(text)
+    copy = parse_document(plain)
+    assert copy is not plain and parse_document(plain) is copy
+    assert [word.head for word in plain.words] == [None] * len(plain.words)
+    assert [(w.form, w.head, w.deprel) for w in copy.words] == [
+        (w.form, w.head, w.deprel) for w in parsed.words
+    ]
+    assert [s.text for s in copy.sentences] == [s.text for s in plain.sentences]
+    with pytest.raises(SourceTypeError, match=r"^Источник данных не может быть типа int$"):
+        parse_document(5)
 
 
 def test_document_words():
@@ -364,12 +386,13 @@ def test_word_helpers_type_errors():
     assert analyze_sents(["Кот спит."]) == analyze_sents(("Кот спит.",))
 
 
-def test_word_analysis(nlp, model_nlp):
-    """Разбор ruMorph слова, размеченного компонентом rumorph; у слова модели spaCy - None,
-    если ее разметка не совпадает ни с одним разбором"""
-    from anyts.document import get_tree
-
-    words = get_tree(get_document(nlp("Нож из стали."))).words
+def test_word_analysis():
+    """Разбор ruMorph слова разметки parse_document; у слова без леммы или с разметкой,
+    которой нет среди разборов, - None"""
+    words = get_tree(parse_document("Нож из стали.")).words
     analysis = word_analysis(words[2])
     assert (analysis.lemma, analysis.pos) == ("сталь", "NOUN")
-    assert word_analysis(get_tree(get_document(spacy.blank("ru")("сталь"))).words[0]) is None
+    assert word_analysis(get_tree(get_document("сталь")).words[0]) is None
+    foreign = Document.from_tokens("сталь", [0], [5])
+    foreign.set_columns(lemma=["сталь"], upos=["ADV"])
+    assert word_analysis(get_tree(foreign).words[0]) is None
