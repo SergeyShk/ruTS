@@ -52,7 +52,7 @@ Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/r
     {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
     ```
 
-Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often and builds converb clauses twice as often, and Chekhov has several times more ellipses and exclamations per 1000 words. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of `cohesion_content_overlap_all` with `sents_mean` over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (`cohesion_content_overlap_2_sent`) repeats it only weakly (0.18 and 0.30). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.
+Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often, and Chekhov has several times more ellipses and exclamations per 1000 words; Tolstoy has twice as many converb clauses per sentence. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of `cohesion_content_overlap_all` with `sents_mean` over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (`cohesion_content_overlap_2_sent`) repeats it only weakly (0.18 and 0.30). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.
 
 The p-values take the 1555 windows for independent (see the [warning](#statistics) below): 143 of the 190 features have a corrected p-value below 0.01, but only 27 show a large effect by Cliff's delta. The interval of the difference of the medians resamples whole works and is the safer guide: it excludes zero for 112 of those 143 features, and for the length of a sentence it spans −4.6 to −1.1 words, where the windows alone would give −3.7 to −2.4.
 
@@ -125,7 +125,7 @@ Raises:
 - `SourceError` - a corpus without a window of `min_words` words or more;
 - `ParameterError` - a `window` or `min_words` that is not an integer of at least one, `min_words` above `window`.
 
-Features of your own go to `features` as a function of a text; without the syntax, with `features=partial(text_features, syntax=False)`, the same comparison takes about a minute.
+Features of your own go to `features` as a function of a text, such as the features without the syntax, `partial(text_features, syntax=False)`.
 
 ## Comparison of feature tables { #compare_features }
 
