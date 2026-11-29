@@ -1506,6 +1506,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#is_parenthetical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Вводные слова
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calc_modifier_chains" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2832,6 +2843,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#is_parenthetical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Вводные слова
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calc_modifier_chains" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2916,7 +2938,7 @@
 <li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, и <code>find_split_predicates</code>, который возвращает не пары объектов <code>TreeWord</code>;</li>
 <li><code>SourceError</code> - источник без разбора зависимостей, без частей речи, без лемм, если класс их требует, или без слов.</li>
 </ul>
-<p>Класс расширяет <code>SyntaxStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/syntax_stats/">anyTS</a> русским слоем. Строку и <code>Document</code> без разбора зависимостей разбирает <a href="#parse_document"><code>parse_document</code></a>: части речи, признаки и леммы дает морфологический анализатор <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения, отношения <a href="https://universaldependencies.org/u/dep/">Universal Dependencies</a> - синтаксический парсер <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a>. Качество статистик ограничено качеством разбора. Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>SYNTAX_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
+<p>Класс расширяет <code>SyntaxStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/syntax_stats/">anyTS</a> русским слоем. Строку и <code>Document</code> без разбора зависимостей разбирает <a href="#parse_document"><code>parse_document</code></a>: части речи, признаки и леммы дает морфологический анализатор <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения, отношения <a href="https://universaldependencies.org/u/dep/">Universal Dependencies</a> - синтаксический парсер <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a>. Качество статистик ограничено качеством разбора: на эталонных деревьях SynTagRus test (UD 2.19) с токенами эталона смещение статистик по корпусу - в пределах ±5 %, кроме пассива (−14 %: возвратный пассив ruMorph размечает средним залогом), доли дополнений перед глаголом (−12 %), сочиненных групп на клаузу и длины причастного оборота (+6 %). Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>SYNTAX_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
 <p>Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (<code>TreeWord</code>), например <code>get_tree(parse_document(text)).words</code>, где <code>get_tree</code> - из <code>anyts.document</code>, а <code>parse_document</code> - из <code>ruts</code>. Значение не <code>TreeWord</code> дает <code>SourceTypeError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
@@ -3588,7 +3610,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, и инфинитивов при существительном («желание уйти»). Со связью <code>xcomp</code> клаузу возглавляет только инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например»), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
+<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, и инфинитивов при существительном («желание уйти»). Со связью <code>xcomp</code> клаузу возглавляет только инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли инфинитив со связью <code>xcomp</code> свою клаузу («хочет уйти»): не возглавляет, если образует одну предикацию со своей вершиной (<code>is_infinitive_periphrasis</code>) или стоит в обороте («решивший уйти», «желая уйти»).</p>
@@ -4302,10 +4324,33 @@ T-единиц на предложение                                  |   
 </code></pre></div>
 <p><code>is_participle</code> проверяет, является ли слово дерева полным причастием (<code>VerbForm=Part</code> без <code>Variant=Short</code>), <code>is_converb</code> - деепричастием (<code>VerbForm=Conv</code>); аргумент - то же слово дерева.</p>
 <h2 id="is_predicate">Сказуемое клаузы<a class="headerlink" href="#is_predicate" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:is_predicate c753c13 -->
+<!-- core: stats/syntax_stats.md:is_predicate b131dac -->
 <div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, может ли слово быть сказуемым своей клаузы: глагол (<code>VERB</code>, <code>AUX</code>), слово с собственным подлежащим (<code>nsubj</code>, <code>csubj</code> и их подтипы, <code>anyts.constants.SUBJECT_DEPS</code>) или со связкой (<code>cop</code>), поэтому именное сказуемое в <code>он высок</code> и в языке, опускающем подлежащее, проходит, а вводное слово - нет.</p>
+<p>Проверяет, может ли слово быть сказуемым своей клаузы: глагол (<code>VERB</code>, <code>AUX</code>), слово с собственным подлежащим (<code>nsubj</code>, <code>csubj</code> и их подтипы, <code>anyts.constants.SUBJECT_DEPS</code>) или со связкой (<code>cop</code>), поэтому именное сказуемое в <code>он высок</code> и в языке, опускающем подлежащее, проходит, а вводное наречие (<code>конечно</code>) - нет.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Слово дерева</td>
+</tr>
+</tbody>
+</table>
+<h2 id="is_parenthetical">Вводные слова<a class="headerlink" href="#is_parenthetical" title="Permanent link">&para;</a></h2>
+<!-- core: stats/syntax_stats.md:is_parenthetical cb5e350 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>Проверяет, является ли слово вводным словом, а не вводным предложением: слово со связью <code>parataxis:discourse</code> без собственных <code>mark</code> и <code>nsubj</code> (<code>кажется</code>, <code>скажем</code>). Вводное предложение с ними (<code>как сказал министр</code>, <code>как выяснилось</code>) - клауза.</p>
 <table>
 <thead>
 <tr>

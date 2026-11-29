@@ -1506,6 +1506,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#is_parenthetical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parenthetical words
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calc_modifier_chains" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2832,6 +2843,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#is_parenthetical" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parenthetical words
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#calc_modifier_chains" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2915,7 +2937,7 @@
 <li><code>SourceTypeError</code> - a source that is neither a string nor a <code>Document</code>, a <code>parse</code> that returns no <code>Document</code>, a <code>find_split_predicates</code> that returns no pairs of <code>TreeWord</code> objects;</li>
 <li><code>SourceError</code> - a source without a dependency parse, without parts of speech, without lemmas when the class requires them, or without words.</li>
 </ul>
-<p>The class extends the <code>SyntaxStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/syntax_stats/">anyTS</a> core with the Russian layer. A string and a <code>Document</code> without a dependency parse are parsed by <a href="#parse_document"><code>parse_document</code></a>: the parts of speech, features and lemmas come from the <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> morphological analyzer in the context of the sentence, the <a href="https://universaldependencies.org/u/dep/">Universal Dependencies</a> relations from the <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a> syntactic parser. The quality of the statistics is bounded by the quality of the parse. The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The <code>print_stats</code> table and the error messages are in Russian (<code>SYNTAX_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
+<p>The class extends the <code>SyntaxStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/syntax_stats/">anyTS</a> core with the Russian layer. A string and a <code>Document</code> without a dependency parse are parsed by <a href="#parse_document"><code>parse_document</code></a>: the parts of speech, features and lemmas come from the <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> morphological analyzer in the context of the sentence, the <a href="https://universaldependencies.org/u/dep/">Universal Dependencies</a> relations from the <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a> syntactic parser. The quality of the statistics is bounded by the quality of the parse: on the gold trees of SynTagRus test (UD 2.19) with the gold tokens the statistics over the corpus are off by no more than ±5 %, except the passive (−14 %: ruMorph tags the reflexive passive as the middle voice), the share of objects before the verb (−12 %), the coordinate phrases per clause and the length of a participial clause (+6 %). The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The <code>print_stats</code> table and the error messages are in Russian (<code>SYNTAX_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
 <p>The cards of the metrics name the original features of the paper of Ivanov, Solnyshkina and Solovyev and their correlation with the grade of a school textbook. The functions of the tree and of the Russian constructions take the words of the tree of a document (<code>TreeWord</code>), such as <code>get_tree(parse_document(text)).words</code>, with <code>get_tree</code> of <code>anyts.document</code> and <code>parse_document</code> of <code>ruts</code>. A value that is no <code>TreeWord</code> raises <code>SourceTypeError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">
@@ -3579,7 +3601,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word heads a clause: the head of the sentence or a word with <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> and their subtypes (<code>anyts.constants.CLAUSE_DEPS</code>), except full participles and adverbial participles, whose clauses are counted apart, and infinitives under a noun («желание уйти»). Under <code>xcomp</code> only an infinitive of <code>is_infinitive_clause</code> heads a clause. An infinitive subject (<code>csubj</code>) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (<code>parataxis</code>) and a coordinated predicate (a <code>conj</code> relation from the clause head) form their own clause only if they can be a predicate (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» is a clause, while parenthetical words («например»), which the parser also attaches as <code>parataxis</code>, are not.</p>
+<p>Checks whether a word heads a clause: the head of the sentence or a word with <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> and their subtypes (<code>anyts.constants.CLAUSE_DEPS</code>), except full participles and adverbial participles, whose clauses are counted apart, and infinitives under a noun («желание уйти»). Under <code>xcomp</code> only an infinitive of <code>is_infinitive_clause</code> heads a clause. An infinitive subject (<code>csubj</code>) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (<code>parataxis</code>) and a coordinated predicate (a <code>conj</code> relation from the clause head) form their own clause only if they can be a predicate (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), which the parser also attaches as <code>parataxis</code>, are not.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Checks whether an infinitive under <code>xcomp</code> heads a clause of its own («хочет уйти»): it does not when it makes one predicate with its head (<code>is_infinitive_periphrasis</code>) or stands in a participial or adverbial participle clause («решивший уйти», «желая уйти»).</p>
@@ -4276,7 +4298,29 @@ T-единиц на предложение                                  |   
 <h2 id="is_predicate">Predicate of a clause<a class="headerlink" href="#is_predicate" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word can be the predicate of its clause: a verb (<code>VERB</code>, <code>AUX</code>), a word with a subject of its own (<code>nsubj</code>, <code>csubj</code> and their subtypes, <code>anyts.constants.SUBJECT_DEPS</code>) or with a copula (<code>cop</code>), so the nominal predicate of <code>he is tall</code> and of a language that drops the subject passes and a parenthetical word does not.</p>
+<p>Checks whether a word can be the predicate of its clause: a verb (<code>VERB</code>, <code>AUX</code>), a word with a subject of its own (<code>nsubj</code>, <code>csubj</code> and their subtypes, <code>anyts.constants.SUBJECT_DEPS</code>) or with a copula (<code>cop</code>), so the nominal predicate of <code>he is tall</code> and of a language that drops the subject passes and a parenthetical adverb (<code>of course</code>) does not.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Word of the tree</td>
+</tr>
+</tbody>
+</table>
+<h2 id="is_parenthetical">Parenthetical words<a class="headerlink" href="#is_parenthetical" title="Permanent link">&para;</a></h2>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>Checks whether a word is a parenthetical word rather than a parenthetical clause: a word of <code>parataxis:discourse</code> without a <code>mark</code> or an <code>nsubj</code> of its own (<code>seems</code>, <code>let us say</code>). A parenthetical clause with one (<code>as the minister said</code>, <code>as it turned out</code>) is a clause.</p>
 <table>
 <thead>
 <tr>
