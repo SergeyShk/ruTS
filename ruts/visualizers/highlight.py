@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
@@ -241,7 +242,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
             ),
             "verbal_nouns": lambda: find_verbal_nouns(words),
             "compound_prepositions": lambda: find_compound_prepositions(words),
-            "cliches": lambda: find_cliches(words, self._cliches),
+            "cliches": lambda: find_cliches(words, self._cliches, sents),
             "parentheticals": lambda: find_parentheticals(
                 words, flags=self._doc_flags(doc).parenthetical
             ),
@@ -529,22 +530,35 @@ def find_compound_prepositions(words: Sequence[Word]) -> list[Highlight]:
     )
 
 
-def find_cliches(words: Sequence[Word], cliches: Collection[str] | None = None) -> list[Highlight]:
+def find_cliches(
+    words: Sequence[Word],
+    cliches: Collection[str] | None = None,
+    sents: Sequence[Sent] | None = None,
+) -> list[Highlight]:
     """
     Поиск штампов
+
+    Описание:
+        Штамп в своем контексте, как в StyleStats (ruts.style_stats.is_cliche_in_context):
+        соседнее слово - из предложения вхождения
 
     Аргументы:
         words (list[Word]): Слова с позициями
         cliches (list[str]): Список штампов; если не задан, используется OFFICIALESE_CLICHES
+        sents (list[Sent]): Предложения с позициями; без них текст - одно предложение
 
     Вывод:
         list[Highlight]: Фрагменты слоя cliches
     """
     phrases = OFFICIALESE_CLICHES if cliches is None else cliches
     expanded = expand_phrases([word.text for word in words], phrases)
-    return find_phrase_highlights(
-        words, expanded, "cliches", "штамп", is_match=style_stats.is_cliche_in_context
-    )
+    starts = [sent.start for sent in sents or ()]
+    sentences = [bisect_right(starts, word.start) for word in words] if sents else None
+
+    def in_context(text: Sequence[str], phrase: str, start: int, end: int) -> bool:
+        return style_stats.is_cliche_in_context(text, phrase, start, end, sentences)
+
+    return find_phrase_highlights(words, expanded, "cliches", "штамп", is_match=in_context)
 
 
 def find_parentheticals(
