@@ -1,13 +1,10 @@
 """
-Картинка документации: как ruTS считает статистики текста
+Картинка конвейера ruTS для README и документации
 
-Описание:
-    Рисует по настоящему выводу пакета конвейер на коротком тексте: предложения и токены
-    anySeg, леммы и части речи ruMorph, дерево зависимостей ruSyntax, классы статистик
-    на ядре anyTS с одним значением каждого и то, что из них получается
-    (docs/img/pipeline.svg и английская версия docs/img/pipeline.en.svg)
+Схема docs/img/pipeline.svg и ее английская версия pipeline.en.svg рисуются по настоящему
+выводу пакета на коротком тексте, так что после изменений пакета их достаточно пересобрать.
 
-Пример использования:
+Использование:
     uv run python scripts/figures.py
 """
 
@@ -41,7 +38,7 @@ TEXTS = {
             "1. Текст - строка или документ anySeg",
             "2. anySeg делит текст на предложения и токены",
             "3. ruMorph ставит лемму, часть речи и признаки в контексте предложения",
-            "4. ruSyntax строит дерево зависимостей - только для синтаксиса и его слоев подсветки",
+            "4. ruSyntax строит дерево зависимостей - только для SyntaxStats и синтаксических слоев подсветки",
             "5. Классы статистик на ядре anyTS с русским слоем: слоги и ударения, словари, правила",
             "6. Результат",
         ),
@@ -59,7 +56,7 @@ TEXTS = {
             ("BasicStats", "слов", "n_words"),
             ("ReadabilityStats", "индекс Флеша", "flesch_reading_easy"),
             ("DiversityStats", "TTR", "ttr"),
-            ("MorphStats", "доля сущ.", "noun_share"),
+            ("MorphStats", "существительных", "nouns"),
             ("SyntaxStats", "глубина дерева", "tree_depth"),
             ("CohesionStats", "повтор сущ.", "noun_overlap_adjacent"),
             ("LexicalStats", "в топ-1000", "p_top1000"),
@@ -78,8 +75,8 @@ TEXTS = {
             "1. Text - a string or an anySeg document",
             "2. anySeg splits the text into sentences and tokens",
             "3. ruMorph gives the lemma, part of speech and features in the context of the sentence",
-            "4. ruSyntax builds the dependency tree - only for the syntax and its highlighting layers",
-            "5. Classes of statistics on the anyTS core with the Russian layer: "
+            "4. ruSyntax builds the dependency tree - only for SyntaxStats and the syntactic highlighting layers",
+            "5. Statistics classes on the anyTS core with the Russian layer: "
             "syllables and stress, dictionaries, rules",
             "6. Result",
         ),
@@ -94,13 +91,13 @@ TEXTS = {
         },
         "stats": (
             ("BasicStats", "words", "n_words"),
-            ("ReadabilityStats", "Flesch ease", "flesch_reading_easy"),
+            ("ReadabilityStats", "Flesch reading ease", "flesch_reading_easy"),
             ("DiversityStats", "TTR", "ttr"),
-            ("MorphStats", "noun share", "noun_share"),
+            ("MorphStats", "nouns", "nouns"),
             ("SyntaxStats", "tree depth", "tree_depth"),
             ("CohesionStats", "noun overlap", "noun_overlap_adjacent"),
             ("LexicalStats", "in top 1000", "p_top1000"),
-            ("StyleStats", "water, %", "water"),
+            ("StyleStats", "water content, %", "water"),
             ("PhonStats", "vowel share", "p_vowels"),
         ),
         "outputs": (
@@ -149,7 +146,7 @@ def box(x: float, y: float, w: float, h: float, fill: str = SOFT, stroke: str = 
 
 def values() -> dict[str, float]:
     """Одно значение каждого класса на тексте примера"""
-    found: dict[str, float] = {
+    return {
         "n_words": BasicStats(EXAMPLE).n_words,
         "flesch_reading_easy": ReadabilityStats(EXAMPLE).flesch_reading_easy,
         "ttr": DiversityStats(EXAMPLE).ttr,
@@ -158,10 +155,8 @@ def values() -> dict[str, float]:
         "p_top1000": LexicalStats(EXAMPLE).p_top1000,
         "water": StyleStats(EXAMPLE).water,
         "p_vowels": PhonStats(EXAMPLE).p_vowels,
+        "nouns": MorphStats(EXAMPLE).get_stats()["pos"]["NOUN"],
     }
-    morph = MorphStats(EXAMPLE)
-    found["noun_share"] = morph.pos.count("NOUN") / len(morph.pos)
-    return found
 
 
 def number(value: float) -> str:
@@ -190,7 +185,6 @@ def draw(lang: str, words: list[dict], found: dict[str, float]) -> None:
         text(20, 58, EXAMPLE, 19, INK, False, "start"),
     ]
     xs = layout(words, lang, 24)
-    # Предложения anySeg - скобкой под токенами
     body.append(text(20, 96, steps[1], 15, DARK, True, "start"))
     for w, x in zip(words, xs, strict=True):
         bw = width(w["form"], 17) + 8
@@ -204,19 +198,17 @@ def draw(lang: str, words: list[dict], found: dict[str, float]) -> None:
             f'fill="none" stroke="{MUTED}" stroke-width="1.5"/>'
         )
         body.append(text((left + right) / 2, 164, t["sentence"].format(n=n + 1), 12, MUTED))
-    # Разбор ruMorph под словами
     body.append(text(20, 198, steps[2], 15, DARK, True, "start"))
     for w, x in zip(words, xs, strict=True):
         body.append(text(x, 224, w["form"], 17))
         body.append(text(x, 242, w["lemma"], 12, MUTED))
         body.append(text(x, 257, t["pos"].get(w["upos"], w["upos"]), 12, DARK))
-    # Дуги ruSyntax от вершины к зависимому
     body.append(text(20, 292, steps[3], 15, DARK, True, "start"))
-    spans = [abs(w["first"] + w["head"] - 1 - i) for i, w in enumerate(words) if w["head"]]
+    spans = [abs(w["head"] - i) for i, w in enumerate(words) if w["head"] is not None]
     base = 312 + 30 + ARC_STEP * max(spans) + 30
     labels = []
     for i, w in enumerate(words):
-        if w["head"] == 0:
+        if w["head"] is None:
             top = base - 8 - (30 + ARC_STEP * max(spans))
             body.append(
                 f'<path d="M{xs[i]:.1f} {top:.1f}L{xs[i]:.1f} {base - 18}" stroke="{DARK}" '
@@ -225,8 +217,10 @@ def draw(lang: str, words: list[dict], found: dict[str, float]) -> None:
             body.append(arrow(xs[i], base - 8, 6, DARK))
             labels.append(text(xs[i], top - 6, t["rel"]["root"], 12, DARK, True))
             continue
-        h = w["first"] + w["head"] - 1
+        h = w["head"]
         x1, x2 = xs[h], xs[i]
+        # Исходящая дуга начинается в стороне от острия входящей в то же слово
+        x1 += 10 if x2 > x1 else -10
         height = 18 + ARC_STEP * abs(h - i)
         cy = base - 8 - height
         body.append(
@@ -244,7 +238,6 @@ def draw(lang: str, words: list[dict], found: dict[str, float]) -> None:
     body += labels
     for w, x in zip(words, xs, strict=True):
         body.append(text(x, base + 10, w["form"], 17, INK, True))
-    # Классы статистик с одним значением
     y = base + 50
     body.append(text(20, y, steps[4], 15, DARK, True, "start"))
     columns, cw, ch = 3, (WIDTH - 60) / 3, 46
@@ -283,10 +276,9 @@ def main() -> None:
                 "form": word.form,
                 "lemma": word.lemma or "",
                 "upos": word.upos or "",
-                "head": word.head or 0,
+                "head": first + word.head - 1 if word.head else None,
                 "deprel": word.deprel or "",
                 "sentence": n,
-                "first": first,
             }
             for word in sentence.words
         )

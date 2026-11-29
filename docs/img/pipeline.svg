@@ -63,49 +63,49 @@
 <text x="792.3" y="224.0" font-size="17" fill="#263238" text-anchor="middle">.</text>
 <text x="792.3" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">.</text>
 <text x="792.3" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">знак</text>
-<text x="20.0" y="292.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">4. ruSyntax строит дерево зависимостей - только для синтаксиса и его слоев подсветки</text>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M122.4 484C122.4 436.0 50.8 436.0 50.8 476"/>
+<text x="20.0" y="292.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">4. ruSyntax строит дерево зависимостей - только для SyntaxStats и синтаксических слоев подсветки</text>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M112.4 484C112.4 436.0 50.8 436.0 50.8 476"/>
 <path d="M44.8 474.4L56.8 474.4L50.8 484.0Z" fill="#64b5f6"/>
 <path d="M122.4 334.0L122.4 474" stroke="#1976d2" stroke-width="2"/>
 <path d="M116.4 474.4L128.4 474.4L122.4 484.0Z" fill="#1976d2"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M355.7 484C355.7 406.0 193.7 406.0 193.7 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M345.7 484C345.7 406.0 193.7 406.0 193.7 476"/>
 <path d="M187.7 474.4L199.7 474.4L193.7 484.0Z" fill="#64b5f6"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M355.7 484C355.7 436.0 269.8 436.0 269.8 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M345.7 484C345.7 436.0 269.8 436.0 269.8 476"/>
 <path d="M263.8 474.4L275.8 474.4L269.8 484.0Z" fill="#64b5f6"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M122.4 484C122.4 376.0 355.7 376.0 355.7 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M132.4 484C132.4 376.0 355.7 376.0 355.7 476"/>
 <path d="M349.7 474.4L361.7 474.4L355.7 484.0Z" fill="#64b5f6"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M122.4 484C122.4 346.0 426.4 346.0 426.4 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M132.4 484C132.4 346.0 426.4 346.0 426.4 476"/>
 <path d="M420.4 474.4L432.4 474.4L426.4 484.0Z" fill="#64b5f6"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 406.0 487.7 406.0 487.7 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M635.2 484C635.2 406.0 487.7 406.0 487.7 476"/>
 <path d="M481.7 474.4L493.7 474.4L487.7 484.0Z" fill="#64b5f6"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 436.0 559.3 436.0 559.3 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M635.2 484C635.2 436.0 559.3 436.0 559.3 476"/>
 <path d="M553.3 474.4L565.3 474.4L559.3 484.0Z" fill="#64b5f6"/>
 <path d="M645.2 334.0L645.2 474" stroke="#1976d2" stroke-width="2"/>
 <path d="M639.2 474.4L651.2 474.4L645.2 484.0Z" fill="#1976d2"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 436.0 731.0 436.0 731.0 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M655.2 484C655.2 436.0 731.0 436.0 731.0 476"/>
 <path d="M725.0 474.4L737.0 474.4L731.0 484.0Z" fill="#64b5f6"/>
-<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 406.0 792.3 406.0 792.3 476"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M655.2 484C655.2 406.0 792.3 406.0 792.3 476"/>
 <path d="M786.3 474.4L798.3 474.4L792.3 484.0Z" fill="#64b5f6"/>
-<rect x="52.8" y="440.0" width="67.6" height="16" rx="4" fill="white"/>
-<text x="86.6" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">подлежащее</text>
+<rect x="47.8" y="440.0" width="67.6" height="16" rx="4" fill="white"/>
+<text x="81.6" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">подлежащее</text>
 <text x="122.4" y="328.0" font-size="12" fill="#1976d2" font-weight="bold" text-anchor="middle">корень</text>
-<rect x="250.1" y="417.5" width="49.1" height="16" rx="4" fill="white"/>
-<text x="274.7" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">предлог</text>
-<rect x="275.9" y="440.0" width="73.8" height="16" rx="4" fill="white"/>
-<text x="312.7" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">определение</text>
-<rect x="192.9" y="395.0" width="92.2" height="16" rx="4" fill="white"/>
-<text x="239.0" y="407.0" font-size="11" fill="#1976d2" text-anchor="middle">обстоятельство</text>
-<rect x="259.1" y="372.5" width="30.6" height="16" rx="4" fill="white"/>
-<text x="274.4" y="384.5" font-size="11" fill="#1976d2" text-anchor="middle">знак</text>
-<rect x="520.3" y="417.5" width="92.2" height="16" rx="4" fill="white"/>
-<text x="566.4" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">обстоятельство</text>
-<rect x="568.4" y="440.0" width="67.6" height="16" rx="4" fill="white"/>
-<text x="602.2" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">дополнение</text>
+<rect x="245.1" y="417.5" width="49.1" height="16" rx="4" fill="white"/>
+<text x="269.7" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">предлог</text>
+<rect x="270.9" y="440.0" width="73.8" height="16" rx="4" fill="white"/>
+<text x="307.7" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">определение</text>
+<rect x="197.9" y="395.0" width="92.2" height="16" rx="4" fill="white"/>
+<text x="244.0" y="407.0" font-size="11" fill="#1976d2" text-anchor="middle">обстоятельство</text>
+<rect x="264.1" y="372.5" width="30.6" height="16" rx="4" fill="white"/>
+<text x="279.4" y="384.5" font-size="11" fill="#1976d2" text-anchor="middle">знак</text>
+<rect x="515.3" y="417.5" width="92.2" height="16" rx="4" fill="white"/>
+<text x="561.4" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">обстоятельство</text>
+<rect x="563.4" y="440.0" width="67.6" height="16" rx="4" fill="white"/>
+<text x="597.2" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">дополнение</text>
 <text x="645.2" y="328.0" font-size="12" fill="#1976d2" font-weight="bold" text-anchor="middle">корень</text>
-<rect x="654.3" y="440.0" width="67.6" height="16" rx="4" fill="white"/>
-<text x="688.1" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">подлежащее</text>
-<rect x="703.4" y="417.5" width="30.6" height="16" rx="4" fill="white"/>
-<text x="718.7" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">знак</text>
+<rect x="659.3" y="440.0" width="67.6" height="16" rx="4" fill="white"/>
+<text x="693.1" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">подлежащее</text>
+<rect x="708.4" y="417.5" width="30.6" height="16" rx="4" fill="white"/>
+<text x="723.7" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">знак</text>
 <text x="50.8" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">Кошка</text>
 <text x="122.4" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">спала</text>
 <text x="193.7" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">на</text>
@@ -129,7 +129,7 @@
 <text x="612.0" y="594.0" font-size="13" fill="#263238" text-anchor="start">TTR: 1</text>
 <rect x="20.0" y="612.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
 <text x="32.0" y="632.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">MorphStats</text>
-<text x="32.0" y="650.0" font-size="13" fill="#263238" text-anchor="start">доля сущ.: 0.56</text>
+<text x="32.0" y="650.0" font-size="13" fill="#263238" text-anchor="start">существительных: 5</text>
 <rect x="310.0" y="612.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
 <text x="322.0" y="632.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">SyntaxStats</text>
 <text x="322.0" y="650.0" font-size="13" fill="#263238" text-anchor="start">глубина дерева: 1.5</text>
