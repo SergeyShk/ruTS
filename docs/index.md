@@ -6,6 +6,8 @@
 
 Источник - строка или документ [anySeg](https://github.com/SergeyShk/anySeg); морфологию дает анализатор [ruMorph](https://github.com/SergeyShk/ruMorph), дерево зависимостей - синтаксический анализатор [ruSyntax](https://github.com/SergeyShk/ruSyntax).
 
+![Как ruTS считает статистики](img/pipeline.svg)
+
 Попробовать без установки можно в [демо на Hugging Face Spaces](https://huggingface.co/spaces/SergeyShk/ruTS): класс удобочитаемости, метрики, графики и подсветка фрагментов вставленного текста.
 
 ## Возможности

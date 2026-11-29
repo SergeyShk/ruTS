@@ -6,6 +6,8 @@
 
 The source is a string or an [anySeg](https://github.com/SergeyShk/anySeg) document; the morphology comes from the [ruMorph](https://github.com/SergeyShk/ruMorph) analyzer, the dependency tree from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) parser.
 
+![How ruTS computes the statistics](img/pipeline.svg)
+
 Try it without installing in the [demo on Hugging Face Spaces](https://huggingface.co/spaces/SergeyShk/ruTS): the readability grade, metrics, plots and highlighted fragments of a pasted text.
 
 ## Features

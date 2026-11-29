@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 818" width="900" height="818" font-family="PT Sans, Source Sans Pro, Arial, sans-serif" role="img">
+<rect width="900" height="818" rx="12" fill="white"/>
+<text x="20.0" y="30.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">1. Text - a string or an anySeg document</text>
+<text x="20.0" y="58.0" font-size="19" fill="#263238" text-anchor="start">Кошка спала на тёплом крыльце. Утром кошку разбудил дождь.</text>
+<text x="20.0" y="96.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">2. anySeg splits the text into sentences and tokens</text>
+<rect x="20.0" y="106.0" width="61.6" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="50.8" y="126.0" font-size="17" fill="#263238" text-anchor="middle">Кошка</text>
+<rect x="91.6" y="106.0" width="61.6" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="122.4" y="126.0" font-size="17" fill="#263238" text-anchor="middle">спала</text>
+<rect x="170.5" y="106.0" width="33.0" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="187.0" y="126.0" font-size="17" fill="#263238" text-anchor="middle">на</text>
+<rect x="220.8" y="106.0" width="71.1" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="256.4" y="126.0" font-size="17" fill="#263238" text-anchor="middle">тёплом</text>
+<rect x="301.9" y="106.0" width="80.6" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="342.2" y="126.0" font-size="17" fill="#263238" text-anchor="middle">крыльце</text>
+<rect x="408.0" y="106.0" width="23.5" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="419.7" y="126.0" font-size="17" fill="#263238" text-anchor="middle">.</text>
+<rect x="456.9" y="106.0" width="61.6" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="487.7" y="126.0" font-size="17" fill="#263238" text-anchor="middle">Утром</text>
+<rect x="528.5" y="106.0" width="61.6" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="559.3" y="126.0" font-size="17" fill="#263238" text-anchor="middle">кошку</text>
+<rect x="600.1" y="106.0" width="90.2" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="645.2" y="126.0" font-size="17" fill="#263238" text-anchor="middle">разбудил</text>
+<rect x="700.2" y="106.0" width="61.6" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="731.0" y="126.0" font-size="17" fill="#263238" text-anchor="middle">дождь</text>
+<rect x="787.2" y="106.0" width="23.5" height="28.0" rx="8" fill="white" stroke="#64b5f6" stroke-width="1.5"/>
+<text x="799.0" y="126.0" font-size="17" fill="#263238" text-anchor="middle">.</text>
+<path d="M26.8 142L26.8 148L435.7 148L435.7 142" fill="none" stroke="#78909c" stroke-width="1.5"/>
+<text x="231.3" y="164.0" font-size="12" fill="#78909c" text-anchor="middle">sentence 1</text>
+<path d="M463.7 142L463.7 148L815.0 148L815.0 142" fill="none" stroke="#78909c" stroke-width="1.5"/>
+<text x="639.3" y="164.0" font-size="12" fill="#78909c" text-anchor="middle">sentence 2</text>
+<text x="20.0" y="198.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">3. ruMorph gives the lemma, part of speech and features in the context of the sentence</text>
+<text x="50.8" y="224.0" font-size="17" fill="#263238" text-anchor="middle">Кошка</text>
+<text x="50.8" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">кошка</text>
+<text x="50.8" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">noun</text>
+<text x="122.4" y="224.0" font-size="17" fill="#263238" text-anchor="middle">спала</text>
+<text x="122.4" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">спать</text>
+<text x="122.4" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">verb</text>
+<text x="187.0" y="224.0" font-size="17" fill="#263238" text-anchor="middle">на</text>
+<text x="187.0" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">на</text>
+<text x="187.0" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">prep.</text>
+<text x="256.4" y="224.0" font-size="17" fill="#263238" text-anchor="middle">тёплом</text>
+<text x="256.4" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">тёплый</text>
+<text x="256.4" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">adj.</text>
+<text x="342.2" y="224.0" font-size="17" fill="#263238" text-anchor="middle">крыльце</text>
+<text x="342.2" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">крыльцо</text>
+<text x="342.2" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">noun</text>
+<text x="419.7" y="224.0" font-size="17" fill="#263238" text-anchor="middle">.</text>
+<text x="419.7" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">.</text>
+<text x="419.7" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">punct.</text>
+<text x="487.7" y="224.0" font-size="17" fill="#263238" text-anchor="middle">Утром</text>
+<text x="487.7" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">утро</text>
+<text x="487.7" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">noun</text>
+<text x="559.3" y="224.0" font-size="17" fill="#263238" text-anchor="middle">кошку</text>
+<text x="559.3" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">кошка</text>
+<text x="559.3" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">noun</text>
+<text x="645.2" y="224.0" font-size="17" fill="#263238" text-anchor="middle">разбудил</text>
+<text x="645.2" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">разбудить</text>
+<text x="645.2" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">verb</text>
+<text x="731.0" y="224.0" font-size="17" fill="#263238" text-anchor="middle">дождь</text>
+<text x="731.0" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">дождь</text>
+<text x="731.0" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">noun</text>
+<text x="799.0" y="224.0" font-size="17" fill="#263238" text-anchor="middle">.</text>
+<text x="799.0" y="242.0" font-size="12" fill="#78909c" text-anchor="middle">.</text>
+<text x="799.0" y="257.0" font-size="12" fill="#1976d2" text-anchor="middle">punct.</text>
+<text x="20.0" y="292.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">4. ruSyntax builds the dependency tree - only for the syntax and its highlighting layers</text>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M122.4 484C122.4 436.0 50.8 436.0 50.8 476"/>
+<path d="M44.8 474.4L56.8 474.4L50.8 484.0Z" fill="#64b5f6"/>
+<path d="M122.4 334.0L122.4 474" stroke="#1976d2" stroke-width="2"/>
+<path d="M116.4 474.4L128.4 474.4L122.4 484.0Z" fill="#1976d2"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M342.2 484C342.2 406.0 187.0 406.0 187.0 476"/>
+<path d="M181.0 474.4L193.0 474.4L187.0 484.0Z" fill="#64b5f6"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M342.2 484C342.2 436.0 256.4 436.0 256.4 476"/>
+<path d="M250.4 474.4L262.4 474.4L256.4 484.0Z" fill="#64b5f6"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M122.4 484C122.4 376.0 342.2 376.0 342.2 476"/>
+<path d="M336.2 474.4L348.2 474.4L342.2 484.0Z" fill="#64b5f6"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M122.4 484C122.4 346.0 419.7 346.0 419.7 476"/>
+<path d="M413.7 474.4L425.7 474.4L419.7 484.0Z" fill="#64b5f6"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 406.0 487.7 406.0 487.7 476"/>
+<path d="M481.7 474.4L493.7 474.4L487.7 484.0Z" fill="#64b5f6"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 436.0 559.3 436.0 559.3 476"/>
+<path d="M553.3 474.4L565.3 474.4L559.3 484.0Z" fill="#64b5f6"/>
+<path d="M645.2 334.0L645.2 474" stroke="#1976d2" stroke-width="2"/>
+<path d="M639.2 474.4L651.2 474.4L645.2 484.0Z" fill="#1976d2"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 436.0 731.0 436.0 731.0 476"/>
+<path d="M725.0 474.4L737.0 474.4L731.0 484.0Z" fill="#64b5f6"/>
+<path fill="none" stroke="#64b5f6" stroke-width="2" d="M645.2 484C645.2 406.0 799.0 406.0 799.0 476"/>
+<path d="M793.0 474.4L805.0 474.4L799.0 484.0Z" fill="#64b5f6"/>
+<rect x="62.0" y="440.0" width="49.1" height="16" rx="4" fill="white"/>
+<text x="86.6" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">subject</text>
+<text x="122.4" y="328.0" font-size="12" fill="#1976d2" font-weight="bold" text-anchor="middle">root</text>
+<rect x="227.7" y="417.5" width="73.8" height="16" rx="4" fill="white"/>
+<text x="264.6" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">preposition</text>
+<rect x="271.7" y="440.0" width="55.3" height="16" rx="4" fill="white"/>
+<text x="299.3" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">modifier</text>
+<rect x="201.6" y="395.0" width="61.4" height="16" rx="4" fill="white"/>
+<text x="232.3" y="407.0" font-size="11" fill="#1976d2" text-anchor="middle">adverbial</text>
+<rect x="249.6" y="372.5" width="43.0" height="16" rx="4" fill="white"/>
+<text x="271.1" y="384.5" font-size="11" fill="#1976d2" text-anchor="middle">punct.</text>
+<rect x="535.7" y="417.5" width="61.4" height="16" rx="4" fill="white"/>
+<text x="566.4" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">adverbial</text>
+<rect x="580.7" y="440.0" width="43.0" height="16" rx="4" fill="white"/>
+<text x="602.2" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">object</text>
+<text x="645.2" y="328.0" font-size="12" fill="#1976d2" font-weight="bold" text-anchor="middle">root</text>
+<rect x="663.5" y="440.0" width="49.1" height="16" rx="4" fill="white"/>
+<text x="688.1" y="452.0" font-size="11" fill="#1976d2" text-anchor="middle">subject</text>
+<rect x="700.6" y="417.5" width="43.0" height="16" rx="4" fill="white"/>
+<text x="722.1" y="429.5" font-size="11" fill="#1976d2" text-anchor="middle">punct.</text>
+<text x="50.8" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">Кошка</text>
+<text x="122.4" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">спала</text>
+<text x="187.0" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">на</text>
+<text x="256.4" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">тёплом</text>
+<text x="342.2" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">крыльце</text>
+<text x="419.7" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">.</text>
+<text x="487.7" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">Утром</text>
+<text x="559.3" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">кошку</text>
+<text x="645.2" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">разбудил</text>
+<text x="731.0" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">дождь</text>
+<text x="799.0" y="502.0" font-size="17" fill="#263238" font-weight="bold" text-anchor="middle">.</text>
+<text x="20.0" y="542.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">5. Classes of statistics on the anyTS core with the Russian layer: syllables and stress, dictionaries, rules</text>
+<rect x="20.0" y="556.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="32.0" y="576.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">BasicStats</text>
+<text x="32.0" y="594.0" font-size="13" fill="#263238" text-anchor="start">words: 9</text>
+<rect x="310.0" y="556.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="322.0" y="576.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">ReadabilityStats</text>
+<text x="322.0" y="594.0" font-size="13" fill="#263238" text-anchor="start">Flesch ease: 87.46</text>
+<rect x="600.0" y="556.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="612.0" y="576.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">DiversityStats</text>
+<text x="612.0" y="594.0" font-size="13" fill="#263238" text-anchor="start">TTR: 1</text>
+<rect x="20.0" y="612.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="32.0" y="632.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">MorphStats</text>
+<text x="32.0" y="650.0" font-size="13" fill="#263238" text-anchor="start">noun share: 0.56</text>
+<rect x="310.0" y="612.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="322.0" y="632.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">SyntaxStats</text>
+<text x="322.0" y="650.0" font-size="13" fill="#263238" text-anchor="start">tree depth: 1.5</text>
+<rect x="600.0" y="612.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="612.0" y="632.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">CohesionStats</text>
+<text x="612.0" y="650.0" font-size="13" fill="#263238" text-anchor="start">noun overlap: 1</text>
+<rect x="20.0" y="668.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="32.0" y="688.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">LexicalStats</text>
+<text x="32.0" y="706.0" font-size="13" fill="#263238" text-anchor="start">in top 1000: 0.33</text>
+<rect x="310.0" y="668.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="322.0" y="688.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">StyleStats</text>
+<text x="322.0" y="706.0" font-size="13" fill="#263238" text-anchor="start">water, %: 0</text>
+<rect x="600.0" y="668.0" width="280.0" height="46.0" rx="8" fill="#e3f2fd" stroke="#1976d2" stroke-width="1.5"/>
+<text x="612.0" y="688.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">PhonStats</text>
+<text x="612.0" y="706.0" font-size="13" fill="#263238" text-anchor="start">vowel share: 0.37</text>
+<text x="20.0" y="754.0" font-size="15" fill="#1976d2" font-weight="bold" text-anchor="start">6. Result</text>
+<rect x="20.0" y="768.0" width="207.5" height="36.0" rx="8" fill="white" stroke="#1976d2" stroke-width="1.5"/>
+<text x="123.8" y="791.0" font-size="12.5" fill="#263238" text-anchor="middle">get_stats(), describe()</text>
+<rect x="237.5" y="768.0" width="207.5" height="36.0" rx="8" fill="white" stroke="#1976d2" stroke-width="1.5"/>
+<text x="341.2" y="791.0" font-size="12.5" fill="#263238" text-anchor="middle">by_parts(): per part of the text</text>
+<rect x="455.0" y="768.0" width="207.5" height="36.0" rx="8" fill="white" stroke="#1976d2" stroke-width="1.5"/>
+<text x="558.8" y="791.0" font-size="12.5" fill="#263238" text-anchor="middle">ruts stats and ruts report</text>
+<rect x="672.5" y="768.0" width="207.5" height="36.0" rx="8" fill="white" stroke="#1976d2" stroke-width="1.5"/>
+<text x="776.2" y="791.0" font-size="12.5" fill="#263238" text-anchor="middle">highlighting and plots</text>
+</svg>
