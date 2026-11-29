@@ -257,7 +257,7 @@ def _context_analysis(
         for index in range(
             max(position - CONTEXT_WINDOW, 0), min(position + CONTEXT_WINDOW + 1, len(text))
         )
-        if _same_sentence(text, sentences, index, position) or index == position
+        if _same_sentence(text, sentences, index, position)
     ]
     words: list[tuple[int, str]] = []
     offset = 0
