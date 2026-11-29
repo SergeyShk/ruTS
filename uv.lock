@@ -66,7 +66,7 @@ wheels = [
 
 [[package]]
 name = "anyts"
-version = "0.7.2"
+version = "0.7.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyseg" },
@@ -78,9 +78,9 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/43/8d/8e68f8ebe1d0fdc96aceaa52f666d9e46cb31879c74df0c76215fc33e38f/anyts-0.7.2.tar.gz", hash = "sha256:bdbd46dde3c0b99daeb807086c18b4f66033202081a8994c71cb31f27b793978", size = 217650, upload-time = "2026-11-29T04:17:45.015Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/bd/6b/e38306c811b0bd4817a1211840972481d9bee3652d04ac51c00f3203105f/anyts-0.7.3.tar.gz", hash = "sha256:b230978c3c7382fb30ce0513356148d16dc6018c7be3342b59fc970573012bed", size = 218285, upload-time = "2026-11-29T16:18:56.845Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/da/40/363d8f4158ecdbe2bf739422329ccc9b68fac14b4b3b9f520237621de8b0/anyts-0.7.2-py3-none-any.whl", hash = "sha256:46b55fa04f8acf77ac379c52b36cfecd13135ad2d4ea2f3f14dbdbdebe1e06f6", size = 242818, upload-time = "2026-11-29T04:17:43.941Z" },
+    { url = "https://files.pythonhosted.org/packages/60/67/06fd3209d3497f578d11e513ba447174c6ead92d4696fa16d317f1fc5311/anyts-0.7.3-py3-none-any.whl", hash = "sha256:ad191f7604ec26b2f68e04ea40a368fa707e49f2b3bbd29cfa97567fada56cfa", size = 243491, upload-time = "2026-11-29T16:18:55.565Z" },
 ]
 
 [[package]]
@@ -3340,7 +3340,7 @@ wheels = [
 
 [[package]]
 name = "ruts"
-version = "0.23.0.dev5"
+version = "0.23.0.dev6"
 source = { editable = "." }
 dependencies = [
     { name = "anyseg" },
@@ -3394,7 +3394,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "anyseg", specifier = ">=0.5,<0.6" },
-    { name = "anyts", specifier = ">=0.7.2,<0.8" },
+    { name = "anyts", specifier = ">=0.7.3,<0.8" },
     { name = "graphviz", specifier = ">=0.20.3" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numpy", specifier = ">=1.26" },
