@@ -37,7 +37,7 @@ In ruTS anySeg splits the text (`get_document`), the syntax counts its ruSyntax 
 
 --8<-- "report.md:Report"
 
-In ruTS `Report` is in `ruts.report`: its classes are `STATS_CLASSES` of the same module, the classes of the command but `verse`; the columns of the sentences are the characters, the words, the syllables, the Flesch reading ease and the water; the highlighting is [`HighlightedText`](visualizers/highlight.md) with its default layers. The syntax and the syntactic layers of the highlighting count the ruSyntax parse (`parse_document`), the other classes the anySeg document (`get_document`).
+In ruTS `Report` is in `ruts.report`: its classes are `STATS_CLASSES` of the same module, the classes of the command but `verse`; the columns of the sentences are the characters, the words, the syllables, the Flesch reading ease and the water; the highlighting is [`HighlightedText`](visualizers/highlight.md) with its default layers.
 
 === "Code"
 

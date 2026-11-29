@@ -79,7 +79,7 @@ if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
 
-# Римское число - номер главы, который модели размечают прилагательным или существительным
+# Римское число - номер главы, который разметка может отнести к прилагательным или существительным
 ROMAN_NUMERAL = re.compile(r"(?=[MDCLXVI])M{0,3}(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3})")
 
 CONNECTORS_FILE = RESOURCES_DIR / "connectors.tsv"

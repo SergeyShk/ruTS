@@ -425,7 +425,7 @@ Checks whether a word is a prepositionless genitive modifier: a word with the `n
 calc_nominal_chains(tokens)
 ```
 
-The lengths of the nominal chains in the order of the words: the chains of [`calc_modifier_chains`](#calc_modifier_chains) whose links are genitive modifiers and complements with a preposition in any order; «рост цен на нефть» is a chain of length 2. A prepositional phrase is a link itself, so with a verb the same phrase gives a longer chain than as a subject: «сидел во втором ряду кресел» has length 2, «второй ряд кресел пустовал» no chain. Genitive chains and prepositional chains are special cases of a nominal one; on TextsByGrade the nominal chains go with the grade of a text more closely (ρ = 0.76 against 0.65 and 0.63).
+The lengths of the nominal chains in the order of the words: the chains of [`calc_modifier_chains`](#calc_modifier_chains) whose links are genitive modifiers and complements with a preposition in any order; «запрет на ввоз товаров» is a chain of length 2. A prepositional phrase is a link itself, so with a verb the same phrase gives a longer chain than as a subject: «сидел во втором ряду кресел» has length 2, «второй ряд кресел пустовал» no chain. Genitive chains and prepositional chains are special cases of a nominal one; on TextsByGrade the nominal chains go with the grade of a text more closely (ρ = 0.74 against 0.65 and 0.61).
 
 ``` {.python .signature}
 is_nominal_chain_link(token)
@@ -447,7 +447,7 @@ Checks whether a word is a link of a nominal chain: a prepositionless genitive m
     from ruts.syntax_stats import calc_nominal_chains
 
     document = parse_document(
-        "Рост цен на нефть замедлился, и о повышении эффективности работы отдела больше не говорили."
+        "Запрет на ввоз товаров отменили, и о повышении эффективности работы отдела больше не говорили."
     )
     calc_nominal_chains(get_tree(document).words)
     ```
@@ -455,7 +455,7 @@ Checks whether a word is a link of a nominal chain: a prepositionless genitive m
 === "Result"
 
     ```
-    [4]
+    [2, 4]
     ```
 
 </div>

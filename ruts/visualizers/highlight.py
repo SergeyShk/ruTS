@@ -186,6 +186,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         self._cliches = cliches
         self._alliteration_threshold = alliteration_threshold
         self._flags: WordFlags | None = None
+        self._plain: Document | None = None
         # Генератор или множество слоев читаются дважды: здесь и в ядре
         chosen = (
             tuple(layers)
@@ -196,18 +197,20 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         super().__init__(source, chosen)
 
     def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document), для синтаксических слоев - с разбором
+        """Документ anySeg (ruts.utils.get_document), для синтаксических слоев - его разбор
         ruMorph и ruSyntax (ruts.utils.parse_document)"""
-        return parse_document(source) if self._tree else get_document(source)
+        self._plain = get_document(source)
+        return parse_document(self._plain) if self._tree else self._plain
 
     def doc_words(self, document: Document) -> list[Word]:
-        """Слова документа с позициями по get_doc_words"""
-        return get_doc_words(document)
+        """Слова документа parse без разбора, как у строки, с позициями по get_doc_words"""
+        return get_doc_words(document if self._plain is None else self._plain)
 
     def _doc_flags(self, doc: Document) -> WordFlags:
-        """Флаги слов документа по разборам в контексте (ruts.style_stats._doc_flags), один раз"""
+        """Флаги слов документа без разбора по разборам в контексте (ruts.style_stats._doc_flags),
+        один раз"""
         if self._flags is None:
-            self._flags = _doc_flags(doc)
+            self._flags = _doc_flags(doc if self._plain is None else self._plain)
         return self._flags
 
     def find(

@@ -149,6 +149,17 @@ def test_syntax_layer_generator_and_set():
     assert highlight(sample, layers={"passive"}).counts == expected
 
 
+def test_word_layers_beside_syntax_layers():
+    """Слои слов рядом с синтаксическими читают документ без разбора, как строку: вводное
+    различается по контексту"""
+    sample = "Наконец он пришёл. Он, наконец, пришёл, и решение было отложено."
+    words = [layer for layer in HIGHLIGHT_LAYERS_DESC if layer not in HIGHLIGHT_LAYER_ANNOTATIONS]
+    alone = highlight(sample, layers=words).highlights
+    beside = highlight(sample, layers=[*words, "passive"]).highlights
+    assert [h for h in beside if h.layer != "passive"] == list(alone)
+    assert [sample[h.start : h.end] for h in alone if h.layer == "parentheticals"] == ["наконец"]
+
+
 def test_highlight_returns_highlighted_text(ht):
     assert isinstance(ht, HighlightedText)
     assert ht.text == text

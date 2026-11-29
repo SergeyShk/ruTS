@@ -861,8 +861,9 @@ BECAUSE_CONJ = (
     ["PRON", "VERB", "PUNCT", "SCONJ", "VERB", "PUNCT"],
     ["Case=Nom", "VerbForm=Fin", "", "", "VerbForm=Fin", ""],
 )
+# «что ж» - частица и без вопросительного знака
 WHAT_PARTICLE = (
-    "Ну и что ж ты бы мог сделать ?",
+    "Ну и что ж ты бы мог сделать .",
     [7, 7, 7, 7, 7, 7, 0, 7, 7],
     ["discourse", "cc", "mark", "discourse", "nsubj", "aux", "root", "xcomp", "punct"],
     ["PART", "CCONJ", "SCONJ", "PART", "PRON", "AUX", "VERB", "VERB", "PUNCT"],
@@ -896,6 +897,8 @@ LINE_BREAK_QUESTION = (
     ["PRON", "VERB", "SCONJ", "PRON", "VERB", "PUNCT"],
     ["", "VerbForm=Fin", "", "", "VerbForm=Fin", ""],
 )
+# Без вопросительного знака «что» после перевода строки - союз
+LINE_BREAK_STATEMENT = (LINE_BREAK_QUESTION[0].replace("?", "."), *LINE_BREAK_QUESTION[1:])
 CORRELATIVE_THEN = (
     "Пел он громко , и так как мать молчала , то Васька решил .",
     [0, 1, 1, 13, 13, 13, 6, 9, 13, 9, 13, 13, 1, 1],
@@ -952,6 +955,7 @@ NOT_THAT = (
         ("Когда у тебя заболел живот, то я к тебе зашёл.", "то", False),
         (build_document([COLON_QUESTION]), "что", False),
         (build_document([LINE_BREAK_QUESTION]), "что", False),
+        (build_document([LINE_BREAK_STATEMENT]), "что", True),
     ],
 )
 def test_is_subordinating_mark(source, word, expected):
