@@ -33,6 +33,10 @@
 
 The source is a string or an [anySeg](https://github.com/SergeyShk/anySeg) document; the morphology comes from the [ruMorph](https://github.com/SergeyShk/ruMorph) analyzer, the dependency tree from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) parser.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SergeyShk/ruTS/master/docs/img/pipeline.en.svg" alt="How ruTS computes the statistics" width="760">
+</p>
+
 Try it without installing in the [demo on Hugging Face Spaces](https://huggingface.co/spaces/SergeyShk/ruTS): the readability grade, metrics, plots and highlighted fragments of a pasted text.
 
 * **[Object extraction](https://sergeyshk.github.io/ruTS/en/extractors/words/)** - configurable word, sentence and character n-gram tokenizers

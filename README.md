@@ -33,6 +33,10 @@
 
 Источник - строка или документ [anySeg](https://github.com/SergeyShk/anySeg); морфологию даёт анализатор [ruMorph](https://github.com/SergeyShk/ruMorph), дерево зависимостей - синтаксический анализатор [ruSyntax](https://github.com/SergeyShk/ruSyntax).
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SergeyShk/ruTS/master/docs/img/pipeline.svg" alt="Как ruTS считает статистики" width="760">
+</p>
+
 Попробовать без установки можно в [демо на Hugging Face Spaces](https://huggingface.co/spaces/SergeyShk/ruTS): класс удобочитаемости, метрики, графики и подсветка фрагментов вставленного текста.
 
 * **[Извлечение объектов](https://sergeyshk.github.io/ruTS/extractors/words/)** - настраиваемые токенизаторы слов, предложений и символьных N-грамм
