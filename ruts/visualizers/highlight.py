@@ -10,7 +10,7 @@ import anyts.visualizers.highlight
 from anyts.constants import ALLITERATION_MIN_WORD_LEN, ALLITERATION_THRESHOLD
 from anyts.document import get_tree
 from anyts.style_stats import WordFlags
-from anyts.syntax_stats import get_subtree
+from anyts.syntax_stats import get_phrase
 from anyts.utils import check_words, has_words
 from anyts.visualizers.highlight import (
     Highlight as Highlight,
@@ -28,6 +28,7 @@ from ..constants import (
     COMPOUND_PREPOSITIONS,
     CONNECTOR_CLASSES,
     CONNECTOR_TYPES,
+    CONTEXT_BREAKS,
     CORE_MESSAGES,
     HIGHLIGHT_ANNOTATION_NAMES,
     HIGHLIGHT_DEFAULT_LAYERS,
@@ -58,7 +59,7 @@ from ..syntax_stats import (
     get_words,
     is_agentless,
     is_passive,
-    subtree_len,
+    phrase_len,
 )
 from ..utils import (
     BYTE_ORDER_MARK,
@@ -242,7 +243,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
             ),
             "verbal_nouns": lambda: find_verbal_nouns(words),
             "compound_prepositions": lambda: find_compound_prepositions(words),
-            "cliches": lambda: find_cliches(words, self._cliches, sents),
+            "cliches": lambda: find_cliches(words, self._cliches, sents, self.text),
             "parentheticals": lambda: find_parentheticals(
                 words, flags=self._doc_flags(doc).parenthetical
             ),
@@ -534,18 +535,20 @@ def find_cliches(
     words: Sequence[Word],
     cliches: Collection[str] | None = None,
     sents: Sequence[Sent] | None = None,
+    text: str | None = None,
 ) -> list[Highlight]:
     """
     Поиск штампов
 
     Описание:
         Штамп в своем контексте, как в StyleStats (ruts.style_stats.is_cliche_in_context):
-        соседнее слово - из предложения вхождения
+        соседнее слово - из предложения вхождения, без знака из CONTEXT_BREAKS между ними
 
     Аргументы:
         words (list[Word]): Слова с позициями
         cliches (list[str]): Список штампов; если не задан, используется OFFICIALESE_CLICHES
         sents (list[Sent]): Предложения с позициями; без них текст - одно предложение
+        text (str): Текст слов; без него знаков между словами нет
 
     Вывод:
         list[Highlight]: Фрагменты слоя cliches
@@ -554,9 +557,17 @@ def find_cliches(
     expanded = expand_phrases([word.text for word in words], phrases)
     starts = [sent.start for sent in sents or ()]
     sentences = [bisect_right(starts, word.start) for word in words] if sents else None
+    breaks = (
+        [
+            index > 0 and not CONTEXT_BREAKS.isdisjoint(text[words[index - 1].end : word.start])
+            for index, word in enumerate(words)
+        ]
+        if text is not None
+        else None
+    )
 
-    def in_context(text: Sequence[str], phrase: str, start: int, end: int) -> bool:
-        return style_stats.is_cliche_in_context(text, phrase, start, end, sentences)
+    def in_context(forms: Sequence[str], phrase: str, start: int, end: int) -> bool:
+        return style_stats.is_cliche_in_context(forms, phrase, start, end, sentences, breaks)
 
     return find_phrase_highlights(words, expanded, "cliches", "штамп", is_match=in_context)
 
@@ -767,8 +778,8 @@ def find_participle_clauses(doc: Document) -> list[Highlight]:
     highlights = []
     for token in get_words(get_tree(doc).words):
         if _is_participle_clause(token):
-            start, end = tokens_span(get_subtree(token))
-            n_words = subtree_len(token)
+            start, end = tokens_span(get_phrase(token))
+            n_words = phrase_len(token)
             note = f"причастный оборот, {plural(n_words, 'слово', 'слова', 'слов')}"
             highlights.append(Highlight(start, end, "participle_clauses", note))
     return highlights
@@ -787,8 +798,8 @@ def find_converb_clauses(doc: Document) -> list[Highlight]:
     highlights = []
     for token in get_words(get_tree(doc).words):
         if _is_converb_clause(token):
-            start, end = tokens_span(get_subtree(token))
-            n_words = subtree_len(token)
+            start, end = tokens_span(get_phrase(token))
+            n_words = phrase_len(token)
             note = f"деепричастный оборот, {plural(n_words, 'слово', 'слова', 'слов')}"
             highlights.append(Highlight(start, end, "converb_clauses", note))
     return highlights

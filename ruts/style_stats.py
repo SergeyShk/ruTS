@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Collection, Iterator, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from functools import lru_cache
 from math import nan
 from typing import TYPE_CHECKING
@@ -17,11 +17,14 @@ from anyts.utils import check_words, has_words, safe_divide
 
 from .constants import (
     CLICHES_BEFORE_GENITIVE,
-    CLICHES_NOT_AFTER_VERB,
+    CLICHES_NOT_AFTER_POSITION_VERB,
     COMPOUND_PREPOSITIONS,
+    CONTEXT_BREAKS,
     CORE_MESSAGES,
+    LIGHT_NOUNS,
     OFFICIALESE_CLICHES,
     PARENTHETICALS,
+    POSITION_VERBS,
     STOPWORD_POS,
     STYLE_NORMS,
     STYLE_STATS_DESC,
@@ -156,10 +159,17 @@ class StyleStats(anyts.style_stats.StyleStats):
 
     def doc_words(self, document: Document) -> tuple[str, ...]:
         """Слова документа в нижнем регистре (ruts.utils.document_words); номера их предложений
-        нужны штампам в контексте"""
-        self._form_sentences = tuple(
-            token.sentence.index for token in document.tokens if has_words(token.text)
-        )
+        и знаки между ними нужны штампам в контексте"""
+        sentences, breaks = [], []
+        pending = False
+        for token in document.tokens:
+            if has_words(token.text):
+                sentences.append(token.sentence.index)
+                breaks.append(pending)
+                pending = False
+            else:
+                pending = pending or not CONTEXT_BREAKS.isdisjoint(token.text)
+        self._form_sentences, self._form_breaks = tuple(sentences), tuple(breaks)
         return tuple(word.lower() for word in document_words(document))
 
     def doc_flags(self, document: Document) -> WordFlags:
@@ -183,8 +193,10 @@ class StyleStats(anyts.style_stats.StyleStats):
         return expand_phrases(text, phrases)
 
     def is_phrase_match(self, text: Sequence[str], phrase: str, start: int, end: int) -> bool:
-        """Штамп в своем контексте по предложениям слов (is_cliche_in_context)"""
-        return is_cliche_in_context(text, phrase, start, end, self._form_sentences)
+        """Штамп в своем контексте по предложениям слов и знакам между ними (is_cliche_in_context)"""
+        return is_cliche_in_context(
+            text, phrase, start, end, self._form_sentences, self._form_breaks
+        )
 
     def nouns(self) -> list[tuple[str, str]]:
         """Существительные словоформ по первому разбору ruMorph с леммами"""
@@ -204,16 +216,20 @@ def is_cliche_in_context(
     start: int,
     end: int,
     sentences: Sequence[int] | None = None,
+    breaks: Sequence[bool] | None = None,
 ) -> bool:
     """
     Проверка, считается ли вхождение штампа в своем контексте
 
     Описание:
-        Штамп из CLICHES_BEFORE_GENITIVE - только перед словом в родительном падеже
-        (в свете решений, в свете изложенного, но жить в свете), из CLICHES_NOT_AFTER_VERB -
-        только не после глагола (работники на местах, но стояли на местах); соседнее
-        слово своего предложения разбирает ruMorph в окне из CONTEXT_WINDOW слов с каждой
-        стороны. Остальные словосочетания считаются всегда
+        Штамп из CLICHES_BEFORE_GENITIVE - только перед словом в родительном падеже, если
+        существительное за ним - не источник света и не время суток из LIGHT_NOUNS (в свете
+        решений, в свете изложенного, но жить в свете, в свете фонаря); из
+        CLICHES_NOT_AFTER_POSITION_VERB - кроме как после глагола положения из POSITION_VERBS,
+        перед существительным в родительном падеже и перед «где» (организуются на местах, но
+        стояли на местах, на местах боев). Сосед - слово того же предложения без знака из
+        CONTEXT_BREAKS между ними; его разбирает ruMorph в окне из CONTEXT_WINDOW слов
+        с каждой стороны. Остальные словосочетания считаются всегда
 
     Аргументы:
         text (list[str]): Слова текста
@@ -222,20 +238,35 @@ def is_cliche_in_context(
         end (int): Номер слова после него
         sentences (list[int]): Номер предложения каждого слова; без него весь текст -
             одно предложение
+        breaks (list[bool]): Стоит ли перед словом знак из CONTEXT_BREAKS; без него знаков нет
 
     Вывод:
         bool: Результат проверки
     """
     if phrase in CLICHES_BEFORE_GENITIVE:
-        if not _same_sentence(text, sentences, end - 1, end):
+        if not _adjacent(text, sentences, breaks, end - 1):
             return False
-        following = _context_analysis(text, sentences, end)
-        return following is not None and following.feats.get("Case") == "Gen"
-    if phrase in CLICHES_NOT_AFTER_VERB:
-        if not _same_sentence(text, sentences, start - 1, start):
+        analyses = _window_analyses(text, sentences, end)
+        following = analyses[end]
+        if following is None or following.feats.get("Case") != "Gen":
+            return False
+        noun = _next_noun(analyses, breaks, end)
+        return noun is None or normalize_yo(noun.lemma) not in LIGHT_NOUNS
+    if phrase in CLICHES_NOT_AFTER_POSITION_VERB:
+        if _same_sentence(text, sentences, end - 1, end) and normalize_yo(text[end]) == "где":
+            return False
+        if _adjacent(text, sentences, breaks, end - 1):
+            following = _window_analyses(text, sentences, end)[end]
+            if (
+                following is not None
+                and following.pos in ("NOUN", "PROPN")
+                and following.feats.get("Case") == "Gen"
+            ):
+                return False
+        if not _adjacent(text, sentences, breaks, start - 1):
             return True
-        previous = _context_analysis(text, sentences, start - 1)
-        return previous is None or previous.pos not in ("VERB", "AUX")
+        previous = _window_analyses(text, sentences, start - 1)[start - 1]
+        return previous is None or normalize_yo(previous.lemma) not in POSITION_VERBS
     return True
 
 
@@ -248,10 +279,42 @@ def _same_sentence(
     return sentences is None or sentences[first] == sentences[second]
 
 
-def _context_analysis(
-    text: Sequence[str], sentences: Sequence[int] | None, position: int
+def _adjacent(
+    text: Sequence[str],
+    sentences: Sequence[int] | None,
+    breaks: Sequence[bool] | None,
+    first: int,
+) -> bool:
+    """Соседи ли слово и следующее: одно предложение без знака из CONTEXT_BREAKS между ними"""
+    return _same_sentence(text, sentences, first, first + 1) and not (
+        breaks is not None and breaks[first + 1]
+    )
+
+
+def _next_noun(
+    analyses: Mapping[int, rumorph.Analysis | None],
+    breaks: Sequence[bool] | None,
+    position: int,
 ) -> rumorph.Analysis | None:
-    """Разбор слова ruMorph в окне соседних слов его предложения (analyze_words)"""
+    """Существительное с этого слова через прилагательные, причастия, местоимения
+    и числительные окна"""
+    index = position
+    while (analysis := analyses.get(index)) is not None:
+        if analysis.pos in ("NOUN", "PROPN"):
+            return analysis
+        attribute = analysis.pos in ("ADJ", "DET", "NUM") or (
+            analysis.pos == "VERB" and analysis.feats.get("VerbForm") == "Part"
+        )
+        if not attribute or (breaks is not None and index + 1 < len(breaks) and breaks[index + 1]):
+            return None
+        index += 1
+    return None
+
+
+def _window_analyses(
+    text: Sequence[str], sentences: Sequence[int] | None, position: int
+) -> dict[int, rumorph.Analysis | None]:
+    """Разборы ruMorph слов окна вокруг слова в его предложении (analyze_words) по номерам"""
     window = [
         index
         for index in range(
@@ -265,7 +328,7 @@ def _context_analysis(
         words.append((offset, text[index]))
         offset += len(text[index]) + 1
     analyses = analyze_words(words, " ".join(text[index] for index in window))
-    return analyses[window.index(position)]
+    return dict(zip(window, analyses, strict=True))
 
 
 @_word_cache(maxsize=65536)
@@ -552,7 +615,8 @@ def calc_phrase_density(text: Sequence[str], phrases: Collection[str]) -> float:
 
     Описание:
         Число вхождений словосочетаний (find_phrases) на 100 слов; словосочетание,
-        начинающееся с инфинитива, находится в любой форме глагола (expand_phrases)
+        начинающееся с инфинитива, находится в любой форме глагола (expand_phrases),
+        штамп - в своем контексте (is_cliche_in_context), весь текст - одно предложение
 
     Аргументы:
         text (list[str]): Список слов
@@ -562,7 +626,7 @@ def calc_phrase_density(text: Sequence[str], phrases: Collection[str]) -> float:
         float: Вхождений на 100 слов
     """
     return anyts.style_stats.calc_phrase_density(
-        text, phrases, expand=expand_phrases, normalize=normalize_yo
+        text, phrases, expand=expand_phrases, normalize=normalize_yo, is_match=is_cliche_in_context
     )
 
 

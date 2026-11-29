@@ -10,6 +10,7 @@ from ruts import (
     BasicStats,
     CohesionStats,
     DiversityStats,
+    LexicalStats,
     MorphStats,
     PhonStats,
     StyleStats,
@@ -331,6 +332,32 @@ def test_parse_document():
     assert [s.text for s in copy.sentences] == [s.text for s in plain.sentences]
     with pytest.raises(SourceTypeError, match=r"^Источник данных не может быть типа int$"):
         parse_document(5)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Наконец щенок утомился и охрип. Однако вы сегодня какой-то злой.",
+        "Мы долго ждали, и наконец поезд пришёл. Поезд был длинный.",
+        "Дети кричат — есть просят.",
+    ],
+)
+def test_parse_document_counts_as_text(text):
+    """Классы на документе parse_document считают, как на строке: пометы ruMorph (вводное
+    «наконец», переходность) берутся из разбора в контексте, а не из словаря"""
+    parsed = parse_document(text)
+    for cls in (CohesionStats, LexicalStats, MorphStats, StyleStats):
+        assert repr(cls(parsed).get_stats()) == repr(cls(text).get_stats()), cls.__name__
+
+
+def test_parse_document_without_stress_marks():
+    """ruSyntax разбирает слова без знаков ударения и в NFC, как ruMorph"""
+    text = "Мой дядя самых честных правил, когда не в шутку занемог, он уважать себя заставил."
+    plain = parse_document(text)
+    for marked in (text.replace("дядя", "дя\u0301дя"), unicodedata.normalize("NFD", text)):
+        assert [(w.head, w.deprel) for w in parse_document(marked).words] == [
+            (w.head, w.deprel) for w in plain.words
+        ]
 
 
 def test_document_words():

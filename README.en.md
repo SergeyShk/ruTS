@@ -829,7 +829,7 @@ Bug reports, ideas and pull requests are welcome - [issues](https://github.com/S
         *   word_tree.py - Word Tree
         *   zipf.py - Zipf's law
 *   **tests** - tests mirroring the package structure
-*   **scripts** - a script that fetches the anyTS documentation pages
+*   **scripts** - scripts that fetch the anyTS documentation pages and draw the pipeline figure
 *   **examples** - example notebooks
 *   **demo** - Gradio demo for Hugging Face Spaces
 

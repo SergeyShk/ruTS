@@ -41,6 +41,7 @@ from ruts.syntax_stats import (
     subtree_len,
 )
 from ruts.utils import document_words, get_document, parse_document
+from ruts.visualizers import highlight
 
 
 def tree_words(source):
@@ -1232,3 +1233,35 @@ def test_core_checks_of_words(name, args):
 
     with pytest.raises(SourceTypeError, match=r"^Ожидается слово дерева TreeWord, а не Word$"):
         getattr(ruts.syntax_stats, name)(parse_document("Кот спит.").words, *args)
+
+
+@pytest.mark.parametrize(
+    ("text", "clauses", "subordinate"),
+    [
+        ("Мы находимся накануне великих событий, достойных Великой Русской Революции.", 1, 0),
+        ("Выходит, что ВКП(б) росла и крепла через преодоление противоречий.", 3, 2),
+        ("Для лыжников, которым тесно даже в скитуре, есть островок.", 2, 1),
+    ],
+)
+def test_attribute_and_conditional_particle_are_no_clauses(text, clauses, subordinate):
+    """Обособленное определение и частица «бы» («ВКП(б)») клаузы не образуют, а относительное
+    предложение с предикативом - образует"""
+    stats = SyntaxStats(text)
+    assert (stats.n_clauses, stats.n_subordinate_clauses) == (clauses, subordinate)
+
+
+def test_converb_clauses_without_homogeneous():
+    """Однородные деепричастные обороты считаются и подсвечиваются отдельно"""
+    text = "Кричал он, действительно вынимая наголо саблю и начиная махать ею."
+    assert SyntaxStats(text).mean_converb_clause_len == 3.5
+    fragments = [
+        text[h.start : h.end] for h in highlight(text, layers=["converb_clauses"]).highlights
+    ]
+    assert fragments == ["действительно вынимая наголо саблю", "начиная махать ею"]
+
+
+def test_participle_used_as_a_noun_is_no_clause():
+    """Причастие с одним предлогом - существительное, а не оборот"""
+    assert (
+        SyntaxStats("Выбор между отмирающим и нарождающимся был ясен.").n_participle_clauses == 0
+    )

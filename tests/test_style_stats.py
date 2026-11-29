@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from ruts import StyleStats, WordsExtractor
-from ruts.constants import STYLE_NORMS, STYLE_STATS_DESC
+from ruts.constants import OFFICIALESE_CLICHES, STYLE_NORMS, STYLE_STATS_DESC
 from ruts.exceptions import ParameterError, SourceTypeError, UnknownStatError
 from ruts.readability_stats import scale_level
 from ruts.style_stats import (
@@ -29,6 +29,7 @@ from ruts.style_stats import (
     is_water_word,
 )
 from ruts.utils import get_document, parse_word
+from ruts.visualizers import highlight
 
 text = "Тезаурусы - особый класс лексикографических ресурсов, для которых характерны следующие черты: полнота\
         значений словарного состава языка или какого-либо его сегмента; тематический, или идеографический способ\
@@ -410,12 +411,30 @@ def test_phrase_density_all_lexemes():
         ("В свете принятых решений всё изменилось.", ("в свете",)),
         ("Она блистала в свете. Мужа её знали все.", ()),
         ("Решение приняли. На местах его ждут.", ("на местах",)),
+        ("Организуются на местах советы.", ("на местах",)),
+        ("Это было бы так, если бы на местах знали.", ("на местах",)),
+        ("Пятна на местах, где висели картины.", ()),
+        ("Они погибли на местах боев.", ()),
+        ("Лицо было видно в свете огня.", ()),
+        ("Он читал в свете начинавшегося утра.", ()),
+        ("Положение женщины в свете, тем хуже.", ()),
+        ("В свете «новых» решений работа пошла.", ("в свете",)),
     ],
 )
 def test_cliches_in_context(sample, expected):
-    """«В свете» - штамп перед родительным падежом, «на местах» - не после глагола"""
+    """«В свете» - штамп перед родительным падежом, кроме источника света; «на местах» - кроме
+    как после глагола положения, перед родительным и «где»; сосед - без знака между словами"""
     assert StyleStats(sample).markers()["cliches"] == expected
     assert (StyleStats(sample).cliches > 0) == bool(expected)
+    assert highlight(sample, layers=["cliches"]).counts["cliches"] == len(expected)
+
+
+def test_phrase_density_cliches_in_context():
+    """calc_phrase_density считает штамп в контексте, как StyleStats"""
+    assert calc_phrase_density(["он", "жил", "в", "свете"], OFFICIALESE_CLICHES) == 0.0
+    assert calc_phrase_density(["в", "свете", "решений"], OFFICIALESE_CLICHES) == pytest.approx(
+        100 / 3
+    )
 
 
 def test_cliche_in_context_other_phrases():

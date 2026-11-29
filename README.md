@@ -829,7 +829,7 @@ uv run pre-commit install
         *   word_tree.py - Дерево слов
         *   zipf.py - Закон Ципфа
 *   **tests** - тесты, повторяющие структуру пакета
-*   **scripts** - скрипт загрузки страниц документации anyTS
+*   **scripts** - скрипты загрузки страниц документации anyTS и картинки конвейера
 *   **examples** - ноутбуки с примерами
 *   **demo** - демонстрация на Gradio для Hugging Face Spaces
 

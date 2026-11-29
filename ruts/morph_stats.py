@@ -27,6 +27,7 @@ from .constants import (
 from .exceptions import SourceTypeError
 from .utils import (
     BYTE_ORDER_MARK,
+    _agreeing_analyses,
     _analyze_document_words,
     _takes_word,
     _word_analysis,
@@ -208,7 +209,13 @@ class MorphStats(anyts.morph_stats.MorphStats):
                 known: dict[tuple[str | None, str, str, str | None], dict[str, str | None]] = {}
                 features = []
                 chosen = []
-                for word in tree_words:
+                for word, agreed in zip(
+                    tree_words, _agreeing_analyses(tree_words, document), strict=True
+                ):
+                    if agreed is not None:
+                        chosen.append(agreed.lemma)
+                        features.append(_analysis_to_ud(agreed))
+                        continue
                     analysis = _word_analysis(word)
                     chosen.append(analysis.lemma if analysis is not None else None)
                     key = (word.upos, _feats_text(word), word.form, word.lemma)
