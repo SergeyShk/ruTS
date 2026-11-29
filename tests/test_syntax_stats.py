@@ -1195,7 +1195,7 @@ def test_split_predicate_noun_checks_the_verb():
             (name, ())
             for name in (
                 "base_dep", "calc_valency", "count_children", "count_noun_modifiers",
-                "get_children", "has_agent", "is_agentless", "is_passive", "is_predicate",
+                "get_children", "has_agent", "is_agentless", "is_parenthetical", "is_passive", "is_predicate",
                 "is_prep_complement", "is_root", "subtree_len", "is_finite_verb", "is_infinitive",
             )
         ],
