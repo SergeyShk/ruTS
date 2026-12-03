@@ -635,6 +635,26 @@ def test_short_form_is_a_predicate():
     assert is_clause_head(words[6]) and not is_participle_clause(words[6])
 
 
+def test_short_participle_under_xcomp():
+    """Краткое причастие под xcomp - часть сказуемого вершины, не клауза и не оборот"""
+    document = build_document(
+        [
+            (
+                "Проект оказался заморожен на год .",
+                [2, 0, 2, 5, 3, 2],
+                ["nsubj", "root", "xcomp", "case", "obl", "punct"],
+                ["NOUN", "VERB", "VERB", "ADP", "NOUN", "PUNCT"],
+                ["", "VerbForm=Fin", "Variant=Short|VerbForm=Part", "", "", ""],
+            )
+        ]
+    )
+    words = tree_words(document)
+    assert verb_form(words[2]) == ""
+    assert not is_clause_head(words[2]) and not is_participle_clause(words[2])
+    stats = SyntaxStats(document)
+    assert (stats.n_clauses, stats.n_participle_clauses) == (1, 0)
+
+
 def test_subordinate_conj():
     document = build_document(
         [

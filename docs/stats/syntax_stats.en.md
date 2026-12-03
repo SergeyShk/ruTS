@@ -251,7 +251,7 @@ Checks whether an infinitive under `xcomp` heads a clause of its own («хоче
 is_infinitive_periphrasis(token)
 ```
 
-Checks whether an infinitive makes one predicate with its head: a modal or phasal verb or a modal word of `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of `MODAL_SHORT_ADJECTIVES` («готов уйти») or the hortative «давай», «давайте» of `HORTATIVE_WORDS` without a negation («давайте играть», but not «не давайте детям играть»).
+Checks whether an infinitive or a finite form under `xcomp` makes one predicate with its head: a modal or phasal verb or a modal word of `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of `MODAL_SHORT_ADJECTIVES` («готов уйти») or the hortative «давай», «давайте» of `HORTATIVE_WORDS` without a negation («давайте играть», «давай пойдём», but not «не давайте детям играть»).
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -759,7 +759,7 @@ Checks whether a word can be the predicate of its clause: a verb (`VERB`, `AUX`)
 verb_form(token)
 ```
 
-The verb form of a word by which the anyTS core judges predicates, clauses and participial clauses: the feature `VerbForm`, and `Fin` for a short form of a participle or an adjective (`Variant=Short`), since a short form is the predicate of its clause; under `xcomp` it is a part of the predicate of its head («оказался прав») and is read by `VerbForm`. An empty string means the word has no verb form. It is the hook `verb_form` of the class `SyntaxStats`.
+The verb form of a word by which the anyTS core judges predicates, clauses and participial clauses: the feature `VerbForm`, and `Fin` for a short form of a participle or an adjective (`Variant=Short`), since a short form is the predicate of its clause; under `xcomp` it is a part of the predicate of its head («оказался прав») and has no verb form. An empty string means the word has no verb form. It is the hook `verb_form` of the class `SyntaxStats`.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
