@@ -66,8 +66,8 @@ wheels = [
 
 [[package]]
 name = "anyts"
-version = "0.7.3"
-source = { registry = "https://pypi.org/simple" }
+version = "1.0.0.dev1"
+source = { registry = "https://test.pypi.org/simple/" }
 dependencies = [
     { name = "anyseg" },
     { name = "graphviz" },
@@ -78,9 +78,9 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bd/6b/e38306c811b0bd4817a1211840972481d9bee3652d04ac51c00f3203105f/anyts-0.7.3.tar.gz", hash = "sha256:b230978c3c7382fb30ce0513356148d16dc6018c7be3342b59fc970573012bed", size = 218285, upload-time = "2026-11-29T16:18:56.845Z" }
+sdist = { url = "https://test-files.pythonhosted.org/packages/4d/ad/12e5c5462da22e89bdfa13724a937c66e7eee7b26e59f864da8cca6d8a85/anyts-1.0.0.dev1.tar.gz", hash = "sha256:5297d3fcf9c575709e44bee8c01834003519510879cb3af9b43cd15eb210bb7d", size = 218779, upload-time = "2026-12-03T23:28:48.753Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/60/67/06fd3209d3497f578d11e513ba447174c6ead92d4696fa16d317f1fc5311/anyts-0.7.3-py3-none-any.whl", hash = "sha256:ad191f7604ec26b2f68e04ea40a368fa707e49f2b3bbd29cfa97567fada56cfa", size = 243491, upload-time = "2026-11-29T16:18:55.565Z" },
+    { url = "https://test-files.pythonhosted.org/packages/a2/8d/6474a8fa8e6eeddf0c9719ab051cab7c2274ffe269dc044ec8420997dbd0/anyts-1.0.0.dev1-py3-none-any.whl", hash = "sha256:c0e1b5201b5711327cb4b002a8d693bd1fe270471e2c1fd428aff6bec9094c17", size = 243977, upload-time = "2026-12-03T23:28:47.677Z" },
 ]
 
 [[package]]
@@ -3394,7 +3394,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "anyseg", specifier = ">=0.5,<0.6" },
-    { name = "anyts", specifier = ">=0.7.3,<0.8" },
+    { name = "anyts", specifier = ">=1.0.0.dev1,<1.1", index = "https://test.pypi.org/simple/" },
     { name = "graphviz", specifier = ">=0.20.3" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numpy", specifier = ">=1.26" },

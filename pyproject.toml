@@ -43,7 +43,7 @@ classifiers = [
 ]
 dependencies = [
     "anyseg>=0.5,<0.6",
-    "anyts>=0.7.3,<0.8",
+    "anyts>=1.0.0.dev1,<1.1",
     "graphviz>=0.20.3",
     "matplotlib>=3.8",
     "numpy>=1.26",
@@ -80,6 +80,9 @@ name = "testpypi"
 url = "https://test.pypi.org/simple/"
 publish-url = "https://test.pypi.org/legacy/"
 explicit = true
+
+[tool.uv.sources]
+anyts = { index = "testpypi" }
 
 [dependency-groups]
 test = ["pytest>=8.3", "pytest-cov>=6.0"]
