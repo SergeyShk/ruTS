@@ -185,6 +185,7 @@ RUSSIAN = {
         "is_infinitive_clause",
         "is_infinitive_clause_head",
         "is_parenthetical",
+        "is_participle_clause",
         "is_passive",
         "is_predicate",
         "is_prep_complement",

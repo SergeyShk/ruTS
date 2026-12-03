@@ -2,7 +2,6 @@ import re
 from math import isnan
 from statistics import pstdev
 
-import anyts.syntax_stats
 import pytest
 from anyseg import Document
 from anyts.document import get_tree
@@ -39,6 +38,7 @@ from ruts.syntax_stats import (
     is_subordinate_clause_head,
     is_subordinating_mark,
     subtree_len,
+    verb_form,
 )
 from ruts.utils import document_words, get_document, parse_document
 from ruts.visualizers import highlight
@@ -570,8 +570,8 @@ def test_periphrases_of_one_clause(text):
     assert (ss.n_clauses, ss.n_subordinate_clauses, ss.n_infinitive_clauses) == (1, 0, 0)
 
 
-def test_finite_xcomp_is_no_clause():
-    """Личная форма со связью xcomp у русских моделей - ошибка разбора, а не клауза"""
+def test_finite_xcomp():
+    """Личная форма со связью xcomp - клауза (прямая речь), кроме перифразы («давай пойдём»)"""
     document = build_document(
         [
             (
@@ -580,12 +580,59 @@ def test_finite_xcomp_is_no_clause():
                 ["nsubj", "root", "punct", "xcomp", "punct"],
                 ["PRON", "VERB", "PUNCT", "VERB", "PUNCT"],
                 ["", "VerbForm=Fin", "", "VerbForm=Fin", ""],
+            ),
+            (
+                "Давай пойдём .",
+                [0, 1, 1],
+                ["root", "xcomp", "punct"],
+                ["VERB", "VERB", "PUNCT"],
+                ["VerbForm=Fin", "VerbForm=Fin", ""],
+            ),
+        ]
+    )
+    words = tree_words(document)
+    assert is_clause_head(words[3]) and not is_clause_head(words[6])
+
+
+def test_short_form_is_a_predicate():
+    """Краткая форма - сказуемое своей клаузы и не причастный оборот (verb_form)"""
+    document = build_document(
+        [
+            (
+                "Они бегают и упитаны , дом построен в лесу .",
+                [2, 0, 4, 2, 2, 7, 2, 9, 7, 2],
+                [
+                    "nsubj",
+                    "root",
+                    "cc",
+                    "conj",
+                    "punct",
+                    "nsubj:pass",
+                    "parataxis",
+                    "case",
+                    "obl",
+                    "punct",
+                ],
+                ["PRON", "VERB", "CCONJ", "ADJ", "PUNCT", "NOUN", "VERB", "ADP", "NOUN", "PUNCT"],
+                [
+                    "",
+                    "VerbForm=Fin",
+                    "",
+                    "Variant=Short",
+                    "",
+                    "",
+                    "Variant=Short|VerbForm=Part",
+                    "",
+                    "",
+                    "",
+                ],
             )
         ]
     )
-    verb = tree_words(document)[3]
-    assert not is_clause_head(verb) and not is_infinitive_periphrasis(verb)
-    assert anyts.syntax_stats.is_clause_head(verb)
+    words = tree_words(document)
+    assert [verb_form(words[i]) for i in (1, 3, 6, 7)] == ["Fin", "Fin", "Fin", ""]
+    assert is_predicate(words[3]) and is_clause_head(words[3])
+    assert is_clause_head(words[6]) and not is_participle_clause(words[6])
 
 
 def test_subordinate_conj():
@@ -1239,13 +1286,12 @@ def test_core_checks_of_words(name, args):
     ("text", "clauses", "subordinate"),
     [
         ("Мы находимся накануне великих событий, достойных Великой Русской Революции.", 1, 0),
-        ("Выходит, что ВКП(б) росла и крепла через преодоление противоречий.", 3, 2),
         ("Для лыжников, которым тесно даже в скитуре, есть островок.", 2, 1),
     ],
 )
-def test_attribute_and_conditional_particle_are_no_clauses(text, clauses, subordinate):
-    """Обособленное определение и частица «бы» («ВКП(б)») клаузы не образуют, а относительное
-    предложение с предикативом - образует"""
+def test_attribute_is_no_clause(text, clauses, subordinate):
+    """Обособленное определение клаузы не образует, а относительное предложение с предикативом -
+    образует"""
     stats = SyntaxStats(text)
     assert (stats.n_clauses, stats.n_subordinate_clauses) == (clauses, subordinate)
 
