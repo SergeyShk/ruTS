@@ -2127,8 +2127,8 @@
 <h1 id="_1">Длины предложений<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">sentence_lengths_plot</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">inset</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: visualizers/sentences.md:sentence_lengths_plot 36b6cdc -->
-<p>Кривая длин предложений - ритм текста: длина каждого предложения в словах по порядку, скользящее среднее по <code>window</code> предложениям и врезка с гистограммой длин. Чередование коротких и длинных предложений - редакторский признак живого текста, ровная кривая - монотонного. Функция принимает оси <code>ax</code> и возвращает <code>Axes</code>.</p>
+<!-- core: visualizers/sentences.md:sentence_lengths_plot 18f03c2 -->
+<p>Кривая длин предложений - ритм текста: длина каждого предложения в словах по порядку, скользящее среднее по <code>window</code> предложениям и врезка с гистограммой длин, по целому числу длин на столбец. Чередование коротких и длинных предложений - редакторский признак живого текста, ровная кривая - монотонного. Функция принимает оси <code>ax</code> и возвращает <code>Axes</code>.</p>
 <p>Это функции ядра <a href="https://sergeyshk.github.io/anyTS/visualizers/sentences/">anyTS</a>; строку ruTS делит на предложения и слова сегментатором <a href="https://github.com/SergeyShk/anySeg">anySeg</a>, а если задан один экстрактор, второй - русский <a href="../../extractors/sentences/"><code>SentsExtractor</code></a> или <a href="../../extractors/words/"><code>WordsExtractor</code></a>. Подписи по умолчанию - русские из <code>ruts.constants.VISUALIZER_LABELS</code>; <code>labels</code> задает подписи поверх них.</p>
 <p>Кривая первого текста набора данных <a href="../../datasets/stalinworks/">StalinWorks</a>:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">StalinWorks</span>
@@ -2139,7 +2139,6 @@
 </code></pre></div>
 <p><img alt="ruts" class="center" src="../../img/sentences.png" /></p>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/sentences.md:sentence_lengths_plot-parameters 37ed42c -->
 <table>
 <thead>
 <tr>

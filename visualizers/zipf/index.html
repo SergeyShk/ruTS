@@ -2125,8 +2125,8 @@
 
 
 <h1 id="_1">Закон Ципфа<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<!-- core: visualizers/zipf.md:zipf a98a76b -->
-<div class="signature highlight"><pre><span></span><code><span class="n">zipf</span><span class="p">(</span><span class="n">counter</span><span class="p">,</span> <span class="n">num_words</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">show_theory</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">show_fit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/zipf.md:zipf 0cd7807 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">zipf</span><span class="p">(</span><span class="n">counter</span><span class="p">,</span> <span class="n">num_words</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">num_labels</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">show_theory</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">show_fit</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Построение графика <a href="https://ru.wikipedia.org/wiki/%D0%97%D0%B0%D0%BA%D0%BE%D0%BD_%D0%A6%D0%B8%D0%BF%D1%84%D0%B0">закона Ципфа</a> по справочнику частотности слов.</p>
 <div class="admonition quote">
@@ -2150,7 +2150,7 @@
 </code></pre></div>
 <p><img alt="ruts" class="center" src="../../img/zipf.png" /></p>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/zipf.md:zipf-parameters c030ff5 -->
+<!-- core: visualizers/zipf.md:zipf-parameters 44c4301 -->
 <table>
 <thead>
 <tr>
@@ -2215,13 +2215,19 @@
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Подписи графика поверх подписей по умолчанию: <code>title</code>, <code>xlabel</code>, <code>ylabel</code>, <code>experimental</code> и <code>theoretical</code> (кривые), <code>fit</code> (строка формата с <code>q</code> и <code>s</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Функция возвращает оси <code>Axes</code> с графиком; <code>num_words</code> больше числа лексем не удлиняет кривые за пределы данных. Справочник, который не <code>Counter</code> строк, дает <code>SourceTypeError</code>, а пустой справочник или частота не больше нуля - <code>SourceError</code>. <code>num_words</code> меньше единицы, отрицательный <code>num_labels</code>, при <code>show_theory</code> показатель, который не конечное число больше нуля, подписи, которые отвергает <code>merge_labels</code>, и <code>ax</code>, который не <code>Axes</code> matplotlib, дают <code>ParameterError</code>. Все эти ошибки возникают до создания фигуры.</p>
 <p>Подгонка закона Ципфа-Мандельброта описана в <a href="../../stats/diversity_stats/#fit_zipf_mandelbrot"><code>fit_zipf_mandelbrot</code></a>.</p>
 <h2 id="zipf_theory">Теоретический закон<a class="headerlink" href="#zipf_theory" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/zipf.md:zipf_theory 20746c7 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">zipf_theory</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">num_ranks</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/zipf.md:zipf_theory e656fc0 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">zipf_theory</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">num_ranks</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">1.5</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Только теоретическая кривая, <span class="arithmatex">\(f(r) = size \cdot r^{-\alpha}\)</span> для рангов от 1 до <code>num_ranks</code>.</p>
 <table>
@@ -2263,6 +2269,12 @@
 <td style="text-align: left;"><code>dict[str, str]</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Подписи поверх подписей по умолчанию: <code>theoretical</code> (кривая)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

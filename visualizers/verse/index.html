@@ -2034,8 +2034,8 @@
 
 
 <h1 id="_1">Ритм строк<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<!-- core: visualizers/verse.md:rhythm_plot 0905b0d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">rhythm_plot</span><span class="p">(</span><span class="n">patterns</span><span class="p">,</span> <span class="n">stressed</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/verse.md:rhythm_plot e1c2b89 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">rhythm_plot</span><span class="p">(</span><span class="n">patterns</span><span class="p">,</span> <span class="n">stressed</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Строка на каждую строку стиха и клетка на каждый слог ее схемы, с номерами от 1: ударные слоги - одним цветом, остальные - другим, после конца строки - пусто, так что столбцы метра и строки, которые его нарушают, видны сразу.</p>
 <table>
@@ -2071,6 +2071,12 @@
 <td style="text-align: left;"><code>dict[str, str]</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Подписи поверх подписей по умолчанию: <code>title</code>, <code>xlabel</code>, <code>ylabel</code>, <code>stressed</code>, <code>unstressed</code> (легенда)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

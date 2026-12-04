@@ -2381,9 +2381,9 @@
 <h1 id="seo-">SEO-метрики стиля<a class="headerlink" href="#seo-" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">StyleStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stopwords</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">cliches</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">nausea_stopwords</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: stats/style_stats.md:StyleStats 104a73b -->
+<!-- core: stats/style_stats.md:StyleStats 652f83d -->
 <p>Метрики стиля текста: SEO-метрики Advego и Text.ru и маркеры канцелярита. Формулы сервисов не опубликованы, поэтому взяты общепринятые определения. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
-<p>SEO-метрики считаются по словам <a href="https://sergeyshk.github.io/anyTS/document/">документа</a> источника в нижнем регистре (<code>doc_words</code>) или по словам явно переданного экстрактора, который применяется к тексту. Маркеры считаются по словам документа (<code>forms</code>) независимо от экстрактора.</p>
+<p>SEO-метрики считаются по словам <a href="https://sergeyshk.github.io/anyTS/document/">документа</a> источника, приведенным <code>fold_form</code> (<code>doc_words</code>) или по словам явно переданного экстрактора, который применяется к тексту. Маркеры считаются по словам документа (<code>forms</code>) независимо от экстрактора.</p>
 <p>Исключения:</p>
 <ul>
 <li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, <code>doc_words</code>, который возвращает не последовательность строк, экстрактор другого типа, список, который не список строк;</li>
@@ -2469,7 +2469,7 @@
 <p>Множество слов берется в отсортированном порядке.</p>
 <p><code>NAUSEA_TOP_N</code> - константа <code>anyts.constants</code>.</p>
 <h2 id="_2">Атрибуты<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<!-- core: stats/style_stats.md:StyleStats-attributes 42b352a -->
+<!-- core: stats/style_stats.md:StyleStats-attributes d200904 -->
 <table>
 <thead>
 <tr>
@@ -2487,7 +2487,7 @@
 <tr>
 <td style="text-align: left;"><code>forms</code></td>
 <td style="text-align: left;"><code>tuple[str]</code></td>
-<td style="text-align: left;">Словоформы маркеров в нижнем регистре</td>
+<td style="text-align: left;">Словоформы маркеров, приведенные <code>fold_form</code></td>
 </tr>
 </tbody>
 </table>

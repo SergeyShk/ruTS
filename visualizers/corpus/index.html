@@ -2150,8 +2150,8 @@
 <p>Графики к <a href="../../corpus/keyness/">корпусным мерам</a>: лексическая дисперсия - где в тексте встречается слово, диаграмма ключевых слов по результатам <a href="../../corpus/keyness/"><code>keyness</code></a> и сеть коллокаций по результатам <a href="../../corpus/collocations/"><code>collocations</code></a>. Функции matplotlib принимают оси <code>ax</code>, без них создают новую фигуру и возвращают <code>Axes</code>; сеть коллокаций - <code>Graph</code> библиотеки graphviz, как <a href="../word_tree/">дерево слов</a> - <code>Digraph</code>.</p>
 <p>Это функции ядра <a href="https://sergeyshk.github.io/anyTS/visualizers/corpus/">anyTS</a> с русскими подписями графиков matplotlib из <code>ruts.constants.VISUALIZER_LABELS</code> по умолчанию; <code>labels</code> задает подписи поверх них. <code>dispersion_plot</code> снимает знаки ударения со слов и с <code>targets</code>.</p>
 <h2 id="dispersion_plot">Лексическая дисперсия<a class="headerlink" href="#dispersion_plot" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/corpus.md:dispersion_plot d906327 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">dispersion_plot</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/corpus.md:dispersion_plot 485f001 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">dispersion_plot</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">targets</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Строка на каждое слово из <code>targets</code> и штрих на позиции каждого его вхождения в текст. Слова сравниваются как есть: регистр и лемматизация - на стороне извлечения слов.</p>
 <table>
@@ -2188,13 +2188,19 @@
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Подписи поверх подписей по умолчанию: <code>title</code>, <code>xlabel</code></td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Слова или <code>targets</code>, которые не список строк, дают <code>SourceTypeError</code>, отсутствие слов или <code>targets</code> - <code>SourceError</code>; подписи, которые отвергает <code>merge_labels</code>, и <code>ax</code>, который не <code>Axes</code> matplotlib, дают <code>ParameterError</code>.</p>
 <p>Слова извлекает <a href="../../extractors/words/"><code>WordsExtractor</code></a>: в нижнем регистре - с <code>lowercase=True</code>, леммы - с <code>use_lexemes=True</code>.</p>
 <h2 id="keyness_plot">Диаграмма ключевых слов<a class="headerlink" href="#keyness_plot" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/corpus.md:keyness_plot f2f89b3 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">keyness_plot</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">negative</span><span class="o">=</span><span class="p">(),</span> <span class="n">top_n</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="s1">'score'</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/corpus.md:keyness_plot 6e04339 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">keyness_plot</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">negative</span><span class="o">=</span><span class="p">(),</span> <span class="n">top_n</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="s1">'score'</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Расходящиеся горизонтальные столбцы: слова из <code>positive</code> вправо, из <code>negative</code> (результата <code>keyness</code> с <code>positive=False</code>) влево, по <code>top_n</code> с каждой стороны. Длина столбца - модуль значения поля <code>field</code> (<code>score</code>, <code>g2</code>, <code>log_ratio</code>), так что сторона задается списком, а не знаком меры; слова с неопределенным или бесконечным значением пропускаются. Для отношения шансов (от 0 до бесконечности, единица - шансы равны) <code>log=True</code> откладывает модуль <span class="arithmatex">\(\log_2\)</span> значения, симметричный относительно единицы.</p>
 <table>
@@ -2249,12 +2255,18 @@
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Оси для графика</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Ключевые слова, которые не список, дают <code>SourceTypeError</code>, а отсутствие ключевого слова с конечным значением - <code>SourceError</code>. Неизвестное поле <code>field</code>, <code>top_n</code>, который не целое число не меньше единицы, подписи, которые отвергает <code>merge_labels</code>, или легенда, которая не пара, и <code>ax</code>, который не <code>Axes</code> matplotlib, дают <code>ParameterError</code>.</p>
 <h2 id="collocation_network">Сеть коллокаций<a class="headerlink" href="#collocation_network" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/corpus.md:collocation_network 5af4d04 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">collocation_network</span><span class="p">(</span><span class="n">collocations</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/corpus.md:collocation_network cd84697 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">collocation_network</span><span class="p">(</span><span class="n">collocations</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Неориентированный граф в раскладке <code>neato</code>: узлы - слова, размер шрифта по частоте, ребра - пары, толщина и подпись по мере. Пара слова с самим собой (слово, повторенное внутри окна) была бы петлей и отбрасывается до <code>top_n</code>. Для отрисовки нужны исполняемые файлы <a href="https://graphviz.org/download/">Graphviz</a>; Jupyter отображает граф, а <code>graph.render("network")</code> сохраняет файл png.</p>
 <table>
@@ -2278,6 +2290,12 @@
 <td style="text-align: left;"><code>int</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Количество пар с начала списка; <code>None</code> - все</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

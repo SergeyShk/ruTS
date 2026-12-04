@@ -2128,8 +2128,8 @@
 <p>Два графика о распределении слов текста, дополняющие <a href="../zipf/">закон Ципфа</a>: рост словаря с длиной текста по закону Хипса и спектр частот - сколько лексем встречается ровно один, два, три раза. Функции принимают оси <code>ax</code> и возвращают <code>Axes</code>.</p>
 <p>Это функции ядра <a href="https://sergeyshk.github.io/anyTS/visualizers/vocabulary/">anyTS</a> с русскими подписями из <code>ruts.constants.VISUALIZER_LABELS</code> по умолчанию; <code>labels</code> задает подписи поверх них. Подгонка закона Хипса описана в <a href="../../stats/diversity_stats/#heaps_beta"><code>fit_heaps</code></a>, спектр - в <a href="../../stats/diversity_stats/#frequency_spectrum"><code>calc_frequency_spectrum</code></a>.</p>
 <h2 id="heaps_plot">Закон Хипса<a class="headerlink" href="#heaps_plot" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/vocabulary.md:heaps_plot 9919069 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">heaps_plot</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/vocabulary.md:heaps_plot a4f5497 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">heaps_plot</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Размер словаря <span class="arithmatex">\(V\)</span> после каждого слова текста и кривая подгонки <span class="arithmatex">\(V(N) = K \cdot N^{\beta}\)</span> по <code>fit_heaps</code> с параметрами в легенде; кривая зависит от порядка слов.</p>
 <table>
@@ -2160,12 +2160,18 @@
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Подписи поверх подписей по умолчанию: <code>title</code>, <code>xlabel</code>, <code>ylabel</code>, <code>growth</code> (кривая), <code>fit</code> (строка формата с <code>k</code> и <code>beta</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Слова, которые не список строк, дают <code>SourceTypeError</code>, меньше двух слов - <code>SourceError</code>; подписи, которые отвергает <code>merge_labels</code>, и <code>ax</code>, который не <code>Axes</code> matplotlib, дают <code>ParameterError</code>.</p>
 <h2 id="frequency_spectrum_plot">Спектр частот<a class="headerlink" href="#frequency_spectrum_plot" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/vocabulary.md:frequency_spectrum_plot 62cfc60 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">frequency_spectrum_plot</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: visualizers/vocabulary.md:frequency_spectrum_plot 0c8de01 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">frequency_spectrum_plot</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Число лексем <span class="arithmatex">\(V(m)\)</span>, встретившихся ровно <span class="arithmatex">\(m\)</span> раз (<code>calc_frequency_spectrum</code>), в логарифмических координатах; левый край - гапаксы. По спектру считаются меры разнообразия Юла, Сишела, Мишеа и Оноре, а его форма показывает, насколько словарь текста далек от исчерпания.</p>
 <table>
@@ -2195,6 +2201,12 @@
 <td style="text-align: left;"><code>dict[str, str]</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Подписи поверх подписей по умолчанию: <code>title</code>, <code>xlabel</code>, <code>ylabel</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

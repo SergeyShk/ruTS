@@ -2381,8 +2381,8 @@
 <h1 id="_1">Фоностатистики<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">PhonStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: stats/phon_stats.md:PhonStats 87eda9f -->
-<p>Фоностатистики текста: его звуки по классам, их кластеры, последовательности и повторы, его слоги. Звук - по умолчанию буква слова, а если библиотека дает транскрипцию, звук транскрипции. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; слова - слова его <a href="https://sergeyshk.github.io/anyTS/document/">документа</a> в нижнем регистре (<code>doc_words</code>) или слова явно переданного экстрактора, который применяется к тексту.</p>
+<!-- core: stats/phon_stats.md:PhonStats 5f7c663 -->
+<p>Фоностатистики текста: его звуки по классам, их кластеры, последовательности и повторы, его слоги. Звук - по умолчанию буква слова, а если библиотека дает транскрипцию, звук транскрипции. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; слова - слова его <a href="https://sergeyshk.github.io/anyTS/document/">документа</a>, приведенные <code>fold_form</code> (<code>doc_words</code>) или слова явно переданного экстрактора, который применяется к тексту.</p>
 <p>Исключения:</p>
 <ul>
 <li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, <code>doc_words</code>, <code>syllabify</code> или <code>transcribe</code>, которые возвращают не строки, экстрактор другого типа;</li>
@@ -2494,7 +2494,7 @@
 </code></pre></div>
 <p>Проверяет окно аллитерации и ассонанса отдельно от класса, с той же <code>ParameterError</code>.</p>
 <h2 id="_3">Атрибуты<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<!-- core: stats/phon_stats.md:PhonStats-attributes a595894 -->
+<!-- core: stats/phon_stats.md:PhonStats-attributes a8aa78c -->
 <table>
 <thead>
 <tr>
@@ -2507,7 +2507,7 @@
 <tr>
 <td style="text-align: left;"><code>words</code></td>
 <td style="text-align: left;"><code>tuple[str]</code></td>
-<td style="text-align: left;">Слова в нижнем регистре</td>
+<td style="text-align: left;">Слова, приведенные <code>fold_form</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>window_len</code></td>

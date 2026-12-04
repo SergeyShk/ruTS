@@ -2134,7 +2134,7 @@ cat<span class="w"> </span>текст.txt<span class="w"> </span><span class="p"
 ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span class="w"> </span>-t<span class="w"> </span><span class="s2">"Мой текст"</span><span class="w"> </span>-o<span class="w"> </span>отчет.html
 </code></pre></div>
 <h2 id="Command">Команда<a class="headerlink" href="#Command" title="Permanent link">&para;</a></h2>
-<!-- core: cli.md:Command 473ed3a -->
+<!-- core: cli.md:Command 13fc77a -->
 <div class="signature highlight"><pre><span></span><code><span class="n">Command</span><span class="p">()</span>
 </code></pre></div>
 <p>Командная строка статистик языковой библиотеки. Ее команда <code>stats</code> читает тексты из файлов, а без них или для <code>-</code> - из стандартного ввода, разбирает каждый текст один раз (<code>parse</code>) и выводит статистики классов <code>stats_classes</code>:</p>
@@ -2182,7 +2182,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <p>Стандартный ввод читается как файл: переводы строки и метка порядка байтов - так же, а таблица выводится по мере подсчета каждого текста.</p>
 <p>Ее команда <code>download</code> у библиотеки с <code>datasets</code> загружает наборы данных, которые нужны ее классам, - названные или все, с <code>--force</code> - заново, - и называет каждый на стандартном выводе.</p>
 <p>Ее команда <code>report</code> записывает <a href="https://sergeyshk.github.io/anyTS/report/">HTML-отчет</a> о тексте из файла или стандартного ввода в <code>-o</code> или на стандартный вывод, с классами <code>-s</code> и заголовком <code>-t</code>, <code>--title</code>; его статистики, в том числе статистики таблицы предложений, считаются, как в <code>stats</code>, а класс, который не может посчитать текст, в отчет не входит.</p>
-<p><code>run(argv=None)</code> запускает команду с аргументами, по умолчанию - командной строки, и возвращает код выхода: 0; 1, если файл не удалось прочитать или записать, класс не смог посчитать текст или набор данных не удалось загрузить - ошибка уходит в стандартный поток ошибок, а остальные считаются, - и если читатель вывода, как <code>head</code>, остановился, без сообщения; 2 для неверных аргументов, среди них неизвестной кодировки, со справкой <code>argparse</code>, и без команды - со справкой команды; 130 при прерывании. <code>-V</code>, <code>--version</code> выводит версии библиотеки и ядра.</p>
+<p><code>run(argv=None)</code> запускает команду с аргументами, по умолчанию - командной строки, и возвращает код выхода: 0; 1, если файл не удалось прочитать или записать, класс не смог посчитать текст или набор данных не удалось загрузить - ошибка уходит в стандартный поток ошибок, а остальные считаются, - и если читатель вывода, как <code>head</code>, остановился, без сообщения; 2 для неверных аргументов, среди них неизвестной кодировки, со справкой <code>argparse</code>, и без команды - со справкой команды; 130 при прерывании. <code>-V</code>, <code>--version</code> выводит версии библиотеки, ядра, anySeg и поставщиков библиотеки.</p>
 <p>Дает <code>ParameterError</code>, когда подкласс определен с текстами, которые <code>check_messages</code> отвергает по <code>CLI_TEXTS</code>, или с <code>default_stats</code>, где назван класс не из <code>stats_classes</code>.</p>
 <p>В ruTS текст делит anySeg (<code>get_document</code>), синтаксис считает его разбор ruSyntax (<code>parse_document</code>) - самый долгий шаг расчета, который <code>-s</code> без <code>syntax</code> пропускает, а классы <code>-s</code> такие:</p>
 <table>
@@ -2239,7 +2239,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 </tr>
 </tbody>
 </table>
-<p><code>ruts download</code> загружает <a href="../datasets/freq2011/">частотный словарь</a> <code>freq2011</code> для <code>lexical</code> и <a href="../datasets/stressdict/">словарь ударений</a> <code>stress_dict</code> для <code>verse</code>; без словаря класс не считается, а его ошибка называет эту команду. Сообщения самого <code>argparse</code> о неверных аргументах, например «invalid choice», остаются английскими.</p>
+<p><code>ruts download</code> загружает <a href="../datasets/freq2011/">частотный словарь</a> <code>freq2011</code> для <code>lexical</code> и <a href="../datasets/stressdict/">словарь ударений</a> <code>stress_dict</code> для <code>verse</code>; без словаря класс не считается, а его ошибка называет эту команду. Поставщики в <code>ruts --version</code> - ruMorph и ruSyntax. Сообщения самого <code>argparse</code> о неверных аргументах, например «invalid choice», остаются английскими.</p>
 <h2 id="Report">Отчет<a class="headerlink" href="#Report" title="Permanent link">&para;</a></h2>
 <!-- core: report.md:Report 588e77b -->
 <div class="signature highlight"><pre><span></span><code><span class="n">Report</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stats_classes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">skip_errors</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
