@@ -28,7 +28,7 @@ from ruts.syntax_stats import (
     is_light_verb,
     is_negation,
     is_nominal_chain_link,
-    is_parenthetical,
+    is_parenthetical_parataxis,
     is_participle,
     is_participle_clause,
     is_passive,
@@ -938,7 +938,7 @@ PARENTHETICALS = (
 def test_parenthetical_is_no_clause():
     """Вводный глагол без своих союза и подлежащего - не клауза, вводное предложение - клауза"""
     words = tree_words(build_document([PARENTHETICALS]))
-    assert [word.form for word in words if is_parenthetical(word)] == ["кажется"]
+    assert [word.form for word in words if is_parenthetical_parataxis(word)] == ["кажется"]
     assert [word.form for word in words if is_clause_head(word)] == ["ушел", "сказал"]
 
 
@@ -1263,7 +1263,7 @@ def test_split_predicate_noun_checks_the_verb():
             (name, ())
             for name in (
                 "base_dep", "calc_valency", "count_children", "count_noun_modifiers",
-                "get_children", "has_agent", "is_agentless", "is_parenthetical", "is_passive", "is_predicate",
+                "get_children", "has_agent", "is_agentless", "is_parenthetical_parataxis", "is_passive", "is_predicate",
                 "is_prep_complement", "is_root", "subtree_len", "is_finite_verb", "is_infinitive",
             )
         ],
@@ -1306,12 +1306,13 @@ def test_core_checks_of_words(name, args):
     ("text", "clauses", "subordinate"),
     [
         ("Мы находимся накануне великих событий, достойных Великой Русской Революции.", 1, 0),
+        ("Выходит, что ВКП(б) росла и крепла через преодоление противоречий.", 3, 2),
         ("Для лыжников, которым тесно даже в скитуре, есть островок.", 2, 1),
     ],
 )
-def test_attribute_is_no_clause(text, clauses, subordinate):
-    """Обособленное определение клаузы не образует, а относительное предложение с предикативом -
-    образует"""
+def test_attribute_and_conditional_particle_are_no_clauses(text, clauses, subordinate):
+    """Обособленное определение и частица «бы» («ВКП(б)») клаузы не образуют, а относительное
+    предложение с предикативом - образует"""
     stats = SyntaxStats(text)
     assert (stats.n_clauses, stats.n_subordinate_clauses) == (clauses, subordinate)
 

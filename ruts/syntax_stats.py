@@ -72,7 +72,7 @@ count_noun_modifiers = _checked(anyts.syntax_stats.count_noun_modifiers)
 get_children = _checked(anyts.syntax_stats.get_children)
 has_agent = _checked(anyts.syntax_stats.has_agent)
 is_agentless = _checked(anyts.syntax_stats.is_agentless)
-is_parenthetical = _checked(anyts.syntax_stats.is_parenthetical)
+is_parenthetical_parataxis = _checked(anyts.syntax_stats.is_parenthetical_parataxis)
 is_passive = _checked(anyts.syntax_stats.is_passive)
 is_prep_complement = _checked(anyts.syntax_stats.is_prep_complement)
 is_root = _checked(anyts.syntax_stats.is_root)
@@ -95,7 +95,6 @@ _get_words = unchecked(get_words)
 _has_feature = unchecked(has_feature)
 _is_infinitive = unchecked(is_infinitive)
 _is_root = unchecked(is_root)
-_is_parenthetical = unchecked(is_parenthetical)
 _is_prep_complement = unchecked(is_prep_complement)
 _phrase_len = unchecked(phrase_len)
 _calc_valency = unchecked(calc_valency)
@@ -403,7 +402,7 @@ def is_clause_head(token: TreeWord) -> bool:
         и однородное сказуемое (conj от вершины клаузы) образуют свою клаузу, только если это
         сказуемое (is_predicate; краткая форма - сказуемое по verb_form), поэтому вводное
         наречие (конечно) клаузы не образует, как и вводный глагол без своего союза и
-        подлежащего (is_parenthetical: кажется); вводное предложение (как сказал министр) -
+        подлежащего (is_parenthetical_parataxis: кажется); вводное предложение (как сказал министр) -
         клауза. Правило - is_clause_head ядра anyTS с крючками is_infinitive_periphrasis и
         verb_form
 
@@ -451,8 +450,9 @@ def is_predicate(token: TreeWord) -> bool:
     Проверка, может ли слово быть сказуемым своей клаузы
 
     Описание:
-        Глагол, краткая форма (организован, упитаны; verb_form), слово со своим подлежащим
-        или со связкой: is_predicate ядра anyTS с крючком verb_form
+        Глагол, служебный глагол с формой глагола (частица «бы» - нет), краткая форма
+        (организован, упитаны; verb_form), слово со своим подлежащим или со связкой:
+        is_predicate ядра anyTS с крючком verb_form
 
     Аргументы:
         token (TreeWord): Слово дерева документа

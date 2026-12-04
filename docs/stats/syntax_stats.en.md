@@ -239,7 +239,7 @@ The features of the paper: `SOCHIN_NUMBER` (r = 0.93), the number of chains per 
 is_clause_head(token)
 ```
 
-Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under `xcomp` a finite form heads a clause, a periphrasis aside («давай пойдём»), and so does an infinitive of `is_infinitive_clause`. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate); a short form is a predicate): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; [`is_parenthetical`](#is_parenthetical)), which the parser also attaches as `parataxis`, are not.
+Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under `xcomp` a finite form heads a clause, a periphrasis aside («давай пойдём»), and so does an infinitive of `is_infinitive_clause`. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate); a short form is a predicate): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; [`is_parenthetical_parataxis`](#is_parenthetical_parataxis)), which the parser also attaches as `parataxis`, are not.
 
 ``` {.python .signature}
 is_infinitive_clause(token)
@@ -747,7 +747,7 @@ is_converb(token)
 is_predicate(token)
 ```
 
-Checks whether a word can be the predicate of its clause: a verb (`VERB`, `AUX`), a short form («организован», «упитаны»; [`verb_form`](#verb_form)), a word with a subject of its own (`nsubj`, `csubj` and their subtypes) or with a copula (`cop`), so a nominal predicate («он высок») passes and a parenthetical adverb («конечно») does not.
+Checks whether a word can be the predicate of its clause: a verb (`VERB`, an `AUX` with a verb form, so the particle «бы» is no predicate), a short form («организован», «упитаны»; [`verb_form`](#verb_form)), a word with a subject of its own (`nsubj`, `csubj` and their subtypes) or with a copula (`cop`), so a nominal predicate («он высок») passes and a parenthetical adverb («конечно») does not.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -765,9 +765,9 @@ The verb form of a word by which the anyTS core judges predicates, clauses and p
 | :-------- | :--- | :------ | :---------- |
 | `token` | `TreeWord` | - | Word of the tree |
 
-## Parenthetical words { #is_parenthetical }
+## Parenthetical parataxis { #is_parenthetical_parataxis }
 
---8<-- "stats/syntax_stats.md:is_parenthetical"
+--8<-- "stats/syntax_stats.md:is_parenthetical_parataxis"
 
 ## Chains of modifiers { #calc_modifier_chains }
 
