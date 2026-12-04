@@ -1,6 +1,8 @@
 import re
+import unicodedata
 from math import e, isnan
 
+import anyts
 import pytest
 from anyseg import Document
 
@@ -159,6 +161,16 @@ def test_windowed(ds):
     assert stats.n_windows == 3
     assert stats.mean == pytest.approx(0.95)
     assert ds.windowed("ttr", window_len=20, step=10).n_windows == 5
+
+
+def test_text_in_nfd():
+    """Текст в NFD дает слова и метрики текста в NFC (fold_form), с экстрактором ядра тоже"""
+    nfd = unicodedata.normalize("NFD", TEXT)
+    for extractor in (None, WordsExtractor(), anyts.WordsExtractor()):
+        nfd_stats = DiversityStats(nfd, words_extractor=extractor)
+        nfc_stats = DiversityStats(TEXT, words_extractor=extractor)
+        assert nfd_stats.words == nfc_stats.words
+        assert nfd_stats.get_stats() == pytest.approx(nfc_stats.get_stats(), nan_ok=True)
 
 
 def test_get_stats(ds):
