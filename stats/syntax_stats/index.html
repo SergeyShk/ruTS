@@ -1506,10 +1506,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#is_parenthetical" class="md-nav__link">
+  <a href="#verb_form" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Вводные слова
+        Форма глагола
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#is_parenthetical_parataxis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Вводная вставная конструкция
       
     </span>
   </a>
@@ -2843,10 +2854,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#is_parenthetical" class="md-nav__link">
+  <a href="#verb_form" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Вводные слова
+        Форма глагола
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#is_parenthetical_parataxis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Вводная вставная конструкция
       
     </span>
   </a>
@@ -3610,13 +3632,13 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью <code>xcomp</code> клаузу возглавляет только инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>), кроме частицы «бы» («ВКП(б)»): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
+<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью <code>xcomp</code> клаузу возглавляет личная форма, кроме перифразы («давай пойдём»), и инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>; краткая форма - сказуемое): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical_parataxis"><code>is_parenthetical_parataxis</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли инфинитив со связью <code>xcomp</code> свою клаузу («хочет уйти»): не возглавляет, если образует одну предикацию со своей вершиной (<code>is_infinitive_periphrasis</code>) или стоит в обороте («решивший уйти», «желая уйти»).</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_periphrasis</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, образует ли инфинитив одну предикацию со своей вершиной: модальным или фазовым глаголом или модальным словом из <code>INFINITIVE_PERIPHRASES</code> («может уйти», «начал читать», «нужно уйти»), краткой формой модального прилагательного из <code>MODAL_SHORT_ADJECTIVES</code> («готов уйти») или побудительным «давай», «давайте» из <code>HORTATIVE_WORDS</code> без отрицания («давайте играть», но не «не давайте детям играть»).</p>
+<p>Проверяет, образует ли инфинитив или личная форма под <code>xcomp</code> одну предикацию со своей вершиной: модальным или фазовым глаголом или модальным словом из <code>INFINITIVE_PERIPHRASES</code> («может уйти», «начал читать», «нужно уйти»), краткой формой модального прилагательного из <code>MODAL_SHORT_ADJECTIVES</code> («готов уйти») или побудительным «давай», «давайте» из <code>HORTATIVE_WORDS</code> без отрицания («давайте играть», «давай пойдём», но не «не давайте детям играть»).</p>
 <table>
 <thead>
 <tr>
@@ -3898,7 +3920,7 @@ T-единиц на предложение                                  |   
 <p>Обороты, которые возглавляют слова крючка <code>is_participle_clause</code>; длина оборота - число слов фразы его вершины (<code>phrase_len</code>), так что каждый из однородных оборотов считается отдельно.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_participle_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово причастный оборот: полное причастие (<a href="#is_finite_verb"><code>is_participle</code></a>) хотя бы с одним зависимым словом, не считая сочинительных и вставных связей, а также предлога и определителя причастия в роли существительного («между отмирающим»). Признаки работы - <code>PRICH_RATE</code> (r = 0.91) и <code>PRICH_V</code>.</p>
+<p>Проверяет, возглавляет ли слово причастный оборот: полное причастие (<a href="#is_finite_verb"><code>is_participle</code></a>) не в вершине предложения и без связки, хотя бы с одним зависимым словом, не считая сочинительных и вставных связей, а также предлога и определителя причастия в роли существительного («между отмирающим»). Признаки работы - <code>PRICH_RATE</code> (r = 0.91) и <code>PRICH_V</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4332,10 +4354,9 @@ T-единиц на предложение                                  |   
 </code></pre></div>
 <p><code>is_participle</code> проверяет, является ли слово дерева полным причастием (<code>VerbForm=Part</code> без <code>Variant=Short</code>), <code>is_converb</code> - деепричастием (<code>VerbForm=Conv</code>); аргумент - то же слово дерева.</p>
 <h2 id="is_predicate">Сказуемое клаузы<a class="headerlink" href="#is_predicate" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:is_predicate b131dac -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, может ли слово быть сказуемым своей клаузы: глагол (<code>VERB</code>, <code>AUX</code>), слово с собственным подлежащим (<code>nsubj</code>, <code>csubj</code> и их подтипы, <code>anyts.constants.SUBJECT_DEPS</code>) или со связкой (<code>cop</code>), поэтому именное сказуемое в <code>он высок</code> и в языке, опускающем подлежащее, проходит, а вводное наречие (<code>конечно</code>) - нет.</p>
+<p>Проверяет, может ли слово быть сказуемым своей клаузы: глагол (<code>VERB</code>, служебный <code>AUX</code> - с формой глагола, поэтому частица «бы» не сказуемое), краткая форма («организован», «упитаны»; <a href="#verb_form"><code>verb_form</code></a>), слово с собственным подлежащим (<code>nsubj</code>, <code>csubj</code> и их подтипы) или со связкой (<code>cop</code>), поэтому именное сказуемое («он высок») проходит, а вводное наречие («конечно») - нет.</p>
 <table>
 <thead>
 <tr>
@@ -4347,18 +4368,40 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>token</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
 </tbody>
 </table>
-<h2 id="is_parenthetical">Вводные слова<a class="headerlink" href="#is_parenthetical" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:is_parenthetical cb5e350 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<h2 id="verb_form">Форма глагола<a class="headerlink" href="#verb_form" title="Permanent link">&para;</a></h2>
+<div class="signature highlight"><pre><span></span><code><span class="n">verb_form</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, является ли слово вводным словом, а не вводным предложением: слово со связью <code>parataxis:discourse</code> без собственных <code>mark</code> и <code>nsubj</code> (<code>кажется</code>, <code>скажем</code>). Вводное предложение с ними (<code>как сказал министр</code>, <code>как выяснилось</code>) - клауза.</p>
+<p>Форма глагола слова, по которой ядро anyTS судит о сказуемых, клаузах и причастных оборотах: признак <code>VerbForm</code>, а у краткой формы причастия и прилагательного (<code>Variant=Short</code>) - <code>Fin</code>, так как краткая форма - сказуемое своей клаузы; под <code>xcomp</code> она - часть сказуемого вершины («оказался прав») и формы глагола не имеет. Пустая строка - у слова нет формы глагола. Это крючок <code>verb_form</code> класса <code>SyntaxStats</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Слово дерева</td>
+</tr>
+</tbody>
+</table>
+<h2 id="is_parenthetical_parataxis">Вводная вставная конструкция<a class="headerlink" href="#is_parenthetical_parataxis" title="Permanent link">&para;</a></h2>
+<!-- core: stats/syntax_stats.md:is_parenthetical_parataxis 4957a19 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical_parataxis</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>Проверяет, является ли вставная конструкция вводным словом, а не вводным предложением: слово со связью <code>parataxis:discourse</code> без собственных <code>mark</code> и <code>nsubj</code> (<code>кажется</code>, <code>скажем</code>). Вводное предложение с ними (<code>как сказал министр</code>, <code>как выяснилось</code>) - клауза.</p>
 <table>
 <thead>
 <tr>

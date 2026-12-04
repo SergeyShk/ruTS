@@ -1506,10 +1506,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#is_parenthetical" class="md-nav__link">
+  <a href="#verb_form" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parenthetical words
+        Verb form
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#is_parenthetical_parataxis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parenthetical parataxis
       
     </span>
   </a>
@@ -2843,10 +2854,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#is_parenthetical" class="md-nav__link">
+  <a href="#verb_form" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parenthetical words
+        Verb form
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#is_parenthetical_parataxis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parenthetical parataxis
       
     </span>
   </a>
@@ -3601,13 +3623,13 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word heads a clause: the head of the sentence or a word with <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> and their subtypes (<code>anyts.constants.CLAUSE_DEPS</code>), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under <code>xcomp</code> only an infinitive of <code>is_infinitive_clause</code> heads a clause. An infinitive subject (<code>csubj</code>) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (<code>parataxis</code>) and a coordinated predicate (a <code>conj</code> relation from the clause head) form their own clause only if they can be a predicate (<a href="#is_predicate"><code>is_predicate</code></a>), the particle «бы» aside («ВКП(б)»): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; <a href="#is_parenthetical"><code>is_parenthetical</code></a>), which the parser also attaches as <code>parataxis</code>, are not.</p>
+<p>Checks whether a word heads a clause: the head of the sentence or a word with <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> and their subtypes (<code>anyts.constants.CLAUSE_DEPS</code>), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under <code>xcomp</code> a finite form heads a clause, a periphrasis aside («давай пойдём»), and so does an infinitive of <code>is_infinitive_clause</code>. An infinitive subject (<code>csubj</code>) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (<code>parataxis</code>) and a coordinated predicate (a <code>conj</code> relation from the clause head) form their own clause only if they can be a predicate (<a href="#is_predicate"><code>is_predicate</code></a>; a short form is a predicate): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; <a href="#is_parenthetical_parataxis"><code>is_parenthetical_parataxis</code></a>), which the parser also attaches as <code>parataxis</code>, are not.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Checks whether an infinitive under <code>xcomp</code> heads a clause of its own («хочет уйти»): it does not when it makes one predicate with its head (<code>is_infinitive_periphrasis</code>) or stands in a participial or adverbial participle clause («решивший уйти», «желая уйти»).</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_periphrasis</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether an infinitive makes one predicate with its head: a modal or phasal verb or a modal word of <code>INFINITIVE_PERIPHRASES</code> («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of <code>MODAL_SHORT_ADJECTIVES</code> («готов уйти») or the hortative «давай», «давайте» of <code>HORTATIVE_WORDS</code> without a negation («давайте играть», but not «не давайте детям играть»).</p>
+<p>Checks whether an infinitive or a finite form under <code>xcomp</code> makes one predicate with its head: a modal or phasal verb or a modal word of <code>INFINITIVE_PERIPHRASES</code> («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of <code>MODAL_SHORT_ADJECTIVES</code> («готов уйти») or the hortative «давай», «давайте» of <code>HORTATIVE_WORDS</code> without a negation («давайте играть», «давай пойдём», but not «не давайте детям играть»).</p>
 <table>
 <thead>
 <tr>
@@ -3885,7 +3907,7 @@ T-единиц на предложение                                  |   
 <p>The clauses headed by the words of the hook <code>is_participle_clause</code>; the length of a clause is the number of the words of the phrase of its head (<code>phrase_len</code>), so each of the homogeneous clauses counts alone.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_participle_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word heads a participial clause: a full participle (<a href="#is_finite_verb"><code>is_participle</code></a>) with at least one dependent word, the coordination and parenthetical relations left out, as are the preposition and the determiner of a participle used as a noun («между отмирающим»). The features of the paper are <code>PRICH_RATE</code> (r = 0.91) and <code>PRICH_V</code>.</p>
+<p>Checks whether a word heads a participial clause: a full participle (<a href="#is_finite_verb"><code>is_participle</code></a>) that is not the head of the sentence and has no copula, with at least one dependent word, the coordination and parenthetical relations left out, as are the preposition and the determiner of a participle used as a noun («между отмирающим»). The features of the paper are <code>PRICH_RATE</code> (r = 0.91) and <code>PRICH_V</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4302,9 +4324,9 @@ T-единиц на предложение                                  |   
 </code></pre></div>
 <p><code>is_participle</code> checks whether a word of the tree is a full participle (<code>VerbForm=Part</code> without <code>Variant=Short</code>), <code>is_converb</code> whether it is an adverbial participle (<code>VerbForm=Conv</code>); the argument is the same word of the tree.</p>
 <h2 id="is_predicate">Predicate of a clause<a class="headerlink" href="#is_predicate" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word can be the predicate of its clause: a verb (<code>VERB</code>, <code>AUX</code>), a word with a subject of its own (<code>nsubj</code>, <code>csubj</code> and their subtypes, <code>anyts.constants.SUBJECT_DEPS</code>) or with a copula (<code>cop</code>), so the nominal predicate of <code>he is tall</code> and of a language that drops the subject passes and a parenthetical adverb (<code>of course</code>) does not.</p>
+<p>Checks whether a word can be the predicate of its clause: a verb (<code>VERB</code>, an <code>AUX</code> with a verb form, so the particle «бы» is no predicate), a short form («организован», «упитаны»; <a href="#verb_form"><code>verb_form</code></a>), a word with a subject of its own (<code>nsubj</code>, <code>csubj</code> and their subtypes) or with a copula (<code>cop</code>), so a nominal predicate («он высок») passes and a parenthetical adverb («конечно») does not.</p>
 <table>
 <thead>
 <tr>
@@ -4316,17 +4338,39 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>token</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Word of the tree</td>
 </tr>
 </tbody>
 </table>
-<h2 id="is_parenthetical">Parenthetical words<a class="headerlink" href="#is_parenthetical" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<h2 id="verb_form">Verb form<a class="headerlink" href="#verb_form" title="Permanent link">&para;</a></h2>
+<div class="signature highlight"><pre><span></span><code><span class="n">verb_form</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks whether a word is a parenthetical word rather than a parenthetical clause: a word of <code>parataxis:discourse</code> without a <code>mark</code> or an <code>nsubj</code> of its own (<code>seems</code>, <code>let us say</code>). A parenthetical clause with one (<code>as the minister said</code>, <code>as it turned out</code>) is a clause.</p>
+<p>The verb form of a word by which the anyTS core judges predicates, clauses and participial clauses: the feature <code>VerbForm</code>, and <code>Fin</code> for a short form of a participle or an adjective (<code>Variant=Short</code>), since a short form is the predicate of its clause; under <code>xcomp</code> it is a part of the predicate of its head («оказался прав») and has no verb form. An empty string means the word has no verb form. It is the hook <code>verb_form</code> of the class <code>SyntaxStats</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Word of the tree</td>
+</tr>
+</tbody>
+</table>
+<h2 id="is_parenthetical_parataxis">Parenthetical parataxis<a class="headerlink" href="#is_parenthetical_parataxis" title="Permanent link">&para;</a></h2>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical_parataxis</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>Checks whether a parataxis is a parenthetical word rather than a parenthetical clause: a word of <code>parataxis:discourse</code> without a <code>mark</code> or an <code>nsubj</code> of its own (<code>seems</code>, <code>let us say</code>). A parenthetical clause with one (<code>as the minister said</code>, <code>as it turned out</code>) is a clause.</p>
 <table>
 <thead>
 <tr>
