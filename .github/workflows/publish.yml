@@ -33,16 +33,27 @@ jobs:
         run: |
           uv tool run twine check dist/*
           ls -l dist
+      # Зависимость в dev-версии есть только на TestPyPI: только она берется оттуда, без зависимостей
+      - name: Fetch the dev versions of the dependencies
+        run: |
+          mkdir deps
+          unzip -p dist/*.whl '*.dist-info/METADATA' |
+            sed -n 's/^Requires-Dist: \([^ ;]*\.dev[^ ;]*\).*/\1/p' |
+            while read -r spec; do
+              uv tool run pip download --quiet --no-deps --dest deps \
+                --index-url https://test.pypi.org/simple/ "$spec"
+            done
+          ls deps
       - name: Check wheel install
         run: >-
-          uv run --isolated --no-project --with dist/*.whl python -c
+          uv run --isolated --no-project --find-links deps --with dist/*.whl python -c
           "import ruts; from ruts.lexical_stats import get_rank; get_rank('кот');
           ruts.CohesionStats('Кот спит. Кот ест.').get_stats(); ruts.StyleStats('Кот спит.').get_stats();
           ruts.SyntaxStats('Кот спит.').get_stats()"
       - name: Check the command of the wheel
         run: >-
           echo "Кот спит. Пёс лежит." |
-          uv run --isolated --no-project --with dist/*.whl ruts stats -s basic,phon,syntax -f csv
+          uv run --isolated --no-project --find-links deps --with dist/*.whl ruts stats -s basic,phon,syntax -f csv
       - name: Publish distribution (test)
         if: github.event_name == 'push'
         run: uv publish --index testpypi --trusted-publishing always
