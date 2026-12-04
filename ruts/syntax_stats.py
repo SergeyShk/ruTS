@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 import anyts.syntax_stats
 import anyts.utils
-from anyts.constants import CLAUSE_DEPS, NOMINAL_FUNCTION_DEPS, VALENCY_IGNORED_DEPS
 from anyts.syntax_stats import (
     calc_edit_distance as calc_edit_distance,
     calc_multiset_similarity as calc_multiset_similarity,
@@ -73,9 +72,8 @@ count_noun_modifiers = _checked(anyts.syntax_stats.count_noun_modifiers)
 get_children = _checked(anyts.syntax_stats.get_children)
 has_agent = _checked(anyts.syntax_stats.has_agent)
 is_agentless = _checked(anyts.syntax_stats.is_agentless)
-is_parenthetical = _checked(anyts.syntax_stats.is_parenthetical)
+is_parenthetical_parataxis = _checked(anyts.syntax_stats.is_parenthetical_parataxis)
 is_passive = _checked(anyts.syntax_stats.is_passive)
-is_predicate = _checked(anyts.syntax_stats.is_predicate)
 is_prep_complement = _checked(anyts.syntax_stats.is_prep_complement)
 is_root = _checked(anyts.syntax_stats.is_root)
 get_phrase = _checked(anyts.syntax_stats.get_phrase)
@@ -97,8 +95,6 @@ _get_words = unchecked(get_words)
 _has_feature = unchecked(has_feature)
 _is_infinitive = unchecked(is_infinitive)
 _is_root = unchecked(is_root)
-_is_parenthetical = unchecked(is_parenthetical)
-_is_predicate = unchecked(is_predicate)
 _is_prep_complement = unchecked(is_prep_complement)
 _phrase_len = unchecked(phrase_len)
 _calc_valency = unchecked(calc_valency)
@@ -304,9 +300,9 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         """Документ anySeg с разбором ruMorph и ruSyntax (ruts.utils.parse_document)"""
         return parse_document(source)
 
-    def is_clause_head(self, token: TreeWord) -> bool:
-        """Вершина клаузы по правилам русского языка с крючком is_infinitive_periphrasis"""
-        return _is_clause_head(token, self.is_infinitive_periphrasis)
+    def verb_form(self, token: TreeWord) -> str:
+        """Форма глагола слова, краткая форма - личная (verb_form)"""
+        return _verb_form(token)
 
     def is_infinitive_periphrasis(self, token: TreeWord) -> bool:
         """Инфинитив одной предикации с модальным или фазовым словом (is_infinitive_periphrasis)"""
@@ -315,10 +311,6 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
     def is_subordinating_mark(self, token: TreeWord) -> bool:
         """Подчинительный союз при однородном или вставной конструкции (is_subordinating_mark)"""
         return _is_subordinating_mark(token)
-
-    def is_participle_clause(self, token: TreeWord) -> bool:
-        """Вершина причастного оборота - полного причастия (is_participle_clause)"""
-        return _is_participle_clause(token)
 
     def is_negation(self, token: TreeWord) -> bool:
         """Отрицательная частица (is_negation)"""
@@ -405,13 +397,14 @@ def is_clause_head(token: TreeWord) -> bool:
         при существительном (желание уйти), инфинитива-подлежащего при модальном слове
         одной предикации (нужно уйти), обособленного определения и сравнения без своих
         подлежащего и связки (событий, достойных революции; рассыпались, как горох); со связью
-        xcomp - инфинитив своей клаузы
-        (is_infinitive_clause: хочет уйти, но не может уйти). Вставная конструкция
-        (parataxis) и однородное сказуемое (conj от вершины клаузы) образуют свою
-        клаузу, только если это глагол, кроме частицы «бы» (ВКП(б)), или слово со своим
-        подлежащим или связкой (is_predicate), поэтому вводное наречие (конечно) клаузы
-        не образует, как и вводный глагол без своего союза и подлежащего
-        (is_parenthetical: кажется); вводное предложение (как сказал министр) - клауза
+        xcomp - личная форма, кроме перифразы (давай пойдём), или инфинитив своей клаузы
+        (is_infinitive_clause: хочет уйти, но не может уйти). Вставная конструкция (parataxis)
+        и однородное сказуемое (conj от вершины клаузы) образуют свою клаузу, только если это
+        сказуемое (is_predicate; краткая форма - сказуемое по verb_form), поэтому вводное
+        наречие (конечно) клаузы не образует, как и вводный глагол без своего союза и
+        подлежащего (is_parenthetical_parataxis: кажется); вводное предложение (как сказал министр) -
+        клауза. Правило - is_clause_head ядра anyTS с крючками is_infinitive_periphrasis и
+        verb_form
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -419,57 +412,58 @@ def is_clause_head(token: TreeWord) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _is_clause_head(token, is_infinitive_periphrasis)
+    return _core_is_clause_head(token, _is_infinitive_periphrasis, _verb_form)
 
 
-def _is_clause_head(
-    token: TreeWord, is_infinitive_periphrasis: Callable[[TreeWord], bool]
-) -> bool:
-    """is_clause_head с проверкой сочетания одной предикации"""
-    seen = set()
-    # Вверх по цепочке однородных до слова, которое само не conj; петля разбора - не клауза
-    while _is_word(token) and token.index not in seen:
-        if _is_root(token):
-            return True
-        if _is_participle(token) or _is_converb(token):
-            return False
-        dep = _base_dep(token)
-        if dep != "conj":
-            if dep == "xcomp":
-                return _is_infinitive_clause(token, is_infinitive_periphrasis)
-            if dep not in CLAUSE_DEPS:
-                return False
-            if dep == "parataxis":
-                return _is_own_predicate(token) and not _is_parenthetical(token)
-            if dep == "csubj" and _is_infinitive(token):
-                return not _is_infinitive_periphrasis(token)
-            if dep in ("acl", "advcl") and _is_attribute(token):
-                return False
-            return not (token.deprel == "acl" and _is_infinitive(token))
-        if not _is_own_predicate(token):
-            return False
-        if token.head is None:
-            return False
-        seen.add(token.index)
-        token = token.head
-    return False
+_core_is_clause_head = unchecked(anyts.syntax_stats.is_clause_head)
 
 
-def _is_own_predicate(token: TreeWord) -> bool:
-    """Сказуемое своей клаузы (is_predicate), кроме условной частицы «бы» (ВКП(б))"""
-    return _is_predicate(token) and not (
-        token.upos == "AUX" and token.feats.get("Mood") == "Cnd" and "VerbForm" not in token.feats
-    )
+@_takes_word
+def verb_form(token: TreeWord) -> str:
+    """
+    Получение формы глагола слова
+
+    Описание:
+        Признак VerbForm, а у краткой формы причастия и прилагательного (организован,
+        упитаны) - Fin: краткая форма - сказуемое своей клаузы, кроме связи xcomp, где она -
+        часть сказуемого вершины без своей формы (оказался прав). По этой форме ядро anyTS судит о
+        сказуемых, клаузах и причастных оборотах (predicate_form, is_predicate,
+        is_clause_head, is_participle_clause)
+
+    Аргументы:
+        token (TreeWord): Слово дерева документа
+
+    Вывод:
+        str: Значение VerbForm, пустая строка - у слова нет формы глагола
+    """
+    if _has_feature(token, "Variant", "Short"):
+        return "" if _base_dep(token) == "xcomp" else "Fin"
+    return token.feats.get("VerbForm", "").split(",")[0]
 
 
-def _is_attribute(token: TreeWord) -> bool:
-    """Определение или сравнение под acl или advcl: не сказуемое и не краткая форма;
-    относительное предложение (acl:relcl) - клауза"""
-    return (
-        token.deprel != "acl:relcl"
-        and not _is_predicate(token)
-        and "Short" not in token.feats.get("Variant", "").split(",")
-    )
+_verb_form = unchecked(verb_form)
+
+
+@_takes_word
+def is_predicate(token: TreeWord) -> bool:
+    """
+    Проверка, может ли слово быть сказуемым своей клаузы
+
+    Описание:
+        Глагол, служебный глагол с формой глагола (частица «бы» - нет), краткая форма
+        (организован, упитаны; verb_form), слово со своим подлежащим или со связкой:
+        is_predicate ядра anyTS с крючком verb_form
+
+    Аргументы:
+        token (TreeWord): Слово дерева документа
+
+    Вывод:
+        bool: Результат проверки
+    """
+    return _core_is_predicate(token, _verb_form)
+
+
+_core_is_predicate = unchecked(anyts.syntax_stats.is_predicate)
 
 
 @_takes_word
@@ -480,8 +474,7 @@ def is_infinitive_clause(token: TreeWord) -> bool:
     Описание:
         Инфинитив со связью xcomp (хочет уйти, попросил его уйти), кроме сочетаний
         одной предикации (может уйти; is_infinitive_periphrasis) и инфинитива в обороте
-        (решивший уйти, желая уйти; is_clause_head); личная форма со связью xcomp
-        клаузой не считается
+        (решивший уйти, желая уйти; is_clause_head)
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -497,22 +490,21 @@ def _is_infinitive_clause(
 ) -> bool:
     """is_infinitive_clause с проверкой сочетания одной предикации"""
     return anyts.syntax_stats.is_infinitive_clause(
-        token,
-        is_infinitive_periphrasis,
-        lambda word: _is_clause_head(word, is_infinitive_periphrasis),
+        token, is_infinitive_periphrasis, verb_form=_verb_form
     )
 
 
 @_takes_word
 def is_infinitive_periphrasis(token: TreeWord) -> bool:
     """
-    Проверка, образует ли инфинитив одну предикацию со своим глаголом
+    Проверка, образует ли инфинитив или личная форма со связью xcomp одну предикацию со
+    своим глаголом
 
     Описание:
-        Вершина инфинитива - модальное или фазовое слово из INFINITIVE_PERIPHRASES
-        (может уйти, начал читать, нужно уйти), краткая форма прилагательного
-        из MODAL_SHORT_ADJECTIVES (готов уйти) или побудительная форма из HORTATIVE_WORDS
-        без отрицания (давайте играть, но не давайте детям играть)
+        Вершина - модальное или фазовое слово из INFINITIVE_PERIPHRASES (может уйти,
+        начал читать, нужно уйти), краткая форма прилагательного из MODAL_SHORT_ADJECTIVES
+        (готов уйти) или побудительная форма из HORTATIVE_WORDS без отрицания (давайте
+        играть, давай пойдём, но не давайте детям играть)
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -554,7 +546,7 @@ def is_subordinate_clause_head(token: TreeWord) -> bool:
         bool: Результат проверки
     """
     return anyts.syntax_stats.is_subordinate_clause_head(
-        token, is_clause_head, is_subordinating_mark=is_subordinating_mark
+        token, is_clause_head, _verb_form, is_subordinating_mark=is_subordinating_mark
     )
 
 
@@ -670,7 +662,7 @@ def is_infinitive_clause_head(token: TreeWord) -> bool:
         bool: Результат проверки
     """
     return anyts.syntax_stats.is_infinitive_clause_head(
-        token, is_clause_head, is_subordinating_mark=is_subordinating_mark
+        token, is_clause_head, _verb_form, is_subordinating_mark=is_subordinating_mark
     )
 
 
@@ -774,9 +766,11 @@ def is_participle_clause(token: TreeWord) -> bool:
     Проверка, является ли токен вершиной причастного оборота
 
     Описание:
-        Полное причастие хотя бы с одним зависимым словом, не считая
-        сочинительных и вставных связей (Иванов, Солнышкина, Соловьёв 2018), а также
-        предлога и определителя причастия в роли существительного (между отмирающим)
+        Полное причастие (краткое - сказуемое: verb_form) не в вершине предложения и без
+        связки, хотя бы с одним зависимым словом, не считая сочинительных и вставных связей
+        (Иванов, Солнышкина, Соловьёв 2018), а также предлога и определителя причастия в роли
+        существительного (между отмирающим): is_participle_clause ядра anyTS с крючком
+        verb_form
 
     Аргументы:
         token (TreeWord): Слово дерева документа
@@ -784,12 +778,10 @@ def is_participle_clause(token: TreeWord) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _is_participle(token) and any(
-        _base_dep(child) not in VALENCY_IGNORED_DEPS | NOMINAL_FUNCTION_DEPS
-        for child in _get_children(token)
-    )
+    return _core_is_participle_clause(token, _verb_form)
 
 
+_core_is_participle_clause = unchecked(anyts.syntax_stats.is_participle_clause)
 _is_participle_clause = unchecked(is_participle_clause)
 
 

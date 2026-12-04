@@ -2,7 +2,6 @@ import re
 from math import isnan
 from statistics import pstdev
 
-import anyts.syntax_stats
 import pytest
 from anyseg import Document
 from anyts.document import get_tree
@@ -29,7 +28,7 @@ from ruts.syntax_stats import (
     is_light_verb,
     is_negation,
     is_nominal_chain_link,
-    is_parenthetical,
+    is_parenthetical_parataxis,
     is_participle,
     is_participle_clause,
     is_passive,
@@ -39,6 +38,7 @@ from ruts.syntax_stats import (
     is_subordinate_clause_head,
     is_subordinating_mark,
     subtree_len,
+    verb_form,
 )
 from ruts.utils import document_words, get_document, parse_document
 from ruts.visualizers import highlight
@@ -570,8 +570,8 @@ def test_periphrases_of_one_clause(text):
     assert (ss.n_clauses, ss.n_subordinate_clauses, ss.n_infinitive_clauses) == (1, 0, 0)
 
 
-def test_finite_xcomp_is_no_clause():
-    """Личная форма со связью xcomp у русских моделей - ошибка разбора, а не клауза"""
+def test_finite_xcomp():
+    """Личная форма со связью xcomp - клауза (прямая речь), кроме перифразы («давай пойдём»)"""
     document = build_document(
         [
             (
@@ -580,12 +580,79 @@ def test_finite_xcomp_is_no_clause():
                 ["nsubj", "root", "punct", "xcomp", "punct"],
                 ["PRON", "VERB", "PUNCT", "VERB", "PUNCT"],
                 ["", "VerbForm=Fin", "", "VerbForm=Fin", ""],
+            ),
+            (
+                "Давай пойдём .",
+                [0, 1, 1],
+                ["root", "xcomp", "punct"],
+                ["VERB", "VERB", "PUNCT"],
+                ["VerbForm=Fin", "VerbForm=Fin", ""],
+            ),
+        ]
+    )
+    words = tree_words(document)
+    assert is_clause_head(words[3]) and not is_clause_head(words[6])
+
+
+def test_short_form_is_a_predicate():
+    """Краткая форма - сказуемое своей клаузы и не причастный оборот (verb_form)"""
+    document = build_document(
+        [
+            (
+                "Они бегают и упитаны , дом построен в лесу .",
+                [2, 0, 4, 2, 2, 7, 2, 9, 7, 2],
+                [
+                    "nsubj",
+                    "root",
+                    "cc",
+                    "conj",
+                    "punct",
+                    "nsubj:pass",
+                    "parataxis",
+                    "case",
+                    "obl",
+                    "punct",
+                ],
+                ["PRON", "VERB", "CCONJ", "ADJ", "PUNCT", "NOUN", "VERB", "ADP", "NOUN", "PUNCT"],
+                [
+                    "",
+                    "VerbForm=Fin",
+                    "",
+                    "Variant=Short",
+                    "",
+                    "",
+                    "Variant=Short|VerbForm=Part",
+                    "",
+                    "",
+                    "",
+                ],
             )
         ]
     )
-    verb = tree_words(document)[3]
-    assert not is_clause_head(verb) and not is_infinitive_periphrasis(verb)
-    assert anyts.syntax_stats.is_clause_head(verb)
+    words = tree_words(document)
+    assert [verb_form(words[i]) for i in (1, 3, 6, 7)] == ["Fin", "Fin", "Fin", ""]
+    assert is_predicate(words[3]) and is_clause_head(words[3])
+    assert is_clause_head(words[6]) and not is_participle_clause(words[6])
+
+
+def test_short_participle_under_xcomp():
+    """Краткое причастие под xcomp - часть сказуемого вершины, не клауза и не оборот"""
+    document = build_document(
+        [
+            (
+                "Проект оказался заморожен на год .",
+                [2, 0, 2, 5, 3, 2],
+                ["nsubj", "root", "xcomp", "case", "obl", "punct"],
+                ["NOUN", "VERB", "VERB", "ADP", "NOUN", "PUNCT"],
+                ["", "VerbForm=Fin", "Variant=Short|VerbForm=Part", "", "", ""],
+            )
+        ]
+    )
+    words = tree_words(document)
+    assert verb_form(words[2]) == ""
+    assert not is_clause_head(words[2]) and not is_participle_clause(words[2])
+    stats = SyntaxStats(document)
+    assert (stats.n_clauses, stats.n_participle_clauses) == (1, 0)
 
 
 def test_subordinate_conj():
@@ -871,7 +938,7 @@ PARENTHETICALS = (
 def test_parenthetical_is_no_clause():
     """Вводный глагол без своих союза и подлежащего - не клауза, вводное предложение - клауза"""
     words = tree_words(build_document([PARENTHETICALS]))
-    assert [word.form for word in words if is_parenthetical(word)] == ["кажется"]
+    assert [word.form for word in words if is_parenthetical_parataxis(word)] == ["кажется"]
     assert [word.form for word in words if is_clause_head(word)] == ["ушел", "сказал"]
 
 
@@ -1196,7 +1263,7 @@ def test_split_predicate_noun_checks_the_verb():
             (name, ())
             for name in (
                 "base_dep", "calc_valency", "count_children", "count_noun_modifiers",
-                "get_children", "has_agent", "is_agentless", "is_parenthetical", "is_passive", "is_predicate",
+                "get_children", "has_agent", "is_agentless", "is_parenthetical_parataxis", "is_passive", "is_predicate",
                 "is_prep_complement", "is_root", "subtree_len", "is_finite_verb", "is_infinitive",
             )
         ],

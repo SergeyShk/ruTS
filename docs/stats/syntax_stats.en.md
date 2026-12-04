@@ -239,7 +239,7 @@ The features of the paper: `SOCHIN_NUMBER` (r = 0.93), the number of chains per 
 is_clause_head(token)
 ```
 
-Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under `xcomp` only an infinitive of `is_infinitive_clause` heads a clause. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate)), the particle «бы» aside («ВКП(б)»): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; [`is_parenthetical`](#is_parenthetical)), which the parser also attaches as `parataxis`, are not.
+Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under `xcomp` a finite form heads a clause, a periphrasis aside («давай пойдём»), and so does an infinitive of `is_infinitive_clause`. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate); a short form is a predicate): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; [`is_parenthetical_parataxis`](#is_parenthetical_parataxis)), which the parser also attaches as `parataxis`, are not.
 
 ``` {.python .signature}
 is_infinitive_clause(token)
@@ -251,7 +251,7 @@ Checks whether an infinitive under `xcomp` heads a clause of its own («хоче
 is_infinitive_periphrasis(token)
 ```
 
-Checks whether an infinitive makes one predicate with its head: a modal or phasal verb or a modal word of `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of `MODAL_SHORT_ADJECTIVES` («готов уйти») or the hortative «давай», «давайте» of `HORTATIVE_WORDS` without a negation («давайте играть», but not «не давайте детям играть»).
+Checks whether an infinitive or a finite form under `xcomp` makes one predicate with its head: a modal or phasal verb or a modal word of `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of `MODAL_SHORT_ADJECTIVES` («готов уйти») or the hortative «давай», «давайте» of `HORTATIVE_WORDS` without a negation («давайте играть», «давай пойдём», but not «не давайте детям играть»).
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -473,7 +473,7 @@ Checks whether a word is a link of a nominal chain: a prepositionless genitive m
 is_participle_clause(token)
 ```
 
-Checks whether a word heads a participial clause: a full participle ([`is_participle`](#is_finite_verb)) with at least one dependent word, the coordination and parenthetical relations left out, as are the preposition and the determiner of a participle used as a noun («между отмирающим»). The features of the paper are `PRICH_RATE` (r = 0.91) and `PRICH_V`.
+Checks whether a word heads a participial clause: a full participle ([`is_participle`](#is_finite_verb)) that is not the head of the sentence and has no copula, with at least one dependent word, the coordination and parenthetical relations left out, as are the preposition and the determiner of a participle used as a noun («между отмирающим»). The features of the paper are `PRICH_RATE` (r = 0.91) and `PRICH_V`.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -743,11 +743,31 @@ is_converb(token)
 
 ## Predicate of a clause { #is_predicate }
 
---8<-- "stats/syntax_stats.md:is_predicate"
+``` {.python .signature}
+is_predicate(token)
+```
 
-## Parenthetical words { #is_parenthetical }
+Checks whether a word can be the predicate of its clause: a verb (`VERB`, an `AUX` with a verb form, so the particle «бы» is no predicate), a short form («организован», «упитаны»; [`verb_form`](#verb_form)), a word with a subject of its own (`nsubj`, `csubj` and their subtypes) or with a copula (`cop`), so a nominal predicate («он высок») passes and a parenthetical adverb («конечно») does not.
 
---8<-- "stats/syntax_stats.md:is_parenthetical"
+| Parameter | Type | Default | Description |
+| :-------- | :--- | :------ | :---------- |
+| `token` | `TreeWord` | - | Word of the tree |
+
+## Verb form { #verb_form }
+
+``` {.python .signature}
+verb_form(token)
+```
+
+The verb form of a word by which the anyTS core judges predicates, clauses and participial clauses: the feature `VerbForm`, and `Fin` for a short form of a participle or an adjective (`Variant=Short`), since a short form is the predicate of its clause; under `xcomp` it is a part of the predicate of its head («оказался прав») and has no verb form. An empty string means the word has no verb form. It is the hook `verb_form` of the class `SyntaxStats`.
+
+| Parameter | Type | Default | Description |
+| :-------- | :--- | :------ | :---------- |
+| `token` | `TreeWord` | - | Word of the tree |
+
+## Parenthetical parataxis { #is_parenthetical_parataxis }
+
+--8<-- "stats/syntax_stats.md:is_parenthetical_parataxis"
 
 ## Chains of modifiers { #calc_modifier_chains }
 
