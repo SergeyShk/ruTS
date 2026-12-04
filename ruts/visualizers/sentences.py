@@ -10,8 +10,9 @@ from anyts.visualizers.sentences import (
 )
 from matplotlib.axes import Axes
 
+from ..constants import CORE_MESSAGES
 from ..extractors import SentsExtractor, WordsExtractor
-from ..utils import core_messages, get_document
+from ..utils import get_document
 from ._labels import russian_labels
 
 if TYPE_CHECKING:
@@ -26,8 +27,6 @@ def sentence_lengths_plot(
     labels: Mapping[str, str] | None = None,
     sents_extractor: SentsExtractor | None = None,
     words_extractor: WordsExtractor | None = None,
-    *,
-    messages: Mapping[str, str] | None = None,
 ) -> Axes:
     """
     Построение кривой длин предложений
@@ -46,7 +45,6 @@ def sentence_lengths_plot(
         labels (dict[str, str]): Подписи поверх VISUALIZER_LABELS["sentence_lengths_plot"]
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений строки
         words_extractor (WordsExtractor): Инструмент для извлечения слов предложения строки
-        messages (dict[str, str]): Сообщения об ошибках по ключам поверх CORE_MESSAGES
 
     Вывод:
         Axes: Оси с графиком
@@ -67,7 +65,7 @@ def sentence_lengths_plot(
         russian_labels("sentence_lengths_plot", labels),
         sents_extractor,
         words_extractor,
-        messages=core_messages(messages),
+        messages=CORE_MESSAGES,
     )
 
 
@@ -75,8 +73,6 @@ def sentence_lengths(
     source: str | Document | Iterable[int],
     sents_extractor: SentsExtractor | None = None,
     words_extractor: WordsExtractor | None = None,
-    *,
-    messages: Mapping[str, str] | None = None,
 ) -> list[int]:
     """
     Извлечение длин предложений в словах
@@ -91,7 +87,6 @@ def sentence_lengths(
         source (str|Document|Iterable[int]): Текст, Document или готовые длины
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений строки
         words_extractor (WordsExtractor): Инструмент для извлечения слов предложения строки
-        messages (dict[str, str]): Сообщения об ошибках по ключам поверх CORE_MESSAGES
 
     Вывод:
         list[int]: Длины предложений по порядку
@@ -107,7 +102,7 @@ def sentence_lengths(
     """
     return core_sentence_lengths(
         *_lengths_args(source, sents_extractor, words_extractor),
-        messages=core_messages(messages),
+        messages=CORE_MESSAGES,
     )
 
 

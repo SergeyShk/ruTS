@@ -1,7 +1,7 @@
 # Длины предложений
 
 ``` {.python .signature}
-sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None, *, messages=None)
+sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None)
 ```
 
 <!-- core: visualizers/sentences.md:sentence_lengths_plot 18f03c2 -->
@@ -23,7 +23,6 @@ sentence_lengths_plot(text, window=10)
 
 ## Параметры
 
-<!-- core: visualizers/sentences.md:sentence_lengths_plot-parameters c7740b9 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` / `Iterable[int]` | - | Текст, объект Document или длины предложений (список, массив numpy, Series) |
@@ -33,14 +32,13 @@ sentence_lengths_plot(text, window=10)
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel`, `length` (кривая), `average` (строка формата с `window`), `distribution` (врезка) |
 | `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений строки вместо предложений документа |
 | `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов предложения строки вместо слов документа |
-| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Источник и экстракторы дают ошибки `sentence_lengths`, а отсутствие предложений - `SourceError`; `window`, который не целое число не меньше единицы, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Длины предложений { #sentence_lengths }
 
 ``` {.python .signature}
-sentence_lengths(source, sents_extractor=None, words_extractor=None, *, messages=None)
+sentence_lengths(source, sents_extractor=None, words_extractor=None)
 ```
 
 <!-- core: visualizers/sentences.md:sentence_lengths f184aff -->

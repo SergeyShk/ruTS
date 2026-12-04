@@ -9,8 +9,16 @@ import pytest
 import ruts
 from ruts.corpus import sentence_rhythm, split_windows
 from ruts.diversity_stats import calc_ttr, calc_windowed, check_params
+from ruts.phon_stats import (
+    calc_alliteration,
+    calc_assonance,
+    calc_consonant_clusters,
+    calc_cv_entropy,
+    calc_hiatus,
+)
 from ruts.readability_stats import calc_reading_time
-from ruts.visualizers.highlight import HighlightedText
+from ruts.style_stats import calc_verbal_nouns, expand_phrases, find_verbal_nouns
+from ruts.visualizers.highlight import HighlightedText, find_cliches
 
 # Публичные имена пакета: переезды не должны терять ни одного
 PACKAGE_NAMES = {
@@ -505,6 +513,29 @@ def test_new_core_message_falls_back_to_english():
 )
 def test_core_messages_in_russian(call, match):
     with pytest.raises(ValueError, match=match):
+        call()
+
+
+@pytest.mark.parametrize(
+    ("call", "param"),
+    [
+        (lambda: calc_verbal_nouns([1]), "text"),
+        (lambda: find_verbal_nouns([1]), "text"),
+        (lambda: expand_phrases([1], []), "text"),
+        (lambda: expand_phrases([], [1]), "phrases"),
+        (lambda: find_cliches([], [1]), "phrases"),
+        (lambda: calc_consonant_clusters([1]), "text"),
+        (lambda: calc_hiatus([1]), "text"),
+        (lambda: calc_cv_entropy([1]), "text"),
+        (lambda: calc_alliteration([1]), "text"),
+        (lambda: calc_assonance([1]), "text"),
+    ],
+)
+def test_word_lists_in_russian(call, param):
+    """Список слов функции ruTS, который не список строк, - русская ошибка"""
+    with pytest.raises(
+        TypeError, match=rf"^Параметр {param} должен быть списком строк, а не int$"
+    ):
         call()
 
 

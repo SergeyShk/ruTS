@@ -570,7 +570,7 @@ def calc_verbal_nouns(text: Sequence[str]) -> float:
     Вывод:
         float: Доля в процентах; nan для текста без существительных
     """
-    check_words(text)
+    check_words(text, "text", message=CORE_MESSAGES["words_param"])
     nouns = list(_iter_nouns(text))
     verbal = sum(1 for _, analysis in nouns if is_verbal_noun(analysis.lemma))
     return safe_divide(verbal, len(nouns), nan) * 100
@@ -594,7 +594,7 @@ def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
         >>> find_verbal_nouns(["организация", "работы", "и", "решение", "вопросов"])
         [(0, 1), (3, 4)]
     """
-    check_words(text)
+    check_words(text, "text", message=CORE_MESSAGES["words_param"])
     return [
         (position, position + 1)
         for position, analysis in _iter_nouns(text)
@@ -651,8 +651,8 @@ def expand_phrases(text: Sequence[str], phrases: Collection[str]) -> dict[str, s
         >>> expand_phrases(["он", "довел", "до", "сведения"], ["довести до сведения"])
         {'довести до сведения': 'довести до сведения', 'довел до сведения': 'довести до сведения'}
     """
-    check_words(text)
-    check_words(phrases, "phrases", ordered=False)
+    check_words(text, "text", message=CORE_MESSAGES["words_param"])
+    check_words(phrases, "phrases", ordered=False, message=CORE_MESSAGES["words_param"])
     phrases = tuple(phrases)
     expanded = dict(zip(phrases, phrases, strict=True))
     if verbal := _verbal_phrases(phrases):

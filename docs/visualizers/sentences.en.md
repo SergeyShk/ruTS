@@ -1,7 +1,7 @@
 # Sentence lengths
 
 ``` {.python .signature}
-sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None, *, messages=None)
+sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None)
 ```
 
 --8<-- "visualizers/sentences.md:sentence_lengths_plot"
@@ -22,12 +22,22 @@ sentence_lengths_plot(text, window=10)
 
 ## Parameters
 
---8<-- "visualizers/sentences.md:sentence_lengths_plot-parameters"
+| Parameter | Type | Default | Description |
+| :-------- | :--- | :------ | :---------- |
+| `source` | `str` / `Document` / `Iterable[int]` | - | Text or Document object or lengths of the sentences (a list, a numpy array, a Series) |
+| `window` | `int` | `10` | Window of the moving average in sentences |
+| `inset` | `bool` | `True` | Show the inset with the histogram |
+| `ax` | `Axes` | `None` | Axes for the plot |
+| `labels` | `dict[str, str]` | `None` | Labels over the defaults: `title`, `xlabel`, `ylabel`, `length` (the curve), `average` (a format string with `window`), `distribution` (the inset) |
+| `sents_extractor` | `SentsExtractor` | `None` | Extractor of the sentences of a string, used in place of those of the document |
+| `words_extractor` | `WordsExtractor` | `None` | Extractor of the words of a sentence of a string, used in place of those of the document |
+
+The source and the extractors raise the errors of `sentence_lengths`, and no sentences raise `SourceError`; a `window` that is not an integer of at least one, labels that `merge_labels` refuses and an `ax` that is not a matplotlib `Axes` raise `ParameterError`.
 
 ## Lengths of the sentences { #sentence_lengths }
 
 ``` {.python .signature}
-sentence_lengths(source, sents_extractor=None, words_extractor=None, *, messages=None)
+sentence_lengths(source, sents_extractor=None, words_extractor=None)
 ```
 
 --8<-- "visualizers/sentences.md:sentence_lengths"

@@ -12,15 +12,24 @@ from ruts.corpus.keyness import Keyword
 from ruts.exceptions import ParameterError
 from ruts.visualizers import (
     collocation_network,
+    delta_histogram_plot,
     dendrogram_plot,
+    dispersion_plot,
     fingerprinting,
+    frequency_spectrum_plot,
     heaps_plot,
     keyness_plot,
+    mds_plot,
+    mendenhall_plot,
+    pca_plot,
     rhythm_plot,
+    rolling_delta_plot,
     sentence_lengths,
     sentence_lengths_plot,
     wordtree,
+    zeta_scatter_plot,
     zipf,
+    zipf_theory,
 )
 
 matplotlib.use("Agg")
@@ -102,12 +111,15 @@ DISTANCES = pd.DataFrame([[0.0, 1.0], [1.0, 0.0]], index=["а", "б"], columns=[
         (lambda: fingerprinting([WORDS], x_size=10), r"^Половина ширины области визуализации"),
         (lambda: sentence_lengths_plot([3, 5], ax="x"), r"^Оси должны быть объектом Axes"),
         (lambda: sentence_lengths({"а": 1}), r"^Источник данных не может быть типа dict$"),
-        (
-            lambda: sentence_lengths_plot(
-                [3, 5], ax="x", messages={"axes_type": "Не оси: {type}"}
-            ),
-            r"^Не оси: str$",
-        ),
+        (lambda: dispersion_plot(123, ["а"]), r"^Параметр words должен быть списком строк"),
+        (lambda: pca_plot(123), r"^Параметр corpus должен быть словарем"),
+        (lambda: mds_plot(123), r"^Расстояния должны быть DataFrame, а не int$"),
+        (lambda: mendenhall_plot(123), r"^Параметр corpus должен быть словарем"),
+        (lambda: rolling_delta_plot(123), r"^Расстояния должны быть DataFrame, а не int$"),
+        (lambda: zeta_scatter_plot(123), r"^Сегменты должны быть DataFrame zeta_segments"),
+        (lambda: delta_histogram_plot(123, {}), r"^Расстояния должны быть DataFrame, а не int$"),
+        (lambda: frequency_spectrum_plot(123), r"^Параметр words должен быть списком строк"),
+        (lambda: zipf_theory(0, 1), r"^Параметр size должен быть больше 0$"),
     ],
 )
 def test_messages_in_russian(call, match):
