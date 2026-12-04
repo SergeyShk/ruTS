@@ -1,7 +1,7 @@
 # Длины предложений
 
 ``` {.python .signature}
-sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None)
+sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None, *, messages=None)
 ```
 
 <!-- core: visualizers/sentences.md:sentence_lengths_plot 18f03c2 -->
@@ -40,7 +40,7 @@ sentence_lengths_plot(text, window=10)
 ## Длины предложений { #sentence_lengths }
 
 ``` {.python .signature}
-sentence_lengths(source, sents_extractor=None, words_extractor=None)
+sentence_lengths(source, sents_extractor=None, words_extractor=None, *, messages=None)
 ```
 
 <!-- core: visualizers/sentences.md:sentence_lengths f184aff -->

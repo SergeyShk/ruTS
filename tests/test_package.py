@@ -329,6 +329,7 @@ RUSSIAN = {
     },
     "ruts.visualizers": {
         "HighlightedText",
+        "collocation_network",
         "delta_histogram_plot",
         "dendrogram_plot",
         "dispersion_plot",

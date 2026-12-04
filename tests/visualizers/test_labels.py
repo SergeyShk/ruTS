@@ -1,14 +1,27 @@
-"""Графики ядра подписываются по-русски, заданные подписи ложатся поверх русских"""
+"""Графики ядра подписываются и сообщают об ошибках по-русски, заданные подписи ложатся
+поверх русских"""
 
 from collections import Counter
 
 import matplotlib
 import matplotlib.pyplot as plt
+import pandas as pd
 import pytest
 
 from ruts.corpus.keyness import Keyword
 from ruts.exceptions import ParameterError
-from ruts.visualizers import heaps_plot, keyness_plot, sentence_lengths_plot, zipf
+from ruts.visualizers import (
+    collocation_network,
+    dendrogram_plot,
+    fingerprinting,
+    heaps_plot,
+    keyness_plot,
+    rhythm_plot,
+    sentence_lengths,
+    sentence_lengths_plot,
+    wordtree,
+    zipf,
+)
 
 matplotlib.use("Agg")
 
@@ -70,3 +83,33 @@ def test_plots_pickle(name):
 
     function = getattr(ruts.visualizers, name)
     assert pickle.loads(pickle.dumps(function)) is function
+
+
+DISTANCES = pd.DataFrame([[0.0, 1.0], [1.0, 0.0]], index=["а", "б"], columns=["а", "б"])
+
+
+@pytest.mark.parametrize(
+    ("call", "match"),
+    [
+        (lambda: keyness_plot(STRONG, field="x"), r"^Неизвестное поле ключевого слова: x$"),
+        (lambda: collocation_network(123), r"^Ожидается список коллокаций, а не int$"),
+        (lambda: dendrogram_plot(DISTANCES, method="x"), r"^Неизвестный метод объединения"),
+        (lambda: rhythm_plot([], "x"), r"^Ритму нужна хотя бы одна строка$"),
+        (lambda: heaps_plot(["кот"]), r"^Росту словаря нужно не меньше двух слов$"),
+        (lambda: zipf(WORDS), r"^Справочник частотности слов должен быть объектом Counter"),
+        (lambda: zipf(COUNTER, labels={"unknown": "x"}), r"^Неизвестные подписи: \['unknown'\]"),
+        (lambda: wordtree([WORDS], "кот"), r"^Ключевое слово не найдено"),
+        (lambda: fingerprinting([WORDS], x_size=10), r"^Половина ширины области визуализации"),
+        (lambda: sentence_lengths_plot([3, 5], ax="x"), r"^Оси должны быть объектом Axes"),
+        (lambda: sentence_lengths({"а": 1}), r"^Источник данных не может быть типа dict$"),
+        (
+            lambda: sentence_lengths_plot(
+                [3, 5], ax="x", messages={"axes_type": "Не оси: {type}"}
+            ),
+            r"^Не оси: str$",
+        ),
+    ],
+)
+def test_messages_in_russian(call, match):
+    with pytest.raises((TypeError, ValueError), match=match):
+        call()

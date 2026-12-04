@@ -3,6 +3,7 @@ from collections.abc import Callable, Mapping, Sequence
 from anyts.visualizers.fingerprinting import fingerprinting as core_fingerprinting
 from matplotlib.axes import Axes
 
+from ..constants import CORE_MESSAGES
 from ._labels import russian_labels
 
 
@@ -56,4 +57,5 @@ def fingerprinting(
         cmap,
         ax,
         russian_labels("fingerprinting", labels),
+        messages=CORE_MESSAGES,
     )

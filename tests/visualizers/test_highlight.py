@@ -22,6 +22,7 @@ from ruts.visualizers.highlight import (
     find_connector_highlights,
     find_long_sents,
     find_parentheticals,
+    find_phrase_highlights,
     find_rare_words,
     find_split_predicate_highlights,
     find_stopwords,
@@ -131,6 +132,31 @@ def test_init_string_lists():
         highlight(text, stopwords="и на")
     with pytest.raises(TypeError):
         highlight(text, cliches="по вопросам")
+    with pytest.raises(
+        TypeError, match=r"^Параметр stopwords должен быть списком строк, а не int$"
+    ):
+        highlight(text, stopwords=["и", 1])
+    with pytest.raises(TypeError, match=r"^Параметр cliches должен быть списком строк, а не int$"):
+        highlight(text, cliches=[1])
+
+
+@pytest.mark.parametrize(
+    ("call", "match"),
+    [
+        (lambda: find_long_sents([], 0), r"^Количество слов в длинном предложении"),
+        (lambda: find_complex_words([], 0), r"^Наименьшее число слогов сложного слова"),
+        (lambda: calc_alliteration_runs(["кот"], 2), r"^Порог аллитерации должен лежать"),
+        (lambda: find_alliteration([], 0), r"^Порог аллитерации должен лежать"),
+        (
+            lambda: find_phrase_highlights([], 123, "cliches", "штамп"),
+            r"^Параметр phrases должен быть списком строк, а не int$",
+        ),
+        (lambda: find_connector_highlights([], None, 1), r"^Ожидается строка текста, а не int$"),
+    ],
+)
+def test_finder_messages_in_russian(call, match):
+    with pytest.raises((TypeError, ValueError), match=match):
+        call()
 
 
 def test_layers_generator():
