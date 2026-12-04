@@ -4,8 +4,8 @@
 PhonStats(source, words_extractor=None, window_len=3)
 ```
 
-<!-- core: stats/phon_stats.md:PhonStats 87eda9f -->
-Фоностатистики текста: его звуки по классам, их кластеры, последовательности и повторы, его слоги. Звук - по умолчанию буква слова, а если библиотека дает транскрипцию, звук транскрипции. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg); слова - слова его [документа](https://sergeyshk.github.io/anyTS/document/) в нижнем регистре (`doc_words`) или слова явно переданного экстрактора, который применяется к тексту.
+<!-- core: stats/phon_stats.md:PhonStats 5f7c663 -->
+Фоностатистики текста: его звуки по классам, их кластеры, последовательности и повторы, его слоги. Звук - по умолчанию буква слова, а если библиотека дает транскрипцию, звук транскрипции. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg); слова - слова его [документа](https://sergeyshk.github.io/anyTS/document/), приведенные `fold_form` (`doc_words`) или слова явно переданного экстрактора, который применяется к тексту.
 
 Исключения:
 
@@ -72,10 +72,10 @@ check_params(window_len)
 
 ## Атрибуты
 
-<!-- core: stats/phon_stats.md:PhonStats-attributes a595894 -->
+<!-- core: stats/phon_stats.md:PhonStats-attributes a8aa78c -->
 | Атрибут | Тип | Описание |
 | :------ | :-- | :------- |
-| `words` | `tuple[str]` | Слова в нижнем регистре |
+| `words` | `tuple[str]` | Слова, приведенные `fold_form` |
 | `window_len` | `int` | Окно аллитерации и ассонанса |
 | `syllables`, `sounds` | `tuple` | Слоги (`syllabify`) и звуки (`transcribe`) каждого слова |
 | `n_vowels`, `n_sonorants`, `n_voiced`, `n_voiceless`, `n_consonants` | `int` | Количество звуков по классам |

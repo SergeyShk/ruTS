@@ -6,9 +6,9 @@
 
 ## Лексическая дисперсия { #dispersion_plot }
 
-<!-- core: visualizers/corpus.md:dispersion_plot d906327 -->
+<!-- core: visualizers/corpus.md:dispersion_plot 485f001 -->
 ``` {.python .signature}
-dispersion_plot(words, targets, ax=None, labels=None)
+dispersion_plot(words, targets, ax=None, labels=None, *, messages=None)
 ```
 
 Строка на каждое слово из `targets` и штрих на позиции каждого его вхождения в текст. Слова сравниваются как есть: регистр и лемматизация - на стороне извлечения слов.
@@ -19,6 +19,7 @@ dispersion_plot(words, targets, ax=None, labels=None)
 | `targets` | `list[str]` | - | Слова, вхождения которых показываются |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Слова или `targets`, которые не список строк, дают `SourceTypeError`, отсутствие слов или `targets` - `SourceError`; подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
@@ -26,9 +27,9 @@ dispersion_plot(words, targets, ax=None, labels=None)
 
 ## Диаграмма ключевых слов { #keyness_plot }
 
-<!-- core: visualizers/corpus.md:keyness_plot f2f89b3 -->
+<!-- core: visualizers/corpus.md:keyness_plot 6e04339 -->
 ``` {.python .signature}
-keyness_plot(positive, negative=(), top_n=20, labels=None, field='score', log=False, ax=None)
+keyness_plot(positive, negative=(), top_n=20, labels=None, field='score', log=False, ax=None, *, messages=None)
 ```
 
 Расходящиеся горизонтальные столбцы: слова из `positive` вправо, из `negative` (результата `keyness` с `positive=False`) влево, по `top_n` с каждой стороны. Длина столбца - модуль значения поля `field` (`score`, `g2`, `log_ratio`), так что сторона задается списком, а не знаком меры; слова с неопределенным или бесконечным значением пропускаются. Для отношения шансов (от 0 до бесконечности, единица - шансы равны) `log=True` откладывает модуль $\log_2$ значения, симметричный относительно единицы.
@@ -42,14 +43,15 @@ keyness_plot(positive, negative=(), top_n=20, labels=None, field='score', log=Fa
 | `field` | `str` | `'score'` | Поле `Keyword`, значения которого откладываются |
 | `log` | `bool` | `False` | Откладывать $\log_2$ значения - для отношения шансов |
 | `ax` | `Axes` | `None` | Оси для графика |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Ключевые слова, которые не список, дают `SourceTypeError`, а отсутствие ключевого слова с конечным значением - `SourceError`. Неизвестное поле `field`, `top_n`, который не целое число не меньше единицы, подписи, которые отвергает `merge_labels`, или легенда, которая не пара, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Сеть коллокаций { #collocation_network }
 
-<!-- core: visualizers/corpus.md:collocation_network 5af4d04 -->
+<!-- core: visualizers/corpus.md:collocation_network cd84697 -->
 ``` {.python .signature}
-collocation_network(collocations, top_n=None)
+collocation_network(collocations, top_n=None, *, messages=None)
 ```
 
 Неориентированный граф в раскладке `neato`: узлы - слова, размер шрифта по частоте, ребра - пары, толщина и подпись по мере. Пара слова с самим собой (слово, повторенное внутри окна) была бы петлей и отбрасывается до `top_n`. Для отрисовки нужны исполняемые файлы [Graphviz](https://graphviz.org/download/); Jupyter отображает граф, а `graph.render("network")` сохраняет файл png.
@@ -58,6 +60,7 @@ collocation_network(collocations, top_n=None)
 | :------- | :-- | :----------- | :------- |
 | `collocations` | `list[Collocation]` | - | Коллокации |
 | `top_n` | `int` | `None` | Количество пар с начала списка; `None` - все |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Коллокации, которые не список, дают `SourceTypeError`, отсутствие пары из двух разных слов - `SourceError`, а `top_n`, который не целое число не меньше единицы, - `ParameterError`.
 

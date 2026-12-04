@@ -54,6 +54,7 @@ class Command(anyts.cli.Command):
     texts: ClassVar[Mapping[str, str]] = CLI_TEXTS
     report_class = Report
     version = __version__
+    suppliers: ClassVar[Mapping[str, str]] = {"ruMorph": "rumorph", "ruSyntax": "rusyntax"}
 
     def parse(self, text: str) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""

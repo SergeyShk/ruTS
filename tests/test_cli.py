@@ -4,11 +4,13 @@ import json
 import re
 import subprocess
 import sys
-from importlib.metadata import entry_points
+from importlib.metadata import entry_points, version
 
+import anyts
 import pytest
 from anyts.constants import CLI_TEXTS as CORE_CLI_TEXTS, REPORT_TEXTS as CORE_REPORT_TEXTS
 
+import ruts
 from ruts import StyleStats, SyntaxStats
 from ruts.cli import Command
 from ruts.constants import _RU_CLI_TEXTS, _RU_REPORT_TEXTS
@@ -140,10 +142,15 @@ def test_datasets():
     assert command.run(["download", "freq"]) == 2
 
 
-def test_version_and_file_errors(capsys, tmp_path):
-    """--version называет версии ruTS и ядра, ошибки файлов - по-русски"""
+def test_version_and_file_errors(capsys, tmp_path, monkeypatch):
+    """--version называет версии ruTS, ядра, anySeg и поставщиков, ошибки файлов - по-русски"""
+    # argparse переносит строку версии по ширине терминала, 80 колонок без него
+    monkeypatch.setenv("COLUMNS", "200")
     assert Command().run(["--version"]) == 0
-    assert re.fullmatch(r"ruts \S+ \(anyTS \S+\)\n", capsys.readouterr().out)
+    assert capsys.readouterr().out == (
+        f"ruts {ruts.__version__} (anyTS {anyts.__version__}, anySeg {version('anyseg')}, "
+        f"ruMorph {version('rumorph')}, ruSyntax {version('rusyntax')})\n"
+    )
     missing = str(tmp_path / "нет.txt")
     assert Command().run(["stats", missing, str(tmp_path)]) == 1
     assert capsys.readouterr().err.splitlines() == [

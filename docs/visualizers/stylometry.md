@@ -6,9 +6,9 @@
 
 ## Дендрограмма { #dendrogram_plot }
 
-<!-- core: visualizers/stylometry.md:dendrogram_plot e3f6319 -->
+<!-- core: visualizers/stylometry.md:dendrogram_plot 17a4b7b -->
 ``` {.python .signature}
-dendrogram_plot(distances, method='ward', ax=None, labels=None)
+dendrogram_plot(distances, method='ward', ax=None, labels=None, *, messages=None)
 ```
 
 Иерархическая кластеризация `scipy.cluster.hierarchy` по матрице расстояний между текстами, по умолчанию методом Уорда, как у [Evert и др. (2015)](https://aclanthology.org/W15-0709.pdf); листья подписываются по индексу матрицы. Столбцы берутся в порядке строк.
@@ -19,14 +19,15 @@ dendrogram_plot(distances, method='ward', ax=None, labels=None)
 | `method` | `str` | `'ward'` | Метод объединения кластеров `scipy.cluster.hierarchy.linkage`: `single`, `complete`, `average`, `weighted`, `centroid`, `median` или `ward` |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Матрица, в столбцах которой другие тексты, чем в строках, меньше двух текстов, бесконечное или отрицательное расстояние, асимметрия или расстояние на диагонали дают `SourceError` до создания фигуры. Расстояния, которые не `DataFrame` чисел, дают `SourceTypeError`; неизвестный `method`, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Главные компоненты { #pca_plot }
 
-<!-- core: visualizers/stylometry.md:pca_plot b21b905 -->
+<!-- core: visualizers/stylometry.md:pca_plot 8c006b9 -->
 ``` {.python .signature}
-pca_plot(corpus, n_mfw=100, culling=0.0, ax=None, labels=None)
+pca_plot(corpus, n_mfw=100, culling=0.0, ax=None, labels=None, *, messages=None)
 ```
 
 Метод главных компонент по z-оценкам относительных частот самых частых единиц (`frequency_table`, `z_scores`): тексты на плоскости двух первых компонент с их именами, доли объясненной дисперсии - в подписях осей.
@@ -38,14 +39,15 @@ pca_plot(corpus, n_mfw=100, culling=0.0, ax=None, labels=None)
 | `culling` | `float` | `0.0` | Наименьшая доля текстов, в которых встречается единица |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel` и `ylabel` (строки формата с объясненной долей `share`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Корпус, `n_mfw` и `culling` дают ошибки `frequency_table`, а меньше трех текстов - `SourceError`; подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Многомерное шкалирование { #mds_plot }
 
-<!-- core: visualizers/stylometry.md:mds_plot fee8015 -->
+<!-- core: visualizers/stylometry.md:mds_plot eaa1895 -->
 ``` {.python .signature}
-mds_plot(distances, ax=None, labels=None)
+mds_plot(distances, ax=None, labels=None, *, messages=None)
 ```
 
 Классическое многомерное шкалирование (Torgerson 1952) по любой матрице расстояний: два главных собственных вектора дважды центрированной матрицы квадратов расстояний, так что расстояния между точками приближают расстояния матрицы. Столбцы берутся в порядке строк.
@@ -55,14 +57,15 @@ mds_plot(distances, ax=None, labels=None)
 | `distances` | `DataFrame` | - | Симметричная матрица расстояний с именами текстов в строках и столбцах, в любом порядке |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Матрица, в столбцах которой другие тексты, чем в строках, меньше двух текстов, бесконечное или отрицательное расстояние, асимметрия или расстояние на диагонали дают `SourceError` до создания фигуры. Расстояния, которые не `DataFrame` чисел, дают `SourceTypeError`; подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Расстояния внутри и между авторами { #delta_histogram_plot }
 
-<!-- core: visualizers/stylometry.md:delta_histogram_plot 9012f2b -->
+<!-- core: visualizers/stylometry.md:delta_histogram_plot 965b719 -->
 ``` {.python .signature}
-delta_histogram_plot(distances, authors, bins=20, ax=None, labels=None)
+delta_histogram_plot(distances, authors, bins=20, ax=None, labels=None, *, messages=None)
 ```
 
 Гистограммы расстояний пар текстов одного автора и пар текстов разных авторов - плотности по общим интервалам, так что группы разного размера сравнимы. Чем меньше гистограммы перекрываются, тем лучше расстояния различают авторов - проверка числа единиц и варианта дельты на текстах известных авторов. Столбцы берутся в порядке строк.
@@ -74,14 +77,15 @@ delta_histogram_plot(distances, authors, bins=20, ax=None, labels=None)
 | `bins` | `int` | `20` | Число интервалов, не больше 1000 |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel` и легенда `within`, `between` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Матрица дает ошибки `dendrogram_plot`; авторы, которые не словарь, дают `SourceTypeError`, а текст без автора, ни одной пары текстов одного автора или все тексты одного автора - `SourceError`. `bins`, который не целое число от 1 до 1000, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Скользящая дельта { #rolling_delta_plot }
 
-<!-- core: visualizers/stylometry.md:rolling_delta_plot 750ad6a -->
+<!-- core: visualizers/stylometry.md:rolling_delta_plot 8753d6b -->
 ``` {.python .signature}
-rolling_delta_plot(distances, ax=None, labels=None)
+rolling_delta_plot(distances, ax=None, labels=None, *, messages=None)
 ```
 
 Расстояния `rolling_delta` - линия для каждого эталонного текста по серединам окон: самая нижняя линия - ближайший эталон части текста, а там, где линии пересекаются, меняется стиль.
@@ -91,14 +95,15 @@ rolling_delta_plot(distances, ax=None, labels=None)
 | `distances` | `DataFrame` | - | Расстояния `rolling_delta`: окна по позиции их середины в строках, эталонные тексты в столбцах |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Расстояния, которые не `DataFrame` чисел с числами в индексе, дают `SourceTypeError`; отсутствие окон или эталонных текстов, позиция, которая не конечное число, и бесконечное или отрицательное расстояние дают `SourceError` до создания фигуры. Подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Диаграмма рассеяния Zeta { #zeta_scatter_plot }
 
-<!-- core: visualizers/stylometry.md:zeta_scatter_plot 3bb8600 -->
+<!-- core: visualizers/stylometry.md:zeta_scatter_plot 301b520 -->
 ``` {.python .signature}
-zeta_scatter_plot(segments, ax=None, labels=None)
+zeta_scatter_plot(segments, ax=None, labels=None, *, messages=None)
 ```
 
 Сегменты `zeta_segments` на плоскости долей избегаемых слов (горизонтальная ось) и предпочитаемых слов (вертикальная ось), у каждого корпуса свой цвет, как на графике `oppose` в stylo.
@@ -108,14 +113,15 @@ zeta_scatter_plot(segments, ax=None, labels=None)
 | `segments` | `DataFrame` | - | Сегменты `zeta_segments` со столбцами `corpus`, `preferred` и `avoided` |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Сегменты, которые не `DataFrame`, или доли, которые не числа, дают `SourceTypeError`; отсутствующий или повторяющийся столбец, отсутствие сегментов и доля, которая не конечное число, дают `SourceError` до создания фигуры. Сегменты без имени корпуса (`NaN`) рисуются как отдельный корпус. Подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Кривые Менденхолла { #mendenhall_plot }
 
-<!-- core: visualizers/stylometry.md:mendenhall_plot 921690d -->
+<!-- core: visualizers/stylometry.md:mendenhall_plot 955f8e8 -->
 ``` {.python .signature}
-mendenhall_plot(corpus, ax=None, labels=None)
+mendenhall_plot(corpus, ax=None, labels=None, *, messages=None)
 ```
 
 Доли слов по длине в символах (`mendenhall_curve`) для каждого текста на одном графике; длина, которой нет ни у одного слова, рисуется в нуле.
@@ -125,6 +131,7 @@ mendenhall_plot(corpus, ax=None, labels=None)
 | `corpus` | `dict[str, list[str]]` | - | Слова текстов по именам текстов |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Корпус, который не словарь списков строк, дает `SourceTypeError`, отсутствие текстов или текст без слов - `SourceError`; подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
