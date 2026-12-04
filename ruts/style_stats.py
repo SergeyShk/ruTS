@@ -13,7 +13,7 @@ from anyts.style_stats import (
     calc_classic_nausea as calc_classic_nausea,
     calc_spam as calc_spam,
 )
-from anyts.utils import check_words, has_words, safe_divide
+from anyts.utils import check_words, fold_form, has_words, safe_divide
 
 from .constants import (
     CLICHES_BEFORE_GENITIVE,
@@ -113,7 +113,7 @@ class StyleStats(anyts.style_stats.StyleStats):
 
     Атрибуты:
         words (tuple[str]): Кортеж извлеченных слов
-        forms (tuple[str]): Кортеж словоформ в нижнем регистре без фильтрации
+        forms (tuple[str]): Кортеж словоформ, приведенных fold_form, без фильтрации
         classic_nausea (float): Классическая тошнота
         academic_nausea (float): Академическая тошнота в процентах
         water (float): Водность в процентах
@@ -158,8 +158,8 @@ class StyleStats(anyts.style_stats.StyleStats):
         return get_document(source)
 
     def doc_words(self, document: Document) -> tuple[str, ...]:
-        """Слова документа в нижнем регистре (ruts.utils.document_words); номера их предложений
-        и знаки между ними нужны штампам в контексте"""
+        """Слова документа (ruts.utils.document_words), приведенные fold_form; номера их
+        предложений и знаки между ними нужны штампам в контексте"""
         sentences, breaks = [], []
         pending = False
         for token in document.tokens:
@@ -170,7 +170,7 @@ class StyleStats(anyts.style_stats.StyleStats):
             else:
                 pending = pending or not CONTEXT_BREAKS.isdisjoint(token.text)
         self._form_sentences, self._form_breaks = tuple(sentences), tuple(breaks)
-        return tuple(word.lower() for word in document_words(document))
+        return tuple(map(fold_form, document_words(document)))
 
     def doc_flags(self, document: Document) -> WordFlags:
         """Стоп-слова, «вода» и вводные слова по разборам ruMorph в контексте (_doc_flags)"""

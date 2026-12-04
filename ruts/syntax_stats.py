@@ -12,7 +12,7 @@ from anyts.syntax_stats import (
     calc_multiset_similarity as calc_multiset_similarity,
     get_subtree,
 )
-from anyts.utils import check_tree_word, is_punctuation, unchecked
+from anyts.utils import check_tree_word, fold_form, is_punctuation, unchecked
 
 from .constants import (
     COMPOUND_AS_PREV_WORDS,
@@ -52,6 +52,11 @@ if TYPE_CHECKING:
 def _is_word(word: TreeWord) -> bool:
     """Слово, а не знак препинания"""
     return not is_punctuation(word.form)
+
+
+def _folded(word: TreeWord) -> str:
+    """Форма слова для сравнения со списками: без знаков ударения (strip_marks), fold_form"""
+    return fold_form(strip_marks(word.form))
 
 
 # Функции ядра без проверки слова - для слов, которые класс берет из своего дерева
@@ -377,10 +382,7 @@ def is_negation(token: TreeWord) -> bool:
     """
     if token.upos != "PART":
         return False
-    return (
-        _has_feature(token, "Polarity", "Neg")
-        or strip_marks(token.form.lower()) in NEGATION_PARTICLES
-    )
+    return _has_feature(token, "Polarity", "Neg") or _folded(token) in NEGATION_PARTICLES
 
 
 _is_negation = unchecked(is_negation)
@@ -518,7 +520,7 @@ def is_infinitive_periphrasis(token: TreeWord) -> bool:
         return True
     if not lemmas.isdisjoint(MODAL_SHORT_ADJECTIVES) and _has_feature(head, "Variant", "Short"):
         return True
-    return head.form.lower() in HORTATIVE_WORDS and not any(
+    return _folded(head) in HORTATIVE_WORDS and not any(
         _is_negation(child) for child in head.children
     )
 
@@ -576,9 +578,7 @@ def is_subordinating_mark(token: TreeWord) -> bool:
     """
     words = token.tree.words
     before = [
-        word.form.lower()
-        for word in words[max(token.index - 2, 0) : token.index]
-        if _is_word(word)
+        _folded(word) for word in words[max(token.index - 2, 0) : token.index] if _is_word(word)
     ]
     if anyts.syntax_stats.is_subordinating_mark(token, {"как"}):
         return bool(before) and before[-1] in COMPOUND_AS_PREV_WORDS
@@ -589,10 +589,10 @@ def is_subordinating_mark(token: TreeWord) -> bool:
     head = token.head or token
     if any(_is_correlative(child, token) for child in head.children):
         return False
-    if token.form.lower() not in PRONOUN_MARKS:
+    if _folded(token) not in PRONOUN_MARKS:
         return True
     following = words[token.index + 1] if token.index + 1 < len(words) else None
-    if following is not None and following.form.lower() in PRONOUN_MARK_NEXT_WORDS:
+    if following is not None and _folded(following) in PRONOUN_MARK_NEXT_WORDS:
         return False
     return not (_opens_replica(token) and _ends_with_question(head))
 
@@ -603,7 +603,7 @@ _is_subordinating_mark = unchecked(is_subordinating_mark)
 def _is_correlative(word: TreeWord, mark: TreeWord) -> bool:
     """Соотносительное слово сказуемого после союза, не принадлежащее придаточному между ними
     со своим союзом (что если б..., то было бы)"""
-    if word.index < mark.index or word.form.lower() not in CORRELATIVE_WORDS:
+    if word.index < mark.index or _folded(word) not in CORRELATIVE_WORDS:
         return False
     if _base_dep(word) not in ("mark", "advmod"):
         return False
@@ -629,7 +629,7 @@ def _opens_replica(token: TreeWord) -> bool:
     if before and "\n" in tree.text[before[-1].end : token.start]:
         start = len(before)
     return all(
-        not _is_word(word) or word.form.lower() in REPLICA_OPENING_WORDS for word in before[start:]
+        not _is_word(word) or _folded(word) in REPLICA_OPENING_WORDS for word in before[start:]
     )
 
 

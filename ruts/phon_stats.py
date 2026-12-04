@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import anyts
 import anyts.phon_stats
 from anyts.phon_stats import calc_repetition_index, consonant_clusters, count_hiatus
-from anyts.utils import check_words, shannon_entropy
+from anyts.utils import check_words, fold_form, shannon_entropy
 
 from .constants import (
     CORE_MESSAGES,
@@ -83,7 +83,7 @@ class PhonStats(anyts.phon_stats.PhonStats):
         window_len (int): Размер окна в словах для аллитерации и ассонанса
 
     Атрибуты:
-        words (tuple[str]): Кортеж извлеченных слов в нижнем регистре
+        words (tuple[str]): Кортеж извлеченных слов, приведенных fold_form
         window_len (int): Размер окна в словах для аллитерации и ассонанса
         syllables (tuple[tuple[str, ...], ...]): Кортеж слогов каждого слова
         sounds (tuple[str]): Звуки каждого слова - его буквы
@@ -150,8 +150,8 @@ class PhonStats(anyts.phon_stats.PhonStats):
         return get_document(source)
 
     def doc_words(self, document: Document) -> tuple[str, ...]:
-        """Слова документа в нижнем регистре (ruts.utils.document_words)"""
-        return tuple(word.lower() for word in document_words(document))
+        """Слова документа (ruts.utils.document_words), приведенные fold_form"""
+        return tuple(map(fold_form, document_words(document)))
 
     def syllabify(self, word: str) -> tuple[str, ...]:
         """Слоги слова по правилу восходящей звучности (ruts.syllables.syllabify)"""

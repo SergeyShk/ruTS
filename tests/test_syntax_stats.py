@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from math import isnan
 from statistics import pstdev
 
@@ -517,6 +518,17 @@ def test_infinitive_clauses(source, clauses, infinitive, periphrasis):
     assert [token.form for token in words if is_infinitive_clause(token)] == infinitive
     xcomp = next(token for token in words if token.deprel == "xcomp")
     assert ss.is_infinitive_periphrasis(xcomp) is is_infinitive_periphrasis(xcomp) is periphrasis
+
+
+@pytest.mark.parametrize(
+    "source",
+    [unicodedata.normalize("NFD", "Давай пойдём."), "Дава\u0301й пойдём."],
+    ids=["nfd", "stress"],
+)
+def test_hortative_folded(source):
+    """Побудительная форма в NFD и со знаком ударения - перифраза, как «Давай пойдём.»"""
+    ss = SyntaxStats(source)
+    assert (ss.n_clauses, ss.n_subordinate_clauses) == (1, 0)
 
 
 def test_infinitive_periphrasis_hook():
