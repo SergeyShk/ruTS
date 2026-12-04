@@ -1,8 +1,8 @@
 # Ритм строк
 
-<!-- core: visualizers/verse.md:rhythm_plot 0905b0d -->
+<!-- core: visualizers/verse.md:rhythm_plot e1c2b89 -->
 ``` {.python .signature}
-rhythm_plot(patterns, stressed, ax=None, labels=None)
+rhythm_plot(patterns, stressed, ax=None, labels=None, *, messages=None)
 ```
 
 Строка на каждую строку стиха и клетка на каждый слог ее схемы, с номерами от 1: ударные слоги - одним цветом, остальные - другим, после конца строки - пусто, так что столбцы метра и строки, которые его нарушают, видны сразу.
@@ -13,6 +13,7 @@ rhythm_plot(patterns, stressed, ax=None, labels=None)
 | `stressed` | `str` | - | Символ ударного слога в схемах |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel`, `stressed`, `unstressed` (легенда) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Схемы, которые не список строк, дают `SourceTypeError`, отсутствие строк - `SourceError`; `stressed`, который не один символ, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 

@@ -4,8 +4,8 @@
 sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None)
 ```
 
-<!-- core: visualizers/sentences.md:sentence_lengths_plot 36b6cdc -->
-Кривая длин предложений - ритм текста: длина каждого предложения в словах по порядку, скользящее среднее по `window` предложениям и врезка с гистограммой длин. Чередование коротких и длинных предложений - редакторский признак живого текста, ровная кривая - монотонного. Функция принимает оси `ax` и возвращает `Axes`.
+<!-- core: visualizers/sentences.md:sentence_lengths_plot 18f03c2 -->
+Кривая длин предложений - ритм текста: длина каждого предложения в словах по порядку, скользящее среднее по `window` предложениям и врезка с гистограммой длин, по целому числу длин на столбец. Чередование коротких и длинных предложений - редакторский признак живого текста, ровная кривая - монотонного. Функция принимает оси `ax` и возвращает `Axes`.
 
 Это функции ядра [anyTS](https://sergeyshk.github.io/anyTS/visualizers/sentences/); строку ruTS делит на предложения и слова сегментатором [anySeg](https://github.com/SergeyShk/anySeg), а если задан один экстрактор, второй - русский [`SentsExtractor`](../extractors/sentences.md) или [`WordsExtractor`](../extractors/words.md). Подписи по умолчанию - русские из `ruts.constants.VISUALIZER_LABELS`; `labels` задает подписи поверх них.
 
@@ -23,7 +23,6 @@ sentence_lengths_plot(text, window=10)
 
 ## Параметры
 
-<!-- core: visualizers/sentences.md:sentence_lengths_plot-parameters 37ed42c -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` / `Iterable[int]` | - | Текст, объект Document или длины предложений (список, массив numpy, Series) |

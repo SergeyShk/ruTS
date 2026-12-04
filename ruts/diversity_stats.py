@@ -56,7 +56,7 @@ from anyts.diversity_stats import (
     fit_zipf_mandelbrot as fit_zipf_mandelbrot,
     vocabulary_growth as vocabulary_growth,
 )
-from anyts.utils import is_document, source_type_error
+from anyts.utils import fold_form, is_document, source_type_error
 
 from .constants import CORE_MESSAGES, DIVERSITY_STATS_DESC
 from .exceptions import SourceTypeError
@@ -177,7 +177,7 @@ class DiversityStats(anyts.DiversityStats):
             по умолчанию 10
 
     Атрибуты:
-        words (tuple[str]): Кортеж извлеченных слов в нижнем регистре
+        words (tuple[str]): Кортеж извлеченных слов, приведенных fold_form
         frequency_spectrum (dict[int, int]): Спектр частот - количество лексем с заданной частотой
         ttr (float): Метрика Type-Token Ratio (TTR)
         rttr (float): Метрика Root Type-Token Ratio (RTTR)
@@ -261,7 +261,7 @@ class DiversityStats(anyts.DiversityStats):
             else words_extractor.extract(source if isinstance(source, str) else source.text)
         )
         super().__init__(
-            [word.lower() for word in words],
+            [fold_form(word) for word in words],
             window_len,
             mtld_threshold,
             mtld_min_len,

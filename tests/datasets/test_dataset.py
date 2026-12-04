@@ -98,10 +98,13 @@ def test_data_directory_of_the_environment(tmp_path):
     ]
 
 
-def test_substring_filter_folds_case_and_yo():
+def test_substring_filter_folds_case_yo_and_hyphens():
     match = substring_filter("author", "федор")
     assert match({"author": "Фёдор Достоевский"})
     assert substring_filter("author", "ФЁДОР")({"author": "Федор Сологуб"})
+    # Неразрывный дефис заглавий StalinWorks находится обычным
+    title = {"subject": "Российская социал\u2011демократическая партия и её ближайшие задачи"}
+    assert substring_filter("subject", "социал-демократическая")(title)
     assert not match({"author": None})
     # й - отдельная буква, а не и с диакритикой
     assert not substring_filter("author", "николаи")({"author": "Николай Некрасов"})

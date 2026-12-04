@@ -1,8 +1,8 @@
 # Закон Ципфа
 
-<!-- core: visualizers/zipf.md:zipf a98a76b -->
+<!-- core: visualizers/zipf.md:zipf 0cd7807 -->
 ``` {.python .signature}
-zipf(counter, num_words=None, num_labels=10, log=True, show_theory=False, alpha=1.5, show_fit=False, ax=None, labels=None)
+zipf(counter, num_words=None, num_labels=10, log=True, show_theory=False, alpha=1.5, show_fit=False, ax=None, labels=None, *, messages=None)
 ```
 
 Построение графика [закона Ципфа](https://ru.wikipedia.org/wiki/%D0%97%D0%B0%D0%BA%D0%BE%D0%BD_%D0%A6%D0%B8%D0%BF%D1%84%D0%B0) по справочнику частотности слов.
@@ -34,7 +34,7 @@ ax.figure.savefig("zipf.png")
 
 ## Параметры
 
-<!-- core: visualizers/zipf.md:zipf-parameters c030ff5 -->
+<!-- core: visualizers/zipf.md:zipf-parameters 44c4301 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `counter` | `Counter` | - | Справочник частотности слов |
@@ -46,6 +46,7 @@ ax.figure.savefig("zipf.png")
 | `show_fit` | `bool` | `False` | Отображать кривую подгонки закона Ципфа-Мандельброта $f(r) = C / (r + q)^s$ по `fit_zipf_mandelbrot` |
 | `ax` | `Axes` | `None` | Оси matplotlib для графика; если не заданы, создается новая фигура |
 | `labels` | `dict[str, str]` | `None` | Подписи графика поверх подписей по умолчанию: `title`, `xlabel`, `ylabel`, `experimental` и `theoretical` (кривые), `fit` (строка формата с `q` и `s`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Функция возвращает оси `Axes` с графиком; `num_words` больше числа лексем не удлиняет кривые за пределы данных. Справочник, который не `Counter` строк, дает `SourceTypeError`, а пустой справочник или частота не больше нуля - `SourceError`. `num_words` меньше единицы, отрицательный `num_labels`, при `show_theory` показатель, который не конечное число больше нуля, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`. Все эти ошибки возникают до создания фигуры.
 
@@ -53,9 +54,9 @@ ax.figure.savefig("zipf.png")
 
 ## Теоретический закон { #zipf_theory }
 
-<!-- core: visualizers/zipf.md:zipf_theory 20746c7 -->
+<!-- core: visualizers/zipf.md:zipf_theory e656fc0 -->
 ``` {.python .signature}
-zipf_theory(size, num_ranks, alpha=1.5, ax=None, labels=None)
+zipf_theory(size, num_ranks, alpha=1.5, ax=None, labels=None, *, messages=None)
 ```
 
 Только теоретическая кривая, $f(r) = size \cdot r^{-\alpha}$ для рангов от 1 до `num_ranks`.
@@ -67,5 +68,6 @@ zipf_theory(size, num_ranks, alpha=1.5, ax=None, labels=None)
 | `alpha` | `float` | `1.5` | Показатель α |
 | `ax` | `Axes` | `None` | Оси matplotlib для графика; если не заданы, создается новая фигура |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `theoretical` (кривая) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `size` или `alpha`, который не конечное число больше нуля, `num_ranks`, который не целое число не меньше единицы, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.

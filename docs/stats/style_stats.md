@@ -4,10 +4,10 @@
 StyleStats(source, words_extractor=None, stopwords=None, top_n=10, cliches=None, nausea_stopwords=None)
 ```
 
-<!-- core: stats/style_stats.md:StyleStats 104a73b -->
+<!-- core: stats/style_stats.md:StyleStats 652f83d -->
 Метрики стиля текста: SEO-метрики Advego и Text.ru и маркеры канцелярита. Формулы сервисов не опубликованы, поэтому взяты общепринятые определения. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
 
-SEO-метрики считаются по словам [документа](https://sergeyshk.github.io/anyTS/document/) источника в нижнем регистре (`doc_words`) или по словам явно переданного экстрактора, который применяется к тексту. Маркеры считаются по словам документа (`forms`) независимо от экстрактора.
+SEO-метрики считаются по словам [документа](https://sergeyshk.github.io/anyTS/document/) источника, приведенным `fold_form` (`doc_words`) или по словам явно переданного экстрактора, который применяется к тексту. Маркеры считаются по словам документа (`forms`) независимо от экстрактора.
 
 Исключения:
 
@@ -60,11 +60,11 @@ SEO-метрики считаются по словам [документа](htt
 
 ## Атрибуты
 
-<!-- core: stats/style_stats.md:StyleStats-attributes 42b352a -->
+<!-- core: stats/style_stats.md:StyleStats-attributes d200904 -->
 | Атрибут | Тип | Описание |
 | :------ | :-- | :------- |
 | `words` | `tuple[str]` | Слова SEO-метрик |
-| `forms` | `tuple[str]` | Словоформы маркеров в нижнем регистре |
+| `forms` | `tuple[str]` | Словоформы маркеров, приведенные `fold_form` |
 
 Метрики - свойства, которые вычисляются при каждом обращении.
 

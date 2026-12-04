@@ -10,6 +10,7 @@ from anyts.visualizers.sentences import (
 )
 from matplotlib.axes import Axes
 
+from ..constants import CORE_MESSAGES
 from ..extractors import SentsExtractor, WordsExtractor
 from ..utils import get_document
 from ._labels import russian_labels
@@ -64,6 +65,7 @@ def sentence_lengths_plot(
         russian_labels("sentence_lengths_plot", labels),
         sents_extractor,
         words_extractor,
+        messages=CORE_MESSAGES,
     )
 
 
@@ -98,7 +100,10 @@ def sentence_lengths(
         >>> sentence_lengths("Кот спит. Где пёс? - Ест, - сказала она.")
         [2, 2, 3]
     """
-    return core_sentence_lengths(*_lengths_args(source, sents_extractor, words_extractor))
+    return core_sentence_lengths(
+        *_lengths_args(source, sents_extractor, words_extractor),
+        messages=CORE_MESSAGES,
+    )
 
 
 def _lengths_args(

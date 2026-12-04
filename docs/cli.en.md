@@ -31,7 +31,7 @@ In ruTS anySeg splits the text (`get_document`), the syntax counts its ruSyntax 
 | `syntax` | [`SyntaxStats`](stats/syntax_stats.md) |
 | `verse` | [`VerseStats`](stats/verse_stats.md), only by its name in `-s` |
 
-`ruts download` downloads the [frequency dictionary](datasets/freq2011.md) `freq2011` for `lexical` and the [stress dictionary](datasets/stressdict.md) `stress_dict` for `verse`; without its dictionary a class is not counted, and its error names this command.
+`ruts download` downloads the [frequency dictionary](datasets/freq2011.md) `freq2011` for `lexical` and the [stress dictionary](datasets/stressdict.md) `stress_dict` for `verse`; without its dictionary a class is not counted, and its error names this command. The suppliers of `ruts --version` are ruMorph and ruSyntax.
 
 ## Report { #Report }
 

@@ -66,7 +66,7 @@ wheels = [
 
 [[package]]
 name = "anyts"
-version = "1.0.0.dev3"
+version = "1.0.0.dev5"
 source = { registry = "https://test.pypi.org/simple/" }
 dependencies = [
     { name = "anyseg" },
@@ -78,9 +78,9 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://test-files.pythonhosted.org/packages/c2/94/1595abbac0b715bef5cd2c9b0ddccb7b81c7a8220e20e64eaf4daceeabf7/anyts-1.0.0.dev3.tar.gz", hash = "sha256:e1c8c4fac3e57c8d16ad34e183d2c56ce98d6b960eee027b47ddcf89ebd04c44", size = 219185, upload-time = "2026-12-04T01:55:47.435Z" }
+sdist = { url = "https://test-files.pythonhosted.org/packages/bc/90/1fcd9ef9cfa21d067780dfd10c3224cdae8d5f37e6419358c0011b152f4e/anyts-1.0.0.dev5.tar.gz", hash = "sha256:1839bcade3d2ba411aabbcb942e5ae2106e7b434d30327dd40c4a73ed78500f5", size = 220712, upload-time = "2026-12-04T16:26:30.403Z" }
 wheels = [
-    { url = "https://test-files.pythonhosted.org/packages/e3/23/8c7b7062d9b1330bb03a7978c2895fdc211e50c004cc1936d997500a779e/anyts-1.0.0.dev3-py3-none-any.whl", hash = "sha256:59a387cb8843d40ce426bfc6cbb29571307798744eecbdace45bcfce5495bd42", size = 244377, upload-time = "2026-12-04T01:55:45.908Z" },
+    { url = "https://test-files.pythonhosted.org/packages/bd/27/78d9321e4b703ffe8c09cd37eeedbec6da44e083974e77cf521df3a418c8/anyts-1.0.0.dev5-py3-none-any.whl", hash = "sha256:b708c8196d5db80f7083898597ca8f0cfe5345013d7ab5f5c5cec4d351efe6cb", size = 246580, upload-time = "2026-12-04T16:26:29.263Z" },
 ]
 
 [[package]]
@@ -3340,7 +3340,7 @@ wheels = [
 
 [[package]]
 name = "ruts"
-version = "1.0.0.dev2"
+version = "1.0.0.dev3"
 source = { editable = "." }
 dependencies = [
     { name = "anyseg" },
@@ -3394,7 +3394,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "anyseg", specifier = ">=0.5,<0.6" },
-    { name = "anyts", specifier = ">=1.0.0.dev3,<1.1", index = "https://test.pypi.org/simple/" },
+    { name = "anyts", specifier = ">=1.0.0.dev5,<1.1", index = "https://test.pypi.org/simple/" },
     { name = "graphviz", specifier = ">=0.20.3" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numpy", specifier = ">=1.26" },

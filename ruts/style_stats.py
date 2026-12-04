@@ -13,7 +13,7 @@ from anyts.style_stats import (
     calc_classic_nausea as calc_classic_nausea,
     calc_spam as calc_spam,
 )
-from anyts.utils import check_words, has_words, safe_divide
+from anyts.utils import check_words, fold_form, has_words, safe_divide
 
 from .constants import (
     CLICHES_BEFORE_GENITIVE,
@@ -113,7 +113,7 @@ class StyleStats(anyts.style_stats.StyleStats):
 
     Атрибуты:
         words (tuple[str]): Кортеж извлеченных слов
-        forms (tuple[str]): Кортеж словоформ в нижнем регистре без фильтрации
+        forms (tuple[str]): Кортеж словоформ, приведенных fold_form, без фильтрации
         classic_nausea (float): Классическая тошнота
         academic_nausea (float): Академическая тошнота в процентах
         water (float): Водность в процентах
@@ -158,8 +158,8 @@ class StyleStats(anyts.style_stats.StyleStats):
         return get_document(source)
 
     def doc_words(self, document: Document) -> tuple[str, ...]:
-        """Слова документа в нижнем регистре (ruts.utils.document_words); номера их предложений
-        и знаки между ними нужны штампам в контексте"""
+        """Слова документа (ruts.utils.document_words), приведенные fold_form; номера их
+        предложений и знаки между ними нужны штампам в контексте"""
         sentences, breaks = [], []
         pending = False
         for token in document.tokens:
@@ -170,7 +170,7 @@ class StyleStats(anyts.style_stats.StyleStats):
             else:
                 pending = pending or not CONTEXT_BREAKS.isdisjoint(token.text)
         self._form_sentences, self._form_breaks = tuple(sentences), tuple(breaks)
-        return tuple(word.lower() for word in document_words(document))
+        return tuple(map(fold_form, document_words(document)))
 
     def doc_flags(self, document: Document) -> WordFlags:
         """Стоп-слова, «вода» и вводные слова по разборам ruMorph в контексте (_doc_flags)"""
@@ -570,7 +570,7 @@ def calc_verbal_nouns(text: Sequence[str]) -> float:
     Вывод:
         float: Доля в процентах; nan для текста без существительных
     """
-    check_words(text)
+    check_words(text, "text", message=CORE_MESSAGES["words_param"])
     nouns = list(_iter_nouns(text))
     verbal = sum(1 for _, analysis in nouns if is_verbal_noun(analysis.lemma))
     return safe_divide(verbal, len(nouns), nan) * 100
@@ -594,7 +594,7 @@ def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
         >>> find_verbal_nouns(["организация", "работы", "и", "решение", "вопросов"])
         [(0, 1), (3, 4)]
     """
-    check_words(text)
+    check_words(text, "text", message=CORE_MESSAGES["words_param"])
     return [
         (position, position + 1)
         for position, analysis in _iter_nouns(text)
@@ -651,8 +651,8 @@ def expand_phrases(text: Sequence[str], phrases: Collection[str]) -> dict[str, s
         >>> expand_phrases(["он", "довел", "до", "сведения"], ["довести до сведения"])
         {'довести до сведения': 'довести до сведения', 'довел до сведения': 'довести до сведения'}
     """
-    check_words(text)
-    check_words(phrases, "phrases", ordered=False)
+    check_words(text, "text", message=CORE_MESSAGES["words_param"])
+    check_words(phrases, "phrases", ordered=False, message=CORE_MESSAGES["words_param"])
     phrases = tuple(phrases)
     expanded = dict(zip(phrases, phrases, strict=True))
     if verbal := _verbal_phrases(phrases):

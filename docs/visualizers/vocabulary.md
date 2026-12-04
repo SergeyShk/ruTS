@@ -6,9 +6,9 @@
 
 ## Закон Хипса { #heaps_plot }
 
-<!-- core: visualizers/vocabulary.md:heaps_plot 9919069 -->
+<!-- core: visualizers/vocabulary.md:heaps_plot a4f5497 -->
 ``` {.python .signature}
-heaps_plot(words, ax=None, labels=None)
+heaps_plot(words, ax=None, labels=None, *, messages=None)
 ```
 
 Размер словаря $V$ после каждого слова текста и кривая подгонки $V(N) = K \cdot N^{\beta}$ по `fit_heaps` с параметрами в легенде; кривая зависит от порядка слов.
@@ -18,14 +18,15 @@ heaps_plot(words, ax=None, labels=None)
 | `words` | `list[str]` | - | Слова текста по порядку |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel`, `growth` (кривая), `fit` (строка формата с `k` и `beta`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Слова, которые не список строк, дают `SourceTypeError`, меньше двух слов - `SourceError`; подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 
 ## Спектр частот { #frequency_spectrum_plot }
 
-<!-- core: visualizers/vocabulary.md:frequency_spectrum_plot 62cfc60 -->
+<!-- core: visualizers/vocabulary.md:frequency_spectrum_plot 0c8de01 -->
 ``` {.python .signature}
-frequency_spectrum_plot(words, ax=None, labels=None)
+frequency_spectrum_plot(words, ax=None, labels=None, *, messages=None)
 ```
 
 Число лексем $V(m)$, встретившихся ровно $m$ раз (`calc_frequency_spectrum`), в логарифмических координатах; левый край - гапаксы. По спектру считаются меры разнообразия Юла, Сишела, Мишеа и Оноре, а его форма показывает, насколько словарь текста далек от исчерпания.
@@ -35,6 +36,7 @@ frequency_spectrum_plot(words, ax=None, labels=None)
 | `words` | `list[str]` | - | Слова текста |
 | `ax` | `Axes` | `None` | Оси для графика |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title`, `xlabel`, `ylabel` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Слова, которые не список строк, дают `SourceTypeError`, отсутствие слов - `SourceError`; подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.
 

@@ -177,10 +177,12 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
             messages=self.messages,
         )
         if stopwords is not None:
-            check_words(stopwords, "stopwords", ordered=False)
+            check_words(
+                stopwords, "stopwords", ordered=False, message=self.messages["words_param"]
+            )
             stopwords = tuple(stopwords)
         if cliches is not None:
-            check_words(cliches, "clichés", ordered=False)
+            check_words(cliches, "cliches", ordered=False, message=self.messages["words_param"])
             cliches = tuple(cliches)
         self._long_sent_word_factor = long_sent_word_factor
         self._complex_syl_factor = complex_syl_factor
@@ -369,6 +371,7 @@ def find_long_sents(sents: Iterable[Sent], long_sent_word_factor: int) -> list[H
         sents,
         long_sent_word_factor,
         lambda n: f"длинное предложение, {plural(n, 'слово', 'слова', 'слов')}",
+        messages=CORE_MESSAGES,
     )
 
 
@@ -391,6 +394,7 @@ def find_complex_words(words: Iterable[Word], complex_syl_factor: int) -> list[H
         complex_syl_factor,
         count_syllables,
         lambda n: f"сложное слово, {plural(n, 'слог', 'слога', 'слогов')}",
+        messages=CORE_MESSAGES,
     )
 
 
@@ -513,6 +517,7 @@ def find_phrase_highlights(
         lambda phrase: f"{label}: «{phrase}»",
         normalize_yo,
         is_match=is_match,
+        messages=CORE_MESSAGES,
     )
 
 
@@ -635,6 +640,7 @@ def find_connector_highlights(
         ),
         lambda word: word.pos or connector_pos(word.text),
         text,
+        messages=CORE_MESSAGES,
     )
 
 
@@ -704,7 +710,12 @@ def calc_alliteration_runs(
         ParameterError: Если порог не лежит в интервале (0, 1]
     """
     return anyts.visualizers.highlight.calc_alliteration_runs(
-        text, ALLITERATION_FREQUENCIES, threshold, _stem_letters, _is_transparent
+        text,
+        ALLITERATION_FREQUENCIES,
+        threshold,
+        _stem_letters,
+        _is_transparent,
+        messages=CORE_MESSAGES,
     )
 
 
@@ -739,6 +750,7 @@ def find_alliteration(
         _stem_letters,
         _is_transparent,
         lambda consonant: f"аллитерация на «{consonant}»",
+        messages=CORE_MESSAGES,
     )
 
 
@@ -822,6 +834,7 @@ def find_split_predicate_highlights(doc: Document) -> list[Highlight]:
     return anyts.visualizers.highlight.find_split_predicate_highlights(
         _find_split_predicates(get_tree(doc).words),
         lambda verb, noun: f"расщепленное сказуемое: {_get_lemma(verb)} {_get_lemma(noun)}",
+        messages=CORE_MESSAGES,
     )
 
 
