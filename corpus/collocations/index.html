@@ -2335,12 +2335,12 @@
 
 
 <h1 id="_1">Коллокации<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<!-- core: corpus/collocations.md:collocations d886046 -->
+<!-- core: corpus/collocations.md:collocations 43369c2 -->
 <div class="signature highlight"><pre><span></span><code><span class="n">collocations</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="s1">'logdice'</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Поиск коллокаций - пар слов, которые встречаются вместе чаще, чем дала бы независимость: устойчивые сочетания, терминология, сочетаемость слова. Меры ассоциации те же, что в <a href="https://www.sketchengine.eu/wp-content/uploads/ske-statistics.pdf">Sketch Engine</a> и <a href="https://www.nltk.org/api/nltk.metrics.association.html"><code>nltk.metrics.association</code></a>.</p>
 <p>Пары упорядочены, как в NLTK: правое слово встречается не дальше <code>window</code> слов после левого, каждая пара позиций учитывается один раз; <code>window=1</code> дает биграммы. Меры берут частоту пары, деленную на размер окна (Church и Hanks 1990, так же в NLTK), так что ожидаемая частота не зависит от окна, а Dice и минимальная чувствительность не превышают единицы; <code>freq_pair</code> остается без деления. Поэтому при <code>window &gt; 1</code> пара, всегда стоящая рядом, получает logDice <span class="arithmatex">\(14 - \log_2 window\)</span> (13 при окне 2), а не 14, как в Sketch Engine с его сырым числом совстречаемостей; 14 достигает только пара, встречающаяся на каждом расстоянии в окне. <code>node</code> оставляет пары с заданным словом с любой стороны, а <code>side</code> - с одной из них: <code>"left"</code> - коллокаты перед этим словом, <code>"right"</code> - после него.</p>
-<p>Слова сравниваются как есть: регистр, лемматизация и стоп-слова - на стороне экстрактора слов; для устойчивых сочетаний подходят леммы, для грамматических конструкций - словоформы.</p>
+<p>Слова сравниваются как есть: регистр, лемматизация и стоп-слова - на стороне экстрактора слов; для устойчивых сочетаний подходят леммы, для грамматических конструкций - словоформы. Корпус из нескольких текстов задается списком их списков слов, чтобы пара не проходила через границу двух текстов.</p>
 <p>Функция оборачивает <code>collocations</code> ядра <a href="https://sergeyshk.github.io/anyTS/corpus/collocations/">anyTS</a> и снимает знаки ударения со слов и с <code>node</code>. Слова извлекает <a href="../../extractors/words/"><code>WordsExtractor</code></a>; для русских устойчивых сочетаний вроде «точка зрения» или «рабочий класс» берут его леммы (<code>use_lexemes=True</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
@@ -2368,7 +2368,7 @@
 </div>
 </div>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<!-- core: corpus/collocations.md:collocations-parameters bae1d7c -->
+<!-- core: corpus/collocations.md:collocations-parameters 947d2a4 -->
 <table>
 <thead>
 <tr>
@@ -2381,9 +2381,9 @@
 <tbody>
 <tr>
 <td style="text-align: left;"><code>words</code></td>
-<td style="text-align: left;"><code>list[str]</code></td>
+<td style="text-align: left;"><code>list[str]</code> / <code>list[list[str]]</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Слова текста по порядку</td>
+<td style="text-align: left;">Слова текста по порядку или список текстов</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>window</code></td>
@@ -2429,7 +2429,7 @@
 </tr>
 </tbody>
 </table>
-<p>Слова, которые не список строк, дают <code>SourceTypeError</code>, а отсутствие слов - <code>SourceError</code>. Неизвестная мера, <code>window</code> или <code>top_n</code>, который не целое число не меньше единицы, <code>min_freq</code>, который не целое число, <code>node</code>, который не строка, и <code>side</code>, который не <code>"left"</code> и не <code>"right"</code> или задан без <code>node</code>, дают <code>ParameterError</code>.</p>
+<p>Слова, которые не список строк и не список таких списков, дают <code>SourceTypeError</code>, как и слова, большинство которых в тексте или в одном из текстов содержит пробел, - тексты вместо их слов; отсутствие слов дает <code>SourceError</code>. Неизвестная мера, <code>window</code> или <code>top_n</code>, который не целое число не меньше единицы, <code>min_freq</code>, который не целое число, <code>node</code>, который не строка, и <code>side</code>, который не <code>"left"</code> и не <code>"right"</code> или задан без <code>node</code>, дают <code>ParameterError</code>.</p>
 <h2 id="_3">Результат<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <!-- core: corpus/collocations.md:Collocation f1761f5 -->
 <div class="signature highlight"><pre><span></span><code><span class="n">Collocation</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">freq_left</span><span class="p">,</span> <span class="n">freq_right</span><span class="p">,</span> <span class="n">freq_pair</span><span class="p">,</span> <span class="n">score</span><span class="p">)</span>
@@ -2477,7 +2477,7 @@
 </tbody>
 </table>
 <h2 id="_4">Меры<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<!-- core: corpus/collocations.md:collocations-measures e3fd7a0 -->
+<!-- core: corpus/collocations.md:collocations-measures c1565b5 -->
 <p>Меры <code>measure</code> по ключам, с названиями и описаниями в <code>anyts.constants.COLLOCATION_MEASURES</code>:</p>
 <table>
 <thead>
@@ -2522,8 +2522,8 @@
 <tr>
 <td style="text-align: left;"><a href="#log_likelihood"><code>log_likelihood</code></a></td>
 <td style="text-align: left;">Значимость связи</td>
-<td style="text-align: left;">от 0, <code>nan</code>, если слово занимает весь текст или клетка отрицательна</td>
-<td style="text-align: left;">значимее отклонение от независимости - и для притягивающихся, и для избегающих друг друга пар</td>
+<td style="text-align: left;">любое число, отрицательное у пары реже, чем при независимости; <code>nan</code>, если слово занимает весь текст или клетка отрицательна</td>
+<td style="text-align: left;">значимее притяжение</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="#npmi"><code>npmi</code></a></td>
@@ -2636,10 +2636,10 @@
 <div class="metric-card">
 <h3 id="log_likelihood">Логарифм правдоподобия<a class="headerlink" href="#log_likelihood" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>log_likelihood</code> · Dunning (1993)</p>
-<!-- core: corpus/collocations.md:calc_log_likelihood 0ed2f9e -->
+<!-- core: corpus/collocations.md:calc_log_likelihood 03448f3 -->
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_log_likelihood</span><span class="p">(</span><span class="n">freq_a</span><span class="p">,</span> <span class="n">freq_b</span><span class="p">,</span> <span class="n">freq_ab</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
 </code></pre></div>
-<p><span class="arithmatex">\(G^2\)</span> по таблице сопряженности 2×2 двух слов: наблюдаемые частоты <span class="arithmatex">\(O\)</span> - <span class="arithmatex">\(f_{ab}\)</span>, <span class="arithmatex">\(f_a - f_{ab}\)</span>, <span class="arithmatex">\(f_b - f_{ab}\)</span> и <span class="arithmatex">\(N - f_a - f_b + f_{ab}\)</span> - относительно ожидаемых <span class="arithmatex">\(E\)</span> при независимости. Слово, которое занимает весь текст, или отрицательная клетка, как у слова в паре с самим собой при окне больше единицы, дает <code>nan</code>.</p>
+<p><span class="arithmatex">\(G^2\)</span> по таблице сопряженности 2×2 двух слов: наблюдаемые частоты <span class="arithmatex">\(O\)</span> - <span class="arithmatex">\(f_{ab}\)</span>, <span class="arithmatex">\(f_a - f_{ab}\)</span>, <span class="arithmatex">\(f_b - f_{ab}\)</span> и <span class="arithmatex">\(N - f_a - f_b + f_{ab}\)</span> - относительно ожидаемых <span class="arithmatex">\(E\)</span> при независимости. Знак отрицательный, когда пара реже, чем при независимости (<span class="arithmatex">\(f_{ab} &lt; f_a f_b / N\)</span>), как в keyness, поэтому избегающие друг друга пары идут в конце. Слово, которое занимает весь текст, или отрицательная клетка, как у слова в паре с самим собой при окне больше единицы, дает <code>nan</code>.</p>
 <div class="arithmatex">\[
 G^2 = 2 \sum O \ln \frac{O}{E}
 \]</div>
