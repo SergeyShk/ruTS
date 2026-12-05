@@ -2176,6 +2176,11 @@
 <td style="text-align: left;"><code>RuntimeError</code></td>
 <td style="text-align: left;">Файл не удалось скачать или он не прошел проверку контрольной суммы</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>MissingDependencyError</code></td>
+<td style="text-align: left;"><code>ImportError</code></td>
+<td style="text-align: left;">Графику нужен matplotlib или graphviz из extra <code>viz</code>, а он не установлен</td>
+</tr>
 </tbody>
 </table>
 <p>Классы доступны из <code>ruts</code> и <code>ruts.exceptions</code>. Это сами классы ядра <a href="https://sergeyshk.github.io/anyTS/exceptions/">anyTS</a> (<code>RutsError</code> - его <code>AnyTSError</code>), а не подклассы: <code>except RutsError</code> ловит и ошибки кода ядра, а в трассировке стоит <code>anyts.exceptions.SourceError</code>. Сообщения - на русском, кроме проверок типов аргументов в коде ядра и отдельных функций ядра.</p>

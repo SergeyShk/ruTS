@@ -2151,25 +2151,26 @@
 <h2 id="dependencies">Dependencies<a class="headerlink" href="#dependencies" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>python</code> - 3.11 or newer</li>
-<li><a href="https://sergeyshk.github.io/anyTS/"><code>anyts</code></a> - 1.0.0.dev6 or newer within 1.0, the language-independent core ruTS is built on</li>
+<li><a href="https://sergeyshk.github.io/anyTS/"><code>anyts</code></a> - 1.0.0.dev8 or newer within 1.0, the language-independent core ruTS is built on</li>
 <li><a href="https://github.com/SergeyShk/ruMorph"><code>rumorph</code></a> - 0.7 or newer within 0.7, the morphological analyzer</li>
 <li><a href="https://github.com/SergeyShk/ruSyntax"><code>rusyntax</code></a> - 0.2 or newer within 0.2, the syntactic parser</li>
 <li><a href="https://github.com/SergeyShk/anySeg"><code>anyseg</code></a> - 0.5 or newer within 0.5, the segmenter into tokens and sentences</li>
 <li><code>scipy</code></li>
 <li><code>numpy</code></li>
 <li><code>pandas</code></li>
-<li><code>matplotlib</code></li>
-<li><code>graphviz</code></li>
+<li><code>matplotlib</code>, <code>graphviz</code> - for the plots, the extra <code>viz</code></li>
 </ul>
 <h2 id="installing-with-pip">Installing with <code>pip</code><a class="headerlink" href="#installing-with-pip" title="Permanent link">&para;</a></h2>
-<p>The release version is installed with all dependencies:</p>
+<p>The release version is installed with the dependencies of the statistics, the plots with the extra <code>viz</code>:</p>
 <div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>ruts
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"ruts[viz]"</span>
 </code></pre></div>
+<p>Without <code>viz</code> the statistics, the corpus functions, the highlighting and the <code>ruts</code> command work, the report has no plots, and a plot raises <code>MissingDependencyError</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Graphviz</p>
-<p>Only the <a href="../visualizers/word_tree/">word tree</a> and the <a href="../visualizers/corpus/#collocation_network">collocation network</a> need the <a href="https://graphviz.org/download/">Graphviz</a> executables (<code>brew install graphviz</code>, <code>apt install graphviz</code>, <code>conda install graphviz</code>): the <code>graphviz</code> package among the dependencies is just a wrapper, and without them <code>render()</code> and displaying the graph in Jupyter fail with <code>ExecutableNotFound</code>.</p>
+<p>Only the <a href="../visualizers/word_tree/">word tree</a> and the <a href="../visualizers/corpus/#collocation_network">collocation network</a> need the <a href="https://graphviz.org/download/">Graphviz</a> executables (<code>brew install graphviz</code>, <code>apt install graphviz</code>, <code>conda install graphviz</code>): the <code>graphviz</code> package of the extra <code>viz</code> is just a wrapper, and without them <code>render()</code> and displaying the graph in Jupyter fail with <code>ExecutableNotFound</code>.</p>
 </div>
-<p><code>import ruts</code> loads neither matplotlib nor pandas: they come on first use of plots and corpus functions.</p>
+<p><code>import ruts</code> does not load pandas: it comes on first use of corpus functions.</p>
 <div class="admonition note">
 <p class="admonition-title">Datasets</p>
 <p>The <a href="../datasets/sovchlit/">datasets</a> are downloaded by default into the <code>ruts_data</code> directory next to the package (<code>DEFAULT_DATA_DIR</code> in <code>ruts.constants</code>), for an installation from a wheel into <code>site-packages/ruts_data</code>, where writing may be forbidden for a system Python. Your own directory is set by the <code>data_dir</code> argument of a dataset or by the <code>RUTS_DATA_DIR</code> environment variable before the package is imported:</p>

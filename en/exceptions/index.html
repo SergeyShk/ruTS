@@ -2176,6 +2176,11 @@
 <td style="text-align: left;"><code>RuntimeError</code></td>
 <td style="text-align: left;">The file could not be downloaded or failed the checksum verification</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>MissingDependencyError</code></td>
+<td style="text-align: left;"><code>ImportError</code></td>
+<td style="text-align: left;">A plot needs matplotlib or graphviz of the extra <code>viz</code>, which is not installed</td>
+</tr>
 </tbody>
 </table>
 <p>The classes are available from <code>ruts</code> and <code>ruts.exceptions</code>. They are the very classes of the <a href="https://sergeyshk.github.io/anyTS/exceptions/">anyTS</a> core (<code>RutsError</code> is its <code>AnyTSError</code>), not subclasses: <code>except RutsError</code> catches the errors of the core code too, and a traceback shows <code>anyts.exceptions.SourceError</code>. The messages are in Russian, except the argument type checks in the core code and some core functions.</p>
