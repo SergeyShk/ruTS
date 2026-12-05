@@ -66,21 +66,19 @@ wheels = [
 
 [[package]]
 name = "anyts"
-version = "1.0.0.dev6"
+version = "1.0.0.dev7"
 source = { registry = "https://test.pypi.org/simple/" }
 dependencies = [
     { name = "anyseg" },
-    { name = "graphviz" },
-    { name = "matplotlib" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://test-files.pythonhosted.org/packages/75/b5/492c9289ebae619748389c4f3baa2c8290a54ebcd9de4612512d70c23b4e/anyts-1.0.0.dev6.tar.gz", hash = "sha256:96a94b6cc761a75250c213c5a67dbf1395f9a8647079e7fe752c9151ac92ab93", size = 220896, upload-time = "2026-12-04T18:45:52.669Z" }
+sdist = { url = "https://test-files.pythonhosted.org/packages/05/81/745a273612b22fce8dbef8a6f380b0b4e209b2f0c5a22072f22ec3703a21/anyts-1.0.0.dev7.tar.gz", hash = "sha256:fe5fa8b1e320b1c4b7126406a9745b25f375342562e3f42005cb4475172a0ad8", size = 221466, upload-time = "2026-12-05T22:37:30.784Z" }
 wheels = [
-    { url = "https://test-files.pythonhosted.org/packages/13/6d/881734cf46acc18765f6a8148a765ae167507b6f36a3f81548fe955c0e41/anyts-1.0.0.dev6-py3-none-any.whl", hash = "sha256:60a3abdf77d2bd9e9e96b52222e1db966c5150612e3bfb56f558674da6ab47dc", size = 246684, upload-time = "2026-12-04T18:45:50.978Z" },
+    { url = "https://test-files.pythonhosted.org/packages/69/3c/a7578532209888234db3c811c89981af1e3ef00a709447a907f642a18dae/anyts-1.0.0.dev7-py3-none-any.whl", hash = "sha256:6fb7a1cdc2c803c80d0021051ea1c008b78a7e8bb2e82066d96e6b68aa86a464", size = 247932, upload-time = "2026-12-05T22:37:28.83Z" },
 ]
 
 [[package]]
@@ -3340,7 +3338,7 @@ wheels = [
 
 [[package]]
 name = "ruts"
-version = "1.0.0.dev4"
+version = "1.0.0.dev5"
 source = { editable = "." }
 dependencies = [
     { name = "anyseg" },
@@ -3394,7 +3392,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "anyseg", specifier = ">=0.5,<0.6" },
-    { name = "anyts", specifier = ">=1.0.0.dev6,<1.1", index = "https://test.pypi.org/simple/" },
+    { name = "anyts", specifier = ">=1.0.0.dev7,<1.1", index = "https://test.pypi.org/simple/" },
     { name = "graphviz", specifier = ">=0.20.3" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "numpy", specifier = ">=1.26" },
