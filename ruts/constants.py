@@ -643,7 +643,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
         "Классы статистик должны быть словарем классов статистик по именам, а не {type}"
     ),
     "axes_type": "Оси должны быть объектом Axes matplotlib, а не {type}",
-    "viz_package": "Для графиков нужен {package}: установите ruts[viz]",
+    "viz_package": "Для графиков нужен {package}: установите extra viz",
     "labels_type": "Подписи должны быть словарем, а не {type}",
     "unknown_labels": "Неизвестные подписи: {labels}. Доступные подписи: {available}",
     "labels_strings": "Подписи должны быть строками",

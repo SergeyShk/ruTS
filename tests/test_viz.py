@@ -40,7 +40,7 @@ def test_plot_without_viz(no_viz, name):
         and parameter.kind is not inspect.Parameter.VAR_KEYWORD
     ]
     with pytest.raises(
-        MissingDependencyError, match=r"^Для графиков нужен \w+: установите ruts\[viz\]$"
+        MissingDependencyError, match=r"^Для графиков нужен \w+: установите extra viz$"
     ):
         plot(*[None] * len(required))
 
