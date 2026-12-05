@@ -43,7 +43,7 @@ classifiers = [
 ]
 dependencies = [
     "anyseg>=0.5,<0.6",
-    "anyts>=1.0.0.dev5,<1.1",
+    "anyts>=1.0.0.dev6,<1.1",
     "graphviz>=0.20.3",
     "matplotlib>=3.8",
     "numpy>=1.26",
