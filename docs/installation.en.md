@@ -5,28 +5,30 @@ The library can be installed with `pip` or from the project repository with `git
 ## Dependencies
 
 *   `python` - 3.11 or newer
-*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev6 or newer within 1.0, the language-independent core ruTS is built on
+*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev8 or newer within 1.0, the language-independent core ruTS is built on
 *   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.7 or newer within 0.7, the morphological analyzer
 *   [`rusyntax`](https://github.com/SergeyShk/ruSyntax) - 0.2 or newer within 0.2, the syntactic parser
 *   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.5 or newer within 0.5, the segmenter into tokens and sentences
 *   `scipy`
 *   `numpy`
 *   `pandas`
-*   `matplotlib`
-*   `graphviz`
+*   `matplotlib`, `graphviz` - for the plots, the extra `viz`
 
 ## Installing with `pip`
 
-The release version is installed with all dependencies:
+The release version is installed with the dependencies of the statistics, the plots with the extra `viz`:
 
 ``` bash
 pip install ruts
+pip install "ruts[viz]"
 ```
 
-!!! warning "Graphviz"
-    Only the [word tree](visualizers/word_tree.md) and the [collocation network](visualizers/corpus.md#collocation_network) need the [Graphviz](https://graphviz.org/download/) executables (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): the `graphviz` package among the dependencies is just a wrapper, and without them `render()` and displaying the graph in Jupyter fail with `ExecutableNotFound`.
+Without `viz` the statistics, the corpus functions, the highlighting and the `ruts` command work, the report has no plots, and a plot raises `MissingDependencyError`.
 
-`import ruts` loads neither matplotlib nor pandas: they come on first use of plots and corpus functions.
+!!! warning "Graphviz"
+    Only the [word tree](visualizers/word_tree.md) and the [collocation network](visualizers/corpus.md#collocation_network) need the [Graphviz](https://graphviz.org/download/) executables (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): the `graphviz` package of the extra `viz` is just a wrapper, and without them `render()` and displaying the graph in Jupyter fail with `ExecutableNotFound`.
+
+`import ruts` does not load pandas: it comes on first use of corpus functions.
 
 !!! note "Datasets"
     The [datasets](datasets/sovchlit.md) are downloaded by default into the `ruts_data` directory next to the package (`DEFAULT_DATA_DIR` in `ruts.constants`), for an installation from a wheel into `site-packages/ruts_data`, where writing may be forbidden for a system Python. Your own directory is set by the `data_dir` argument of a dataset or by the `RUTS_DATA_DIR` environment variable before the package is imported:

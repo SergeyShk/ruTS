@@ -83,6 +83,24 @@ jobs:
       - name: Run tests
         run: uv run --no-sync pytest -m "not network"
 
+  test-no-viz:
+    name: test (no viz)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: Install the package without the extra viz
+        run: |
+          uv sync --locked --no-default-groups
+          uv pip install pytest
+      - name: Run the tests without matplotlib and graphviz
+        run: uv run --no-sync pytest tests/test_viz.py
+
   network:
     if: github.event_name != 'pull_request'
     name: network (${{ matrix.os }})

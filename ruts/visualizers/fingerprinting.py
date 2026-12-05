@@ -1,10 +1,15 @@
+from __future__ import annotations
+
 from collections.abc import Callable, Mapping, Sequence
+from typing import TYPE_CHECKING
 
 from anyts.visualizers.fingerprinting import fingerprinting as core_fingerprinting
-from matplotlib.axes import Axes
 
 from ..constants import CORE_MESSAGES
 from ._labels import russian_labels
+
+if TYPE_CHECKING:
+    from matplotlib.axes import Axes
 
 
 def fingerprinting(

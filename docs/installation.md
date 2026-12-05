@@ -5,28 +5,30 @@
 ## Зависимости
 
 *   `python` - 3.11 и выше
-*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev6 и выше в пределах 1.0, независимое от языка ядро, на котором построен ruTS
+*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev8 и выше в пределах 1.0, независимое от языка ядро, на котором построен ruTS
 *   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.7 и выше в пределах 0.7, морфологический анализатор
 *   [`rusyntax`](https://github.com/SergeyShk/ruSyntax) - 0.2 и выше в пределах 0.2, синтаксический анализатор
 *   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.5 и выше в пределах 0.5, сегментатор на токены и предложения
 *   `scipy`
 *   `numpy`
 *   `pandas`
-*   `matplotlib`
-*   `graphviz`
+*   `matplotlib`, `graphviz` - для графиков, extra `viz`
 
 ## Установка с помощью `pip`
 
-Релизная версия ставится со всеми зависимостями:
+Релизная версия ставится с зависимостями статистик, графики - с extra `viz`:
 
 ``` bash
 pip install ruts
+pip install "ruts[viz]"
 ```
 
-!!! warning "Graphviz"
-    Только [дереву слов](visualizers/word_tree.md) и [сети коллокаций](visualizers/corpus.md#collocation_network) нужны исполняемые файлы [Graphviz](https://graphviz.org/download/) (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): пакет `graphviz` из зависимостей - лишь обертка, без них `render()` и показ графа в Jupyter завершатся ошибкой `ExecutableNotFound`.
+Без `viz` работают статистики, корпусные функции, подсветка и команда `ruts`, отчет выходит без графиков, а график поднимает `MissingDependencyError`.
 
-`import ruts` не загружает matplotlib и pandas: они подключаются при первом обращении к графикам и корпусным функциям.
+!!! warning "Graphviz"
+    Только [дереву слов](visualizers/word_tree.md) и [сети коллокаций](visualizers/corpus.md#collocation_network) нужны исполняемые файлы [Graphviz](https://graphviz.org/download/) (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): пакет `graphviz` из extra `viz` - лишь обертка, без них `render()` и показ графа в Jupyter завершатся ошибкой `ExecutableNotFound`.
+
+`import ruts` не загружает pandas: он подключается при первом обращении к корпусным функциям.
 
 !!! note "Наборы данных"
     [Наборы данных](datasets/sovchlit.md) по умолчанию загружаются в директорию `ruts_data` рядом с пакетом (`DEFAULT_DATA_DIR` в `ruts.constants`), при установке из колеса - в `site-packages/ruts_data`, куда у системного Python запись может быть запрещена. Свою директорию задает аргумент `data_dir` набора данных или переменная окружения `RUTS_DATA_DIR` до импорта пакета:

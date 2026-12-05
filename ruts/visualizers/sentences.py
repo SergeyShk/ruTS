@@ -8,7 +8,6 @@ from anyts.visualizers.sentences import (
     sentence_lengths as core_sentence_lengths,
     sentence_lengths_plot as core_sentence_lengths_plot,
 )
-from matplotlib.axes import Axes
 
 from ..constants import CORE_MESSAGES
 from ..extractors import SentsExtractor, WordsExtractor
@@ -17,6 +16,7 @@ from ._labels import russian_labels
 
 if TYPE_CHECKING:
     from anyseg import Document
+    from matplotlib.axes import Axes
 
 
 def sentence_lengths_plot(

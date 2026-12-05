@@ -3,6 +3,7 @@ from anyts.exceptions import (
     DataFileError as DataFileError,
     DatasetNotFoundError as DatasetNotFoundError,
     DownloadError as DownloadError,
+    MissingDependencyError as MissingDependencyError,
     ParameterError as ParameterError,
     SourceError as SourceError,
     SourceTypeError as SourceTypeError,

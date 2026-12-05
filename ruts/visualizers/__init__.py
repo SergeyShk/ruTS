@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from .word_tree import wordtree
     from .zipf import zipf, zipf_theory
 
-# Модуль каждого имени, импорт при первом обращении: подсветка не грузит matplotlib
+# Модуль каждого имени, импорт при первом обращении: подсветка не грузит scipy и pandas
 _MODULES = {
     "Highlight": "highlight",
     "HighlightedText": "highlight",
