@@ -44,8 +44,6 @@ classifiers = [
 dependencies = [
     "anyseg>=0.5,<0.6",
     "anyts>=1.0.0.dev7,<1.1",
-    "graphviz>=0.20.3",
-    "matplotlib>=3.8",
     "numpy>=1.26",
     "pandas>=2.1",
     "rumorph>=0.7,<0.8",
@@ -75,6 +73,9 @@ exclude = ["ruts/datasets/data"]
 include = ["/ruts", "/README.md", "/README.en.md", "/LICENSE.txt"]
 exclude = ["ruts/datasets/data"]
 
+[project.optional-dependencies]
+viz = ["anyts[viz]"]
+
 [[tool.uv.index]]
 name = "testpypi"
 url = "https://test.pypi.org/simple/"
@@ -85,8 +86,8 @@ explicit = true
 anyts = { index = "testpypi" }
 
 [dependency-groups]
-test = ["pytest>=8.3", "pytest-cov>=6.0"]
-lint = ["mypy>=1.14", "pre-commit>=4.0", "ruff>=0.9"]
+test = ["pytest>=8.3", "pytest-cov>=6.0", "ruts[viz]"]
+lint = ["mypy>=1.14", "pre-commit>=4.0", "ruff>=0.9", "ruts[viz]"]
 docs = [
     "mkdocs>=1.6",
     "mkdocs-material>=9.5",

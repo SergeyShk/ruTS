@@ -14,6 +14,7 @@ All library exceptions inherit the base class `RutsError` and one of the built-i
 | `DatasetNotFoundError` | `OSError` | The dataset is not downloaded; the message shows the download command |
 | `DataFileError` | `ValueError` | A dataset file is corrupted, has an unexpected format or cannot be decoded |
 | `DownloadError` | `RuntimeError` | The file could not be downloaded or failed the checksum verification |
+| `MissingDependencyError` | `ImportError` | A plot needs matplotlib or graphviz of the extra `viz`, which is not installed |
 
 The classes are available from `ruts` and `ruts.exceptions`. They are the very classes of the [anyTS](https://sergeyshk.github.io/anyTS/exceptions/) core (`RutsError` is its `AnyTSError`), not subclasses: `except RutsError` catches the errors of the core code too, and a traceback shows `anyts.exceptions.SourceError`. The messages are in Russian, except the argument type checks in the core code and some core functions.
 

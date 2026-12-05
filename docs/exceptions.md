@@ -14,6 +14,7 @@
 | `DatasetNotFoundError` | `OSError` | Набор данных не загружен; текст подсказывает команду загрузки |
 | `DataFileError` | `ValueError` | Файл набора данных поврежден, имеет неожиданный формат или не декодируется |
 | `DownloadError` | `RuntimeError` | Файл не удалось скачать или он не прошел проверку контрольной суммы |
+| `MissingDependencyError` | `ImportError` | Графику нужен matplotlib или graphviz из extra `viz`, а он не установлен |
 
 Классы доступны из `ruts` и `ruts.exceptions`. Это сами классы ядра [anyTS](https://sergeyshk.github.io/anyTS/exceptions/) (`RutsError` - его `AnyTSError`), а не подклассы: `except RutsError` ловит и ошибки кода ядра, а в трассировке стоит `anyts.exceptions.SourceError`. Сообщения - на русском, кроме проверок типов аргументов в коде ядра и отдельных функций ядра.
 

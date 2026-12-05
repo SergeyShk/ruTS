@@ -30,6 +30,7 @@ PACKAGE_NAMES = {
     "DiversityStats",
     "DownloadError",
     "LexicalStats",
+    "MissingDependencyError",
     "MorphStats",
     "ParameterError",
     "PhonStats",

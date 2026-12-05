@@ -13,6 +13,7 @@ from ruts.exceptions import (
     DataFileError,
     DatasetNotFoundError,
     DownloadError,
+    MissingDependencyError,
     ParameterError,
     SourceError,
     SourceTypeError,
@@ -31,6 +32,7 @@ from ruts.visualizers import zipf
         (DatasetNotFoundError, OSError),
         (DataFileError, ValueError),
         (DownloadError, RuntimeError),
+        (MissingDependencyError, ImportError),
     ],
 )
 def test_hierarchy(exception, builtin):

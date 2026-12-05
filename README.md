@@ -68,6 +68,8 @@ pip install ruts
 uv add ruts
 ```
 
+Графикам нужны matplotlib и graphviz из extra `viz`: `pip install "ruts[viz]"`.
+
 ## Быстрый старт
 
 ```python

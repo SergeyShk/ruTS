@@ -81,6 +81,12 @@ wheels = [
     { url = "https://test-files.pythonhosted.org/packages/69/3c/a7578532209888234db3c811c89981af1e3ef00a709447a907f642a18dae/anyts-1.0.0.dev7-py3-none-any.whl", hash = "sha256:6fb7a1cdc2c803c80d0021051ea1c008b78a7e8bb2e82066d96e6b68aa86a464", size = 247932, upload-time = "2026-12-05T22:37:28.83Z" },
 ]
 
+[package.optional-dependencies]
+viz = [
+    { name = "graphviz" },
+    { name = "matplotlib" },
+]
+
 [[package]]
 name = "appnope"
 version = "1.0.0"
@@ -3343,8 +3349,6 @@ source = { editable = "." }
 dependencies = [
     { name = "anyseg" },
     { name = "anyts" },
-    { name = "graphviz" },
-    { name = "matplotlib" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
@@ -3352,6 +3356,11 @@ dependencies = [
     { name = "rusyntax" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+
+[package.optional-dependencies]
+viz = [
+    { name = "anyts", extra = ["viz"] },
 ]
 
 [package.dev-dependencies]
@@ -3366,6 +3375,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "ruts", extra = ["viz"] },
 ]
 docs = [
     { name = "mkdocs" },
@@ -3383,24 +3393,26 @@ lint = [
     { name = "mypy" },
     { name = "pre-commit" },
     { name = "ruff" },
+    { name = "ruts", extra = ["viz"] },
 ]
 test = [
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "ruts", extra = ["viz"] },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "anyseg", specifier = ">=0.5,<0.6" },
     { name = "anyts", specifier = ">=1.0.0.dev7,<1.1", index = "https://test.pypi.org/simple/" },
-    { name = "graphviz", specifier = ">=0.20.3" },
-    { name = "matplotlib", specifier = ">=3.8" },
+    { name = "anyts", extras = ["viz"], marker = "extra == 'viz'", index = "https://test.pypi.org/simple/" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.1" },
     { name = "rumorph", specifier = ">=0.7,<0.8" },
     { name = "rusyntax", specifier = ">=0.2,<0.3" },
     { name = "scipy", specifier = ">=1.11" },
 ]
+provides-extras = ["viz"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -3413,6 +3425,7 @@ dev = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-cov", specifier = ">=6.0" },
     { name = "ruff", specifier = ">=0.9" },
+    { name = "ruts", extras = ["viz"] },
 ]
 docs = [
     { name = "mkdocs", specifier = ">=1.6" },
@@ -3429,10 +3442,12 @@ lint = [
     { name = "mypy", specifier = ">=1.14" },
     { name = "pre-commit", specifier = ">=4.0" },
     { name = "ruff", specifier = ">=0.9" },
+    { name = "ruts", extras = ["viz"] },
 ]
 test = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "ruts", extras = ["viz"] },
 ]
 
 [[package]]
