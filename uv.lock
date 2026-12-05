@@ -66,7 +66,7 @@ wheels = [
 
 [[package]]
 name = "anyts"
-version = "1.0.0.dev7"
+version = "1.0.0.dev8"
 source = { registry = "https://test.pypi.org/simple/" }
 dependencies = [
     { name = "anyseg" },
@@ -76,9 +76,9 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://test-files.pythonhosted.org/packages/05/81/745a273612b22fce8dbef8a6f380b0b4e209b2f0c5a22072f22ec3703a21/anyts-1.0.0.dev7.tar.gz", hash = "sha256:fe5fa8b1e320b1c4b7126406a9745b25f375342562e3f42005cb4475172a0ad8", size = 221466, upload-time = "2026-12-05T22:37:30.784Z" }
+sdist = { url = "https://test-files.pythonhosted.org/packages/5c/3d/28fc3702b528df68396fbf84b28b83e2ba60b45d355c08ae25564f9cd445/anyts-1.0.0.dev8.tar.gz", hash = "sha256:a408f15a80cd2babc09db24775200d6453c4fd6f1bd0ababc72c449949e19942", size = 221467, upload-time = "2026-12-05T23:17:58.204Z" }
 wheels = [
-    { url = "https://test-files.pythonhosted.org/packages/69/3c/a7578532209888234db3c811c89981af1e3ef00a709447a907f642a18dae/anyts-1.0.0.dev7-py3-none-any.whl", hash = "sha256:6fb7a1cdc2c803c80d0021051ea1c008b78a7e8bb2e82066d96e6b68aa86a464", size = 247932, upload-time = "2026-12-05T22:37:28.83Z" },
+    { url = "https://test-files.pythonhosted.org/packages/d3/de/09b9afcd38c93d86fd773462243b73a07bccd4813cc32c599cd3ccda8ba6/anyts-1.0.0.dev8-py3-none-any.whl", hash = "sha256:48af351702b941fa0f84dfb1e7a71c688417f1e67dd9b4330d5cd91564f42f8e", size = 247927, upload-time = "2026-12-05T23:17:56.691Z" },
 ]
 
 [package.optional-dependencies]
@@ -3404,7 +3404,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "anyseg", specifier = ">=0.5,<0.6" },
-    { name = "anyts", specifier = ">=1.0.0.dev7,<1.1", index = "https://test.pypi.org/simple/" },
+    { name = "anyts", specifier = ">=1.0.0.dev8,<1.1", index = "https://test.pypi.org/simple/" },
     { name = "anyts", extras = ["viz"], marker = "extra == 'viz'", index = "https://test.pypi.org/simple/" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.1" },
