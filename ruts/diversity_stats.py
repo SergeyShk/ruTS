@@ -163,8 +163,7 @@ class DiversityStats(anyts.DiversityStats):
         WindowStats(mean=0.9333, std=0.1155, lower=0.6465, upper=1.2202, n_windows=3)
 
     Аргументы:
-        source (str|Document): Источник данных (строка или Document);
-            слова всегда приводятся к нижнему регистру
+        source (str|Document): Источник данных (строка или Document)
         words_extractor (WordsExtractor): Инструмент для извлечения слов; для Document
             применяется к его тексту, без него слова - токены документа
             с буквой или цифрой
