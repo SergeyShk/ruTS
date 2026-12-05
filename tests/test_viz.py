@@ -7,6 +7,7 @@ import sys
 import pytest
 
 import ruts.visualizers
+from ruts import BasicStats
 from ruts.cli import Command
 from ruts.exceptions import MissingDependencyError
 from ruts.report import Report
@@ -46,15 +47,15 @@ def test_plot_without_viz(no_viz, name):
 
 
 def test_report_without_plots(no_viz):
-    page = Report(TEXT).to_html()
+    page = Report(TEXT, stats_classes={"basic": BasicStats}).to_html()
     assert "<svg" not in page and "Графики" not in page
 
 
-def test_command_without_viz(no_viz, tmp_path, capsys):
+def test_command_without_viz(no_viz, tmp_path):
     source, page = tmp_path / "text.txt", tmp_path / "text.html"
     source.write_text(TEXT, encoding="utf-8")
     assert Command().run(["stats", "-s", "basic", str(source)]) == 0
-    assert Command().run(["report", str(source), "-o", str(page)]) == 0
+    assert Command().run(["report", "-s", "basic", str(source), "-o", str(page)]) == 0
     assert "<svg" not in page.read_text(encoding="utf-8")
 
 
