@@ -1,18 +1,18 @@
 # Cohesion statistics
 
 ``` {.python .signature}
-CohesionStats(source, *, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
+CohesionStats(source, *, sents_extractor=None, connectors=None, blank_lines=False)
 ```
 
 The cohesion statistics of a text in the manner of [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) and [TAACO](https://doi.org/10.3758/s13428-015-0651-7): the overlap of the sentences, the givenness, the temporal cohesion and the connectors of a dictionary. The sentences are compared by lemmas. The data source is a text or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg).
 
 Raises:
 
-- `SourceTypeError` - a source that is neither a string nor a `Document`, an extractor of another type, connectors that are not a dictionary of phrases and pairs of strings;
+- `SourceTypeError` - a source that is neither a string nor a `Document`, a sentence extractor of another type, connectors that are not a dictionary of phrases and pairs of strings;
 - `SourceError` - a source without words;
 - `ParameterError` - an unknown class or kind of a connector, a `blank_lines` that is not a `bool`.
 
-The class extends the `CohesionStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) core with the Russian layer. A string is split into sentences by the Russian [`SentsExtractor`](../extractors/sentences.md), and its words come from the Russian [`WordsExtractor`](../extractors/words.md) or from the `words_extractor` given; the sentences and the words of a `Document` are its own. The [features of the words](#word_info) of a string come from the ruMorph analysis in the context of the sentence, those of a `Document` with the ruMorph annotation (`parse_document`) from this annotation, and with another annotation the part of speech, the tense and the aspect come from the annotation of the word, with the lemma by ruMorph. In a `Document` without annotation the sentences whose words are those of the string are analyzed in context, and the other words, as with a word extractor given, get the first ruMorph analysis. The connectors are found by [`RussianConnectorMatcher`](#ConnectorMatcher) over the dictionary of [`load_connectors`](#connectors). The `print_stats` table and the error messages are in Russian (`COHESION_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
+The class extends the `CohesionStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) core with the Russian layer. A string is split into sentences by the Russian [`SentsExtractor`](../extractors/sentences.md), and its words come from the Russian [`WordsExtractor`](../extractors/words.md); the sentences and the words of a `Document` are its own. The [features of the words](#word_info) of a string come from the ruMorph analysis in the context of the sentence, those of a `Document` with the ruMorph annotation (`parse_document`) from this annotation, and with another annotation the part of speech, the tense and the aspect come from the annotation of the word, with the lemma by ruMorph. In a `Document` without annotation the sentences whose words are those of the string are analyzed in context, and the other words get the first ruMorph analysis. The connectors are found by [`RussianConnectorMatcher`](#ConnectorMatcher) over the dictionary of [`load_connectors`](#connectors). The `print_stats` table and the error messages are in Russian (`COHESION_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
 The words are classified by the Universal Dependencies parts of speech and features - of the [ruMorph](https://github.com/SergeyShk/ruMorph) analysis for a string or of the annotation of the words of a `Document`:
 
@@ -83,7 +83,6 @@ The words of a connector of several words (*так как*, *то есть*) cou
 | :-------- | :--- | :------ | :---------- |
 | `source` | `str` / `Document` | - | Data source |
 | `sents_extractor` | `SentsExtractor` | `None` | Sentence extraction tool; given, it splits a `Document` too by its text in place of its sentences |
-| `words_extractor` | `WordsExtractor` | `None` | Word extraction tool; given, it is applied to the text of a `Document` too |
 | `connectors` | `dict[str, tuple[str, str]]` | `None` | Class and kind by connector; the dictionary of `load_connectors` by default |
 | `blank_lines` | `bool` | `False` | Start the paragraphs after the blank lines alone, for a text whose lines are wrapped inside its paragraphs; a paragraph is a line by default |
 
@@ -91,7 +90,7 @@ The words of a connector of several words (*так как*, *то есть*) cou
 
 --8<-- "stats/cohesion_stats.md:CohesionStats-attributes"
 
-The extractors given are kept in the attributes `sents_extractor` and `words_extractor`, `None` without them.
+The sentence extractor given is kept in the attribute `sents_extractor`, `None` without it.
 
 === "Code"
 

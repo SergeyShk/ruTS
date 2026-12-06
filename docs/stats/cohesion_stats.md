@@ -1,18 +1,18 @@
 # Статистики связности
 
 ``` {.python .signature}
-CohesionStats(source, *, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
+CohesionStats(source, *, sents_extractor=None, connectors=None, blank_lines=False)
 ```
 
 Статистики связности текста по образцу [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) и [TAACO](https://doi.org/10.3758/s13428-015-0651-7): повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка и не `Document`, экстрактор другого типа, коннекторы, которые не словарь словосочетаний и пар строк;
+- `SourceTypeError` - источник, который не строка и не `Document`, экстрактор предложений другого типа, коннекторы, которые не словарь словосочетаний и пар строк;
 - `SourceError` - источник без слов;
 - `ParameterError` - неизвестный класс или тип коннектора, `blank_lines`, который не `bool`.
 
-Класс расширяет `CohesionStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) русским слоем. Строку делит на предложения русский [`SentsExtractor`](../extractors/sentences.md), а слова строки дает русский [`WordsExtractor`](../extractors/words.md) или заданный `words_extractor`; предложения и слова `Document` - его собственные. [Признаки слов](#word_info) строки берутся из разбора ruMorph в контексте предложения, у `Document` с разметкой ruMorph (`parse_document`) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У `Document` без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова, как и с заданным экстрактором слов, получают первый разбор ruMorph. Коннекторы ищет [`RussianConnectorMatcher`](#ConnectorMatcher) по словарю [`load_connectors`](#connectors). Таблица `print_stats` и сообщения об ошибках - по-русски (`COHESION_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
+Класс расширяет `CohesionStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) русским слоем. Строку делит на предложения русский [`SentsExtractor`](../extractors/sentences.md), а слова строки дает русский [`WordsExtractor`](../extractors/words.md); предложения и слова `Document` - его собственные. [Признаки слов](#word_info) строки берутся из разбора ruMorph в контексте предложения, у `Document` с разметкой ruMorph (`parse_document`) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У `Document` без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова получают первый разбор ruMorph. Коннекторы ищет [`RussianConnectorMatcher`](#ConnectorMatcher) по словарю [`load_connectors`](#connectors). Таблица `print_stats` и сообщения об ошибках - по-русски (`COHESION_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 Слова классифицируются по частям речи и признакам Universal Dependencies - разбора [ruMorph](https://github.com/SergeyShk/ruMorph) для строки или разметки слов `Document`:
 
@@ -83,7 +83,6 @@ CohesionStats(source, *, sents_extractor=None, words_extractor=None, connectors=
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` | - | Источник данных |
 | `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений; заданный, делит и `Document` по его тексту вместо его предложений |
-| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; заданный, применяется и к тексту `Document` |
 | `connectors` | `dict[str, tuple[str, str]]` | `None` | Класс и тип по коннектору; по умолчанию словарь `load_connectors` |
 | `blank_lines` | `bool` | `False` | Абзацы только после пустых строк - для текста, строки которого переносятся внутри абзаца; по умолчанию абзац - строка |
 
@@ -101,7 +100,7 @@ CohesionStats(source, *, sents_extractor=None, words_extractor=None, connectors=
 | `n_connectors`, `connector_spans`, `c_connectors` | `int`, `tuple[Connector]`, `dict[str, int]` | Количество коннекторов, их вхождения и количество вхождений по коннекторам |
 | `n_inter_connectors` | `int` | Количество межпредложенческих коннекторов |
 
-Заданные экстракторы хранятся в атрибутах `sents_extractor` и `words_extractor`, без них - `None`.
+Заданный экстрактор предложений хранится в атрибуте `sents_extractor`, без него - `None`.
 
 === "Код"
 

@@ -1,14 +1,14 @@
 # Morphological statistics
 
 ``` {.python .signature}
-MorphStats(source, *, words_extractor=None)
+MorphStats(source)
 ```
 
 --8<-- "stats/morph_stats.md:MorphStats"
 
-In ruTS a `Document` needs no part-of-speech annotation, so only a source without words raises `SourceError`; an extractor of another type raises `SourceTypeError` too.
+In ruTS a `Document` needs no part-of-speech annotation, so only a source without words raises `SourceError`.
 
-The class extends the `MorphStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/morph_stats/) core with the Russian analysis of the words and the [markers of the verb forms](#markers). The words of a string are extracted by the Russian [`WordsExtractor`](../extractors/words.md) or by a given extractor. The `print_stats` and `print_markers` tables and the error messages are in Russian (`MORPHOLOGY_STATS_DESC`, `MORPHOLOGY_MARKERS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
+The class extends the `MorphStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/morph_stats/) core with the Russian analysis of the words and the [markers of the verb forms](#markers). The words of a string are extracted by the Russian [`WordsExtractor`](../extractors/words.md). The `print_stats` and `print_markers` tables and the error messages are in Russian (`MORPHOLOGY_STATS_DESC`, `MORPHOLOGY_MARKERS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
 === "Code"
 
@@ -47,7 +47,6 @@ The class extends the `MorphStats` of the [anyTS](https://sergeyshk.github.io/an
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `source` | `str` / `Document` | - | Data source |
-| `words_extractor` | `WordsExtractor` | `None` | Word extraction tool; used for a `Document` too, on its text |
 
 ## Attributes
 
@@ -57,7 +56,7 @@ ruTS also has the attribute `lemmas` (`tuple[str]`) - the lemmas of the words by
 
 ## Statistics
 
-The statistics are the part of speech `pos` and the features of the table below (`MORPHOLOGY_FEATURES` of `ruts.constants`). For a `Document` with part-of-speech annotation the values are taken from the part of speech and the features of the word, for a string from the analysis of the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence (UD parts of speech and features by the conventions of the SynTagRus corpus), for a `Document` without annotation the same in the sentences whose words are those of the string. The other words, as with a words extractor given, get the first analysis without their neighbours.
+The statistics are the part of speech `pos` and the features of the table below (`MORPHOLOGY_FEATURES` of `ruts.constants`). For a `Document` with part-of-speech annotation the values are taken from the part of speech and the features of the word, for a string from the analysis of the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence (UD parts of speech and features by the conventions of the SynTagRus corpus), for a `Document` without annotation the same in the sentences whose words are those of the string. The other words get the first analysis without their neighbours.
 
 | Statistic | Feature | Values |
 | :-------- | :------ | :----- |
@@ -167,10 +166,10 @@ The shares of the grammatical forms of the verb (the words with the part of spee
 | `p_indicative`, `p_imperative`, `p_conditional` | of the indicative, imperative and conditional mood | finite forms |
 | `p_infinitive`, `p_participle`, `p_converb` | of infinitives, participles and converbs | all verb forms |
 | `p_perfective` | of the perfective aspect | verb forms with aspect |
-| `p_passive` | of passive participles | all verb forms |
+| `p_passive_participles` | of passive participles | all verb forms |
 | `p_reflexive` | of reflexive forms in -ся, -сь | all verb forms |
 
-The conditional mood is detected by the particle бы (б), so the words extractor must not drop particles.
+The conditional mood is detected by the particle бы (б).
 
 === "Code"
 
@@ -191,7 +190,7 @@ The conditional mood is detected by the particle бы (б), so the words extract
      'p_participle': 0.3333333333333333,
      'p_converb': 0.0,
      'p_perfective': 0.6666666666666666,
-     'p_passive': 0.3333333333333333,
+     'p_passive_participles': 0.3333333333333333,
      'p_reflexive': 0.0}
     ```
 

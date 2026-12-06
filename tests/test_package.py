@@ -436,11 +436,8 @@ def test_extractor_type_messages(name):
         "BasicStats",
         "ReadabilityStats",
         "DiversityStats",
-        "MorphStats",
         "StyleStats",
         "PhonStats",
-        "CohesionStats",
-        "LexicalStats",
     ],
 )
 def test_no_words_after_the_words_extractor(name):

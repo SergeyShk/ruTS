@@ -4,7 +4,7 @@ from math import isnan, log2, log10
 import pytest
 from anyseg import Document
 
-from ruts import LexicalStats, WordsExtractor
+from ruts import LexicalStats
 from ruts.constants import LEXICAL_STATS_DESC
 from ruts.datasets import FreqDict
 from ruts.datasets.freq2011 import Entry
@@ -181,14 +181,6 @@ def test_init_document_annotated(freq_dict):
     assert ls.n_content_words == 5
     # Строка разбирается в контексте, как документ
     assert LexicalStats(source, freq_dict=freq_dict).lemmas[3] == "сталь"
-
-
-def test_init_extractor(freq_dict):
-    ls = LexicalStats(
-        text, words_extractor=WordsExtractor(stopwords=["и", "на"]), freq_dict=freq_dict
-    )
-    assert ls.n_words == 5
-    assert ls.p_top1000 == pytest.approx(3 / 5)
 
 
 def test_top_lemmas():

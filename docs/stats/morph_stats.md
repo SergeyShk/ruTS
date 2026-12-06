@@ -1,7 +1,7 @@
 # Морфологические статистики
 
 ``` {.python .signature}
-MorphStats(source, *, words_extractor=None)
+MorphStats(source)
 ```
 
 <!-- core: stats/morph_stats.md:MorphStats b75981e -->
@@ -12,9 +12,9 @@ MorphStats(source, *, words_extractor=None)
 - `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, `analyze`, который дает не объекты `MorphWord`;
 - `SourceError` - слова без частей речи, источник без слов.
 
-В ruTS разметка частей речи у `Document` не обязательна, поэтому `SourceError` дает только источник без слов; `SourceTypeError` дает также экстрактор другого типа.
+В ruTS разметка частей речи у `Document` не обязательна, поэтому `SourceError` дает только источник без слов.
 
-Класс расширяет `MorphStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/morph_stats/) русским разбором слов и [маркерами форм глагола](#markers). Слова строки извлекает русский [`WordsExtractor`](../extractors/words.md) или заданный экстрактор. Таблицы `print_stats` и `print_markers` и сообщения об ошибках - по-русски (`MORPHOLOGY_STATS_DESC`, `MORPHOLOGY_MARKERS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
+Класс расширяет `MorphStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/morph_stats/) русским разбором слов и [маркерами форм глагола](#markers). Слова строки извлекает русский [`WordsExtractor`](../extractors/words.md). Таблицы `print_stats` и `print_markers` и сообщения об ошибках - по-русски (`MORPHOLOGY_STATS_DESC`, `MORPHOLOGY_MARKERS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 === "Код"
 
@@ -53,7 +53,6 @@ MorphStats(source, *, words_extractor=None)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` | - | Источник данных |
-| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; применяется и к `Document`, к его тексту |
 
 ## Атрибуты
 
@@ -69,7 +68,7 @@ MorphStats(source, *, words_extractor=None)
 
 ## Статистики
 
-Статистики - часть речи `pos` и признаки из таблицы ниже (`MORPHOLOGY_FEATURES` из `ruts.constants`). Для `Document` с разметкой частей речи значения берутся из части речи и признаков слова, для строки - из разбора морфологического анализатора [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения (части речи и признаки UD по соглашениям корпуса SynTagRus), для `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки. Остальные слова, как и с заданным экстрактором слов, получают первый разбор без учета соседних.
+Статистики - часть речи `pos` и признаки из таблицы ниже (`MORPHOLOGY_FEATURES` из `ruts.constants`). Для `Document` с разметкой частей речи значения берутся из части речи и признаков слова, для строки - из разбора морфологического анализатора [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения (части речи и признаки UD по соглашениям корпуса SynTagRus), для `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки. Остальные слова получают первый разбор без учета соседних.
 
 | Статистика | Признак | Значения |
 | :--------- | :------ | :------- |
@@ -179,10 +178,10 @@ MorphStats(source, *, words_extractor=None)
 | `p_indicative`, `p_imperative`, `p_conditional` | изъявительного, повелительного и сослагательного наклонения | личные формы |
 | `p_infinitive`, `p_participle`, `p_converb` | инфинитивов, причастий и деепричастий | все формы глагола |
 | `p_perfective` | совершенного вида | формы глагола с видом |
-| `p_passive` | страдательных причастий | все формы глагола |
+| `p_passive_participles` | страдательных причастий | все формы глагола |
 | `p_reflexive` | возвратных форм на -ся, -сь | все формы глагола |
 
-Сослагательное наклонение определяется по частице «бы» («б»), поэтому экстрактор слов не должен отбрасывать частицы.
+Сослагательное наклонение определяется по частице «бы» («б»).
 
 === "Код"
 
@@ -203,7 +202,7 @@ MorphStats(source, *, words_extractor=None)
      'p_participle': 0.3333333333333333,
      'p_converb': 0.0,
      'p_perfective': 0.6666666666666666,
-     'p_passive': 0.3333333333333333,
+     'p_passive_participles': 0.3333333333333333,
      'p_reflexive': 0.0}
     ```
 

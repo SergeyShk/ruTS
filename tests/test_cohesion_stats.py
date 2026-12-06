@@ -6,7 +6,7 @@ import pytest
 from anyseg import Document
 from anyts.document import get_tree
 
-from ruts import CohesionStats, SentsExtractor, WordsExtractor
+from ruts import CohesionStats, SentsExtractor
 from ruts.cohesion_stats import (
     Connector,
     WordInfo,
@@ -107,10 +107,8 @@ def test_init_parsed_document():
     assert cs.argument_overlap_all == pytest.approx(1 / 3)
     assert cs.tense_repetition == 1
     assert cs.aspect_repetition == 1
-    # Строка разбирается в контексте, как документ; по слову «стали» - глагол
+    # Строка разбирается в контексте, как документ
     assert CohesionStats(document.text).noun_overlap_adjacent == pytest.approx(1 / 2)
-    by_word = CohesionStats(document.text, words_extractor=WordsExtractor())
-    assert by_word.noun_overlap_adjacent == 0
 
 
 def test_word_info():
@@ -188,13 +186,6 @@ def test_demonstratives():
     assert cs.n_pronouns == 2
     assert cs.n_demonstratives == 2
     assert cs.p_demonstratives <= cs.p_pronouns
-
-
-def test_init_extractors():
-    cs = CohesionStats(text, words_extractor=WordsExtractor(stopwords=["на", "и"]))
-    assert cs.n_words == 17
-    assert cs.words[0] == ("Кот", "сидел", "окне")
-    assert cs.noun_overlap_adjacent == pytest.approx(1 / 3)
 
 
 def test_words_and_lemmas(cs):
@@ -684,7 +675,6 @@ def test_sents_extractor_of_string_and_document():
     counts = {
         CohesionStats(text, sents_extractor=lines).n_sents,
         CohesionStats(document, sents_extractor=lines).n_sents,
-        CohesionStats(document, sents_extractor=lines, words_extractor=WordsExtractor()).n_sents,
     }
     assert counts == {2}
     short = "Кот сидел. Пёс спал."
@@ -706,20 +696,13 @@ paragraphs = "Кот сидел на окне.\n\nКот смотрел на п�
 
 
 def test_paragraphs():
-    """Абзацы после пустой строки - у строки, документа и документа с экстрактором слов"""
+    """Абзацы после пустой строки - у строки и документа"""
     document = parse_document(paragraphs)
     sources = [
         CohesionStats(paragraphs),
         CohesionStats(document),
         CohesionStats(get_document(paragraphs)),
-        CohesionStats(document, words_extractor=WordsExtractor()),
     ]
-    # Экстрактор, который меняет слова, не теряет абзацы
-    for extractor in (WordsExtractor(lowercase=True), WordsExtractor(use_lexemes=True)):
-        sources += [
-            CohesionStats(paragraphs, words_extractor=extractor),
-            CohesionStats(document, words_extractor=extractor),
-        ]
     for stats in sources:
         assert stats.n_paragraphs == 3
         # {кот, окно} -> {кот, птица}: 1 из 2; {кот, птица} -> {птица, кот}: 2 из 2
@@ -738,7 +721,6 @@ def test_paragraphs_are_lines():
         assert stats.n_paragraphs == 3 and not stats.blank_lines
         assert stats.noun_overlap_para == pytest.approx(3 / 4)
         assert CohesionStats(source, blank_lines=True).n_paragraphs == 1
-    assert CohesionStats(document, words_extractor=WordsExtractor()).n_paragraphs == 3
     assert CohesionStats(paragraphs, blank_lines=True).n_paragraphs == 3
     with pytest.raises(ParameterError, match=r"^Параметр blank_lines должен быть логическим"):
         CohesionStats(lines, blank_lines="да")
@@ -775,13 +757,12 @@ def test_paragraph_inside_sentence_with_lemmas():
     document = tokens_document(
         "Церковью гордились.\nВсе пришли к церкви. Пес спал.", r"\w+|[^\w\s]", [0, 8]
     )
-    for extractor in (None, WordsExtractor(), WordsExtractor(use_lexemes=True)):
-        stats = CohesionStats(document, words_extractor=extractor)
-        opened = [
-            word.word for sent in stats.analyze(document) for word in sent if word.paragraph_start
-        ]
-        assert stats.n_paragraphs == 2
-        assert [normalize_yo(word) for word in opened] == ["все"]
+    stats = CohesionStats(document)
+    opened = [
+        word.word for sent in stats.analyze(document) for word in sent if word.paragraph_start
+    ]
+    assert stats.n_paragraphs == 2
+    assert [normalize_yo(word) for word in opened] == ["все"]
 
 
 def test_qa_word_classes():

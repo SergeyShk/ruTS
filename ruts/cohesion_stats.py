@@ -56,7 +56,6 @@ from .constants import (
     PRONOMINAL_TYPES,
     RESOURCES_DIR,
 )
-from .exceptions import SourceTypeError
 from .extractors import SentsExtractor, WordsExtractor
 from .morph_stats import answer_particles
 from .utils import (
@@ -159,9 +158,8 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         и вид для Document с разметкой частей речи - по части речи и признакам
         слова с леммой разбора ruMorph с той же частью речи, для строки - по разбору
         ruMorph в контексте предложения, для Document без разметки - так же
-        в предложениях с теми же словами, что у строки; иначе и с заданным экстрактором
-        слов - по первому разбору ruMorph. Словарь
-        коннекторов - resources/connectors.tsv
+        в предложениях с теми же словами, что у строки; для остальных слов - по первому
+        разбору ruMorph. Словарь коннекторов - resources/connectors.tsv
         с классами по Криони, Никину и Филипповой (2008), сопоставитель -
         RussianConnectorMatcher
 
@@ -215,8 +213,6 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
     Аргументы:
         source (str|Document): Источник данных (строка или Document)
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений;
-            если задан, применяется и к тексту Document
-        words_extractor (WordsExtractor): Инструмент для извлечения слов;
             если задан, применяется и к тексту Document
         connectors (dict[str, tuple[str, str]]): Словарь коннекторов - класс и тип
             по коннектору; если не задан, используется словарь из resources
@@ -292,7 +288,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
 
     Исключения:
         SourceTypeError: Если источник данных не строка и не Document,
-            экстрактор другого типа или словарь коннекторов задан неверно
+            экстрактор предложений другого типа или словарь коннекторов задан неверно
         SourceError: Если в источнике данных отсутствуют слова
         ParameterError: Если в словаре коннекторов неизвестный класс или тип или
             blank_lines не bool
@@ -310,13 +306,9 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         source: str | Document,
         *,
         sents_extractor: anyts.SentsExtractor | None = None,
-        words_extractor: anyts.WordsExtractor | None = None,
         connectors: Mapping[str, tuple[str, str]] | None = None,
         blank_lines: bool = False,
     ):
-        if words_extractor is not None and not isinstance(words_extractor, anyts.WordsExtractor):
-            raise SourceTypeError(self.messages["words_extractor_type"])
-        self.words_extractor = words_extractor
         self._context: dict[int, tuple[rumorph.Analysis | None, bool]] = {}
         super().__init__(
             source, sents_extractor=sents_extractor, connectors=connectors, blank_lines=blank_lines
@@ -343,11 +335,10 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
 
         Описание:
             Признаки слов - как в описании класса; знаки препинания между словами
-            и начала абзацев после перевода строки (пустой строки с blank_lines) -
-            по словам документа без экстрактора слов (analyze ядра), иначе по тексту
-            предложений
+            и начала абзацев после перевода строки (пустой строки с blank_lines) - у Document
+            по его словам (analyze ядра), у строки по тексту предложений
         """
-        if (is_document(source)) and self.words_extractor is None:
+        if is_document(source):
             document = self.document_of(source)
             words = [word for word in get_tree(document).words if has_words(word.form)]
             if any(word.upos for word in words):
@@ -371,35 +362,19 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
                 return super().analyze(document)
             finally:
                 self._context = {}
-        texts: Iterable[str]
-        if isinstance(source, str):
-            text = source
-            texts = (self.sents_extractor or SentsExtractor()).extract(text)
-        elif is_document(source):
-            document = get_document(source)
-            text = document.text
-            texts = (
-                self.sents_extractor.extract(text)
-                if self.sents_extractor
-                else tuple(sentence.text for sentence in document.sentences)
-            )
-        else:
+        if not isinstance(source, str):
             raise source_type_error(source, messages=self.messages)
-        extractor = self.words_extractor or WordsExtractor()
-        texts = tuple(texts)
-        # Слова строки с экстрактором по умолчанию разбираются в контексте предложения
-        analyses = None
-        if isinstance(source, str) and self.words_extractor is None:
-            sent_pairs = analyze_sents(texts)
-            sent_words = [tuple(word for word, _ in pairs) for pairs in sent_pairs]
-            analyses = [[analysis for _, analysis in pairs] for pairs in sent_pairs]
-        else:
-            sent_words = [tuple(extractor.extract(sent)) for sent in texts]
+        text = source
+        texts = tuple((self.sents_extractor or SentsExtractor()).extract(text))
+        # Слова строки разбираются в контексте предложения
+        sent_pairs = analyze_sents(texts)
+        sent_words = [tuple(word for word, _ in pairs) for pairs in sent_pairs]
+        analyses = [[analysis for _, analysis in pairs] for pairs in sent_pairs]
         marks = [
             find_marks(*_searchable(sent, words))
             for sent, words in zip(texts, sent_words, strict=True)
         ]
-        starts = _paragraph_starts(text, texts, sent_words, extractor, self.blank_lines)
+        starts = _paragraph_starts(text, texts, sent_words, WordsExtractor(), self.blank_lines)
         return _cohesion_words(sent_words, text, marks, starts, analyses)
 
     def word_info(self, word: TreeWord) -> CohesionWord:

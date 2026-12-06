@@ -5,7 +5,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from functools import cached_property, lru_cache
 from math import nan
-from typing import TYPE_CHECKING, ClassVar, cast
+from typing import TYPE_CHECKING, ClassVar
 
 import anyts
 import anyts.morph_stats
@@ -24,7 +24,6 @@ from .constants import (
     MORPHOLOGY_MARKERS_DESC,
     MORPHOLOGY_STATS_DESC,
 )
-from .exceptions import SourceTypeError
 from .utils import (
     BYTE_ORDER_MARK,
     _agreeing_analyses,
@@ -68,8 +67,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
         для Document с разметкой частей речи - из части речи и признаков слова,
         для строки - из разбора ruMorph в контексте предложения (стали - глагол или
         существительное), для Document без разметки - так же в предложениях с теми же
-        словами, что у строки; иначе и с заданным экстрактором слов - из первого
-        разбора ruMorph
+        словами, что у строки; для остальных слов - из первого разбора ruMorph
         Переходность и совместность - признаки OpenCorpora, которых в русском UD нет:
         они берутся из помет ruMorph для глаголов и в tags записываются как Subcat
         и Clusivity
@@ -104,8 +102,6 @@ class MorphStats(anyts.morph_stats.MorphStats):
 
     Аргументы:
         source (str|Document): Источник данных (строка или Document)
-        words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Document
 
     Атрибуты:
         words (tuple[str]): Кортеж извлеченных слов
@@ -161,14 +157,6 @@ class MorphStats(anyts.morph_stats.MorphStats):
     style_variant: tuple[str | None, ...]
     transitivity: tuple[str | None, ...]
 
-    def __init__(
-        self, source: str | Document, *, words_extractor: anyts.WordsExtractor | None = None
-    ):
-        if words_extractor is not None and not isinstance(words_extractor, anyts.WordsExtractor):
-            raise SourceTypeError(self.messages["words_extractor_type"])
-        self._words_extractor = words_extractor
-        super().__init__(source)
-
     def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
@@ -193,12 +181,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
         features: list[dict[str, str | None]]
         # Леммы выбранных разборов (в контексте), None - лемма по слову в lemmas
         chosen: list[str | None]
-        extractor = self._words_extractor
-        parsed = is_document(source)
-        if parsed and extractor is not None:
-            source = cast("Document", source).text
-            parsed = False
-        if parsed:
+        if is_document(source):
             document = self.document_of(source)
             tree_words = [word for word in get_tree(document).words if has_words(word.form)]
             # Разбор - по токену с точкой сокращения, слово - без нее, как у строки
@@ -230,15 +213,10 @@ class MorphStats(anyts.morph_stats.MorphStats):
                 features = _words_to_ud(forms, document.text, in_context)
                 chosen = [None if analysis is None else analysis.lemma for analysis in in_context]
         elif isinstance(source, str):
-            if extractor is None:
-                pairs = analyze_text(source)
-                words = [word for word, _ in pairs]
-                features = [_analysis_to_ud(analysis) for _, analysis in pairs]
-                chosen = [analysis.lemma for _, analysis in pairs]
-            else:
-                words = extractor.extract(source)
-                features = _words_to_ud(words, source)
-                chosen = [None] * len(words)
+            pairs = analyze_text(source)
+            words = [word for word, _ in pairs]
+            features = [_analysis_to_ud(analysis) for _, analysis in pairs]
+            chosen = [analysis.lemma for _, analysis in pairs]
         else:
             raise source_type_error(source, messages=self.messages)
         # Признаки одной словоформы - общий словарь кэша _word_to_ud: ядро читает его один раз
@@ -277,7 +255,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
             форм, совершенный вид - от форм с видом, остальные - от всех форм глагола;
             доля с пустой базой - nan; признак из нескольких значений (Mood=Ind,Imp)
             входит в долю каждого. Сослагательное наклонение определяется по частице
-            бы: экстрактор слов не должен отбрасывать частицы
+            бы
 
         Вывод:
             dict[str, float]: Словарь долей в порядке MORPHOLOGY_MARKERS_DESC
@@ -285,7 +263,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
         Пример использования:
             >>> from ruts import MorphStats
             >>> ms = MorphStats("Если бы я знал, я бы пришел за книгами, прочитанными вчера")
-            >>> ms.get_markers()["p_conditional"], ms.get_markers()["p_passive"]
+            >>> ms.get_markers()["p_conditional"], ms.get_markers()["p_passive_participles"]
             (1.0, 0.3333333333333333)
         """
         verbs = [
@@ -322,7 +300,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
             "p_perfective": safe_divide(
                 aspects["Perf"], sum(1 for index in verbs if self.aspect[index]), default=nan
             ),
-            "p_passive": safe_divide(n_passive, n_forms, default=nan),
+            "p_passive_participles": safe_divide(n_passive, n_forms, default=nan),
             "p_reflexive": safe_divide(n_reflexive, n_forms, default=nan),
         }
 
