@@ -23,8 +23,8 @@ from .utils import document_words, get_document, strip_document_marks, strip_mar
 if TYPE_CHECKING:
     from anyseg import Document
 
-PUNCTUATION_MARKS = {**anyts.basic_stats.PUNCTUATION_MARKS, "„": "straight_quotes"}
-DASH_PATTERN = dash_pattern(("и", "или", "либо"), hanging_before_comma=True)
+PUNCTUATION_MARKS = {**anyts.basic_stats.PUNCTUATION_MARKS, "„": "quotes"}
+DASH_PATTERN = dash_pattern(conjunctions=("и", "или", "либо"), hanging_before_comma=True)
 
 
 class BasicStats(anyts.basic_stats.BasicStats):
@@ -63,7 +63,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
                             'dash': 0,
                             'hyphen': 0,
                             'angle_quotes': 0,
-                            'straight_quotes': 0,
+                            'quotes': 0,
                             'parentheses': 0,
                             'other': 0}}
 
@@ -134,6 +134,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
     def __init__(
         self,
         source: str | Document,
+        *,
         sents_extractor: anyts.SentsExtractor | None = None,
         words_extractor: anyts.WordsExtractor | None = None,
         normalize: bool = False,
@@ -147,12 +148,12 @@ class BasicStats(anyts.basic_stats.BasicStats):
             source = strip_document_marks(get_document(source))
         super().__init__(
             source,
-            sents_extractor,
-            words_extractor,
-            normalize,
-            complex_syl_factor,
-            long_word_letter_factor,
-            filter_nums,
+            sents_extractor=sents_extractor,
+            words_extractor=words_extractor,
+            normalize=normalize,
+            complex_syl_factor=complex_syl_factor,
+            long_word_letter_factor=long_word_letter_factor,
+            filter_nums=filter_nums,
         )
 
     def parse(self, source: str | Document) -> Document:
@@ -190,6 +191,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
 
 def count_punctuations(
     text: str,
+    *,
     marks: Mapping[str, str] = PUNCTUATION_MARKS,
     dash_pattern: Pattern[str] = DASH_PATTERN,
 ) -> dict[str, int]:
@@ -220,12 +222,12 @@ def count_punctuations(
         >>> from ruts.basic_stats import count_punctuations
         >>> counts = count_punctuations("- Кто там?.. - спросил он. „Никого“")
         >>> {kind: count for kind, count in counts.items() if count}
-        {'period': 1, 'question': 1, 'ellipsis': 1, 'dash': 2, 'straight_quotes': 2}
+        {'period': 1, 'question': 1, 'ellipsis': 1, 'dash': 2, 'quotes': 2}
     """
-    return anyts.basic_stats.count_punctuations(text, marks, dash_pattern)
+    return anyts.basic_stats.count_punctuations(text, marks=marks, dash_pattern=dash_pattern)
 
 
-def punctuation_profile(text: str, n_words: int | None = None) -> dict[str, float]:
+def punctuation_profile(text: str, *, n_words: int | None = None) -> dict[str, float]:
     """
     Вычисление профиля пунктуации - частот знаков по типам на 1000 слов
 

@@ -129,7 +129,7 @@ def test_c_punctuations(bs):
         "dash": 1,
         "hyphen": 1,
         "angle_quotes": 0,
-        "straight_quotes": 0,
+        "quotes": 0,
         "parentheses": 2,
         "other": 0,
     }
@@ -151,7 +151,7 @@ def test_count_punctuations():
         "dash": 3,
         "hyphen": 1,
         "angle_quotes": 2,
-        "straight_quotes": 4,
+        "quotes": 4,
         "parentheses": 2,
         "other": 1,
     }

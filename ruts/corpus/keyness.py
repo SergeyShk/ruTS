@@ -50,13 +50,13 @@ def keyness(
     | Mapping[str, float]
     | FreqDict
     | FrequencyReference,
+    *,
     measure: str = "log_likelihood",
     min_freq: int = 1,
     positive: bool = True,
     top_n: int | None = None,
     n: int = 1,
     lemmatize: bool = True,
-    *,
     messages: Mapping[str, str] | None = None,
 ) -> list[Keyword]:
     """
@@ -118,9 +118,24 @@ def keyness(
         target = list(words)
     if not isinstance(reference, FreqDict):
         return anyts.corpus.keyness(
-            target, reference, measure, min_freq, positive, top_n, n, messages=messages
+            target,
+            reference,
+            measure=measure,
+            min_freq=min_freq,
+            positive=positive,
+            top_n=top_n,
+            n=n,
+            messages=messages,
         )
-    check_keyness_params(measure, min_freq, top_n, target, n, positive, messages=messages)
+    check_keyness_params(
+        measure=measure,
+        min_freq=min_freq,
+        top_n=top_n,
+        target=target,
+        n=n,
+        positive=positive,
+        messages=messages,
+    )
     if n > 1:
         raise ParameterError(
             f"Частотный словарь хранит слова: N-граммам нужны слова обоих корпусов, а не n={n}"
@@ -133,9 +148,17 @@ def keyness(
     frequency = _frequency_reference(reference, key, keys)
     if positive:
         return anyts.corpus.keyness(
-            target, frequency, measure, min_freq, positive, top_n, messages=messages
+            target,
+            frequency,
+            measure=measure,
+            min_freq=min_freq,
+            positive=positive,
+            top_n=top_n,
+            messages=messages,
         )
-    found = anyts.corpus.keyness(target, frequency, measure, min_freq, positive, messages=messages)
+    found = anyts.corpus.keyness(
+        target, frequency, measure=measure, min_freq=min_freq, positive=positive, messages=messages
+    )
     unreachable = _unreachable_entries(lemmatize)
     kept = (keyword for keyword in found if keyword.freq_target or keyword.word not in unreachable)
     return list(islice(kept, top_n))

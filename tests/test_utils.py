@@ -47,8 +47,8 @@ from tests.datasets.test_freq2011 import write_dict
 def test_parse_yo_pronoun():
     """У «её» без контекста - разборы притяжательного и личного местоимения"""
     assert [(a.lemma, a.pos) for a in parse_all("Её")][:2] == [("её", "DET"), ("она", "PRON")]
-    assert lemmatize("её", "PRON") == lemmatize("ее", "PRON") == "она"
-    assert lemmatize("её", "DET") == "её"
+    assert lemmatize("её", pos="PRON") == lemmatize("ее", pos="PRON") == "она"
+    assert lemmatize("её", pos="DET") == "её"
 
 
 @pytest.mark.parametrize(
@@ -73,7 +73,7 @@ def test_parse_without_invisible_characters():
     """Слово с управляющим или служебным символом разбирается без него, пустая строка - X"""
     assert parse_word("это\x7f").lemma == parse_word("это\u200b").lemma == "это"
     assert parse_word("").pos == parse_word(" ").pos == "X"
-    assert lemmatize("знаю\x7f", "VERB") == "знать"
+    assert lemmatize("знаю\x7f", pos="VERB") == "знать"
 
 
 def test_parse_word_cached():
@@ -226,7 +226,7 @@ def test_abbreviation_with_period():
     """Сокращение с точкой (токен UD) - та же лемма, что без нее; незнакомое - по похожему"""
     assert parse_word("т.").lemma == parse_word("т").lemma == "то"
     assert parse_word("тов.").lemma == "товарищ"
-    assert lemmatize("руб.", "NOUN") == lemmatize("руб", "NOUN") == "рубль"
+    assert lemmatize("руб.", pos="NOUN") == lemmatize("руб", pos="NOUN") == "рубль"
 
 
 def test_lone_surrogate():
@@ -274,7 +274,7 @@ def test_iter_tokens_soft_hyphen():
 def test_marks_in_parse_and_folding():
     """Знаки ударения не мешают разбору и сравнению слов"""
     assert parse_word("Моро\u0301з").lemma == "мороз"
-    assert lemmatize("сказа\u0301л", "VERB") == "сказать"
+    assert lemmatize("сказа\u0301л", pos="VERB") == "сказать"
     assert normalize_yo("Ёлка\u0301") == "елка"
     assert find_phrases(["в", "свя\u0301зи", "с"], ["в связи с"]) == [(0, 3)]
 

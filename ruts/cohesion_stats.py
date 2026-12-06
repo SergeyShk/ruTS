@@ -308,6 +308,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
     def __init__(
         self,
         source: str | Document,
+        *,
         sents_extractor: anyts.SentsExtractor | None = None,
         words_extractor: anyts.WordsExtractor | None = None,
         connectors: Mapping[str, tuple[str, str]] | None = None,
@@ -317,7 +318,9 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
             raise SourceTypeError(self.messages["words_extractor_type"])
         self.words_extractor = words_extractor
         self._context: dict[int, tuple[rumorph.Analysis | None, bool]] = {}
-        super().__init__(source, sents_extractor, connectors, blank_lines)
+        super().__init__(
+            source, sents_extractor=sents_extractor, connectors=connectors, blank_lines=blank_lines
+        )
 
     def __getstate__(self) -> dict[str, object]:
         """Состояние для pickle и копирования без разборов анализа"""
@@ -345,7 +348,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
             предложений
         """
         if (is_document(source)) and self.words_extractor is None:
-            document = self._document(source)
+            document = self.document_of(source)
             words = [word for word in get_tree(document).words if has_words(word.form)]
             if any(word.upos for word in words):
                 self._context = {
@@ -381,7 +384,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
                 else tuple(sentence.text for sentence in document.sentences)
             )
         else:
-            raise source_type_error(self.messages, source)
+            raise source_type_error(source, messages=self.messages)
         extractor = self.words_extractor or WordsExtractor()
         texts = tuple(texts)
         # Слова строки с экстрактором по умолчанию разбираются в контексте предложения
@@ -463,7 +466,7 @@ def _paragraph_starts(
     с blank_lines); абзац, который начинается частью без слов, открывает первое слово следующей"""
     pattern = BLANK_LINE if blank_lines else LINE_BREAK
     after_break = find_paragraph_starts(
-        strip_marks(text), [strip_marks(sent) for sent in texts], blank_lines
+        strip_marks(text), [strip_marks(sent) for sent in texts], blank_lines=blank_lines
     )
     starts: set[int] = set()
     position = 0
@@ -509,7 +512,7 @@ def _cohesion_words(
     номерам слов: по разборам в контексте, а слова без них - по слову (words_info,
     connector_pos)"""
     found = analyses or [[None] * len(sent) for sent in sents]
-    infos = words_info(sents, text, found)
+    infos = words_info(sents, text, analyses=found)
     poses = [
         [
             analysis.pos if analysis is not None else connector_pos(word)
@@ -555,6 +558,7 @@ def load_connectors() -> dict[str, tuple[str, str]]:
 
 def find_connectors(
     words: Sequence[str],
+    *,
     connectors: Mapping[str, tuple[str, str]] | None = None,
     sent_index: int = 0,
     pos: Sequence[str | None] | None = None,
@@ -598,7 +602,7 @@ def find_connectors(
         if connectors is None
         else RussianConnectorMatcher(connectors)
     )
-    return matcher.find(words, sent_index, pos, breaks, blocked)
+    return matcher.find(words, sent_index=sent_index, pos=pos, breaks=breaks, blocked=blocked)
 
 
 def _is_connector_pos(word: str, pos: str | None) -> bool:
@@ -701,6 +705,7 @@ def _word_info(
 def words_info(
     sents: Sequence[Sequence[str]],
     text: str,
+    *,
     analyses: Sequence[Sequence[rumorph.Analysis | None]] | None = None,
 ) -> list[list[WordInfo]]:
     """
@@ -761,7 +766,7 @@ def token_info(token: TreeWord) -> WordInfo:
         token.upos or "",
         _first_value(feats.get("Tense")),
         _first_value(feats.get("Aspect")),
-        dict(feats) or None,
+        feats=dict(feats) or None,
     )
 
 
@@ -778,6 +783,7 @@ def ud_info(
     pos: str,
     tense: str | None,
     aspect: str | None,
+    *,
     feats: Mapping[str, str] | None = None,
 ) -> WordInfo:
     """
@@ -801,7 +807,7 @@ def ud_info(
     """
     if ROMAN_NUMERAL.fullmatch(word):
         pos = "NUM"
-    lemma = lemmatize(word, pos)
+    lemma = lemmatize(word, pos=pos)
     labels = next(
         (analysis.labels for analysis in parse_all(word) if analysis.pos == pos), frozenset()
     )

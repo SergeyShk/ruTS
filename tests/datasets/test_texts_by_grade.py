@@ -225,7 +225,7 @@ def readability(dataset):
     stats.update(
         {
             "consensus_grade": [],
-            "flesch_reading_easy": [],
+            "flesch_reading_ease": [],
             "lix": [],
             "rix": [],
             "matskovsky_index": [],
@@ -244,7 +244,7 @@ def test_readability_formulas_correlate_with_grades(readability):
     labels, stats = readability
     for stat, values in stats.items():
         rho, _ = spearmanr(labels, values)
-        if stat == "flesch_reading_easy":
+        if stat == "flesch_reading_ease":
             assert rho < -0.7, stat
         else:
             assert rho > 0.7, stat

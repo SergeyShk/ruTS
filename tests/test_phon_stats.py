@@ -94,8 +94,8 @@ def test_hiatus(ps):
     assert calc_hiatus(["аэропорт", "поэзия", "заяц", "мама"]) == 2
     assert calc_hiatus(["аист", "свои", "читает", "красивая", "моя"]) == 2
     assert calc_hiatus(["аэроион", "ааа"]) == 3
-    assert ps.p_hiatus == 0.0
-    assert PhonStats("поэзия и аэропорт").p_hiatus == pytest.approx(2 / 3)
+    assert ps.hiatuses_per_word == 0.0
+    assert PhonStats("поэзия и аэропорт").hiatuses_per_word == pytest.approx(2 / 3)
 
 
 def test_cv_entropy(ps):
@@ -130,8 +130,8 @@ def test_repetition_index_of_the_core(window_len):
         ]
         lowered = [word.lower() for word in words]
         for calc, letters in ((calc_alliteration, CONSONANTS), (calc_assonance, VOWELS)):
-            expected = calc_repetition_index(lowered, window_len, letters)
-            assert calc(words, window_len) == pytest.approx(expected, nan_ok=True)
+            expected = calc_repetition_index(lowered, window_len, features=letters)
+            assert calc(words, window_len=window_len) == pytest.approx(expected, nan_ok=True)
 
 
 def test_repetition_index_ignores_case():

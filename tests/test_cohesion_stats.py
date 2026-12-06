@@ -175,12 +175,12 @@ def test_init_document_without_lemmas():
 
 
 def test_lemmatize():
-    assert lemmatize("стали", "NOUN") == "сталь"
-    assert lemmatize("стали", "VERB") == "стать"
+    assert lemmatize("стали", pos="NOUN") == "сталь"
+    assert lemmatize("стали", pos="VERB") == "стать"
     assert lemmatize("стали") == "стать"
-    assert lemmatize("стали", "ADP") == "стать"
-    assert lemmatize("Москву", "PROPN") == "москва"
-    assert lemmatize("лучше", "ADV") == "хорошо"
+    assert lemmatize("стали", pos="ADP") == "стать"
+    assert lemmatize("Москву", pos="PROPN") == "москва"
+    assert lemmatize("лучше", pos="ADV") == "хорошо"
 
 
 def test_demonstratives():
@@ -531,7 +531,9 @@ def test_connectors_pos():
         Connector(0, 1, 2, "допустим", "conditional", "secondary"),
     ]
     assert find_connectors(["значит"], pos=["VERB"]) == []
-    assert find_connectors(["кот"], {"кот": ("additive", "secondary")}, pos=["NOUN"]) == []
+    assert (
+        find_connectors(["кот"], connectors={"кот": ("additive", "secondary")}, pos=["NOUN"]) == []
+    )
     assert find_connectors(["раз", "значит"], blocked={0}) == [
         Connector(0, 1, 2, "значит", "causal", "primary"),
     ]
@@ -639,7 +641,7 @@ def test_find_connectors():
 
 def test_find_connectors_custom():
     custom = {"кот": ("additive", "secondary"), "и всё же": ("adversative", "primary")}
-    assert find_connectors(["кот", "и", "всё", "же"], custom) == [
+    assert find_connectors(["кот", "и", "всё", "же"], connectors=custom) == [
         Connector(0, 0, 1, "кот", "additive", "secondary"),
         Connector(0, 1, 4, "и всё же", "adversative", "primary"),
     ]
@@ -652,16 +654,21 @@ def test_find_connectors_custom():
     assert cs.connectors_conditional == pytest.approx(1 / 34 * 1000)
     assert CohesionStats(connectors_text, connectors={}).n_connectors == 0
     with pytest.raises(ValueError):
-        find_connectors(["кот"], {"кот": ("noun", "primary")})
+        find_connectors(["кот"], connectors={"кот": ("noun", "primary")})
     with pytest.raises(ValueError):
-        find_connectors(["кот"], {"кот": ("causal", "tertiary")})
-    assert find_connectors(["он", "ушёл", "однако"], {"однако ": ("adversative", "primary")}) == [
-        Connector(0, 2, 3, "однако ", "adversative", "primary")
-    ]
-    assert find_connectors(["потому", "что"], {"потому  что": ("causal", "primary")}) == [
-        Connector(0, 0, 2, "потому  что", "causal", "primary")
-    ]
-    assert find_connectors(["кот"], {"": ("causal", "primary"), " ": ("causal", "primary")}) == []
+        find_connectors(["кот"], connectors={"кот": ("causal", "tertiary")})
+    assert find_connectors(
+        ["он", "ушёл", "однако"], connectors={"однако ": ("adversative", "primary")}
+    ) == [Connector(0, 2, 3, "однако ", "adversative", "primary")]
+    assert find_connectors(
+        ["потому", "что"], connectors={"потому  что": ("causal", "primary")}
+    ) == [Connector(0, 0, 2, "потому  что", "causal", "primary")]
+    assert (
+        find_connectors(
+            ["кот"], connectors={"": ("causal", "primary"), " ": ("causal", "primary")}
+        )
+        == []
+    )
 
 
 def test_connectors_single_sentence_words(cs):
@@ -675,19 +682,15 @@ def test_sents_extractor_of_string_and_document():
     text = "Кот спит, пёс лежит; мы ушли"
     document = get_document(text)
     counts = {
-        CohesionStats(text, lines).n_sents,
-        CohesionStats(document, lines).n_sents,
-        CohesionStats(document, lines, words_extractor=WordsExtractor()).n_sents,
+        CohesionStats(text, sents_extractor=lines).n_sents,
+        CohesionStats(document, sents_extractor=lines).n_sents,
+        CohesionStats(document, sents_extractor=lines, words_extractor=WordsExtractor()).n_sents,
     }
     assert counts == {2}
     short = "Кот сидел. Пёс спал."
     for source in (short, get_document(short)):
         with pytest.raises(SourceError):
             CohesionStats(source, sents_extractor=SentsExtractor(min_len=50))
-    with pytest.raises(ParameterError, match="sents_extractor_class, который больше не читается"):
-
-        class LineCohesion(CohesionStats):
-            sents_extractor_class = SentsExtractor
 
 
 def test_forward_overlap(cs):

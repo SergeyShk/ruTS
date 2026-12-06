@@ -58,7 +58,7 @@ CharNgramsExtractor(n=2, lowercase=False, within_words=False, tokenizer=None)
 Текст, который не строка, дает `SourceTypeError`, как и, при `within_words`, токенизатор, который нельзя вызвать или который возвращает не строки.
 
 <!-- core: extractors/char_ngrams.md:CharNgramsExtractor-get_most_common 660dfe8 -->
-`get_most_common(n=10)` возвращает топ-N-граммы текста списком пар (N-грамма, частота), начиная с самой частой.
+`get_most_common(top_n=10)` возвращает топ-N-граммы текста списком пар (N-грамма, частота), начиная с самой частой.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |

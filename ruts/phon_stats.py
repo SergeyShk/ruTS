@@ -64,7 +64,7 @@ class PhonStats(anyts.phon_stats.PhonStats):
         'p_voiceless': 0.2903225806451613,
         'consonant_vowel_ratio': 1.48,
         'p_heavy_clusters': 0.034482758620689655,
-        'p_hiatus': 0.0,
+        'hiatuses_per_word': 0.0,
         'p_junction_hiatus': 0.0,
         'p_junction_clusters': 0.0,
         'cv_entropy': 3.13957226198672...,
@@ -101,7 +101,7 @@ class PhonStats(anyts.phon_stats.PhonStats):
         p_voiceless (float): Доля глухих шумных согласных среди звуков
         consonant_vowel_ratio (float): Отношение согласных к гласным
         p_heavy_clusters (float): Доля кластеров из 3 и более согласных
-        p_hiatus (float): Зияний гласных на слово
+        hiatuses_per_word (float): Зияний гласных на слово
         p_junction_hiatus (float): Доля стыков слов с гласными с обеих сторон
         p_junction_clusters (float): Доля стыков слов с 4 и более согласными подряд
         cv_entropy (float): Энтропия CV-шаблонов слов в битах
@@ -138,10 +138,11 @@ class PhonStats(anyts.phon_stats.PhonStats):
     def __init__(
         self,
         source: str | Document,
+        *,
         words_extractor: anyts.WordsExtractor | None = None,
         window_len: int = PHON_WINDOW_LEN,
     ):
-        super().__init__(source, words_extractor, window_len)
+        super().__init__(source, words_extractor=words_extractor, window_len=window_len)
         letters = "".join(self.words)
         self.n_marks = sum(map(letters.count, MARKS))
 
@@ -208,7 +209,7 @@ def calc_consonant_clusters(text: Sequence[str]) -> dict[int, int]:
     check_words(text, "text", message=CORE_MESSAGES["words_param"])
     counter: Counter[int] = Counter()
     for word, count in Counter(text).items():
-        for size in consonant_clusters(word.lower(), CONSONANTS, MARKS):
+        for size in consonant_clusters(word.lower(), CONSONANTS, skipped=MARKS):
             counter[size] += count
     return dict(sorted(counter.items()))
 
@@ -229,7 +230,7 @@ def calc_hiatus(text: Sequence[str]) -> int:
     """
     check_words(text, "text", message=CORE_MESSAGES["words_param"])
     return sum(
-        count_hiatus(word.lower(), VOWELS, IOTATED) * count
+        count_hiatus(word.lower(), VOWELS, glides=IOTATED) * count
         for word, count in Counter(text).items()
     )
 
@@ -252,7 +253,7 @@ def calc_cv_entropy(text: Sequence[str]) -> float:
     return shannon_entropy(Counter(pattern for word in text if (pattern := cv_pattern(word))))
 
 
-def calc_alliteration(text: Sequence[str], window_len: int = PHON_WINDOW_LEN) -> float:
+def calc_alliteration(text: Sequence[str], *, window_len: int = PHON_WINDOW_LEN) -> float:
     """
     Вычисление индекса аллитерации
 
@@ -272,10 +273,10 @@ def calc_alliteration(text: Sequence[str], window_len: int = PHON_WINDOW_LEN) ->
     """
     check_words(text, "text", message=CORE_MESSAGES["words_param"])
     check_params(window_len)
-    return calc_repetition_index([word.lower() for word in text], window_len, CONSONANTS)
+    return calc_repetition_index([word.lower() for word in text], window_len, features=CONSONANTS)
 
 
-def calc_assonance(text: Sequence[str], window_len: int = PHON_WINDOW_LEN) -> float:
+def calc_assonance(text: Sequence[str], *, window_len: int = PHON_WINDOW_LEN) -> float:
     """
     Вычисление индекса ассонанса
 
@@ -294,4 +295,4 @@ def calc_assonance(text: Sequence[str], window_len: int = PHON_WINDOW_LEN) -> fl
     """
     check_words(text, "text", message=CORE_MESSAGES["words_param"])
     check_params(window_len)
-    return calc_repetition_index([word.lower() for word in text], window_len, VOWELS)
+    return calc_repetition_index([word.lower() for word in text], window_len, features=VOWELS)

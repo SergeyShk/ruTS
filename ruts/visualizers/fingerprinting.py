@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 def fingerprinting(
     texts: list[list[str]],
+    *,
     segment_len: int = 10,
     metric: Callable[[Sequence[str]], float] | None = None,
     x_size: int = 800,
@@ -55,12 +56,12 @@ def fingerprinting(
     """
     return core_fingerprinting(
         texts,
-        segment_len,
-        metric,
-        x_size,
-        y_size,
-        cmap,
-        ax,
-        russian_labels("fingerprinting", labels),
+        segment_len=segment_len,
+        metric=metric,
+        x_size=x_size,
+        y_size=y_size,
+        cmap=cmap,
+        ax=ax,
+        labels=russian_labels("fingerprinting", labels),
         messages=CORE_MESSAGES,
     )

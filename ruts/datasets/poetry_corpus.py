@@ -76,7 +76,7 @@ class PoetryCorpus(Dataset):
         get_records: Получение записей (с заголовками) из набора данных
     """
 
-    def __init__(self, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
+    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
         super().__init__(NAME, meta=META)
         self.data_dir = to_path(data_dir).resolve()
         self._filepath = self.data_dir.joinpath(FILENAME)
@@ -124,7 +124,7 @@ class PoetryCorpus(Dataset):
             raise DatasetNotFoundError(msg)
         return True
 
-    def download(self, force: bool = False) -> None:
+    def download(self, *, force: bool = False) -> None:
         """
         Загрузка набора данных из сети
 
@@ -160,6 +160,7 @@ class PoetryCorpus(Dataset):
 
     def get_texts(
         self,
+        *,
         author: str | None = None,
         theme: str | None = None,
         year_from: int | None = None,
@@ -190,6 +191,7 @@ class PoetryCorpus(Dataset):
 
     def get_records(
         self,
+        *,
         author: str | None = None,
         theme: str | None = None,
         year_from: int | None = None,

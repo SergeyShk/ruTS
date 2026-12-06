@@ -190,7 +190,7 @@ zeta(target, comparison, segment_size=2000, top_n=None, *, messages=None)
 | `top_n` | `int` | `None` | Количество слов с начала списка; `None` - все |
 | `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-Результат - список именованных кортежей `ZetaScore(word, dp_target, dp_comparison, zeta, log_zeta)` по убыванию Zeta, при равенстве - по убыванию логарифмической Zeta и по алфавиту. Корпус, который не список строк и не список таких списков, дает `SourceTypeError`, а корпус без слов - `SourceError`; `segment_size` или `top_n`, который не целое число не меньше единицы, - `ParameterError`.
+Результат - список именованных кортежей `ZetaScore(word, share_target, share_comparison, zeta, log_zeta)` по убыванию Zeta, при равенстве - по убыванию логарифмической Zeta и по алфавиту. Корпус, который не список строк и не список таких списков, дает `SourceTypeError`, а корпус без слов - `SourceError`; `segment_size` или `top_n`, который не целое число не меньше единицы, - `ParameterError`.
 
 === "Код"
 
@@ -204,8 +204,8 @@ zeta(target, comparison, segment_size=2000, top_n=None, *, messages=None)
 === "Результат"
 
     ```
-    [ZetaScore(word='кот', dp_target=0.6666666666666666, dp_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0), ZetaScore(word='окне', dp_target=0.6666666666666666, dp_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0)]
-    ZetaScore(word='собака', dp_target=0.0, dp_comparison=0.6666666666666666, zeta=-0.6666666666666666, log_zeta=-2.0)
+    [ZetaScore(word='кот', share_target=0.6666666666666666, share_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0), ZetaScore(word='окне', share_target=0.6666666666666666, share_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0)]
+    ZetaScore(word='собака', share_target=0.0, share_comparison=0.6666666666666666, zeta=-0.6666666666666666, log_zeta=-2.0)
     ```
 
 <!-- core: corpus/stylometry.md:zeta_segments 33ac85a -->

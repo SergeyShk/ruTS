@@ -118,7 +118,7 @@ class StalinWorks(Dataset):
         get_records: Получение записей (с заголовками) из набора данных
     """
 
-    def __init__(self, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
+    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
         super().__init__(NAME, meta=META)
         self.data_dir = to_path(data_dir).resolve()
         self.labels = tuple(f"volume_{i}" for i in range(1, 17))
@@ -154,7 +154,7 @@ class StalinWorks(Dataset):
             raise DatasetNotFoundError(msg)
         return True
 
-    def download(self, force: bool = False) -> None:
+    def download(self, *, force: bool = False) -> None:
         """
         Загрузка набора данных из сети и извлечение файлов
 
@@ -170,11 +170,19 @@ class StalinWorks(Dataset):
             DataFileError: Если проверенный архив не удалось извлечь
         """
         missing = not is_complete(self._dirpath, FILE_COUNTS)
-        fetch_archive(DOWNLOAD_URL, self._filepath, ARCHIVE_SHA256, missing, force, USER_AGENT)
+        fetch_archive(
+            DOWNLOAD_URL,
+            self._filepath,
+            ARCHIVE_SHA256,
+            missing,
+            force=force,
+            user_agent=USER_AGENT,
+        )
         self.check_data()
 
     def get_texts(
         self,
+        *,
         volume: int | None = None,
         year: int | None = None,
         text_type: str | None = None,
@@ -221,6 +229,7 @@ class StalinWorks(Dataset):
 
     def get_records(
         self,
+        *,
         volume: int | None = None,
         year: int | None = None,
         text_type: str | None = None,

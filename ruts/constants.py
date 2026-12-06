@@ -59,7 +59,7 @@ BASIC_STATS_DESC = {
 }
 READABILITY_STATS_DESC = {
     "flesch_kincaid_grade": "Тест Флеша-Кинкайда",
-    "flesch_reading_easy": "Индекс удобочитаемости Флеша",
+    "flesch_reading_ease": "Индекс удобочитаемости Флеша",
     "coleman_liau_index": "Индекс Колман-Лиау",
     "smog_index": "Индекс SMOG",
     "automated_readability_index": "Автоматический индекс удобочитаемости",
@@ -143,7 +143,7 @@ RIX_LEVELS: tuple[tuple[float, str], ...] = (
     (0, "1-й класс"),
 )
 READABILITY_LEVEL_SCALES: dict[str, tuple[tuple[float, str], ...]] = {
-    "flesch_reading_easy": READING_EASE_LEVELS,
+    "flesch_reading_ease": READING_EASE_LEVELS,
     "lix": LIX_LEVELS,
     "rix": RIX_LEVELS,
 }
@@ -231,17 +231,17 @@ _PLAINRUSSIAN_ADAPTED_COEFFICIENTS = {
 READABILITY_PRESETS: dict[str, dict[str, tuple[float, float, float]]] = {
     "plainrussian": {
         "flesch_kincaid_grade": (0.318, 14.2, 30.5),
-        "flesch_reading_easy": (1.3, 60.1, 206.835),
+        "flesch_reading_ease": (1.3, 60.1, 206.835),
         **_PLAINRUSSIAN_ADAPTED_COEFFICIENTS,
     },
     "fiction": {
         "flesch_kincaid_grade": (0.5, 8.4, 15.59),
-        "flesch_reading_easy": (1.3, 60.1, 206.835),
+        "flesch_reading_ease": (1.3, 60.1, 206.835),
         **_PLAINRUSSIAN_ADAPTED_COEFFICIENTS,
     },
     "academic": {
         "flesch_kincaid_grade": (0.36, 5.76, 11.97),
-        "flesch_reading_easy": (1.52, 65.14, 206.836),
+        "flesch_reading_ease": (1.52, 65.14, 206.836),
         **_PLAINRUSSIAN_ADAPTED_COEFFICIENTS,
     },
 }
@@ -1177,7 +1177,7 @@ PHON_STATS_DESC = {
     "p_voiceless": "Доля глухих шумных согласных",
     "consonant_vowel_ratio": "Отношение согласных к гласным",
     "p_heavy_clusters": "Доля кластеров из 3 и более согласных",
-    "p_hiatus": "Зияний гласных на слово",
+    "hiatuses_per_word": "Зияний гласных на слово",
     "p_junction_hiatus": "Доля стыков слов с зиянием",
     "p_junction_clusters": "Доля стыков слов с 4 и более согласными",
     "cv_entropy": "Энтропия CV-шаблонов слов (бит)",

@@ -128,7 +128,7 @@ def test_missing_dictionary(capsys, text_file, tmp_path, monkeypatch):
     """Класс без загруженного словаря пропускается с подсказкой команды загрузки"""
     from ruts.datasets import freq2011
 
-    monkeypatch.setattr(freq2011.FreqDict.__init__, "__defaults__", (tmp_path,))
+    monkeypatch.setattr(freq2011.FreqDict.__init__, "__kwdefaults__", {"data_dir": tmp_path})
     assert Command().run(["stats", "-s", "basic,lexical", "-f", "json", text_file]) == 1
     out, err = capsys.readouterr()
     assert list(json.loads(out)[text_file]) == ["basic"]

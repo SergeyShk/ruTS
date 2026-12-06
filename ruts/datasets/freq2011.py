@@ -123,7 +123,7 @@ class FreqDict(Dataset):
         get_records: Получение записей словаря
     """
 
-    def __init__(self, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
+    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
         super().__init__(NAME, meta=META)
         self.data_dir = to_path(data_dir).resolve()
         self._filepath = self.data_dir.joinpath(FILENAME)
@@ -158,7 +158,7 @@ class FreqDict(Dataset):
             raise DatasetNotFoundError(msg)
         return True
 
-    def download(self, force: bool = False) -> None:
+    def download(self, *, force: bool = False) -> None:
         """
         Загрузка словаря из сети и извлечение файла
 
@@ -185,7 +185,7 @@ class FreqDict(Dataset):
             if sha256(archive) != ARCHIVE_SHA256:
                 archive.unlink(missing_ok=True)
                 raise DownloadError(CORE_MESSAGES["checksum"].format(path=archive))
-            extract_archive(archive, self.data_dir)
+            extract_archive(archive, extract_dir=self.data_dir)
         self.check_data()
         load_entries.cache_clear()
         load_min_ipm.cache_clear()
@@ -214,6 +214,7 @@ class FreqDict(Dataset):
 
     def get_records(
         self,
+        *,
         pos: str | None = None,
         min_ipm: float | None = None,
         limit: int | None = None,
@@ -246,6 +247,7 @@ class FreqDict(Dataset):
 
     def get_texts(
         self,
+        *,
         pos: str | None = None,
         min_ipm: float | None = None,
         limit: int | None = None,
@@ -261,7 +263,7 @@ class FreqDict(Dataset):
         Вывод:
             generator[str]: Генератор лемм
         """
-        for record in self.get_records(pos, min_ipm, limit):
+        for record in self.get_records(pos=pos, min_ipm=min_ipm, limit=limit):
             yield record["lemma"]
 
     @property

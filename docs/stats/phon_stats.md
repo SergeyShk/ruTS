@@ -115,7 +115,7 @@ check_params(window_len)
 | [`p_voiceless`](#sound_shares) | Доля глухих шумных среди звуков классов | 0-1, `nan` без звуков | больше глухих шумных |
 | [`consonant_vowel_ratio`](#consonant_vowel_ratio) | Отношение согласных к гласным | от 0, `nan` без гласных | плотнее согласные |
 | [`p_heavy_clusters`](#consonant_clusters) | Доля кластеров из трех и более согласных | 0-1, `nan` без кластеров | тяжелее кластеры |
-| [`p_hiatus`](#hiatus) | Зияний `word_hiatus` на слово | от 0, `nan` без звуков | больше гласных подряд |
+| [`hiatuses_per_word`](#hiatus) | Зияний `word_hiatus` на слово | от 0, `nan` без звуков | больше гласных подряд |
 | [`p_junction_hiatus`](#junctions) | Доля стыков слов с гласными с обеих сторон | 0-1, `nan` без стыков | чаще встречаются гласные на стыке слов |
 | [`p_junction_clusters`](#junctions) | Доля стыков слов с `JUNCTION_CLUSTER_LEN` (4) и более согласными подряд | 0-1, `nan` без стыков | чаще встречаются согласные на стыке слов |
 | [`cv_entropy`](#cv_entropy) | Энтропия Шеннона CV-шаблонов слов в битах | от 0, `nan` без звуков | разнообразнее форма слов |
@@ -180,7 +180,7 @@ calc_consonant_clusters(text)
 
 ### Зияния { #hiatus }
 
-`p_hiatus`
+`hiatuses_per_word`
 { .metric-meta }
 
 ``` {.python .signature}
@@ -377,7 +377,7 @@ is_open_syllable(syllable)
      'p_voiceless': 0.2903225806451613,
      'consonant_vowel_ratio': 1.48,
      'p_heavy_clusters': 0.034482758620689655,
-     'p_hiatus': 0.0,
+     'hiatuses_per_word': 0.0,
      'p_junction_hiatus': 0.0,
      'p_junction_clusters': 0.0,
      'cv_entropy': 3.1395722619867223,

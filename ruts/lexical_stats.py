@@ -139,13 +139,14 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
     def __init__(
         self,
         source: str | Document,
+        *,
         words_extractor: anyts.WordsExtractor | None = None,
         freq_dict: FreqDict | None = None,
     ):
         if words_extractor is not None and not isinstance(words_extractor, anyts.WordsExtractor):
             raise SourceTypeError(self.messages["words_extractor_type"])
         self._words_extractor = words_extractor
-        super().__init__(source, freq_dict)
+        super().__init__(source, freq_dict=freq_dict)
 
     def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
@@ -161,7 +162,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
             source = cast("Document", source).text
             parsed = False
         if parsed:
-            document = self._document(source)
+            document = self.document_of(source)
             all_words = [word for word in get_tree(document).words if has_words(word.form)]
             texts = [_word_text(word) for word in all_words]
             keep = [not is_number(text) for text in texts]
@@ -192,7 +193,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
                 words = [word for word in extractor.extract(source) if not is_number(word)]
                 infos = [word_info(word) for word in words]
         else:
-            raise source_type_error(self.messages, source)
+            raise source_type_error(source, messages=self.messages)
         return [
             LexicalWord(word, info.lemma, info.content, info.proper, info.abbreviation)
             for word, info in zip(words, infos, strict=True)
@@ -225,7 +226,7 @@ def is_number(word: str) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return anyts.utils.is_number(word, NUMBER_PATTERN)
+    return anyts.utils.is_number(word, pattern=NUMBER_PATTERN)
 
 
 @cache

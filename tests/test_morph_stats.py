@@ -511,10 +511,10 @@ def test_short_form_of_ud_annotation():
 
 
 def test_parse_verb():
-    assert parse_verb("стали", "стать").lemma == "стать"
-    assert parse_verb("стали", "сталь").lemma == "стать"
+    assert parse_verb("стали", lemma="стать").lemma == "стать"
+    assert parse_verb("стали", lemma="сталь").lemma == "стать"
     assert parse_verb("стали").pos == "VERB"
-    assert parse_verb("читающий", "читать").feats["VerbForm"] == "Part"
+    assert parse_verb("читающий", lemma="читать").feats["VerbForm"] == "Part"
     assert parse_verb("стол") is None
 
 

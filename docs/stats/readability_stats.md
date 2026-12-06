@@ -108,7 +108,7 @@ ReadabilityStats(source, sents_extractor=None, words_extractor=None, preset=None
 | Метрика | Что измеряет | Диапазон | Чем больше, тем |
 | :------ | :----------- | :------- | :-------------- |
 | [`flesch_kincaid_grade`](#flesch_kincaid_grade) | Класс по длине предложения и слогам на слово | годы обучения, ниже 0 у простейших текстов | сложнее текст |
-| [`flesch_reading_easy`](#flesch_reading_easy) | Легкость чтения по длине предложения и слогам на слово | номинально 0-100, выше 100 у простейших текстов и ниже 0 у сложнейших | легче текст |
+| [`flesch_reading_ease`](#flesch_reading_ease) | Легкость чтения по длине предложения и слогам на слово | номинально 0-100, выше 100 у простейших текстов и ниже 0 у сложнейших | легче текст |
 | [`coleman_liau_index`](#coleman_liau_index) | Класс по буквам и предложениям на 100 слов | годы обучения, ниже 0 у простейших текстов | сложнее текст |
 | [`smog_index`](#smog_index) | Класс по сложным словам на предложение | годы обучения | сложнее текст |
 | [`automated_readability_index`](#automated_readability_index) | Класс по буквам на слово и длине предложения | годы обучения, ниже 0 у простейших текстов | сложнее текст |
@@ -156,16 +156,16 @@ $$
 
 <div class="metric-card" markdown>
 
-### Индекс удобочитаемости Флеша { #flesch_reading_easy }
+### Индекс удобочитаемости Флеша { #flesch_reading_ease }
 
-`flesch_reading_easy` · Flesch, 1948
+`flesch_reading_ease` · Flesch, 1948
 { .metric-meta }
 
 ``` {.python .signature}
-calc_flesch_reading_easy(n_syllables, n_words, n_sents, a=1.3, b=60.1, c=206.835)
+calc_flesch_reading_ease(n_syllables, n_words, n_sents, a=1.3, b=60.1, c=206.835)
 ```
 
-<!-- core: stats/readability_stats.md:calc_flesch_reading_easy b94d937 -->
+<!-- core: stats/readability_stats.md:calc_flesch_reading_ease b94d937 -->
 Легкость чтения текста по средней длине предложения в словах и средней длине слова в слогах.
 
 $$
@@ -637,7 +637,7 @@ $$
 
 <!-- core: stats/readability_stats.md:calc_consensus_grade 3bb15f7 -->
 ``` {.python .signature}
-calc_consensus_grade(grades, flesch_reading_easy=None, to_grade=flesch_reading_easy_to_grade)
+calc_consensus_grade(grades, flesch_reading_ease=None, to_grade=flesch_reading_ease_to_grade)
 ```
 
 Медиана значений формул класса, округленных арифметически, вместе с индексом Флеша, переведенным в число лет обучения функцией `to_grade` без округления, - поэтому полоса с классом 8.5 голосует за 8.5.
@@ -649,16 +649,16 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `grades` | `list[float]` | - | Значения формул класса |
-| `flesch_reading_easy` | `float` | `None` | Значение индекса удобочитаемости Флеша |
-| `to_grade` | `Callable` | `flesch_reading_easy_to_grade` | Перевод индекса Флеша в число лет обучения |
+| `flesch_reading_ease` | `float` | `None` | Значение индекса удобочитаемости Флеша |
+| `to_grade` | `Callable` | `flesch_reading_ease_to_grade` | Перевод индекса Флеша в число лет обучения |
 
 Отсутствие значений, класс или индекс Флеша, которые не конечное число, дают `ParameterError`; классы, которые не список, и `to_grade`, который нельзя вызвать, - `SourceTypeError`.
 
 ``` {.python .signature}
-flesch_reading_easy_to_grade(flesch_reading_easy, grades=((90, 5), (80, 6), (70, 7), (60, 8.5), (50, 10.5), (30, 14), (0, 17)), below=17)
+flesch_reading_ease_to_grade(flesch_reading_ease, grades=((90, 5), (80, 6), (70, 7), (60, 8.5), (50, 10.5), (30, 14), (0, 17)), below=17)
 ```
 
-<!-- core: stats/readability_stats.md:flesch_reading_easy_to_grade f9bc88b -->
+<!-- core: stats/readability_stats.md:flesch_reading_ease_to_grade f9bc88b -->
 Перевод индекса удобочитаемости Флеша в число лет обучения для сводного класса: класс первого диапазона, нижней границы которого достигает значение, или `below` ниже последней границы; значения больше 100 относятся к первому диапазону. Индекс Флеша или `below`, которые не конечное число, дают `ParameterError`, как и `grades`, которые пусты или не состоят из пар конечных чисел с границами по убыванию.
 
 Полосы ruTS по умолчанию (`ruts.constants.READING_EASE_GRADES`, атрибут `reading_ease_grades`) повторяют шкалу прочтения индекса; 14 и 17 - 1-3-й и 4-6-й курс вуза по [таблице ступеней](#grade_to_age):
@@ -675,7 +675,7 @@ flesch_reading_easy_to_grade(flesch_reading_easy, grades=((90, 5), (80, 6), (70,
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `flesch_reading_easy` | `float` | - | Значение индекса удобочитаемости Флеша |
+| `flesch_reading_ease` | `float` | - | Значение индекса удобочитаемости Флеша |
 | `grades` | `list[tuple[float, float]]` | `READING_EASE_GRADES` | Нижние границы и их классы по убыванию границ |
 | `below` | `float` | `17` | Класс ниже последней границы |
 
@@ -746,7 +746,7 @@ $$
 Класс текстов старших классов сводный класс занижает - см. [нормы ступеней](#level_norms).
 
 <!-- core: stats/readability_stats.md:ReadabilityStats-describe_level d50eec4 -->
-`describe_level(stat)` возвращает полосу шкалы интерпретации (`level_scale`) метрики `stat`, по умолчанию `flesch_reading_easy`; метрика без шкалы полос и неопределенное значение (nan) дают `ParameterError`.
+`describe_level(stat)` возвращает полосу шкалы интерпретации (`level_scale`) метрики `stat`, по умолчанию `flesch_reading_ease`; метрика без шкалы полос и неопределенное значение (nan) дают `ParameterError`.
 
 <!-- core: stats/readability_stats.md:ReadabilityStats-describe 3fed408 -->
 `describe(stat)` возвращает прочтение любой метрики по ее шкале: для сводного класса и формулы класса - ступень обучения и возраст читателя (`describe_grade`), для метрики со шкалой полос (`level_scale`) - ее полосу, для другой метрики из `grade_scales` - ступень и возраст по числу лет обучения, которое дает ее шкала, и `None` для метрики без шкалы или с неопределенным значением (nan). Имя, которого нет ни в `stats_desc`, ни среди открытых свойств класса, дает `UnknownStatError`.
@@ -779,7 +779,7 @@ $$
     text = "Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"
     rs = ReadabilityStats(text)
     rs.describe_grade(), rs.describe_grade("gunning_fog_index")
-    rs.describe("flesch_reading_easy"), rs.describe_level("lix")
+    rs.describe("flesch_reading_ease"), rs.describe_level("lix")
     rs.describe("rix"), rs.describe("matskovsky_index")
     rs.reading_time_by_speed(120), rs.reading_time_by_norm("grade_1")
     rs.get_stats()
@@ -793,7 +793,7 @@ $$
     ('6-й класс', None)
     (0.125, (0.375, 0.6))
     {'flesch_kincaid_grade': -2.0633333333333326,
-     'flesch_reading_easy': 87.16833333333334,
+     'flesch_reading_ease': 87.16833333333334,
      'coleman_liau_index': 1.1700000000000053,
      'smog_index': 0.05,
      'automated_readability_index': 0.2941666666666656,
@@ -861,9 +861,9 @@ scale_level(value, scale)
 
     ``` python
     from ruts.constants import READING_EASE_LEVELS
-    from ruts.readability_stats import calc_flesch_reading_easy, scale_level
+    from ruts.readability_stats import calc_flesch_reading_ease, scale_level
 
-    flesch = calc_flesch_reading_easy(n_syllables=60, n_words=30, n_sents=2)
+    flesch = calc_flesch_reading_ease(n_syllables=60, n_words=30, n_sents=2)
     flesch, scale_level(flesch, READING_EASE_LEVELS)
     ```
 

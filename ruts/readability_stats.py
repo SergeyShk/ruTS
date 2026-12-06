@@ -64,7 +64,7 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
         >>> rs = ReadabilityStats(text)
         >>> rs.get_stats()
         {'flesch_kincaid_grade': -2.0633333333333326,
-        'flesch_reading_easy': 87.16833333333334,
+        'flesch_reading_ease': 87.16833333333334,
         'coleman_liau_index': 1.1700000000000053,
         'smog_index': 0.05,
         'automated_readability_index': 0.2941666666666656,
@@ -79,7 +79,7 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
         'reading_time': 0.08333333333333333}
         >>> rs.describe_grade()
         '1-3-й класс (6-8 лет)'
-        >>> rs.describe("flesch_reading_easy"), rs.describe("rix")
+        >>> rs.describe("flesch_reading_ease"), rs.describe("rix")
         ('6-й класс', '6-й класс')
 
     Аргументы:
@@ -102,7 +102,7 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
             копия READABILITY_PRESETS, которую можно менять у объекта; формула, которой
             в нем нет, считается с английскими коэффициентами ядра anyTS
         flesch_kincaid_grade (float): Тест Флеша-Кинкайда
-        flesch_reading_easy (float): Индекс удобочитаемости Флеша
+        flesch_reading_ease (float): Индекс удобочитаемости Флеша
         coleman_liau_index (float): Индекс Колман-Лиау
         smog_index (float): Индекс SMOG
         automated_readability_index (float): Автоматический индекс удобочитаемости
@@ -196,10 +196,13 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
         """
         _check_stage(stage, SIS_GRADE_STAGES)
         return calc_sis_grade(
-            self._n_word_letters, self.bs.n_words, self.bs.n_sents, *SIS_GRADE_STAGES[stage]
+            self._n_word_letters,
+            self.bs.n_words,
+            self.bs.n_sents,
+            **dict(zip("abc", SIS_GRADE_STAGES[stage], strict=True)),
         )
 
-    def sis_grade_by_freq(self, mean_ipm: float, stage: str | None = None) -> float:
+    def sis_grade_by_freq(self, mean_ipm: float, *, stage: str | None = None) -> float:
         """
         Вычисление формулы Соловьёва, Иванова, Солнышкиной (2023) с частотностью слов
 
@@ -237,7 +240,7 @@ class ReadabilityStats(anyts.readability_stats.ReadabilityStats):
             self.bs.n_words,
             self.bs.n_sents,
             mean_ipm,
-            *SIS_GRADE_FREQ_STAGES[stage],
+            **dict(zip("abcd", SIS_GRADE_FREQ_STAGES[stage], strict=True)),
         )
 
 
@@ -253,6 +256,7 @@ def calc_flesch_kincaid_grade(
     n_syllables: int,
     n_words: int,
     n_sents: int,
+    *,
     a: float = 0.318,
     b: float = 14.2,
     c: float = 30.5,
@@ -284,14 +288,15 @@ def calc_flesch_kincaid_grade(
         float: Значение теста, nan без слов или предложений
     """
     return anyts.readability_stats.calc_flesch_kincaid_grade(
-        n_syllables, n_words, n_sents, a, b, c
+        n_syllables, n_words, n_sents, a=a, b=b, c=c
     )
 
 
-def calc_flesch_reading_easy(
+def calc_flesch_reading_ease(
     n_syllables: int,
     n_words: int,
     n_sents: int,
+    *,
     a: float = 1.3,
     b: float = 60.1,
     c: float = 206.835,
@@ -320,13 +325,16 @@ def calc_flesch_reading_easy(
     Вывод:
         float: Значение индекса, nan без слов или предложений
     """
-    return anyts.readability_stats.calc_flesch_reading_easy(n_syllables, n_words, n_sents, a, b, c)
+    return anyts.readability_stats.calc_flesch_reading_ease(
+        n_syllables, n_words, n_sents, a=a, b=b, c=c
+    )
 
 
 def calc_coleman_liau_index(
     n_letters: int,
     n_words: int,
     n_sents: int,
+    *,
     a: float = 0.055,
     b: float = 0.35,
     c: float = 20.33,
@@ -353,11 +361,13 @@ def calc_coleman_liau_index(
     Вывод:
         float: Значение индекса, nan без слов
     """
-    return anyts.readability_stats.calc_coleman_liau_index(n_letters, n_words, n_sents, a, b, c)
+    return anyts.readability_stats.calc_coleman_liau_index(
+        n_letters, n_words, n_sents, a=a, b=b, c=c
+    )
 
 
 def calc_smog_index(
-    n_complex: int, n_sents: int, a: float = 1.1, b: float = 64.6, c: float = 0.05
+    n_complex: int, n_sents: int, *, a: float = 1.1, b: float = 64.6, c: float = 0.05
 ) -> float:
     """
     Вычисление индекса SMOG
@@ -381,13 +391,14 @@ def calc_smog_index(
     Вывод:
         float: Значение индекса, nan без предложений
     """
-    return anyts.readability_stats.calc_smog_index(n_complex, n_sents, a, b, c)
+    return anyts.readability_stats.calc_smog_index(n_complex, n_sents, a=a, b=b, c=c)
 
 
 def calc_automated_readability_index(
     n_letters: int,
     n_words: int,
     n_sents: int,
+    *,
     a: float = 6.26,
     b: float = 0.2805,
     c: float = 31.04,
@@ -417,7 +428,7 @@ def calc_automated_readability_index(
         float: Значение индекса, nan без слов или предложений
     """
     return anyts.readability_stats.calc_automated_readability_index(
-        n_letters, n_words, n_sents, a, b, c
+        n_letters, n_words, n_sents, a=a, b=b, c=c
     )
 
 
@@ -425,6 +436,7 @@ def calc_sis_grade(
     n_letters: int,
     n_words: int,
     n_sents: int,
+    *,
     a: float = -17.5,
     b: float = 0.56,
     c: float = 2.45,
@@ -453,7 +465,11 @@ def calc_sis_grade(
     Вывод:
         float: Значение формулы, nan без слов или предложений
     """
-    return a + safe_divide(b * n_words, n_sents, nan) + safe_divide(c * n_letters, n_words, nan)
+    return (
+        a
+        + safe_divide(b * n_words, n_sents, default=nan)
+        + safe_divide(c * n_letters, n_words, default=nan)
+    )
 
 
 def calc_sis_grade_freq(
@@ -461,6 +477,7 @@ def calc_sis_grade_freq(
     n_words: int,
     n_sents: int,
     mean_ipm: float,
+    *,
     a: float = -14.46,
     b: float = 0.58,
     c: float = 2.15,
@@ -492,13 +509,14 @@ def calc_sis_grade_freq(
     Вывод:
         float: Значение формулы, nan без слов или предложений
     """
-    return calc_sis_grade(n_letters, n_words, n_sents, a, b, c) + d * mean_ipm
+    return calc_sis_grade(n_letters, n_words, n_sents, a=a, b=b, c=c) + d * mean_ipm
 
 
 def calc_matskovsky_index(
     n_complex: int,
     n_words: int,
     n_sents: int,
+    *,
     a: float = 0.62,
     b: float = 0.123,
     c: float = 0.051,
@@ -526,7 +544,9 @@ def calc_matskovsky_index(
         float: Значение формулы, nan без слов или предложений
     """
     return (
-        safe_divide(a * n_words, n_sents, nan) + safe_divide(b * 100 * n_complex, n_words, nan) + c
+        safe_divide(a * n_words, n_sents, default=nan)
+        + safe_divide(b * 100 * n_complex, n_words, default=nan)
+        + c
     )
 
 
@@ -564,6 +584,7 @@ def calc_dale_chall_index(
     n_complex: int,
     n_words: int,
     n_sents: int,
+    *,
     a: float = 0.552,
     b: float = 0.273,
 ) -> float:
@@ -590,11 +611,14 @@ def calc_dale_chall_index(
     Вывод:
         float: Значение индекса, nan без слов или предложений
     """
-    return safe_divide(a * 100 * n_complex, n_words, nan) + safe_divide(b * n_words, n_sents, nan)
+    return safe_divide(a * 100 * n_complex, n_words, default=nan) + safe_divide(
+        b * n_words, n_sents, default=nan
+    )
 
 
-def flesch_reading_easy_to_grade(
-    flesch_reading_easy: float,
+def flesch_reading_ease_to_grade(
+    flesch_reading_ease: float,
+    *,
     grades: Iterable[tuple[float, float]] = READING_EASE_GRADES,
     below: float = 17,
 ) -> float:
@@ -609,7 +633,7 @@ def flesch_reading_easy_to_grade(
             ниже 30 - 17 (выпускник университета)
 
     Аргументы:
-        flesch_reading_easy (float): Значение индекса удобочитаемости Флеша
+        flesch_reading_ease (float): Значение индекса удобочитаемости Флеша
         grades (list[tuple[float, float]]): Нижние границы и их классы по убыванию границ
         below (float): Класс ниже последней границы
 
@@ -619,13 +643,16 @@ def flesch_reading_easy_to_grade(
     Исключения:
         ParameterError: Если значение не конечное число
     """
-    return anyts.readability_stats.flesch_reading_easy_to_grade(flesch_reading_easy, grades, below)
+    return anyts.readability_stats.flesch_reading_ease_to_grade(
+        flesch_reading_ease, grades=grades, below=below
+    )
 
 
 def calc_consensus_grade(
     grades: Iterable[float],
-    flesch_reading_easy: float | None = None,
-    to_grade: Callable[[float], float] = flesch_reading_easy_to_grade,
+    *,
+    flesch_reading_ease: float | None = None,
+    to_grade: Callable[[float], float] = flesch_reading_ease_to_grade,
 ) -> float:
     """
     Вычисление сводного класса
@@ -637,7 +664,7 @@ def calc_consensus_grade(
 
     Аргументы:
         grades (list[float]): Значения формул класса
-        flesch_reading_easy (float): Значение индекса удобочитаемости Флеша
+        flesch_reading_ease (float): Значение индекса удобочитаемости Флеша
         to_grade (Callable): Перевод индекса Флеша в число лет обучения
 
     Вывод:
@@ -647,11 +674,14 @@ def calc_consensus_grade(
         SourceTypeError: Если to_grade нельзя вызвать
         ParameterError: Если значений нет или значение не конечное число
     """
-    return anyts.readability_stats.calc_consensus_grade(grades, flesch_reading_easy, to_grade)
+    return anyts.readability_stats.calc_consensus_grade(
+        grades, flesch_reading_ease=flesch_reading_ease, to_grade=to_grade
+    )
 
 
 def grade_to_age(
     grade: float,
+    *,
     levels: tuple[tuple[int, int, str, str], ...] = GRADE_AGE_LEVELS,
     above: tuple[str, str] = POSTGRADUATE_LEVEL,
 ) -> str:
@@ -685,13 +715,13 @@ def grade_to_age(
     Исключения:
         ParameterError: Если значение не конечное число
     """
-    return anyts.readability_stats.grade_to_age(grade, levels, above)
+    return anyts.readability_stats.grade_to_age(grade, levels=levels, above=above)
 
 
 def calc_reading_time(
     n_words: int,
-    wpm: float = READING_SPEED_WPM,
     *,
+    wpm: float = READING_SPEED_WPM,
     messages: Mapping[str, str] = CORE_MESSAGES,
 ) -> float:
     """
@@ -714,7 +744,7 @@ def calc_reading_time(
         ParameterError: Если скорость чтения не положительное число
     """
     return anyts.readability_stats.calc_reading_time(
-        n_words, wpm, messages=core_messages(messages)
+        n_words, wpm=wpm, messages=core_messages(messages)
     )
 
 
@@ -755,7 +785,7 @@ def level_features(source: str | Document) -> dict[str, float]:
     }
 
 
-def level_norms(grade: float, genre: str = "fiction") -> dict[str, tuple[float, float]] | None:
+def level_norms(grade: float, *, genre: str = "fiction") -> dict[str, tuple[float, float]] | None:
     """
     Нормы признаков ступени обучения, к которой относится класс
 
@@ -799,7 +829,7 @@ def level_norms(grade: float, genre: str = "fiction") -> dict[str, tuple[float, 
 
 
 def describe_level_norm(
-    stat: str, value: float, grade: float, genre: str = "fiction"
+    stat: str, value: float, grade: float, *, genre: str = "fiction"
 ) -> str | None:
     """
     Прочтение признака текста по нормам ступени обучения
@@ -837,7 +867,7 @@ def describe_level_norm(
     number: object = value
     if isinstance(number, bool) or not isinstance(number, Real):
         raise ParameterError(f"Значение признака должно быть числом, а не {type(value).__name__}")
-    norms = level_norms(grade, genre)
+    norms = level_norms(grade, genre=genre)
     if norms is None or isnan(value):
         return None
     low, high = norms[stat]

@@ -99,7 +99,7 @@ A formula is computed by the function of its card on the counts of `bs`. The cor
 | Metric | Measures | Range | Higher means |
 | :----- | :------- | :---- | :----------- |
 | [`flesch_kincaid_grade`](#flesch_kincaid_grade) | Grade by the sentence length and the syllables per word | Years of schooling, below 0 for the simplest texts | A harder text |
-| [`flesch_reading_easy`](#flesch_reading_easy) | Ease of reading by the sentence length and the syllables per word | Nominally 0-100, above 100 for the simplest texts and below 0 for the hardest | An easier text |
+| [`flesch_reading_ease`](#flesch_reading_ease) | Ease of reading by the sentence length and the syllables per word | Nominally 0-100, above 100 for the simplest texts and below 0 for the hardest | An easier text |
 | [`coleman_liau_index`](#coleman_liau_index) | Grade by the letters and the sentences per 100 words | Years of schooling, below 0 for the simplest texts | A harder text |
 | [`smog_index`](#smog_index) | Grade by the complex words per sentence | Years of schooling | A harder text |
 | [`automated_readability_index`](#automated_readability_index) | Grade by the letters per word and the sentence length | Years of schooling, below 0 for the simplest texts | A harder text |
@@ -142,16 +142,16 @@ The default coefficients come from the [Plain Russian Language](https://github.c
 
 <div class="metric-card" markdown>
 
-### Flesch reading ease { #flesch_reading_easy }
+### Flesch reading ease { #flesch_reading_ease }
 
-`flesch_reading_easy` · Flesch, 1948
+`flesch_reading_ease` · Flesch, 1948
 { .metric-meta }
 
 ``` {.python .signature}
-calc_flesch_reading_easy(n_syllables, n_words, n_sents, a=1.3, b=60.1, c=206.835)
+calc_flesch_reading_ease(n_syllables, n_words, n_sents, a=1.3, b=60.1, c=206.835)
 ```
 
---8<-- "stats/readability_stats.md:calc_flesch_reading_easy"
+--8<-- "stats/readability_stats.md:calc_flesch_reading_ease"
 
 The default coefficients are Oborneva's (2005/2006, variant A), variant B is given by the `academic` preset.
 
@@ -543,10 +543,10 @@ The grade formulas of ruTS (`ruts.constants.READABILITY_GRADE_STATS`) are the Fl
 --8<-- "stats/readability_stats.md:calc_consensus_grade"
 
 ``` {.python .signature}
-flesch_reading_easy_to_grade(flesch_reading_easy, grades=((90, 5), (80, 6), (70, 7), (60, 8.5), (50, 10.5), (30, 14), (0, 17)), below=17)
+flesch_reading_ease_to_grade(flesch_reading_ease, grades=((90, 5), (80, 6), (70, 7), (60, 8.5), (50, 10.5), (30, 14), (0, 17)), below=17)
 ```
 
---8<-- "stats/readability_stats.md:flesch_reading_easy_to_grade"
+--8<-- "stats/readability_stats.md:flesch_reading_ease_to_grade"
 
 The default bands of ruTS (`ruts.constants.READING_EASE_GRADES`, the `reading_ease_grades` attribute) follow the reading scale of the index; 14 and 17 are university years 1-3 and 4-6 by the [table of stages](#grade_to_age):
 
@@ -562,7 +562,7 @@ The default bands of ruTS (`ruts.constants.READING_EASE_GRADES`, the `reading_ea
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `flesch_reading_easy` | `float` | - | Value of the reading ease |
+| `flesch_reading_ease` | `float` | - | Value of the reading ease |
 | `grades` | `list[tuple[float, float]]` | `READING_EASE_GRADES` | Lower bounds and their grades in descending order of the bounds |
 | `below` | `float` | `17` | Grade below the last bound |
 
@@ -652,7 +652,7 @@ In ruTS the method returns the reading times at the upper and the lower bound of
     text = "Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"
     rs = ReadabilityStats(text)
     rs.describe_grade(), rs.describe_grade("gunning_fog_index")
-    rs.describe("flesch_reading_easy"), rs.describe_level("lix")
+    rs.describe("flesch_reading_ease"), rs.describe_level("lix")
     rs.describe("rix"), rs.describe("matskovsky_index")
     rs.reading_time_by_speed(120), rs.reading_time_by_norm("grade_1")
     rs.get_stats()
@@ -666,7 +666,7 @@ In ruTS the method returns the reading times at the upper and the lower bound of
     ('6-й класс', None)
     (0.125, (0.375, 0.6))
     {'flesch_kincaid_grade': -2.0633333333333326,
-     'flesch_reading_easy': 87.16833333333334,
+     'flesch_reading_ease': 87.16833333333334,
      'coleman_liau_index': 1.1700000000000053,
      'smog_index': 0.05,
      'automated_readability_index': 0.2941666666666656,
@@ -721,9 +721,9 @@ The default stages of ruTS are taken from the `GRADE_TEXT` table of the [Plain R
 
     ``` python
     from ruts.constants import READING_EASE_LEVELS
-    from ruts.readability_stats import calc_flesch_reading_easy, scale_level
+    from ruts.readability_stats import calc_flesch_reading_ease, scale_level
 
-    flesch = calc_flesch_reading_easy(n_syllables=60, n_words=30, n_sents=2)
+    flesch = calc_flesch_reading_ease(n_syllables=60, n_words=30, n_sents=2)
     flesch, scale_level(flesch, READING_EASE_LEVELS)
     ```
 

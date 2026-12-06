@@ -61,7 +61,7 @@ WordsExtractor(tokenizer=None, filter_punct=True, filter_nums=False, use_lexemes
 Текст, который не строка, и токенизатор, который нельзя вызвать или который возвращает не строки, дают `SourceTypeError`.
 
 <!-- core: extractors/words.md:WordsExtractor-get_most_common 7c47d0f -->
-`get_most_common(n=10)` возвращает топ-слова текста списком пар (слово, частота), начиная с самого частого.
+`get_most_common(top_n=10)` возвращает топ-слова текста списком пар (слово, частота), начиная с самого частого.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |

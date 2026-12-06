@@ -162,7 +162,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
     transitivity: tuple[str | None, ...]
 
     def __init__(
-        self, source: str | Document, words_extractor: anyts.WordsExtractor | None = None
+        self, source: str | Document, *, words_extractor: anyts.WordsExtractor | None = None
     ):
         if words_extractor is not None and not isinstance(words_extractor, anyts.WordsExtractor):
             raise SourceTypeError(self.messages["words_extractor_type"])
@@ -199,7 +199,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
             source = cast("Document", source).text
             parsed = False
         if parsed:
-            document = self._document(source)
+            document = self.document_of(source)
             tree_words = [word for word in get_tree(document).words if has_words(word.form)]
             # Разбор - по токену с точкой сокращения, слово - без нее, как у строки
             forms = [strip_marks(word.form).lstrip(BYTE_ORDER_MARK) for word in tree_words]
@@ -240,7 +240,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
                 features = _words_to_ud(words, source)
                 chosen = [None] * len(words)
         else:
-            raise source_type_error(self.messages, source)
+            raise source_type_error(source, messages=self.messages)
         # Признаки одной словоформы - общий словарь кэша _word_to_ud: ядро читает его один раз
         names: dict[int, dict[str, str]] = {}
         for found in features:
@@ -264,7 +264,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
         if words != self.words:
             chosen = [None] * len(self.words)
         return tuple(
-            lemma or lemmatize(word, pos or "")
+            lemma or lemmatize(word, pos=pos or "")
             for word, pos, lemma in zip(self.words, self.pos, chosen, strict=True)
         )
 
@@ -313,17 +313,17 @@ class MorphStats(anyts.morph_stats.MorphStats):
         )
         n_reflexive = sum(self.words[index].lower().endswith(REFLEXIVE_ENDINGS) for index in verbs)
         return {
-            "p_indicative": safe_divide(moods["Ind"] - n_conditional, n_finite, nan),
-            "p_imperative": safe_divide(moods["Imp"], n_finite, nan),
-            "p_conditional": safe_divide(moods["Cnd"] + n_conditional, n_finite, nan),
-            "p_infinitive": safe_divide(forms["Inf"], n_forms, nan),
-            "p_participle": safe_divide(forms["Part"], n_forms, nan),
-            "p_converb": safe_divide(forms["Conv"], n_forms, nan),
+            "p_indicative": safe_divide(moods["Ind"] - n_conditional, n_finite, default=nan),
+            "p_imperative": safe_divide(moods["Imp"], n_finite, default=nan),
+            "p_conditional": safe_divide(moods["Cnd"] + n_conditional, n_finite, default=nan),
+            "p_infinitive": safe_divide(forms["Inf"], n_forms, default=nan),
+            "p_participle": safe_divide(forms["Part"], n_forms, default=nan),
+            "p_converb": safe_divide(forms["Conv"], n_forms, default=nan),
             "p_perfective": safe_divide(
-                aspects["Perf"], sum(1 for index in verbs if self.aspect[index]), nan
+                aspects["Perf"], sum(1 for index in verbs if self.aspect[index]), default=nan
             ),
-            "p_passive": safe_divide(n_passive, n_forms, nan),
-            "p_reflexive": safe_divide(n_reflexive, n_forms, nan),
+            "p_passive": safe_divide(n_passive, n_forms, default=nan),
+            "p_reflexive": safe_divide(n_reflexive, n_forms, default=nan),
         }
 
 
@@ -470,7 +470,7 @@ def answer_particles(words: Sequence[str], text: str) -> list[bool]:
 
 
 @_word_cache(maxsize=131072)
-def parse_verb(word: str, lemma: str = "", feats: str = "") -> rumorph.Analysis | None:
+def parse_verb(word: str, *, lemma: str = "", feats: str = "") -> rumorph.Analysis | None:
     """
     Получение глагольного разбора словоформы ruMorph
 
@@ -528,7 +528,11 @@ def token_to_ud(token: TreeWord) -> dict[str, str | None]:
     if features["style_variant"] is None and "Short" in morph.get("Variant", "").split(","):
         features["style_variant"] = "Short"
     feats = "|".join(f"{name}={value}" for name, value in morph.items())
-    verb = parse_verb(token.form, token.lemma or "", feats) if token.upos in VERBAL_POS else None
+    verb = (
+        parse_verb(token.form, lemma=token.lemma or "", feats=feats)
+        if token.upos in VERBAL_POS
+        else None
+    )
     labels = verb.labels if verb else frozenset()
     for stat, values in LABEL_FEATURES.items():
         features[stat] = next((value for label, value in values.items() if label in labels), None)

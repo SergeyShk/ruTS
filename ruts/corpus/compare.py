@@ -65,7 +65,9 @@ compare_features = with_core_messages(anyts.corpus.compare.compare_features)
 holm_correction = with_core_messages(anyts.corpus.compare.holm_correction)
 
 
-def split_windows(text: str, window: int | None = 1000, min_words: int | None = None) -> list[str]:
+def split_windows(
+    text: str, *, window: int | None = 1000, min_words: int | None = None
+) -> list[str]:
     """
     Разбиение текста на окна по словам
 
@@ -90,8 +92,8 @@ def split_windows(text: str, window: int | None = 1000, min_words: int | None = 
     """
     return anyts.corpus.compare.split_windows(
         text,
-        window,
-        min_words,
+        window=window,
+        min_words=min_words,
         tokenize=iter_text_words,
         opening_marks=OPENING_MARKS,
         symmetric_marks=SYMMETRIC_MARKS,
@@ -129,10 +131,10 @@ def _check_texts(texts: object, param: str) -> None:
 
 def _check_windows(window: int | None, min_words: int | None) -> None:
     """Проверка размера окна и наименьшего числа слов в нем до обработки текстов"""
-    split_windows("", window, min_words)
+    split_windows("", window=window, min_words=min_words)
 
 
-def text_features(text: str, syntax: bool = True) -> dict[str, float]:
+def text_features(text: str, *, syntax: bool = True) -> dict[str, float]:
     """
     Вычисление признаков текста для сравнения корпусов
 
@@ -174,7 +176,7 @@ def text_features(text: str, syntax: bool = True) -> dict[str, float]:
     spans = [(start, stop) for start, stop, sent in iter_text_sents(text) if sent.strip()]
     words = FixedWordsExtractor(tuple(word for _, _, word in positions))
     sents = FixedSentsExtractor(tuple(text[start:stop] for start, stop in spans))
-    basic = BasicStats(text, sents, words, normalize=True)
+    basic = BasicStats(text, sents_extractor=sents, words_extractor=words, normalize=True)
     features: dict[str, float] = {}
     for key in (
         "p_long_words",
@@ -190,7 +192,9 @@ def text_features(text: str, syntax: bool = True) -> dict[str, float]:
     features["basic_letters_per_word"] = basic.n_letters / basic.n_words
     features["basic_syllables_per_word"] = basic.n_syllables / basic.n_words
     # Формулы, как ReadabilityStats, не считают чисел, базовые признаки - считают
-    unnumbered = BasicStats(text, sents, words, normalize=True, filter_nums=True)
+    unnumbered = BasicStats(
+        text, sents_extractor=sents, words_extractor=words, normalize=True, filter_nums=True
+    )
     for key, score in ReadabilityStats(unnumbered).get_stats().items():
         features[f"readability_{key}"] = float(score)
     lowered = FixedWordsExtractor(tuple(word.lower() for word in words.words))
@@ -214,11 +218,11 @@ def text_features(text: str, syntax: bool = True) -> dict[str, float]:
     )
     features.update(
         (f"punct_{key}", float(value))
-        for key, value in punctuation_profile(text, basic.n_words).items()
+        for key, value in punctuation_profile(text, n_words=basic.n_words).items()
     )
     features.update(
         (f"cohesion_{key}", float(value))
-        for key, value in CohesionStats(text, sents).get_stats().items()
+        for key, value in CohesionStats(text, sents_extractor=sents).get_stats().items()
         if not key.endswith("_para")
     )
     if syntax:
@@ -253,6 +257,7 @@ def sentence_rhythm(lengths: Sequence[int]) -> dict[str, float]:
 
 def corpus_features(
     texts: Sequence[str],
+    *,
     window: int | None = 1000,
     features: Features = text_features,
     min_words: int | None = None,
@@ -286,7 +291,9 @@ def corpus_features(
     _check_windows(window, min_words)
     rows = {}
     for text_index, text in enumerate(texts):
-        for window_index, chunk in enumerate(split_windows(text, window, min_words)):
+        for window_index, chunk in enumerate(
+            split_windows(text, window=window, min_words=min_words)
+        ):
             rows[text_index, window_index] = dict(features(chunk))
     if not rows:
         if not any(next(iter_text_words(text), None) for text in texts):
@@ -304,6 +311,7 @@ def corpus_features(
 def compare_corpora(
     a: Sequence[str],
     b: Sequence[str],
+    *,
     window: int | None = 1000,
     features: Features | None = None,
     labels: tuple[str, str] = ("A", "B"),
@@ -352,7 +360,7 @@ def compare_corpora(
             больше окна
         ParameterError: Если число выборок меньше единицы
     """
-    check_comparison_params(labels, n_bootstrap, seed)
+    check_comparison_params(labels=labels, n_bootstrap=n_bootstrap, seed=seed)
     _check_texts(a, "a")
     _check_texts(b, "b")
     if features is not None and not callable(features):
@@ -362,8 +370,12 @@ def compare_corpora(
     tables = []
     for label, corpus in zip(labels, (a, b), strict=False):
         try:
-            tables.append(corpus_features(corpus, window, feature_function, min_words))
+            tables.append(
+                corpus_features(
+                    corpus, window=window, features=feature_function, min_words=min_words
+                )
+            )
         except SourceError as error:
             raise SourceError(f"Корпус {label}: {error}") from error
     table_a, table_b = tables
-    return compare_features(table_a, table_b, labels, n_bootstrap, seed)
+    return compare_features(table_a, table_b, labels=labels, n_bootstrap=n_bootstrap, seed=seed)

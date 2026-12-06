@@ -199,13 +199,13 @@ class VerseStats(Stats):
     # Предложения и строки документа не совпадают со строками стиха, строфа - абзац
     part_kinds = ("paragraphs",)
 
-    def __init__(self, source: str | Document, stress_dict: StressDict | None = None):
+    def __init__(self, source: str | Document, *, stress_dict: StressDict | None = None):
         if is_document(source):
             text = source.text
         elif isinstance(source, str):
             text = source
         else:
-            raise source_type_error(self.messages, source)
+            raise source_type_error(source, messages=self.messages)
         _check_stress_dict(stress_dict)
         self.stress_dict = stress_dict if stress_dict is not None else StressDict()
         if not re.search(r"[^\W\d_]", text):
@@ -221,7 +221,9 @@ class VerseStats(Stats):
         )
         self.n_lines = len(lines)
         self.n_stanzas = n_stanzas
-        self.mean_line_len = safe_divide(sum(line.n_syllables for line in lines), len(lines), nan)
+        self.mean_line_len = safe_divide(
+            sum(line.n_syllables for line in lines), len(lines), default=nan
+        )
 
         meter = _fit_meter(lines)
         n_moved = sum(len(_movable(line, meter)) for line in lines)
@@ -269,7 +271,7 @@ class VerseStats(Stats):
                         n_pyrrhics += 1
         self.c_feet = dict(sorted(feet.items()))
         self.n_feet = feet.most_common(1)[0][0] if feet else None
-        self.p_pyrrhics = safe_divide(n_pyrrhics, n_ictuses, nan)
+        self.p_pyrrhics = safe_divide(n_pyrrhics, n_ictuses, default=nan)
         self.stress_profile = tuple(
             profile_hits[number] / profile_totals[number] for number in sorted(profile_totals)
         )
@@ -284,9 +286,9 @@ class VerseStats(Stats):
                 clausulas[VERSE_CLAUSULAS[min(tail, len(VERSE_CLAUSULAS) - 1)]] += 1
         self.c_clausulas = {name: clausulas[name] for name in VERSE_CLAUSULAS if clausulas[name]}
         n_clausulas = sum(clausulas.values())
-        self.p_masculine = safe_divide(clausulas[VERSE_CLAUSULAS[0]], n_clausulas, nan)
-        self.p_feminine = safe_divide(clausulas[VERSE_CLAUSULAS[1]], n_clausulas, nan)
-        self.p_dactylic = safe_divide(clausulas[VERSE_CLAUSULAS[2]], n_clausulas, nan)
+        self.p_masculine = safe_divide(clausulas[VERSE_CLAUSULAS[0]], n_clausulas, default=nan)
+        self.p_feminine = safe_divide(clausulas[VERSE_CLAUSULAS[1]], n_clausulas, default=nan)
+        self.p_dactylic = safe_divide(clausulas[VERSE_CLAUSULAS[2]], n_clausulas, default=nan)
 
         schemes = []
         n_rhymed = 0
@@ -295,7 +297,7 @@ class VerseStats(Stats):
             schemes.append(scheme)
             n_rhymed += sum(letter != "-" for letter in scheme)
         self.rhyme_schemes = tuple(schemes)
-        self.p_rhymed = safe_divide(n_rhymed, len(lines), nan)
+        self.p_rhymed = safe_divide(n_rhymed, len(lines), default=nan)
 
         vowels: Counter[str] = Counter()
         for line in lines:
@@ -516,7 +518,7 @@ def _deviations(lines: Sequence[_Line], meter: str | None) -> float:
                 total += 1
                 position = word.stressed_position
                 deviations += position >= ictus and position % foot_len != ictus
-    return safe_divide(deviations, total, nan)
+    return safe_divide(deviations, total, default=nan)
 
 
 def _assign_stresses(lines: Sequence[_Line], meter: str | None) -> None:
@@ -781,7 +783,7 @@ def _accentuate_line(line: _Line) -> str:
     return "".join(pieces)
 
 
-def accentuate(text: str, stress_dict: StressDict | None = None) -> str:
+def accentuate(text: str, *, stress_dict: StressDict | None = None) -> str:
     """
     Расстановка ударений в тексте по словарю
 
@@ -829,7 +831,7 @@ def accentuate(text: str, stress_dict: StressDict | None = None) -> str:
     return WORD_PATTERN.sub(mark, text)
 
 
-def detect_meter(text: str, stress_dict: StressDict | None = None) -> str | None:
+def detect_meter(text: str, *, stress_dict: StressDict | None = None) -> str | None:
     """
     Определение метра стихотворения
 
@@ -841,10 +843,10 @@ def detect_meter(text: str, stress_dict: StressDict | None = None) -> str | None
         str|None: Метр - ямб, хорей, дактиль, амфибрахий, анапест; None, если
             силлабо-тонический метр не подобран
     """
-    return VerseStats(text, stress_dict).meter
+    return VerseStats(text, stress_dict=stress_dict).meter
 
 
-def rhyme_scheme(text: str, stress_dict: StressDict | None = None) -> str:
+def rhyme_scheme(text: str, *, stress_dict: StressDict | None = None) -> str:
     """
     Определение схемы рифмовки стихотворения
 
@@ -856,4 +858,4 @@ def rhyme_scheme(text: str, stress_dict: StressDict | None = None) -> str:
         str: Схемы строф через пробел, нерифмованные строки обозначены дефисом:
             ABAB, -A-A, AABB CC
     """
-    return " ".join(VerseStats(text, stress_dict).rhyme_schemes)
+    return " ".join(VerseStats(text, stress_dict=stress_dict).rhyme_schemes)

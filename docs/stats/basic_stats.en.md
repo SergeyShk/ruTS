@@ -102,7 +102,7 @@ The normalized statistics `p_*` are not in the table.
                         'dash': 0,
                         'hyphen': 0,
                         'angle_quotes': 0,
-                        'straight_quotes': 0,
+                        'quotes': 0,
                         'parentheses': 0,
                         'other': 0},
      'p_unique_words': 0.8888888888888888,

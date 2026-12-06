@@ -163,6 +163,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
     def __init__(
         self,
         source: str | Document,
+        *,
         layers: Iterable[str] | str | None = None,
         long_sent_word_factor: int = LONG_SENT_WORD_FACTOR,
         complex_syl_factor: int = COMPLEX_SYL_FACTOR,
@@ -198,7 +199,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
             else layers
         )
         self._tree = _needs_tree(self.default_layers if chosen is None else chosen)
-        super().__init__(source, chosen)
+        super().__init__(source, layers=chosen)
 
     def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document), для синтаксических слоев - его разбор
@@ -240,17 +241,21 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
             "rare_words": lambda: find_rare_words(words),
             "stopwords": lambda: find_stopwords(
                 words,
-                self._stopwords,
+                stopwords=self._stopwords,
                 flags=None if self._stopwords is not None else self._doc_flags(doc).water,
             ),
             "verbal_nouns": lambda: find_verbal_nouns(words),
             "compound_prepositions": lambda: find_compound_prepositions(words),
-            "cliches": lambda: find_cliches(words, self._cliches, sents, self.text),
+            "cliches": lambda: find_cliches(
+                words, cliches=self._cliches, sents=sents, text=self.text
+            ),
             "parentheticals": lambda: find_parentheticals(
                 words, flags=self._doc_flags(doc).parenthetical
             ),
-            "connectors": lambda: find_connector_highlights(words, sents, self.text),
-            "alliteration": lambda: find_alliteration(words, self._alliteration_threshold, sents),
+            "connectors": lambda: find_connector_highlights(words, sents, text=self.text),
+            "alliteration": lambda: find_alliteration(
+                words, threshold=self._alliteration_threshold, sents=sents
+            ),
         }
         return finders[layer]()
 
@@ -266,6 +271,7 @@ def _needs_tree(layers: object) -> bool:
 
 def highlight(
     source: str | Document,
+    *,
     layers: Iterable[str] | str | None = None,
     long_sent_word_factor: int = LONG_SENT_WORD_FACTOR,
     complex_syl_factor: int = COMPLEX_SYL_FACTOR,
@@ -296,7 +302,7 @@ def highlight(
     """
     return HighlightedText(
         source,
-        layers,
+        layers=layers,
         long_sent_word_factor=long_sent_word_factor,
         complex_syl_factor=complex_syl_factor,
         stopwords=stopwords,
@@ -370,7 +376,7 @@ def find_long_sents(sents: Iterable[Sent], long_sent_word_factor: int) -> list[H
     return anyts.visualizers.highlight.find_long_sents(
         sents,
         long_sent_word_factor,
-        lambda n: f"длинное предложение, {plural(n, 'слово', 'слова', 'слов')}",
+        note=lambda n: f"длинное предложение, {plural(n, 'слово', 'слова', 'слов')}",
         messages=CORE_MESSAGES,
     )
 
@@ -393,15 +399,15 @@ def find_complex_words(words: Iterable[Word], complex_syl_factor: int) -> list[H
         words,
         complex_syl_factor,
         count_syllables,
-        lambda n: f"сложное слово, {plural(n, 'слог', 'слога', 'слогов')}",
+        note=lambda n: f"сложное слово, {plural(n, 'слог', 'слога', 'слогов')}",
         messages=CORE_MESSAGES,
     )
 
 
 def find_stopwords(
     words: Sequence[Word],
-    stopwords: Collection[str] | None = None,
     *,
+    stopwords: Collection[str] | None = None,
     flags: Sequence[bool] | None = None,
 ) -> list[Highlight]:
     """
@@ -419,15 +425,15 @@ def find_stopwords(
     if stopwords is not None:
         chosen = {normalize_yo(word) for word in stopwords}
         return anyts.visualizers.highlight.find_words(
-            words, lambda word: normalize_yo(word.text) in chosen, "stopwords", "стоп-слово"
+            words, lambda word: normalize_yo(word.text) in chosen, "stopwords", note="стоп-слово"
         )
     if flags is not None:
         water = {word.start for word, flag in zip(words, flags, strict=True) if flag}
         return anyts.visualizers.highlight.find_words(
-            words, lambda word: word.start in water, "stopwords", "стоп-слово"
+            words, lambda word: word.start in water, "stopwords", note="стоп-слово"
         )
     return anyts.visualizers.highlight.find_words(
-        words, lambda word: is_water_word(word.text.lower()), "stopwords", "стоп-слово"
+        words, lambda word: is_water_word(word.text.lower()), "stopwords", note="стоп-слово"
     )
 
 
@@ -454,7 +460,7 @@ def find_rare_words(words: Iterable[Word]) -> list[Highlight]:
             and get_rank(parse_word(word.text).lemma) is None
         ),
         "rare_words",
-        "редкое слово: вне топ-10000",
+        note="редкое слово: вне топ-10000",
     )
 
 
@@ -475,7 +481,10 @@ def find_verbal_nouns(words: Iterable[Word]) -> list[Highlight]:
     spans = style_stats.find_verbal_nouns([word.text for word in words])
     starts = {words[start].start for start, _ in spans}
     return anyts.visualizers.highlight.find_words(
-        words, lambda word: word.start in starts, "verbal_nouns", "отглагольное существительное"
+        words,
+        lambda word: word.start in starts,
+        "verbal_nouns",
+        note="отглагольное существительное",
     )
 
 
@@ -514,8 +523,8 @@ def find_phrase_highlights(
         words,
         phrases,
         layer,
-        lambda phrase: f"{label}: «{phrase}»",
-        normalize_yo,
+        note=lambda phrase: f"{label}: «{phrase}»",
+        normalize=normalize_yo,
         is_match=is_match,
         messages=CORE_MESSAGES,
     )
@@ -538,6 +547,7 @@ def find_compound_prepositions(words: Sequence[Word]) -> list[Highlight]:
 
 def find_cliches(
     words: Sequence[Word],
+    *,
     cliches: Collection[str] | None = None,
     sents: Sequence[Sent] | None = None,
     text: str | None = None,
@@ -572,7 +582,9 @@ def find_cliches(
     )
 
     def in_context(forms: Sequence[str], phrase: str, start: int, end: int) -> bool:
-        return style_stats.is_cliche_in_context(forms, phrase, start, end, sentences, breaks)
+        return style_stats.is_cliche_in_context(
+            forms, phrase, start, end, sentences=sentences, breaks=breaks
+        )
 
     return find_phrase_highlights(words, expanded, "cliches", "штамп", is_match=in_context)
 
@@ -598,7 +610,7 @@ def find_parentheticals(
     phrases = {highlight.start for highlight in highlights}
     for start, _ in anyts.style_stats.find_parentheticals(
         [word.text for word in words],
-        PARENTHETICALS,
+        phrases=PARENTHETICALS,
         is_parenthetical=is_parenthetical,
         flags=flags,
         expand=expand_phrases,
@@ -611,7 +623,7 @@ def find_parentheticals(
 
 
 def find_connector_highlights(
-    words: Sequence[Word], sents: Sequence[Sent] | None, text: str | None = None
+    words: Sequence[Word], sents: Sequence[Sent] | None, *, text: str | None = None
 ) -> list[Highlight]:
     """
     Поиск коннекторов
@@ -634,12 +646,12 @@ def find_connector_highlights(
         words,
         sents or None,
         CohesionStats.connector_matcher(),
-        lambda connector: (
+        note=lambda connector: (
             f"коннектор «{connector.text}»: {CONNECTOR_CLASSES[connector.cls]}, "
             f"{CONNECTOR_TYPES[connector.kind]}"
         ),
-        lambda word: word.pos or connector_pos(word.text),
-        text,
+        pos=lambda word: word.pos or connector_pos(word.text),
+        text=text,
         messages=CORE_MESSAGES,
     )
 
@@ -683,7 +695,7 @@ def _is_transparent(word: str) -> bool:
 
 
 def calc_alliteration_runs(
-    text: Sequence[str], threshold: float = ALLITERATION_THRESHOLD
+    text: Sequence[str], *, threshold: float = ALLITERATION_THRESHOLD
 ) -> list[tuple[int, int, str]]:
     """
     Поиск повторов согласной в соседних словах
@@ -712,15 +724,16 @@ def calc_alliteration_runs(
     return anyts.visualizers.highlight.calc_alliteration_runs(
         text,
         ALLITERATION_FREQUENCIES,
-        threshold,
-        _stem_letters,
-        _is_transparent,
+        threshold=threshold,
+        stem=_stem_letters,
+        is_transparent=_is_transparent,
         messages=CORE_MESSAGES,
     )
 
 
 def find_alliteration(
     words: Sequence[Word],
+    *,
     threshold: float = ALLITERATION_THRESHOLD,
     sents: Sequence[Sent] | None = None,
 ) -> list[Highlight]:
@@ -746,10 +759,10 @@ def find_alliteration(
         words,
         sents,
         ALLITERATION_FREQUENCIES,
-        threshold,
-        _stem_letters,
-        _is_transparent,
-        lambda consonant: f"аллитерация на «{consonant}»",
+        threshold=threshold,
+        stem=_stem_letters,
+        is_transparent=_is_transparent,
+        note=lambda consonant: f"аллитерация на «{consonant}»",
         messages=CORE_MESSAGES,
     )
 
@@ -833,7 +846,7 @@ def find_split_predicate_highlights(doc: Document) -> list[Highlight]:
     """
     return anyts.visualizers.highlight.find_split_predicate_highlights(
         _find_split_predicates(get_tree(doc).words),
-        lambda verb, noun: f"расщепленное сказуемое: {_get_lemma(verb)} {_get_lemma(noun)}",
+        note=lambda verb, noun: f"расщепленное сказуемое: {_get_lemma(verb)} {_get_lemma(noun)}",
         messages=CORE_MESSAGES,
     )
 

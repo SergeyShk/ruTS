@@ -35,6 +35,7 @@ print_kwic = with_core_messages(core_print_kwic)
 def kwic(
     source: str | Document,
     keyword: str,
+    *,
     window: int = 5,
     by_lemma: bool = False,
     ignore_case: bool = True,
@@ -82,9 +83,9 @@ def kwic(
     return anyts.corpus.kwic(
         source,
         keyword,
-        window,
-        by_lemma,
-        ignore_case or case_sensitive,
+        window=window,
+        by_lemma=by_lemma,
+        ignore_case=ignore_case or case_sensitive,
         tokenize=iter_text_words,
         lemmatize=_lemmatizer(source) if by_lemma else _lemma,
         fold=_fold_marks if case_sensitive else _fold,
@@ -119,7 +120,7 @@ def _lemma(word: str, tokens: Sequence[Word]) -> str | tuple[str, ...]:
     ключа (без слов) контекста нет - леммы всех его разборов"""
     if not tokens:
         return _key_lemmas(word)
-    return lemmatize(word, (tokens[0].upos or "") if len(tokens) == 1 else "")
+    return lemmatize(word, pos=(tokens[0].upos or "") if len(tokens) == 1 else "")
 
 
 def _key_lemmas(word: str) -> tuple[str, ...]:
