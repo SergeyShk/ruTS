@@ -54,7 +54,7 @@ TEXTS = {
         },
         "stats": (
             ("BasicStats", "слов", "n_words"),
-            ("ReadabilityStats", "индекс Флеша", "flesch_reading_easy"),
+            ("ReadabilityStats", "индекс Флеша", "flesch_reading_ease"),
             ("DiversityStats", "TTR", "ttr"),
             ("MorphStats", "существительных", "nouns"),
             ("SyntaxStats", "глубина дерева", "tree_depth"),
@@ -91,7 +91,7 @@ TEXTS = {
         },
         "stats": (
             ("BasicStats", "words", "n_words"),
-            ("ReadabilityStats", "Flesch reading ease", "flesch_reading_easy"),
+            ("ReadabilityStats", "Flesch reading ease", "flesch_reading_ease"),
             ("DiversityStats", "TTR", "ttr"),
             ("MorphStats", "nouns", "nouns"),
             ("SyntaxStats", "tree depth", "tree_depth"),
@@ -148,7 +148,7 @@ def values() -> dict[str, float]:
     """Одно значение каждого класса на тексте примера"""
     return {
         "n_words": BasicStats(EXAMPLE).n_words,
-        "flesch_reading_easy": ReadabilityStats(EXAMPLE).flesch_reading_easy,
+        "flesch_reading_ease": ReadabilityStats(EXAMPLE).flesch_reading_ease,
         "ttr": DiversityStats(EXAMPLE).ttr,
         "tree_depth": SyntaxStats(EXAMPLE).tree_depth,
         "noun_overlap_adjacent": CohesionStats(EXAMPLE).noun_overlap_adjacent,

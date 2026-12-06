@@ -195,8 +195,8 @@ Raises:
     ``` python
     from ruts.corpus import split_windows
 
-    split_windows("Раз два три четыре пять", 2, min_words=1)
-    split_windows("Он сказал: «Иди домой». Потом он вышел из комнаты", 4)
+    split_windows("Раз два три четыре пять", window=2, min_words=1)
+    split_windows("Он сказал: «Иди домой». Потом он вышел из комнаты", window=4)
     ```
 
 === "Result"

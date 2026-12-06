@@ -55,7 +55,6 @@ def test_russian_labels_by_default():
 def test_labels_over_the_russian_ones():
     ax = zipf(COUNTER, labels={"title": "Ципф"})
     assert (ax.get_title(), ax.get_xlabel()) == ("Ципф", "Ранк слова")
-    # labels можно передать и позиционно
     assert heaps_plot(WORDS, labels={"title": "Хипс"}).get_title() == "Хипс"
     with pytest.raises(ParameterError):
         zipf(COUNTER, labels={"unknown": "x"})

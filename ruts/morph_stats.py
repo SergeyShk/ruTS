@@ -371,7 +371,7 @@ def _particle_to_ud(word: str) -> dict[str, str | None]:
 def _words_to_ud(
     words: Sequence[str],
     text: str,
-    analyses: Sequence[rumorph.Analysis | None] | None = None,
+    analyses: Sequence[rumorph.Analysis | None],
 ) -> list[dict[str, str | None]]:
     """
     Получение признаков Universal Dependencies слов текста по первому разбору ruMorph
@@ -383,20 +383,19 @@ def _words_to_ud(
     Аргументы:
         words (list[str]): Слова текста
         text (str): Текст, из которого извлечены слова
-        analyses (list[Analysis|None]|None): Разборы слов; None - разбор по слову
+        analyses (list[Analysis|None]): Разборы слов; None у слова - разбор по слову
 
     Вывод:
         list[dict[str, str|None]]: Признаки слов; словари общие, менять их нельзя
     """
     particles = answer_particles(words, text)
-    found = analyses or [None] * len(words)
     return [
         _analysis_to_ud(analysis)
         if analysis is not None
         else _particle_to_ud(word)
         if particle
         else _word_to_ud(word)
-        for word, particle, analysis in zip(words, particles, found, strict=True)
+        for word, particle, analysis in zip(words, particles, analyses, strict=True)
     ]
 
 

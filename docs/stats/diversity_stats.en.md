@@ -277,7 +277,7 @@ The functions and the named tuples of the cards are imported from `ruts.diversit
 
 ### Hapax index (Honoré's R) { #hapax_index }
 
-`hapax_index` · `honore_r` · [Wikipedia](https://en.wikipedia.org/wiki/Hapax_legomenon)
+`hapax_index` · [Wikipedia](https://en.wikipedia.org/wiki/Hapax_legomenon)
 { .metric-meta }
 
 --8<-- "stats/diversity_stats.md:calc_hapax_index"

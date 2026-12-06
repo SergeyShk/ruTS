@@ -32,7 +32,7 @@ def dictionaries(tmp_path_factory, monkeypatch):
         "\n".join("\t".join(row) for row in sorted(ROWS)) + "\n", encoding="utf-8"
     )
     for cls in (FreqDict, StressDict):
-        monkeypatch.setattr(cls.__init__, "__defaults__", (path,))
+        monkeypatch.setattr(cls.__init__, "__kwdefaults__", {"data_dir": path})
 
 
 @pytest.fixture

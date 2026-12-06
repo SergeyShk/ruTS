@@ -42,7 +42,7 @@ The class extends the `CharNgramsExtractor` of the [anyTS](https://sergeyshk.git
 === "Code"
 
     ``` python
-    ce.get_most_common(2)
+    ce.get_most_common(top_n=2)
     ```
 
 === "Result"

@@ -38,7 +38,7 @@ The class extends the `WordsExtractor` of the [anyTS](https://sergeyshk.github.i
 === "Code"
 
     ``` python
-    we.get_most_common(3)
+    we.get_most_common(top_n=3)
     ```
 
 === "Result"

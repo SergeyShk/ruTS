@@ -374,7 +374,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
             find_marks(*_searchable(sent, words))
             for sent, words in zip(texts, sent_words, strict=True)
         ]
-        starts = _paragraph_starts(text, texts, sent_words, WordsExtractor(), self.blank_lines)
+        starts = _paragraph_starts(text, texts, sent_words, self.blank_lines)
         return _cohesion_words(sent_words, text, marks, starts, analyses)
 
     def word_info(self, word: TreeWord) -> CohesionWord:
@@ -428,16 +428,19 @@ def _searchable(sent: str, words: Sequence[str]) -> tuple[str, list[str]]:
     return strip_marks(sent).lower(), [strip_marks(word).lower() for word in words]
 
 
+# Слова частей предложения для начал абзацев внутри него
+_WORDS = WordsExtractor()
+
+
 def _paragraph_starts(
     text: str,
     texts: Sequence[str],
     sent_words: Sequence[Sequence[str]],
-    extractor: anyts.WordsExtractor,
     blank_lines: bool,
 ) -> frozenset[int]:
     """Сквозные номера слов, с которых начинается абзац: между предложениями - в промежутке
     между ними (find_paragraph_starts по текстам предложений), внутри текста предложения -
-    по числу слов экстрактора в его частях между переводами строк (пустыми строками
+    по числу слов WordsExtractor в его частях между переводами строк (пустыми строками
     с blank_lines); абзац, который начинается частью без слов, открывает первое слово следующей"""
     pattern = BLANK_LINE if blank_lines else LINE_BREAK
     after_break = find_paragraph_starts(
@@ -449,11 +452,9 @@ def _paragraph_starts(
     for index, (sent, words) in enumerate(zip(texts, sent_words, strict=True)):
         pending = pending or index in after_break
         parts = pattern.split(sent)
-        counts = (
-            [len(words)] if len(parts) == 1 else [len(extractor.extract(part)) for part in parts]
-        )
+        counts = [len(words)] if len(parts) == 1 else [len(_WORDS.extract(part)) for part in parts]
         worded = [i for i, count in enumerate(counts) if count]
-        # N-граммы через пустую строку: внутренние границы неизвестны, края - по частям без слов
+        # Слова частей не совпали со словами разбора: внутренние границы неизвестны, края - по частям без слов
         if sum(counts) != len(words) and worded:
             counts = [0] * worded[0] + [len(words)] + [0] * (len(counts) - 1 - worded[-1])
         for i, count in enumerate(counts):

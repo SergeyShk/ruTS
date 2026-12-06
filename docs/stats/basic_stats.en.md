@@ -129,7 +129,7 @@ The `describe` method is that of the [statistics interface](https://sergeyshk.gi
 
     text = "Кот спит на окне. Пёс громко лает во дворе.\n\nПтица поёт."
     BasicStats.by_parts(text)[["start", "end", "n_words", "n_syllables"]]
-    BasicStats.by_parts(text, "paragraphs")[["start", "end", "n_sents", "n_words"]]
+    BasicStats.by_parts(text, kind="paragraphs")[["start", "end", "n_sents", "n_words"]]
     ```
 
 === "Result"
