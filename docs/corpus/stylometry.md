@@ -7,9 +7,9 @@
 
 ## Дельта Барроуза { #delta }
 
-<!-- core: corpus/stylometry.md:frequency_table c4445f8 -->
+<!-- core: corpus/stylometry.md:frequency_table c44a4c0 -->
 ``` {.python .signature}
-frequency_table(corpus, n_mfw=100, culling=0.0, *, messages=None)
+frequency_table(corpus, *, n_mfw=100, culling=0.0, messages=None)
 ```
 
 Строит таблицу относительных частот корпуса - словаря «имя текста → единицы»: строки - тексты, столбцы - `n_mfw` самых частых единиц по убыванию средней относительной частоты (при равенстве - по алфавиту); `culling` оставляет единицы, встречающиеся хотя бы в заданной доле текстов, как в stylo.
@@ -35,9 +35,9 @@ z_scores(table, *, messages=None)
 | `table` | `DataFrame` | - | Таблица относительных частот (`frequency_table`) |
 | `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-<!-- core: corpus/stylometry.md:delta 5b85ad4 -->
+<!-- core: corpus/stylometry.md:delta df1ca45 -->
 ``` {.python .signature}
-delta(corpus, n_mfw=100, variant='burrows', culling=0.0, *, messages=None)
+delta(corpus, *, n_mfw=100, variant='burrows', culling=0.0, messages=None)
 ```
 
 Считает по z-оценкам симметричную матрицу расстояний (`DataFrame` с именами текстов); нужно не меньше трех текстов - на двух z-оценки вырождаются в ±1/√2 и расстояния не зависят от частот.
@@ -63,9 +63,9 @@ delta(corpus, n_mfw=100, variant='burrows', culling=0.0, *, messages=None)
 
 Корпус, `n_mfw` и `culling` дают ошибки `frequency_table`; меньше трех текстов - `SourceError`, а неизвестный вариант - `ParameterError`.
 
-<!-- core: corpus/stylometry.md:delta_profiles 46d29ab -->
+<!-- core: corpus/stylometry.md:delta_profiles 87d870e -->
 ``` {.python .signature}
-delta_profiles(reference, samples, n_mfw=100, variant='burrows', culling=0.0, statistics=None, *, messages=None)
+delta_profiles(reference, samples, *, n_mfw=100, variant='burrows', culling=0.0, statistics=None, messages=None)
 ```
 
 Расстояния по дельте для атрибуции авторства. Самые частые единицы, отсев и статистики z-оценок берутся из эталонных текстов (профилей авторов) или из отдельного набора `statistics`, например из обучающих окон, когда профилей слишком мало, чтобы оценить разброс частот; проверяемые тексты `samples` получают те же единицы и нормировку. Результат - расстояния от проверяемых текстов (строки) до эталонных (столбцы); ближайший эталон - предполагаемый автор. В отличие от `delta`, проверяемый текст не влияет ни на единицы, ни на нормировку, так что его результат не зависит от других проверяемых текстов.
@@ -128,9 +128,9 @@ delta_profiles(reference, samples, n_mfw=100, variant='burrows', culling=0.0, st
 
 ## Скользящая дельта { #rolling_delta }
 
-<!-- core: corpus/stylometry.md:rolling_delta ba4892e -->
+<!-- core: corpus/stylometry.md:rolling_delta 7b927de -->
 ``` {.python .signature}
-rolling_delta(reference, text, window=5000, step=1000, n_mfw=100, variant='burrows', culling=0.0, statistics=None, *, messages=None)
+rolling_delta(reference, text, *, window=5000, step=1000, n_mfw=100, variant='burrows', culling=0.0, statistics=None, messages=None)
 ```
 
 Дельта вдоль текста, как `rolling.delta` в stylo: эталонные тексты и проверяемый текст режутся на окна по `window` единиц через каждые `step` единиц, остаток короче окна отбрасывается. Самые частые единицы, отсев и статистики z-оценок берутся из окон эталонных текстов или отдельного набора `statistics`, и каждое окно текста сравнивается вариантом дельты с центроидом окон каждого эталонного текста. Результат - расстояния от окон (строки, по позиции их середины в единицах) до эталонов (столбцы); где вдоль текста меняется ближайший эталон, там меняется и стиль - другой автор части текста, написанного в соавторстве, заимствованный фрагмент. В отличие от stylo, где складываются разности исходных частот, расстояния считаются по z-оценкам, как в `delta_profiles`.
@@ -175,9 +175,9 @@ rolling_delta(reference, text, window=5000, step=1000, n_mfw=100, variant='burro
 
 ## Zeta { #zeta }
 
-<!-- core: corpus/stylometry.md:zeta f12bd98 -->
+<!-- core: corpus/stylometry.md:zeta 23d4d6d -->
 ``` {.python .signature}
-zeta(target, comparison, segment_size=2000, top_n=None, *, messages=None)
+zeta(target, comparison, *, segment_size=2000, top_n=None, messages=None)
 ```
 
 Маркеры предпочитаемых и избегаемых слов по Burrows (2007) и Craig и Kinney (2009). Каждый текст обоих корпусов делится на сегменты примерно по `segment_size` слов (отношение длины к размеру, округленное до целого с половиной вверх, не меньше одного сегмента); $DP$ - доля сегментов корпуса, в которых встречается слово. Zeta - $DP_{target} - DP_{comparison}$, от −1 до 1 (`zeta.craig` в stylo; классическая Zeta Крейга, $DP_{target} + (1 - DP_{comparison})$, больше на единицу); логарифмическая Zeta - $\log_2 \frac{DP_{target}}{DP_{comparison}}$ ([Schöch и др. 2018](https://zeta-project.eu/en/keyness-measures/burrows-zeta-logarithmic-zeta/)), нулевая доля заменяется на половину сегмента. Список идет от слов, которые предпочитает целевой корпус, к избегаемым.
@@ -208,9 +208,9 @@ zeta(target, comparison, segment_size=2000, top_n=None, *, messages=None)
     ZetaScore(word='собака', share_target=0.0, share_comparison=0.6666666666666666, zeta=-0.6666666666666666, log_zeta=-2.0)
     ```
 
-<!-- core: corpus/stylometry.md:zeta_segments 33ac85a -->
+<!-- core: corpus/stylometry.md:zeta_segments 7b2ba38 -->
 ``` {.python .signature}
-zeta_segments(corpora, preferred, avoided, segment_size=2000, *, messages=None)
+zeta_segments(corpora, preferred, avoided, *, segment_size=2000, messages=None)
 ```
 
 Доли маркеров Zeta в сегментах корпусов - так сегменты располагает `oppose` в stylo: каждый текст делится на сегменты, как в `zeta`, и для сегмента считается, какая доля слов списков `preferred` и `avoided` в нем встречается. С маркерами целевого корпуса против корпуса сравнения сегменты целевого корпуса лежат на плоскости двух долей слева вверху, а сегменты корпуса сравнения - справа внизу; сегменты спорного текста показывают, к какой группе он ближе (`zeta_scatter_plot`).
@@ -253,9 +253,9 @@ zeta_segments(corpora, preferred, avoided, segment_size=2000, *, messages=None)
 
 ## Хи-квадрат Килгарриффа { #kilgarriff_chi2 }
 
-<!-- core: corpus/stylometry.md:kilgarriff_chi2 83f2fa3 -->
+<!-- core: corpus/stylometry.md:kilgarriff_chi2 5f76cd1 -->
 ``` {.python .signature}
-kilgarriff_chi2(words_a, words_b, n_mfw=500, *, messages=None)
+kilgarriff_chi2(words_a, words_b, *, n_mfw=500, messages=None)
 ```
 
 Расстояние между двумя корпусами по [Kilgarriff (2001)](https://www.sketchengine.eu/wp-content/uploads/comparing_corpora_2001.pdf): для `n_mfw` самых частых слов объединенного корпуса ожидаемые частоты в корпусах пропорциональны их объемам, $\chi^2 = \sum (O - E)^2 / E$ по словам и обоим корпусам. Чем больше значение, тем сильнее корпуса различаются; величина растет с объемом корпусов, поэтому сравнимы только пары равных объемов.

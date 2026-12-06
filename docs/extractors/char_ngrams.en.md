@@ -1,7 +1,7 @@
 # Character N-gram extraction
 
 ``` {.python .signature}
-CharNgramsExtractor(n=2, lowercase=False, within_words=False, tokenizer=None)
+CharNgramsExtractor(*, n=2, lowercase=False, within_words=False, tokenizer=None)
 ```
 
 --8<-- "extractors/char_ngrams.md:CharNgramsExtractor"

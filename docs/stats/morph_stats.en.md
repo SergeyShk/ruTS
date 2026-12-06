@@ -1,7 +1,7 @@
 # Morphological statistics
 
 ``` {.python .signature}
-MorphStats(source, words_extractor=None)
+MorphStats(source, *, words_extractor=None)
 ```
 
 --8<-- "stats/morph_stats.md:MorphStats"

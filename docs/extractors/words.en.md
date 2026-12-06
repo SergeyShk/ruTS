@@ -1,7 +1,7 @@
 # Word extraction
 
 ``` {.python .signature}
-WordsExtractor(tokenizer=None, filter_punct=True, filter_nums=False, use_lexemes=False, stopwords=None, lowercase=False, ngram_range=(1, 1), min_len=0, max_len=0)
+WordsExtractor(*, tokenizer=None, filter_punct=True, filter_nums=False, use_lexemes=False, stopwords=None, lowercase=False, ngram_range=(1, 1), min_len=0, max_len=0)
 ```
 
 --8<-- "extractors/words.md:WordsExtractor"

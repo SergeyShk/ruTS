@@ -75,7 +75,9 @@ def test_corpus_errors_in_russian(call):
         call()
     message = str(raised.value).strip("'")
     assert re.search("[а-яё]", message, re.IGNORECASE), message
-    assert set(re.findall(r"[A-Za-z_]+", message)) <= NAMES, message
+    # Доступные имена мер и вариантов - имена кода
+    named = message.partition(". Доступные")[0]
+    assert set(re.findall(r"[A-Za-z_]+", named)) <= NAMES, message
 
 
 @pytest.mark.parametrize("name", ["delta", "collocations", "format_kwic", "compare_features"])

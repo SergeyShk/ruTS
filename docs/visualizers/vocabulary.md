@@ -6,9 +6,9 @@
 
 ## Закон Хипса { #heaps_plot }
 
-<!-- core: visualizers/vocabulary.md:heaps_plot a4f5497 -->
+<!-- core: visualizers/vocabulary.md:heaps_plot 9929f2b -->
 ``` {.python .signature}
-heaps_plot(words, ax=None, labels=None, *, messages=None)
+heaps_plot(words, *, ax=None, labels=None, messages=None)
 ```
 
 Размер словаря $V$ после каждого слова текста и кривая подгонки $V(N) = K \cdot N^{\beta}$ по `fit_heaps` с параметрами в легенде; кривая зависит от порядка слов.
@@ -24,9 +24,9 @@ heaps_plot(words, ax=None, labels=None, *, messages=None)
 
 ## Спектр частот { #frequency_spectrum_plot }
 
-<!-- core: visualizers/vocabulary.md:frequency_spectrum_plot 0c8de01 -->
+<!-- core: visualizers/vocabulary.md:frequency_spectrum_plot 0bdbe2d -->
 ``` {.python .signature}
-frequency_spectrum_plot(words, ax=None, labels=None, *, messages=None)
+frequency_spectrum_plot(words, *, ax=None, labels=None, messages=None)
 ```
 
 Число лексем $V(m)$, встретившихся ровно $m$ раз (`calc_frequency_spectrum`), в логарифмических координатах; левый край - гапаксы. По спектру считаются меры разнообразия Юла, Сишела, Мишеа и Оноре, а его форма показывает, насколько словарь текста далек от исчерпания.

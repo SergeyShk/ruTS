@@ -1,7 +1,7 @@
 # Полное собрание сочинений И.В. Сталина
 
 ``` {.python .signature}
-StalinWorks(data_dir=DEFAULT_DATASET_DIR)
+StalinWorks(*, data_dir=DEFAULT_DATASET_DIR)
 ```
 
 16 основных томов оцифрованного полного собрания сочинений И.В. Сталина:

@@ -1,7 +1,7 @@
 # Lexical diversity metrics
 
 ``` {.python .signature}
-DiversityStats(source, words_extractor=None, window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10)
+DiversityStats(source, *, words_extractor=None, mattr_window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10)
 ```
 
 --8<-- "stats/diversity_stats.md:DiversityStats"
@@ -82,7 +82,7 @@ The constants of the defaults in parentheses, here and in the cards, are those o
 --8<-- "stats/diversity_stats.md:DiversityStats-attributes"
 
 ``` {.python .signature}
-check_params(window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10, *, messages=CORE_MESSAGES)
+check_params(*, mattr_window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10, messages=CORE_MESSAGES)
 ```
 
 --8<-- "stats/diversity_stats.md:check_params"
@@ -560,7 +560,7 @@ The [Heaps' law](../visualizers/vocabulary.md) plot is built from `fit_heaps`.
 { .metric-meta }
 
 ``` {.python .signature}
-calc_windowed(text, func, window_len=100, step=None, confidence=0.95, *, messages=CORE_MESSAGES)
+calc_windowed(text, metric, *, window_len=100, step=None, confidence=0.95, messages=CORE_MESSAGES)
 ```
 
 --8<-- "stats/diversity_stats.md:calc_windowed"

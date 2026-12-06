@@ -1,13 +1,13 @@
 # Text highlighting
 
 ``` {.python .signature}
-HighlightedText(source, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
+HighlightedText(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
 ```
 
 --8<-- "visualizers/highlight.md:HighlightedText"
 
 ``` {.python .signature}
-highlight(source, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
+highlight(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
 ```
 
 The function `highlight` returns a `HighlightedText` object of ruTS with the layers in the style of the [Glavred](https://glvrd.ru/) and [Turgenev](https://turgenev.ashmanov.com/) services:

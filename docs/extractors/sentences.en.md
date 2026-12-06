@@ -1,7 +1,7 @@
 # Sentence extraction
 
 ``` {.python .signature}
-SentsExtractor(tokenizer=None, min_len=0, max_len=0)
+SentsExtractor(*, tokenizer=None, min_len=0, max_len=0)
 ```
 
 --8<-- "extractors/sentences.md:SentsExtractor"

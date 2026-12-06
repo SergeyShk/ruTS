@@ -1,7 +1,7 @@
 # Фоностатистики
 
 ``` {.python .signature}
-PhonStats(source, words_extractor=None, window_len=3)
+PhonStats(source, *, words_extractor=None, window_len=3)
 ```
 
 <!-- core: stats/phon_stats.md:PhonStats 5f7c663 -->
@@ -104,7 +104,7 @@ check_params(window_len)
 
 ## Метрики
 
-<!-- core: stats/phon_stats.md:PhonStats-metrics e7c1f06 -->
+<!-- core: stats/phon_stats.md:PhonStats-metrics e40c75c -->
 Каждая метрика - атрибут объекта, который вычисляется при его создании, а `get_stats` дает их все.
 
 | Метрика | Что измеряет | Диапазон | Чем больше, тем |
@@ -266,11 +266,11 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_alliteration(text, window_len=3)
+calc_alliteration(text, *, window_len=3)
 ```
 
 ``` {.python .signature}
-calc_assonance(text, window_len=3)
+calc_assonance(text, *, window_len=3)
 ```
 
 Индексы аллитерации и ассонанса списка слов - индекс повторов `calc_repetition_index` по согласным и по гласным буквам слов.
@@ -280,9 +280,9 @@ calc_assonance(text, window_len=3)
 | `text` | `list[str]` | - | Список слов |
 | `window_len` | `int` | `3` | Окно в словах (`PHON_WINDOW_LEN`) |
 
-<!-- core: stats/phon_stats.md:calc_repetition_index ea6ed82 -->
+<!-- core: stats/phon_stats.md:calc_repetition_index 089a182 -->
 ``` {.python .signature}
-calc_repetition_index(words, window_len, features=None)
+calc_repetition_index(words, window_len, *, features=None)
 ```
 
 Индекс повторов: число окон из `window_len` соседних слов, в которых признак (буква или звук) встречается минимум в двух словах, в сумме по признакам, деленное на число, ожидаемое при случайном порядке слов. Окно перемешанных слов - выборка без возвращения, поэтому для признака, который есть в \(K\) из \(N\) слов, окно из \(w\) слов содержит его минимум в двух словах с гипергеометрической вероятностью

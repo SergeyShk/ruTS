@@ -1,7 +1,7 @@
 # Сравнение корпусов
 
 ``` {.python .signature}
-compare_corpora(a, b, window=1000, features=None, labels=('A', 'B'), n_bootstrap=1000, seed=0, min_words=None)
+compare_corpora(a, b, *, window=1000, features=None, labels=('A', 'B'), n_bootstrap=1000, seed=0, min_words=None)
 ```
 
 Сравнивает два корпуса русских текстов по всем признакам текста сразу: какие статистики различают авторов, жанры, переводы, человеческие и сгенерированные тексты - и насколько. Для отдельных слов то же делает [`keyness`](keyness.md), для расстояний между текстами - [`delta`](stylometry.md#delta).
@@ -77,7 +77,7 @@ p-значения считают 1555 окон независимыми (см. 
 ## Признаки { #text_features }
 
 ``` {.python .signature}
-text_features(text, syntax=True)
+text_features(text, *, syntax=True)
 ```
 
 Возвращает 190 признаков текста с префиксом по источнику, с `syntax=False` - 145; неопределенный признак равен `nan`.
@@ -107,7 +107,7 @@ text_features(text, syntax=True)
 - `ParameterError` - `syntax`, который не `bool`.
 
 ``` {.python .signature}
-corpus_features(texts, window=1000, features=text_features, min_words=None)
+corpus_features(texts, *, window=1000, features=text_features, min_words=None)
 ```
 
 Возвращает матрицу признаков окон с индексом (номер текста, номер окна), в том числе для своих классификаторов; тексты без слов и окна короче `min_words` пропускаются. `compare_corpora` - это `corpus_features` для каждого корпуса и `compare_features`; по отдельности они считают признаки один раз, чтобы сравнить несколько пар корпусов, например всех авторов попарно.
@@ -129,9 +129,9 @@ corpus_features(texts, window=1000, features=text_features, min_words=None)
 
 ## Сравнение таблиц признаков { #compare_features }
 
-<!-- core: corpus/compare.md:compare_features d0c6e39 -->
+<!-- core: corpus/compare.md:compare_features 47a7c06 -->
 ``` {.python .signature}
-compare_features(table_a, table_b, labels=('A', 'B'), n_bootstrap=1000, seed=0, *, messages=None)
+compare_features(table_a, table_b, *, labels=('A', 'B'), n_bootstrap=1000, seed=0, messages=None)
 ```
 
 Сравнивает два корпуса признак за признаком. Каждый корпус - таблица признаков своих окон, частей текстов примерно одинакового размера, чтобы признаки не зависели от длины текстов. Результат - по строке на столбец, по убыванию модуля дельты Клиффа: сначала признаки, которые различаются после поправки Холма (`p_holm` меньше 0,05), чтобы редкий признак со случайно большой дельтой не шел перед ними, затем остальные, признаки без статистик - в конце. Бутстрэп пересэмплирует целые тексты по уровню `text` индекса; без него каждая строка считается отдельным текстом. У каждого признака свой генератор, по зерну и имени признака, так что его интервал не зависит от остальных столбцов. Столбец, которого нет в одной из таблиц, дает `nan`.
@@ -148,9 +148,9 @@ compare_features(table_a, table_b, labels=('A', 'B'), n_bootstrap=1000, seed=0, 
 
 Таблица, которая не `DataFrame`, повторяет имя столбца или содержит столбец, который не числовой, дает `SourceTypeError`; остальные параметры проверяет `check_comparison_params`.
 
-<!-- core: corpus/compare.md:check_comparison_params 0e3a98a -->
+<!-- core: corpus/compare.md:check_comparison_params 294d7a9 -->
 ``` {.python .signature}
-check_comparison_params(labels=('A', 'B'), n_bootstrap=1000, seed=0, *, messages=None)
+check_comparison_params(*, labels=('A', 'B'), n_bootstrap=1000, seed=0, messages=None)
 ```
 
 Проверяет параметры `compare_features` до обработки текстов: дает `ParameterError`, если метки - не две строки, дающие разные столбцы (`("diff", "B")` повторило бы `median_diff`), число выборок бутстрэпа - не целое число не меньше единицы или зерно - не `None`, не неотрицательное целое число и не `Generator` numpy.
@@ -211,9 +211,9 @@ calc_cliff_delta(values_a, values_b, *, messages=None)
 
 Значение, которое не число и не пропуск (`None`, `NA`), и значения, которые не плоский список, дают `SourceTypeError`.
 
-<!-- core: corpus/compare.md:bootstrap_median_diff 63c1515 -->
+<!-- core: corpus/compare.md:bootstrap_median_diff d48e4fb -->
 ``` {.python .signature}
-bootstrap_median_diff(values_a, values_b, n_bootstrap=1000, rng=None, confidence=0.95, texts_a=None, texts_b=None, *, messages=None)
+bootstrap_median_diff(values_a, values_b, *, n_bootstrap=1000, seed=0, confidence=0.95, texts_a=None, texts_b=None, messages=None)
 ```
 
 Перцентильный бутстрэп-интервал разности медиан. С `texts_a` и `texts_b` пересэмплируются целые тексты, а медиана выборки берется по значениям ее текстов; при менее чем двух текстах на стороне интервал - `nan`.
@@ -223,15 +223,15 @@ bootstrap_median_diff(values_a, values_b, n_bootstrap=1000, rng=None, confidence
 | `values_a` | `list[float]` | - | Значения в первом корпусе |
 | `values_b` | `list[float]` | - | Значения во втором корпусе |
 | `n_bootstrap` | `int` | `1000` | Число выборок бутстрэпа |
-| `rng` | `Generator` | `None` | Генератор случайных чисел numpy; `None` - новый без зерна |
+| `seed` | `int` / `Generator` | `0` | Зерно генератора случайных чисел, неотрицательное целое, или `Generator` numpy; `None` - случайное |
 | `confidence` | `float` | `0.95` | Уровень доверия |
 | `texts_a` | `list` | `None` | Тексты значений в первом корпусе; `None` - каждое значение пересэмплируется отдельно |
 | `texts_b` | `list` | `None` | Тексты значений во втором корпусе |
 | `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-Значение, которое не число и не пропуск, значения, которые не плоский список, и тексты, которые не метки одного типа, дают `SourceTypeError`; `n_bootstrap`, который не целое число не меньше единицы, `confidence`, который не число в интервале (0, 1), число текстов, не равное числу значений, и `rng`, который не `Generator` numpy, - `ParameterError`.
+Значение, которое не число и не пропуск, значения, которые не плоский список, и тексты, которые не метки одного типа, дают `SourceTypeError`; `n_bootstrap`, который не целое число не меньше единицы, `confidence`, который не число в интервале (0, 1), число текстов, не равное числу значений, и `seed`, который не `None`, не неотрицательное целое и не `Generator`, - `ParameterError`.
 
-<!-- core: corpus/compare.md:holm_correction 8dab7a9 -->
+<!-- core: corpus/compare.md:holm_correction 7d0715e -->
 ``` {.python .signature}
 holm_correction(p_values, *, messages=None)
 ```
@@ -243,7 +243,7 @@ holm_correction(p_values, *, messages=None)
 | `p_values` | `list[float]` | - | p-значения |
 | `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-P-значение, которое не число и не пропуск, и p-значения, которые не плоский список, дают `SourceTypeError`, а p-значение вне [0, 1] - `ParameterError`.
+P-значение, которое не число и не пропуск, и p-значения, которые не плоский список, дают `SourceTypeError`, а p-значение вне [0, 1] - `SourceError`.
 
 === "Код"
 
@@ -266,7 +266,7 @@ P-значение, которое не число и не пропуск, и p-
 ## Окна текста { #split_windows }
 
 ``` {.python .signature}
-split_windows(text, window=1000, min_words=None)
+split_windows(text, *, window=1000, min_words=None)
 ```
 
 Режет текст подряд на окна ровно по `window` слов (слова [`WordsExtractor`](../extractors/words.md)), так что признаки, зависящие от длины, сравнимы между текстами. Остаток становится окном, только если в нем не меньше `min_words` слов (по умолчанию окно целиком, то есть остаток отбрасывается). Граница проходит перед первым словом окна и открывающими его кавычками, скобками и тире, так что знаки остаются при своей фразе.

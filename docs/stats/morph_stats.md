@@ -1,7 +1,7 @@
 # Морфологические статистики
 
 ``` {.python .signature}
-MorphStats(source, words_extractor=None)
+MorphStats(source, *, words_extractor=None)
 ```
 
 <!-- core: stats/morph_stats.md:MorphStats b75981e -->

@@ -1,7 +1,7 @@
 # Phonostatistics
 
 ``` {.python .signature}
-PhonStats(source, words_extractor=None, window_len=3)
+PhonStats(source, *, words_extractor=None, window_len=3)
 ```
 
 --8<-- "stats/phon_stats.md:PhonStats"
@@ -206,11 +206,11 @@ The CV pattern of a word or a syllable: vowels are marked `V`, consonants `C`, a
 { .metric-meta }
 
 ``` {.python .signature}
-calc_alliteration(text, window_len=3)
+calc_alliteration(text, *, window_len=3)
 ```
 
 ``` {.python .signature}
-calc_assonance(text, window_len=3)
+calc_assonance(text, *, window_len=3)
 ```
 
 The alliteration and assonance indices of a list of words: the repetition index `calc_repetition_index` over the consonant and over the vowel letters of the words.

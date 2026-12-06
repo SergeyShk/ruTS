@@ -1,7 +1,7 @@
 # Метрики удобочитаемости
 
 ``` {.python .signature}
-ReadabilityStats(source, sents_extractor=None, words_extractor=None, preset=None, filter_nums=None)
+ReadabilityStats(source, *, sents_extractor=None, words_extractor=None, preset=None, filter_nums=None)
 ```
 
 <!-- core: stats/readability_stats.md:ReadabilityStats cb513c1 -->
@@ -131,7 +131,7 @@ ReadabilityStats(source, sents_extractor=None, words_extractor=None, preset=None
 { .metric-meta }
 
 ``` {.python .signature}
-calc_flesch_kincaid_grade(n_syllables, n_words, n_sents, a=0.318, b=14.2, c=30.5)
+calc_flesch_kincaid_grade(n_syllables, n_words, n_sents, *, a=0.318, b=14.2, c=30.5)
 ```
 
 <!-- core: stats/readability_stats.md:calc_flesch_kincaid_grade d833b41 -->
@@ -162,7 +162,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_flesch_reading_ease(n_syllables, n_words, n_sents, a=1.3, b=60.1, c=206.835)
+calc_flesch_reading_ease(n_syllables, n_words, n_sents, *, a=1.3, b=60.1, c=206.835)
 ```
 
 <!-- core: stats/readability_stats.md:calc_flesch_reading_ease b94d937 -->
@@ -205,7 +205,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_coleman_liau_index(n_letters, n_words, n_sents, a=0.055, b=0.35, c=20.33)
+calc_coleman_liau_index(n_letters, n_words, n_sents, *, a=0.055, b=0.35, c=20.33)
 ```
 
 <!-- core: stats/readability_stats.md:calc_coleman_liau_index beffaf8 -->
@@ -236,7 +236,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_smog_index(n_complex, n_sents, a=1.1, b=64.6, c=0.05)
+calc_smog_index(n_complex, n_sents, *, a=1.1, b=64.6, c=0.05)
 ```
 
 <!-- core: stats/readability_stats.md:calc_smog_index 8eac9a0 -->
@@ -268,7 +268,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_automated_readability_index(n_letters, n_words, n_sents, a=6.26, b=0.2805, c=31.04)
+calc_automated_readability_index(n_letters, n_words, n_sents, *, a=6.26, b=0.2805, c=31.04)
 ```
 
 <!-- core: stats/readability_stats.md:calc_automated_readability_index 74262c1 -->
@@ -412,7 +412,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_sis_grade(n_letters, n_words, n_sents, a=-17.5, b=0.56, c=2.45)
+calc_sis_grade(n_letters, n_words, n_sents, *, a=-17.5, b=0.56, c=2.45)
 ```
 
 Класс школы, необходимый для чтения русского академического текста, по средней длине предложения в словах и средней длине слова в буквах. Формула получена на корпусе Russian Academic Corpus из 154 учебников для 2-11 классов (5.7 млн токенов), средняя ошибка - около одного класса. Авторы считали длину предложения в токенах вместе с пунктуацией, поэтому расчет по словам ruTS дает класс чуть ниже.
@@ -448,7 +448,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_sis_grade_freq(n_letters, n_words, n_sents, mean_ipm, a=-14.46, b=0.58, c=2.15, d=-0.0026)
+calc_sis_grade_freq(n_letters, n_words, n_sents, mean_ipm, *, a=-14.46, b=0.58, c=2.15, d=-0.0026)
 ```
 
 Вариант общей формулы с четвертым признаком FREQ2 - средней частотностью слов текста по словарю Ляшевской и Шарова (таблица 7 статьи): чем чаще слова, тем ниже класс. Значениям FREQ2 статьи (200-1000) соответствует частотность знаменательных слов (`LexicalStats.mean_ipm_content`). На наборе [`TextsByGrade`](../datasets/textsbygrade.md) формула с частотностью коррелирует с классом не лучше формулы без нее (ρ Спирмена 0.76 против 0.78).
@@ -504,7 +504,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_matskovsky_index(n_complex, n_words, n_sents, a=0.62, b=0.123, c=0.051)
+calc_matskovsky_index(n_complex, n_words, n_sents, *, a=0.62, b=0.123, c=0.051)
 ```
 
 Первая формула удобочитаемости для русского языка - по средней длине предложения и проценту сложных слов; `ReadabilityStats` передает в функцию количество слов от 4 слогов.
@@ -575,7 +575,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_dale_chall_index(n_complex, n_words, n_sents, a=0.552, b=0.273)
+calc_dale_chall_index(n_complex, n_words, n_sents, *, a=0.552, b=0.273)
 ```
 
 Число лет обучения, необходимых для понимания текста, по проценту сложных слов и средней длине предложения. Это адаптация проекта [Plain Russian Language](https://github.com/infoculture/plainrussian): доля незнакомых слов по списку из 3000 знакомых заменена долей слов от пяти слогов, и `ReadabilityStats` передает в функцию их количество (`ruts.constants.SMOG_COMPLEX_SYL_FACTOR`). Исходные коэффициенты формулы - `0.1579` и `0.0496`.
@@ -602,7 +602,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_gunning_fog_index(n_complex, n_words, n_sents, a=0.4)
+calc_gunning_fog_index(n_complex, n_words, n_sents, *, a=0.4)
 ```
 
 <!-- core: stats/readability_stats.md:calc_gunning_fog_index af8a243 -->
@@ -635,9 +635,9 @@ $$
 
 Формулы класса в ruTS (`ruts.constants.READABILITY_GRADE_STATS`) - тест Флеша-Кинкайда, индексы Колман-Лиау, SMOG, ARI, Дейла-Чейла и Ганнинга и формула Соловьёва, Иванова, Солнышкиной.
 
-<!-- core: stats/readability_stats.md:calc_consensus_grade 3bb15f7 -->
+<!-- core: stats/readability_stats.md:calc_consensus_grade 27e5998 -->
 ``` {.python .signature}
-calc_consensus_grade(grades, flesch_reading_ease=None, to_grade=flesch_reading_ease_to_grade)
+calc_consensus_grade(grades, *, flesch_reading_ease=None, to_grade=flesch_reading_ease_to_grade)
 ```
 
 Медиана значений формул класса, округленных арифметически, вместе с индексом Флеша, переведенным в число лет обучения функцией `to_grade` без округления, - поэтому полоса с классом 8.5 голосует за 8.5.
@@ -655,7 +655,7 @@ $$
 Отсутствие значений, класс или индекс Флеша, которые не конечное число, дают `ParameterError`; классы, которые не список, и `to_grade`, который нельзя вызвать, - `SourceTypeError`.
 
 ``` {.python .signature}
-flesch_reading_ease_to_grade(flesch_reading_ease, grades=((90, 5), (80, 6), (70, 7), (60, 8.5), (50, 10.5), (30, 14), (0, 17)), below=17)
+flesch_reading_ease_to_grade(flesch_reading_ease, *, grades=((90, 5), (80, 6), (70, 7), (60, 8.5), (50, 10.5), (30, 14), (0, 17)), below=17)
 ```
 
 <!-- core: stats/readability_stats.md:flesch_reading_ease_to_grade f9bc88b -->
@@ -689,7 +689,7 @@ flesch_reading_ease_to_grade(flesch_reading_ease, grades=((90, 5), (80, 6), (70,
 { .metric-meta }
 
 ``` {.python .signature}
-calc_reading_time(n_words, wpm=180, *, messages=CORE_MESSAGES)
+calc_reading_time(n_words, *, wpm=180, messages=CORE_MESSAGES)
 ```
 
 <!-- core: stats/readability_stats.md:calc_reading_time a9233be -->
@@ -740,13 +740,13 @@ $$
 
 ## Методы
 
-<!-- core: stats/readability_stats.md:ReadabilityStats-describe_grade 01276a5 -->
-`describe_grade(stat)` возвращает ступень обучения и возраст читателя для сводного класса или формулы класса `stat`, по умолчанию `consensus_grade`; другая метрика дает `ParameterError`.
+<!-- core: stats/readability_stats.md:ReadabilityStats-describe_grade a9e32a9 -->
+`describe_grade(stat)` возвращает ступень обучения и возраст читателя для сводного класса или формулы класса `stat`, по умолчанию `consensus_grade`; имя, которое не статистика класса, дает `UnknownStatError`, другая метрика - `ParameterError`.
 
 Класс текстов старших классов сводный класс занижает - см. [нормы ступеней](#level_norms).
 
-<!-- core: stats/readability_stats.md:ReadabilityStats-describe_level d50eec4 -->
-`describe_level(stat)` возвращает полосу шкалы интерпретации (`level_scale`) метрики `stat`, по умолчанию `flesch_reading_ease`; метрика без шкалы полос и неопределенное значение (nan) дают `ParameterError`.
+<!-- core: stats/readability_stats.md:ReadabilityStats-describe_level 58204fe -->
+`describe_level(stat)` возвращает полосу шкалы интерпретации (`level_scale`) метрики `stat`, по умолчанию `flesch_reading_ease`; имя, которое не статистика класса, дает `UnknownStatError`, метрика без шкалы полос и неопределенное значение (nan) - `ParameterError`.
 
 <!-- core: stats/readability_stats.md:ReadabilityStats-describe 3fed408 -->
 `describe(stat)` возвращает прочтение любой метрики по ее шкале: для сводного класса и формулы класса - ступень обучения и возраст читателя (`describe_grade`), для метрики со шкалой полос (`level_scale`) - ее полосу, для другой метрики из `grade_scales` - ступень и возраст по числу лет обучения, которое дает ее шкала, и `None` для метрики без шкалы или с неопределенным значением (nan). Имя, которого нет ни в `stats_desc`, ни среди открытых свойств класса, дает `UnknownStatError`.
@@ -817,7 +817,7 @@ $$
 ### Класс и возраст читателя { #grade_to_age }
 
 ``` {.python .signature}
-grade_to_age(grade, levels=((1, 3, '1-3-й класс', '6-8 лет'), (4, 6, '4-6-й класс', '9-11 лет'), (7, 9, '7-9-й класс', '12-14 лет'), (10, 11, '10-11-й класс', '15-16 лет'), (12, 14, '1-3-й курс вуза', '17-19 лет'), (15, 17, '4-6-й курс вуза', '20-22 года')), above=('аспирантура', 'старше 22 лет'))
+grade_to_age(grade, *, levels=((1, 3, '1-3-й класс', '6-8 лет'), (4, 6, '4-6-й класс', '9-11 лет'), (7, 9, '7-9-й класс', '12-14 лет'), (10, 11, '10-11-й класс', '15-16 лет'), (12, 14, '1-3-й курс вуза', '17-19 лет'), (15, 17, '4-6-й курс вуза', '20-22 года')), above=('аспирантура', 'старше 22 лет'))
 ```
 
 <!-- core: stats/readability_stats.md:grade_to_age 751554e -->
@@ -909,7 +909,7 @@ level_features(source)
 ### Нормы и прочтение признака { #describe_level_norm }
 
 ``` {.python .signature}
-level_norms(grade, genre='fiction')
+level_norms(grade, *, genre='fiction')
 ```
 
 Нормы (квартили) признаков `level_features` жанра и ступени обучения, к которой относится класс (как в [`grade_to_age`](#grade_to_age)), или `None` для ступени без норм. Класс, который не конечное число, и неизвестный жанр дают `ParameterError`.
@@ -920,7 +920,7 @@ level_norms(grade, genre='fiction')
 | `genre` | `str` | `'fiction'` | Жанр норм: `fiction` - художественные тексты, `textbook` - учебные |
 
 ``` {.python .signature}
-describe_level_norm(stat, value, grade, genre='fiction')
+describe_level_norm(stat, value, grade, *, genre='fiction')
 ```
 
 Прочтение признака текста по нормам жанра и ступени, к которой относится класс: «ниже нормы ступени», «в норме ступени» (между квартилями, включая их) или «выше нормы ступени» (`ruts.constants.LEVEL_NORM_BANDS`). Ступень без норм и неопределенное значение (nan) дают `None`, неизвестный признак - `UnknownStatError`, значение, которое не число, класс, который не конечное число, и неизвестный жанр - `ParameterError`.

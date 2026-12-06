@@ -236,7 +236,9 @@ def test_layers_selection(document):
 
 
 def test_layers_unknown():
-    with pytest.raises(ValueError, match=r"^Неизвестный слой подсветки: typos$"):
+    with pytest.raises(
+        ValueError, match=r"^Неизвестный слой подсветки: typos\. Доступные слои: \("
+    ):
         highlight(text, layers=["typos"])
 
 

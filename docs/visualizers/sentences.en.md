@@ -1,7 +1,7 @@
 # Sentence lengths
 
 ``` {.python .signature}
-sentence_lengths_plot(source, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None)
+sentence_lengths_plot(source, *, window=10, inset=True, ax=None, labels=None, sents_extractor=None, words_extractor=None)
 ```
 
 --8<-- "visualizers/sentences.md:sentence_lengths_plot"
@@ -37,7 +37,7 @@ The source and the extractors raise the errors of `sentence_lengths`, and no sen
 ## Lengths of the sentences { #sentence_lengths }
 
 ``` {.python .signature}
-sentence_lengths(source, sents_extractor=None, words_extractor=None)
+sentence_lengths(source, *, sents_extractor=None, words_extractor=None)
 ```
 
 --8<-- "visualizers/sentences.md:sentence_lengths"

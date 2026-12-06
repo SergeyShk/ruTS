@@ -59,9 +59,9 @@ Command()
 
 ## Отчет { #Report }
 
-<!-- core: report.md:Report cb99e0f -->
+<!-- core: report.md:Report b8f6914 -->
 ``` {.python .signature}
-Report(source, title=None, stats_classes=None, *, skip_errors=False)
+Report(source, *, title=None, stats_classes=None, skip_errors=False)
 ```
 
 HTML-отчет о статистиках текста. Текст разбирается один раз (`parse`), каждый класс считает его и его предложения методом `compute`, а разделы идут по `sections`, каждый - метод `section_<name>`, который дает фрагмент HTML:

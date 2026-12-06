@@ -1,7 +1,7 @@
 # Literature fingerprinting
 
 ``` {.python .signature}
-fingerprinting(texts, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None)
+fingerprinting(texts, *, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None)
 ```
 
 --8<-- "visualizers/fingerprinting.md:fingerprinting"

@@ -1,7 +1,7 @@
 # Verse statistics
 
 ``` {.python .signature}
-VerseStats(source, stress_dict=None)
+VerseStats(source, *, stress_dict=None)
 ```
 
 The verse statistics of a text: stresses, the meter and feet, rhyme, line endings and stanzas. The data source is a text with line breaks or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg).
@@ -105,7 +105,7 @@ Every metric is an attribute of the object, computed when it is created, and `ge
 { .metric-meta }
 
 ``` {.python .signature}
-detect_meter(text, stress_dict=None)
+detect_meter(text, *, stress_dict=None)
 ```
 
 The meter of a poem by the [algorithm](#algorithm): ямб (iamb), хорей (trochee), дактиль (dactyl), амфибрахий (amphibrach), анапест (anapest) or `None` if no syllabo-tonic meter fits - this filters out dolnik, accentual verse, syllabic verse, free verse and prose. The number of feet of a line is the number of its ictuses, `c_feet` is the distribution of the lines by the number of feet, and `p_deviations` is counted after the stresses are fitted to the meter.
@@ -185,7 +185,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-rhyme_scheme(text, stress_dict=None)
+rhyme_scheme(text, *, stress_dict=None)
 ```
 
 The rhyme scheme of a poem: the stanza schemes separated by spaces, unrhymed lines marked with a hyphen (`ABAB`, `-A-A`, `AABB CC`). The object has the schemes by stanza in `rhyme_schemes`.
@@ -296,7 +296,7 @@ The accuracy was checked on the [RIFMA](https://github.com/Koziev/Rifma) dataset
 ## Accentuation { #accentuate }
 
 ``` {.python .signature}
-accentuate(text, stress_dict=None)
+accentuate(text, *, stress_dict=None)
 ```
 
 Places acute accents (U+0301) after the stressed vowels of a text by the dictionary, without the meter (the `VerseStats.accentuate` method fits the stresses to it); a stress mark already in the text is kept, while monosyllabic prepositions, conjunctions and particles and words without a found stress stay unmarked.

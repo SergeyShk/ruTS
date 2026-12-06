@@ -1,7 +1,7 @@
 # KWIC concordance
 
 ``` {.python .signature}
-kwic(source, keyword, window=5, by_lemma=False, ignore_case=True)
+kwic(source, keyword, *, window=5, by_lemma=False, ignore_case=True)
 ```
 
 --8<-- "corpus/kwic.md:kwic"

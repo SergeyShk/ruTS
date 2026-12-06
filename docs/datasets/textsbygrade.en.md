@@ -1,7 +1,7 @@
 # Texts with grade labels
 
 ``` {.python .signature}
-TextsByGrade(data_dir=DEFAULT_DATASET_DIR)
+TextsByGrade(*, data_dir=DEFAULT_DATASET_DIR)
 ```
 
 68 grade-labeled texts from the repository of Ivan Begtin's [Plain Russian Language](https://github.com/infoculture/plainrussian) project, license [CC0 1.0](https://github.com/infoculture/plainrussian/blob/master/LICENSE): 55 from the `TEXT_LIST` list, on which the coefficients of the `plainrussian` preset of [`ReadabilityStats`](../stats/readability_stats.md#presets) were fitted, and 13 from repository folders outside the list. The label is the school grade or the year of study:

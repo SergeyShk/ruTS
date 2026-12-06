@@ -100,7 +100,10 @@ DISTANCES = pd.DataFrame([[0.0, 1.0], [1.0, 0.0]], index=["а", "б"], columns=[
 @pytest.mark.parametrize(
     ("call", "match"),
     [
-        (lambda: keyness_plot(STRONG, field="x"), r"^Неизвестное поле ключевого слова: x$"),
+        (
+            lambda: keyness_plot(STRONG, field="x"),
+            r"^Неизвестное поле ключевого слова: x\. Доступные поля: \(",
+        ),
         (lambda: collocation_network(123), r"^Ожидается список коллокаций, а не int$"),
         (lambda: dendrogram_plot(DISTANCES, method="x"), r"^Неизвестный метод объединения"),
         (lambda: rhythm_plot([], "x"), r"^Ритму нужна хотя бы одна строка$"),

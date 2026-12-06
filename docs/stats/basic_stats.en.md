@@ -1,7 +1,7 @@
 # Basic statistics
 
 ``` {.python .signature}
-BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, complex_syl_factor=4, long_word_letter_factor=6, filter_nums=False)
+BasicStats(source, *, sents_extractor=None, words_extractor=None, normalize=False, complex_syl_factor=4, long_word_letter_factor=6, filter_nums=False)
 ```
 
 --8<-- "stats/basic_stats.md:BasicStats"
@@ -202,7 +202,7 @@ Without the parameters the pattern is the `DASH_PATTERN` of the core (`anyts.bas
 ## Punctuation profile { #punctuation }
 
 ``` {.python .signature}
-punctuation_profile(text, n_words=None)
+punctuation_profile(text, *, n_words=None)
 ```
 
 The frequencies of the punctuation marks by type (`count_punctuations`) per 1000 words and `yo_share` - the share of the letter ё among the letters е and ё, that is, whether the author writes ё. Without words or without the letters е and ё the values are `nan`. A text that is not a string raises `SourceTypeError`, a number of words that is not a non-negative integer `ParameterError`.

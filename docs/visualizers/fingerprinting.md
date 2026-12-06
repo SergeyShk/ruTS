@@ -1,7 +1,7 @@
 # Литературная дактилоскопия
 
 ``` {.python .signature}
-fingerprinting(texts, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None)
+fingerprinting(texts, *, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None)
 ```
 
 <!-- core: visualizers/fingerprinting.md:fingerprinting 3fb4965 -->

@@ -1,7 +1,7 @@
 # Стиховедческие статистики
 
 ``` {.python .signature}
-VerseStats(source, stress_dict=None)
+VerseStats(source, *, stress_dict=None)
 ```
 
 Стиховедческие статистики текста: ударения, метр и стопы, рифмовка, окончания строк и строфы. Источник данных - текст с переносами строк или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
@@ -105,7 +105,7 @@ VerseStats(source, stress_dict=None)
 { .metric-meta }
 
 ``` {.python .signature}
-detect_meter(text, stress_dict=None)
+detect_meter(text, *, stress_dict=None)
 ```
 
 Метр стихотворения по [алгоритму](#algorithm): ямб, хорей, дактиль, амфибрахий, анапест или `None`, если силлабо-тонический метр не подобран, - так отсеиваются дольник, акцентный стих, силлабика, верлибр и проза. Число стоп строки - число ее иктов, `c_feet` - распределение строк по числу стоп, `p_deviations` считается после подгонки ударений под метр.
@@ -185,7 +185,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-rhyme_scheme(text, stress_dict=None)
+rhyme_scheme(text, *, stress_dict=None)
 ```
 
 Схема рифмовки стихотворения: схемы строф через пробел, нерифмованные строки обозначены дефисом (`ABAB`, `-A-A`, `AABB CC`). У объекта схемы по строфам - в `rhyme_schemes`.
@@ -296,7 +296,7 @@ rhyme_scheme(text, stress_dict=None)
 ## Расстановка ударений { #accentuate }
 
 ``` {.python .signature}
-accentuate(text, stress_dict=None)
+accentuate(text, *, stress_dict=None)
 ```
 
 Расстановка знаков акута (U+0301) после ударных гласных текста по словарю, без учета метра (под метр ударения подгоняет метод `VerseStats.accentuate`); уже стоящий в тексте знак ударения сохраняется, а односложные предлоги, союзы и частицы и слова без найденного ударения остаются без знака.

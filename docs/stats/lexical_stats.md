@@ -1,7 +1,7 @@
 # Статистики лексической сложности
 
 ``` {.python .signature}
-LexicalStats(source, words_extractor=None, freq_dict=None)
+LexicalStats(source, *, words_extractor=None, freq_dict=None)
 ```
 
 <!-- core: stats/lexical_stats.md:LexicalStats dd21beb -->
@@ -63,11 +63,12 @@ LexicalStats(source, words_extractor=None, freq_dict=None)
 
 ## Атрибуты
 
-<!-- core: stats/lexical_stats.md:LexicalStats-attributes 40e73ab -->
+<!-- core: stats/lexical_stats.md:LexicalStats-attributes dbd16d1 -->
 | Атрибут | Тип | Описание |
 | :------ | :-- | :------- |
 | `freq_dict` | `FrequencyDictionary` | Частотный словарь |
 | `words`, `lemmas` | `tuple[str]` | Слова и их леммы; полосы считаются по леммам |
+| `content`, `proper` | `tuple[bool]` | Знаменательное ли каждое слово и имя собственное ли оно |
 | `keys` | `tuple[str]` | Ключи слов в словаре |
 | `entries` | `tuple[FrequencyEntry / None]` | Статьи словаря, `None` для слова вне его |
 | `ranks` | `tuple[int / None]` | Ранги лемм, `None` вне списка |

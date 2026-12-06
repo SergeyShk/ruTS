@@ -420,7 +420,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "hdd_sample_size": "Размер выборки HD-D должен быть больше 0",
     "log_base": "Основание логарифма должно быть больше 1",
     "layers_type": "Слои должны быть списком имен или строкой",
-    "unknown_layer": "Неизвестный слой подсветки: {layer}",
+    "unknown_layer": "Неизвестный слой подсветки: {layer}. Доступные слои: {available}",
     "layer_unavailable": "Слой {layer} недоступен",
     "layer_annotations": "Слою {layer} нужен документ с аннотациями: {annotations}",
     "layer_columns": "Слою {layer} класса {cls} нужны столбцы, которых нет в документе: {columns}",
@@ -445,13 +445,6 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "words_param": "Параметр {param} должен быть списком строк, а не {type}",
     "mark_length": "Знак параметра {param} должен быть одним символом, а не {mark}",
     "negative_words": "Число слов не может быть отрицательным",
-    "removed_attribute": (
-        "{cls} задает атрибут {name}, который больше не читается: переопределите {replacement}"
-    ),
-    "removed_attribute_either": (
-        "{cls} задает атрибут {name}, который больше не читается: переопределите {first} "
-        "или {second}"
-    ),
     "min_words": "Наименьшее число слов в окне должно быть больше 0",
     "min_words_window": "Наименьшее число слов в окне не может быть больше окна",
     "sentence_lengths": "Длины предложений должны быть целыми числами",
@@ -494,9 +487,6 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "hook_cohesion_words": (
         "Крючок {hook} класса {cls} должен возвращать предложения из объектов CohesionWord, "
         "а не {type}"
-    ),
-    "hook_syllables": (
-        "Крючок {hook} класса {cls} должен возвращать последовательность строк, а не {type}"
     ),
     "hook_sounds": "Крючок {hook} класса {cls} должен возвращать строку или строки, а не {type}",
     "hook_highlights": (
@@ -565,7 +555,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "keyword_type": "Ключевое слово должно быть строкой, а не {type}",
     "no_keyword": "Ключевое слово не задано",
     "concordances_type": "Ожидается итерируемый набор строк конкорданса, а не {type}",
-    "association_measure": "Неизвестная мера связи: {measure}",
+    "association_measure": "Неизвестная мера связи: {measure}. Доступные меры: {available}",
     "node_type": "Параметр node должен быть строкой, а не {type}",
     "collocation_side": "Параметр side должен быть left или right, а не {side}",
     "side_node": "Параметру side нужен node",
@@ -580,7 +570,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     ),
     "no_part_kinds": "{cls} считает текст целиком, а не по частям",
     "stats_objects": "Ожидается список объектов статистик, а не {type}",
-    "keyness_measure": "Неизвестная мера ключевости: {measure}",
+    "keyness_measure": "Неизвестная мера ключевости: {measure}. Доступные меры: {available}",
     "reference_ngrams": "FrequencyReference хранит слова: N-граммам нужны списки слов, а частоты N-грамм - только при n=1",
     "ngram_frequencies": "N-граммам нужны слова корпусов: частоты N-грамм - только при n=1, а не n={n}",
     "no_kept_words": "В источнике данных нет слов, которые учитывает эталон",
@@ -596,7 +586,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "corpus_short_text": "Один из текстов {param} короче окна",
     "culling_share": "Доля текстов для отсева должна лежать между 0 и 1",
     "culled_units": "После отсева не осталось ни одной единицы",
-    "delta_variant": "Неизвестный вариант дельты: {variant}",
+    "delta_variant": "Неизвестный вариант дельты: {variant}. Доступные варианты: {available}",
     "delta_texts": "Расстояниям нужно не меньше трех текстов",
     "scaling_texts": "Статистикам шкалирования нужно не меньше трех текстов",
     "scaling_windows": "Статистикам шкалирования нужно не меньше трех окон",
@@ -612,7 +602,6 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "feature_names": "Названия признаков должны быть разными",
     "feature_numeric": "Признак {name} должен быть числовым",
     "corpus_labels": "Названия корпусов должны быть двумя строками, которые дают разные столбцы",
-    "rng_type": "Генератор случайных чисел должен быть numpy Generator, а не {type}",
     "values_type": "Параметр {param} должен быть плоским списком чисел",
     "texts_values": "Тексты должны соответствовать значениям один к одному: текстов {texts}, значений {values}",
     "texts_labels": "Тексты должны быть метками одного типа",
@@ -652,7 +641,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "label_values": "Подпись {key} не форматирует свои поля: {error}",
     "keywords_type": "Ожидается список ключевых слов, а не {type}",
     "legend_labels": "Подписи легенды должны быть парой строк",
-    "keyword_field": "Неизвестное поле ключевого слова: {field}",
+    "keyword_field": "Неизвестное поле ключевого слова: {field}. Доступные поля: {available}",
     "undefined_measure": "Мера не определена",
     "collocations_type": "Ожидается список коллокаций, а не {type}",
     "no_collocations": "В источнике данных отсутствуют коллокации",
@@ -666,7 +655,9 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "context_size": "Размер контекста должен быть не меньше 2",
     "keyword_context": "Ключевое слово не найдено или рядом с ним нет слов",
     "heaps_words": "Росту словаря нужно не меньше двух слов",
-    "linkage_method": "Неизвестный метод объединения кластеров: {method}",
+    "linkage_method": (
+        "Неизвестный метод объединения кластеров: {method}. Доступные методы: {available}"
+    ),
     "distances_type": "Расстояния должны быть DataFrame, а не {type}",
     "distances_square": "Расстояниям нужна квадратная матрица хотя бы из двух текстов",
     "distances_names": "Расстояниям нужны одни и те же тексты в строках и столбцах",

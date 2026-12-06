@@ -1,7 +1,7 @@
 # Базовые статистики
 
 ``` {.python .signature}
-BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, complex_syl_factor=4, long_word_letter_factor=6, filter_nums=False)
+BasicStats(source, *, sents_extractor=None, words_extractor=None, normalize=False, complex_syl_factor=4, long_word_letter_factor=6, filter_nums=False)
 ```
 
 <!-- core: stats/basic_stats.md:BasicStats 17474b0 -->
@@ -68,7 +68,7 @@ BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, 
 
 ## Статистики
 
-<!-- core: stats/basic_stats.md:BasicStats-attributes ba0510d -->
+<!-- core: stats/basic_stats.md:BasicStats-attributes e4c787e -->
 | Статистика | Тип | Описание | Нормализованная |
 | :--------- | :-- | :------- | :-------------- |
 | `c_letters` | `dict[int, int]` | Распределение слов по количеству букв | - |
@@ -81,7 +81,7 @@ BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, 
 | `n_simple_words` | `int` | Количество простых слов: со слогом, но не сложных | `p_simple_words` |
 | `n_monosyllable_words` | `int` | Количество односложных слов | `p_monosyllable_words` |
 | `n_polysyllable_words` | `int` | Количество многосложных слов, от двух слогов | `p_polysyllable_words` |
-| `n_chars` | `int` | Количество символов без переносов строк (`LINE_BREAK`: `\n`, `\r\n`, `\r`, вертикальная табуляция, перевод страницы, U+0085, U+2028, U+2029) | - |
+| `n_chars` | `int` | Количество символов текста в NFC, буква с ударением - один символ, без переносов строк (`LINE_BREAK`: `\n`, `\r\n`, `\r`, вертикальная табуляция, перевод страницы, U+0085, U+2028, U+2029) | - |
 | `n_letters` | `int` | Количество букв | `p_letters` |
 | `n_spaces` | `int` | Количество пробелов Unicode (категория Zs), например неразрывных, и табуляций | `p_spaces` |
 | `n_syllables` | `int` | Количество слогов | - |
@@ -166,8 +166,8 @@ BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, 
 
 ## Части текста { #by_parts }
 
-<!-- core: stats/stats.md:Stats-by_parts 6309e97 -->
-`by_parts(source, parts=None, **params)` - метод класса - возвращает статистики каждого предложения (`parts="sentences"`), строки (`"lines"`) или абзаца (`"paragraphs"`) источника данных, по умолчанию - первого вида из `part_kinds` класса, таблицей `DataFrame`: строка на каждую часть с ее номером в индексе, ее началом `start` и концом `end` в тексте и плоскими статистиками, объединенными `stats_dataframe`. Строка - это предложения между переводами строки, абзац - между пустыми строками, так что в тексте с абзацем на каждой строке абзац один; предложение, которое переходит через перевод строки, как в стихе, остается в одной строке. Источник разбирается один раз, и класс с параметрами `params` считает каждую часть. Часть без слов, например строка звездочек, или часть, которую класс посчитать не может, сохраняет свою строку без статистик; источник, в котором класс не может посчитать ни одной части, дает ошибку класса. Числа слов и предложений частей в сумме дают числа целого текста, а уникальные слова, доли и средние у каждой части свои; статистика, которая сравнивает предложения текста, в части из одного предложения не определена.
+<!-- core: stats/stats.md:Stats-by_parts ae2e834 -->
+`by_parts(source, *, kind=None, **params)` - метод класса - возвращает статистики каждого предложения (`kind="sentences"`), строки (`"lines"`) или абзаца (`"paragraphs"`) источника данных, по умолчанию - первого вида из `part_kinds` класса, таблицей `DataFrame`: строка на каждую часть с ее номером в индексе, ее началом `start` и концом `end` в тексте и плоскими статистиками, объединенными `stats_dataframe`. Строка - это предложения между переводами строки, абзац - между пустыми строками, так что в тексте с абзацем на каждой строке абзац один; предложение, которое переходит через перевод строки, как в стихе, остается в одной строке. Источник разбирается один раз, и класс с параметрами `params` считает каждую часть. Часть без слов, например строка звездочек, или часть, которую класс посчитать не может, сохраняет свою строку без статистик; источник, в котором класс не может посчитать ни одной части, дает ошибку класса. Числа слов и предложений частей в сумме дают числа целого текста, а уникальные слова, доли и средние у каждой части свои; статистика, которая сравнивает предложения текста, в части из одного предложения не определена.
 
 Части класса - его `part_kinds`: `CohesionStats`, у которого связи идут между предложениями, считает строки (по умолчанию это его абзацы) и абзацы, а `DiversityStats`, который принимает слова, частей не считает. Другие части и класс без частей дают `ParameterError`; источник и часть дают ошибки класса.
 
@@ -197,9 +197,9 @@ BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, 
 
 ## Знаки препинания { #count_punctuations }
 
-<!-- core: stats/basic_stats.md:count_punctuations b982de2 -->
+<!-- core: stats/basic_stats.md:count_punctuations 4816f27 -->
 ``` {.python .signature}
-count_punctuations(text, marks=PUNCTUATION_MARKS, dash_pattern=DASH_PATTERN)
+count_punctuations(text, *, marks=PUNCTUATION_MARKS, dash_pattern=DASH_PATTERN)
 ```
 
 Считает знаки препинания по типам - распределение `c_punctuations`: запятые, точки, вопросительные и восклицательные знаки, многоточия, двоеточия, точки с запятой, тире, дефисы, кавычки-елочки, кавычки, скобки и прочие знаки. Сначала считаются тире, набранные дефисами (`dash_pattern`), затем многоточия - `…`, три и более точек или две после `?` и `!`, один знак, точки которого в точки не входят (`Кто там?..` - вопрос и многоточие), - затем каждый знак по его типу в `marks`; любой другой символ категорий Unicode P и S - прочий знак (`§`, `€`, `°`).
@@ -238,9 +238,9 @@ count_punctuations(text, marks=PUNCTUATION_MARKS, dash_pattern=DASH_PATTERN)
 
 ## Тире, набранные дефисами { #dash_pattern }
 
-<!-- core: stats/basic_stats.md:dash_pattern 9d635ac -->
+<!-- core: stats/basic_stats.md:dash_pattern 1c9550e -->
 ``` {.python .signature}
-dash_pattern(conjunctions=(), hanging_before_comma=False)
+dash_pattern(*, conjunctions=(), hanging_before_comma=False)
 ```
 
 Строит `dash_pattern` для `count_punctuations`. Висячий дефис, приклеенный к букве или цифре и отнесенный к следующему слову (`до- и послевоенный`, `5- и 10-летний`), остается дефисом перед пробелами строки и одним из союзов `conjunctions` без учета регистра, а с `hanging_before_comma` - и перед запятой (`двух-, трех- и четырехлетний`). Язык, в диалоге которого строку закрывает дефис перед запятой (`-Come -he said-, and left`), оставляет `hanging_before_comma` выключенным. Без параметров шаблон - `DASH_PATTERN`.
@@ -276,7 +276,7 @@ dash_pattern(conjunctions=(), hanging_before_comma=False)
 ## Профиль пунктуации { #punctuation }
 
 ``` {.python .signature}
-punctuation_profile(text, n_words=None)
+punctuation_profile(text, *, n_words=None)
 ```
 
 Частоты знаков препинания по типам (`count_punctuations`) на 1000 слов и `yo_share` - доля буквы ё среди букв е и ё, то есть пишет ли автор ё. Без слов или без букв е и ё значения - `nan`. Текст, который не строка, дает `SourceTypeError`, количество слов, которое не целое неотрицательное число, - `ParameterError`.

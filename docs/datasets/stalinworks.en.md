@@ -1,7 +1,7 @@
 # Collected works of Stalin
 
 ``` {.python .signature}
-StalinWorks(data_dir=DEFAULT_DATASET_DIR)
+StalinWorks(*, data_dir=DEFAULT_DATASET_DIR)
 ```
 
 The 16 main volumes of the digitized complete collected works of J.V. Stalin:

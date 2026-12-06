@@ -1,7 +1,7 @@
 # Советские хрестоматии (литература)
 
 ``` {.python .signature}
-SovChLit(data_dir=DEFAULT_DATASET_DIR)
+SovChLit(*, data_dir=DEFAULT_DATASET_DIR)
 ```
 
 Советские хрестоматии по литературе из оцифрованных изданий проекта [«Школьные учебники СССР»](https://sheba.spb.ru/shkola/):

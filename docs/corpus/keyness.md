@@ -1,7 +1,7 @@
 # Ключевые слова
 
 ``` {.python .signature}
-keyness(target, reference, measure='log_likelihood', min_freq=1, positive=True, top_n=None, n=1, lemmatize=True, *, messages=None)
+keyness(target, reference, *, measure='log_likelihood', min_freq=1, positive=True, top_n=None, n=1, lemmatize=True, messages=None)
 ```
 
 <!-- core: corpus/keyness.md:keyness 4394918 -->
@@ -63,9 +63,9 @@ keyness(target, reference, measure='log_likelihood', min_freq=1, positive=True, 
 
 Целевой корпус может быть и текстом (`str`). Незагруженный частотный словарь дает `DatasetNotFoundError`, а `n` больше 1 при нем - `ParameterError`.
 
-<!-- core: corpus/keyness.md:check_keyness_params f41ebfd -->
+<!-- core: corpus/keyness.md:check_keyness_params 6c64a0e -->
 ``` {.python .signature}
-check_keyness_params(measure='log_likelihood', min_freq=1, top_n=None, target=None, n=1, positive=True, *, messages=None)
+check_keyness_params(*, measure='log_likelihood', min_freq=1, top_n=None, target=None, n=1, positive=True, messages=None)
 ```
 
 Проверяет параметры `keyness` до чтения частотного словаря: дает `ParameterError`, если мера не из `KEYNESS_MEASURES`, минимальная частота не целое число, количество ключевых слов не `None` и не целое число не меньше единицы, длина N-грамм `n` не целое число не меньше единицы или `positive` не `bool`. С `target` дает также `SourceTypeError`, если целевой корпус не список строк, не список таких списков и не справочник строк с целыми частотами или если пробел есть в большинстве его слов или слов одного из его текстов, и `SourceError` для отрицательной, `nan` или бесконечной частоты.

@@ -1,7 +1,7 @@
 # Cohesion statistics
 
 ``` {.python .signature}
-CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
+CohesionStats(source, *, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
 ```
 
 The cohesion statistics of a text in the manner of [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) and [TAACO](https://doi.org/10.3758/s13428-015-0651-7): the overlap of the sentences, the givenness, the temporal cohesion and the connectors of a dictionary. The sentences are compared by lemmas. The data source is a text or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg).
@@ -348,7 +348,7 @@ The subordinators of ruTS besides the one-word ones tagged `SCONJ` and `ADP` are
 ## Connector search { #find_connectors }
 
 ``` {.python .signature}
-find_connectors(words, connectors=None, sent_index=0, pos=None, breaks=None, blocked=None)
+find_connectors(words, *, connectors=None, sent_index=0, pos=None, breaks=None, blocked=None)
 ```
 
 Searches a sentence for connectors with the `find` method of `RussianConnectorMatcher` over the dictionary `connectors`, that of `load_connectors` by default; the other parameters and the errors are those of the matcher and of `find`.
@@ -393,7 +393,7 @@ word_info(word)
 ```
 
 ``` {.python .signature}
-words_info(sents, text, analyses=None)
+words_info(sents, text, *, analyses=None)
 ```
 
 ``` {.python .signature}
@@ -405,7 +405,7 @@ token_info(token)
 ```
 
 ``` {.python .signature}
-ud_info(word, pos, tense, aspect, feats=None)
+ud_info(word, pos, tense, aspect, *, feats=None)
 ```
 
 ``` {.python .signature}

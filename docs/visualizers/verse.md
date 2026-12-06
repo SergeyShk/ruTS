@@ -1,8 +1,8 @@
 # Ритм строк
 
-<!-- core: visualizers/verse.md:rhythm_plot e1c2b89 -->
+<!-- core: visualizers/verse.md:rhythm_plot 8ef7b41 -->
 ``` {.python .signature}
-rhythm_plot(patterns, stressed, ax=None, labels=None, *, messages=None)
+rhythm_plot(patterns, stressed, *, ax=None, labels=None, messages=None)
 ```
 
 Строка на каждую строку стиха и клетка на каждый слог ее схемы, с номерами от 1: ударные слоги - одним цветом, остальные - другим, после конца строки - пусто, так что столбцы метра и строки, которые его нарушают, видны сразу.

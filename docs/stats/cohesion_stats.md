@@ -1,7 +1,7 @@
 # Статистики связности
 
 ``` {.python .signature}
-CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
+CohesionStats(source, *, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
 ```
 
 Статистики связности текста по образцу [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) и [TAACO](https://doi.org/10.3758/s13428-015-0651-7): повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
@@ -162,9 +162,9 @@ CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=Non
 `noun_overlap_adjacent` · `noun_overlap_all` · `argument_overlap_adjacent` · `argument_overlap_all` · `content_overlap_adjacent` · `content_overlap_all` · [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664)
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:calc_overlap 3af957e -->
+<!-- core: stats/cohesion_stats.md:calc_overlap 187d9b5 -->
 ``` {.python .signature}
-calc_overlap(sets, adjacent=True)
+calc_overlap(sets, *, adjacent=True)
 ```
 
 Бинарный повтор Coh-Metrix (CRFNO1, CRFAO1, CRFSO1 по соседним парам, CRFNOa, CRFAOa, CRFSOa по всем): доля пар предложений хотя бы с одним общим элементом; для текста короче двух предложений - `nan`.
@@ -187,9 +187,9 @@ $$
 `content_overlap_prop_adjacent` · `content_overlap_prop_all` · [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664)
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:calc_proportional_overlap 03ca6d0 -->
+<!-- core: stats/cohesion_stats.md:calc_proportional_overlap f229218 -->
 ``` {.python .signature}
-calc_proportional_overlap(sets, adjacent=True)
+calc_proportional_overlap(sets, *, adjacent=True)
 ```
 
 Пропорциональный повтор Coh-Metrix (CRFCWO1, CRFCWOa): коэффициент Дайса пары предложений (`dice`), усредненный по парам; для текста короче двух предложений - `nan`.
@@ -231,9 +231,9 @@ $$
 <!-- core: stats/cohesion_stats.md:CohesionStats-forward_overlap 7779dcb -->
 Соседний повтор TAACO по леммам существительных, аргументов и знаменательных слов: доля разных лемм предложения, повторенных в одном из двух следующих предложений (`adjacent_overlap_2_*_sent`), и лемм абзаца, повторенных в следующем абзаце (`adjacent_overlap_*_para`), по всем предложениям или абзацам, у которых они есть (`calc_forward_overlap`). В отличие от бинарного повтора, пара сегментов учитывается по доле их общих лемм. Абзац - строка текста, как в TAACO, или часть между пустыми строками с `blank_lines` - для текста, строки которого переносятся внутри абзаца; его открывает слово с `paragraph_start`, в том числе внутри предложения, например когда парсер присоединяет заголовок к следующему предложению. Абзац без знаменательных слов, например номер главы, присоединяется к следующему, а последний такой - к предыдущему.
 
-<!-- core: stats/cohesion_stats.md:calc_forward_overlap c36162e -->
+<!-- core: stats/cohesion_stats.md:calc_forward_overlap 51a7fa7 -->
 ``` {.python .signature}
-calc_forward_overlap(sets, span=1)
+calc_forward_overlap(sets, *, span=1)
 ```
 
 Доля элементов сегмента, повторенных в следующих: разные элементы каждого сегмента, за которым идут еще `span` сегментов, встречающиеся в одном из этих сегментов, деленные на разные элементы таких сегментов; если сегментов не больше `span` или в них нет элементов, значение - `nan`.
@@ -454,9 +454,9 @@ load_connectors()
 
 ## Все повторы за один расчет { #calc_overlaps }
 
-<!-- core: stats/cohesion_stats.md:calc_overlaps b6374f1 -->
+<!-- core: stats/cohesion_stats.md:calc_overlaps 4ecd9a3 -->
 ``` {.python .signature}
-calc_overlaps(sets, proportional=True)
+calc_overlaps(sets, *, proportional=True)
 ```
 
 Значения `calc_overlap` и `calc_proportional_overlap` по соседним и по всем парам сразу - именованный кортеж `Overlap` с полями `adjacent`, `all`, `prop_adjacent` и `prop_all`; без `proportional` последние два равны `nan`. Значения по всем парам получаются без перебора каждой пары, и ни одно из них не зависит от порядка элементов в множествах.
@@ -517,7 +517,7 @@ RussianConnectorMatcher(connectors)
 ## Поиск коннекторов { #find_connectors }
 
 ``` {.python .signature}
-find_connectors(words, connectors=None, sent_index=0, pos=None, breaks=None, blocked=None)
+find_connectors(words, *, connectors=None, sent_index=0, pos=None, breaks=None, blocked=None)
 ```
 
 Ищет коннекторы в предложении методом `find` сопоставителя `RussianConnectorMatcher` по словарю `connectors`, по умолчанию - по словарю `load_connectors`; остальные параметры и исключения - те же, что у сопоставителя и `find`.
@@ -562,7 +562,7 @@ word_info(word)
 ```
 
 ``` {.python .signature}
-words_info(sents, text, analyses=None)
+words_info(sents, text, *, analyses=None)
 ```
 
 ``` {.python .signature}
@@ -574,7 +574,7 @@ token_info(token)
 ```
 
 ``` {.python .signature}
-ud_info(word, pos, tense, aspect, feats=None)
+ud_info(word, pos, tense, aspect, *, feats=None)
 ```
 
 ``` {.python .signature}

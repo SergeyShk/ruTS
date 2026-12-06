@@ -1,7 +1,7 @@
 # Формулы других языков
 
 ``` {.python .signature}
-UnadaptedReadabilityStats(source, sents_extractor=None, words_extractor=None, filter_nums=None)
+UnadaptedReadabilityStats(source, *, sents_extractor=None, words_extractor=None, filter_nums=None)
 ```
 
 <!-- core: stats/unadapted_readability_stats.md:UnadaptedReadabilityStats 92a362e -->
@@ -237,9 +237,9 @@ $$
 `wiener_sachtextformel_1` · `wiener_sachtextformel_2` · `wiener_sachtextformel_3` · `wiener_sachtextformel_4` · Bamberger and Vanecek, 1984
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_wiener_sachtextformel a66d708 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_wiener_sachtextformel 98b62e9 -->
 ``` {.python .signature}
-calc_wiener_sachtextformel(n_complex, n_long_words, n_monosyllable_words, n_words, n_sents, variant=1)
+calc_wiener_sachtextformel(n_complex, n_long_words, n_monosyllable_words, n_words, n_sents, *, variant=1)
 ```
 
 Четыре формулы для немецких нехудожественных текстов (Bamberger и Vanecek, 1984), класс от 4 до 15, по процентам слов от трех слогов (MS), длиннее шести букв (IW) и односложных (ES) и средней длине предложения (SL); `nan` без слов или предложений. Вариант, который не целое число от 1 до 4, дает `ParameterError`.

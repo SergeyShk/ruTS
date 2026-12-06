@@ -1,7 +1,7 @@
 # Corpus comparison
 
 ``` {.python .signature}
-compare_corpora(a, b, window=1000, features=None, labels=('A', 'B'), n_bootstrap=1000, seed=0, min_words=None)
+compare_corpora(a, b, *, window=1000, features=None, labels=('A', 'B'), n_bootstrap=1000, seed=0, min_words=None)
 ```
 
 Compares two corpora of Russian texts by every feature of a text at once: which statistics tell authors, genres, translations, human and generated texts apart - and by how much. For single words [`keyness`](keyness.md) does the same, for the distances between texts - [`delta`](stylometry.md#delta).
@@ -77,7 +77,7 @@ Raises:
 ## Features { #text_features }
 
 ``` {.python .signature}
-text_features(text, syntax=True)
+text_features(text, *, syntax=True)
 ```
 
 Returns 190 features of a text prefixed by source, 145 with `syntax=False`; an undefined feature is `nan`.
@@ -107,7 +107,7 @@ Raises:
 - `ParameterError` - a `syntax` that is not a `bool`.
 
 ``` {.python .signature}
-corpus_features(texts, window=1000, features=text_features, min_words=None)
+corpus_features(texts, *, window=1000, features=text_features, min_words=None)
 ```
 
 Returns the feature matrix of the windows indexed by (text number, window number), for your own classifiers as well; texts without words and windows shorter than `min_words` are skipped. `compare_corpora` is `corpus_features` for each corpus followed by `compare_features`; apart they compute the features once to compare several pairs of corpora, for example all authors pairwise.
@@ -172,7 +172,7 @@ The statistics of a row are available one by one from `ruts.corpus`:
 ## Windows of a text { #split_windows }
 
 ``` {.python .signature}
-split_windows(text, window=1000, min_words=None)
+split_windows(text, *, window=1000, min_words=None)
 ```
 
 Cuts a text into consecutive windows of exactly `window` words, the words of [`WordsExtractor`](../extractors/words.md), so the features that depend on length are comparable between texts. The rest is a window only with at least `min_words` words (by default a whole window, so it is dropped). A boundary goes before the first word of a window and the quotes, brackets and dashes that open it, so the punctuation stays with its phrase.

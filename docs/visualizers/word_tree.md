@@ -1,8 +1,8 @@
 # Дерево слов
 
-<!-- core: visualizers/word_tree.md:wordtree 80b6340 -->
+<!-- core: visualizers/word_tree.md:wordtree 9ca3115 -->
 ``` {.python .signature}
-wordtree(texts, keyword, max_n=5, max_per_n=8, *, messages=None, **kwargs)
+wordtree(texts, keyword, *, max_n=5, max_per_n=8, messages=None, **kwargs)
 ```
 
 Построение [дерева слов](https://www.weblyzard.com/word-tree/) контекстов ключевого слова: в каждом списке слов, например в предложении, считаются N-граммы длиной до `max_n` слов, которые начинаются или заканчиваются ключевым словом. Каждый уровень сохраняет `max_per_n` самых частых N-грамм, продолжающих сохраненную более короткую, при равенстве - по алфавиту; они объединяются в два дерева, после ключевого слова и перед ним, с размером шрифта по частоте ([Wattenberg и Viégas 2008](https://www.cg.tuwien.ac.at/courses/InfoVis/HallOfFame/2011/Gruppe05/Homepage/Paper/wordtree-paper-wattenberg.pdf)). Для отрисовки нужны исполняемые файлы [Graphviz](https://graphviz.org/download/).

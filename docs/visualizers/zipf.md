@@ -1,8 +1,8 @@
 # Закон Ципфа
 
-<!-- core: visualizers/zipf.md:zipf 0cd7807 -->
+<!-- core: visualizers/zipf.md:zipf 9fc6b43 -->
 ``` {.python .signature}
-zipf(counter, top_n=None, n_labels=10, log=True, show_theory=False, alpha=1.5, show_fit=False, ax=None, labels=None, *, messages=None)
+zipf(counter, *, top_n=None, n_labels=10, log=True, show_theory=False, alpha=1.5, show_fit=False, ax=None, labels=None, messages=None)
 ```
 
 Построение графика [закона Ципфа](https://ru.wikipedia.org/wiki/%D0%97%D0%B0%D0%BA%D0%BE%D0%BD_%D0%A6%D0%B8%D0%BF%D1%84%D0%B0) по справочнику частотности слов.
@@ -34,7 +34,7 @@ ax.figure.savefig("zipf.png")
 
 ## Параметры
 
-<!-- core: visualizers/zipf.md:zipf-parameters 44c4301 -->
+<!-- core: visualizers/zipf.md:zipf-parameters dc6cb50 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `counter` | `Counter` | - | Справочник частотности слов |
@@ -54,9 +54,9 @@ ax.figure.savefig("zipf.png")
 
 ## Теоретический закон { #zipf_theory }
 
-<!-- core: visualizers/zipf.md:zipf_theory e656fc0 -->
+<!-- core: visualizers/zipf.md:zipf_theory 36f38a0 -->
 ``` {.python .signature}
-zipf_theory(size, n_ranks, alpha=1.5, ax=None, labels=None, *, messages=None)
+zipf_theory(size, n_ranks, *, alpha=1.5, ax=None, labels=None, messages=None)
 ```
 
 Только теоретическая кривая, $f(r) = size \cdot r^{-\alpha}$ для рангов от 1 до `n_ranks`.
