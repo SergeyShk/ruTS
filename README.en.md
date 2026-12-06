@@ -107,7 +107,7 @@ The plots need matplotlib and graphviz of the extra `viz`: `pip install "ruts[vi
 0.8888888888888888
 ```
 
-The statistics of every sentence, line or paragraph come as a table with a row per part: `BasicStats.by_parts(text, "sentences")`, and so for the other classes.
+The statistics of every sentence, line or paragraph come as a table with a row per part: `BasicStats.by_parts(text, kind="sentences")`, and so for the other classes.
 
 The same statistics without Python - with the command `ruts` (a table, JSON or CSV, by parts of a text) and an HTML report in one page:
 
@@ -139,13 +139,13 @@ Configurable extractors of sentences, words and character n-grams are used in th
 >>> we.extract(text)
 ('иметь', 'рубль', 'иметь', 'друг', 'иметь_рубль', 'рубль_иметь', 'иметь_друг')
 
->>> we.get_most_common(3)
+>>> we.get_most_common(top_n=3)
 [('иметь', 2), ('рубль', 1), ('друг', 1)]
 
 >>> ce = CharNgramsExtractor(n=3, lowercase=True)
 >>> ce.extract(text)[:5]
 ('не ', 'е и', ' им', 'име', 'мей')
->>> ce.get_most_common(2)
+>>> ce.get_most_common(top_n=2)
 [(' им', 2), ('име', 2)]
 ```
 
