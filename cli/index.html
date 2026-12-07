@@ -2241,8 +2241,8 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 </table>
 <p><code>ruts download</code> загружает <a href="../datasets/freq2011/">частотный словарь</a> <code>freq2011</code> для <code>lexical</code> и <a href="../datasets/stressdict/">словарь ударений</a> <code>stress_dict</code> для <code>verse</code>; без словаря класс не считается, а его ошибка называет эту команду. Поставщики в <code>ruts --version</code> - ruMorph и ruSyntax. Сообщения самого <code>argparse</code> о неверных аргументах, например «invalid choice», остаются английскими.</p>
 <h2 id="Report">Отчет<a class="headerlink" href="#Report" title="Permanent link">&para;</a></h2>
-<!-- core: report.md:Report cb99e0f -->
-<div class="signature highlight"><pre><span></span><code><span class="n">Report</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stats_classes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">skip_errors</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<!-- core: report.md:Report b8f6914 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">Report</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">stats_classes</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">skip_errors</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <p>HTML-отчет о статистиках текста. Текст разбирается один раз (<code>parse</code>), каждый класс считает его и его предложения методом <code>compute</code>, а разделы идут по <code>sections</code>, каждый - метод <code>section_&lt;name&gt;</code>, который дает фрагмент HTML:</p>
 <table>

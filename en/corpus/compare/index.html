@@ -2235,7 +2235,7 @@
 
 
 <h1 id="corpus-comparison">Corpus comparison<a class="headerlink" href="#corpus-comparison" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">compare_corpora</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">compare_corpora</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Compares two corpora of Russian texts by every feature of a text at once: which statistics tell authors, genres, translations, human and generated texts apart - and by how much. For single words <a href="../keyness/"><code>keyness</code></a> does the same, for the distances between texts - <a href="../stylometry/#delta"><code>delta</code></a>.</p>
 <p>The texts are cut into windows of <code>window</code> words by <a href="#split_windows"><code>split_windows</code></a>, the features of every window come from <a href="#text_features"><code>text_features</code></a> or a function of one's own, and <a href="#compare_features"><code>compare_features</code></a> of the <a href="https://sergeyshk.github.io/anyTS/corpus/compare/">anyTS</a> core compares the tables of the two corpora.</p>
@@ -2335,7 +2335,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <li><code>ParameterError</code> - a <code>window</code> or <code>min_words</code> that is not an integer of at least one, <code>min_words</code> above <code>window</code>, labels, a number of samples or a seed that <code>check_comparison_params</code> rejects.</li>
 </ul>
 <h2 id="text_features">Features<a class="headerlink" href="#text_features" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>Returns 190 features of a text prefixed by source, 145 with <code>syntax=False</code>; an undefined feature is <code>nan</code>.</p>
 <table>
@@ -2420,7 +2420,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <li><code>SourceError</code> - a text without words;</li>
 <li><code>ParameterError</code> - a <code>syntax</code> that is not a <code>bool</code>.</li>
 </ul>
-<div class="signature highlight"><pre><span></span><code><span class="n">corpus_features</span><span class="p">(</span><span class="n">texts</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">text_features</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">corpus_features</span><span class="p">(</span><span class="n">texts</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">text_features</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Returns the feature matrix of the windows indexed by (text number, window number), for your own classifiers as well; texts without words and windows shorter than <code>min_words</code> are skipped. <code>compare_corpora</code> is <code>corpus_features</code> for each corpus followed by <code>compare_features</code>; apart they compute the features once to compare several pairs of corpora, for example all authors pairwise.</p>
 <table>
@@ -2467,7 +2467,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </ul>
 <p>Features of your own go to <code>features</code> as a function of a text, such as the features without the syntax, <code>partial(text_features, syntax=False)</code>.</p>
 <h2 id="compare_features">Comparison of feature tables<a class="headerlink" href="#compare_features" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">compare_features</span><span class="p">(</span><span class="n">table_a</span><span class="p">,</span> <span class="n">table_b</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">compare_features</span><span class="p">(</span><span class="n">table_a</span><span class="p">,</span> <span class="n">table_b</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Compares two corpora feature by feature. Each corpus is a table of the features of its windows, parts of the texts of about equal size, so the features do not depend on text length. The result has one row per column, by descending absolute Cliff's delta: first the features that differ after Holm's correction (<code>p_holm</code> below 0.05), so that a rare feature with a large chance delta does not come before them, then the others, and the features without statistics last. The bootstrap resamples whole texts by the index level <code>text</code>; without it every row is a text of its own. Every feature has a generator of its own, from the seed and the name of the feature, so its interval does not change with the other columns. A column missing from one table gives <code>nan</code>.</p>
 <table>
@@ -2519,7 +2519,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tbody>
 </table>
 <p>A table that is not a <code>DataFrame</code>, repeats the name of a column or has a column that is not numeric raises <code>SourceTypeError</code>; the other parameters are checked by <code>check_comparison_params</code>.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">check_comparison_params</span><span class="p">(</span><span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">check_comparison_params</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Checks the parameters of <code>compare_features</code> before the texts are processed: it raises <code>ParameterError</code> unless the labels are two strings that give distinct columns (<code>("diff", "B")</code> would repeat <code>median_diff</code>), the number of bootstrap samples is an integer of at least one and the seed is <code>None</code>, a non-negative integer or a numpy <code>Generator</code>.</p>
 <h2 id="statistics">Statistics<a class="headerlink" href="#statistics" title="Permanent link">&para;</a></h2>
@@ -2645,7 +2645,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tbody>
 </table>
 <p>A value that is neither a number nor a missing one (<code>None</code>, <code>NA</code>) and values that are not a flat list raise <code>SourceTypeError</code>.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">bootstrap_median_diff</span><span class="p">(</span><span class="n">values_a</span><span class="p">,</span> <span class="n">values_b</span><span class="p">,</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">texts_a</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">texts_b</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">bootstrap_median_diff</span><span class="p">(</span><span class="n">values_a</span><span class="p">,</span> <span class="n">values_b</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">texts_a</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">texts_b</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The percentile bootstrap interval of the difference of the medians. With <code>texts_a</code> and <code>texts_b</code> whole texts are resampled, the median of a draw taken over the values of its texts; with fewer than two texts on a side the interval is <code>nan</code>.</p>
 <table>
@@ -2677,10 +2677,10 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <td style="text-align: left;">Number of bootstrap samples</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>rng</code></td>
-<td style="text-align: left;"><code>Generator</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Random number generator of numpy; <code>None</code> - a new one without a seed</td>
+<td style="text-align: left;"><code>seed</code></td>
+<td style="text-align: left;"><code>int</code> / <code>Generator</code></td>
+<td style="text-align: left;"><code>0</code></td>
+<td style="text-align: left;">Seed of the random number generator, a non-negative integer, or a numpy <code>Generator</code>; <code>None</code> - a random one</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>confidence</code></td>
@@ -2708,7 +2708,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tr>
 </tbody>
 </table>
-<p>A value that is neither a number nor a missing one, values that are not a flat list and texts that are not labels of one type raise <code>SourceTypeError</code>; an <code>n_bootstrap</code> that is not an integer of at least one, a <code>confidence</code> that is not a number in (0, 1), texts not as many as the values and an <code>rng</code> that is not a numpy <code>Generator</code> raise <code>ParameterError</code>.</p>
+<p>A value that is neither a number nor a missing one, values that are not a flat list and texts that are not labels of one type raise <code>SourceTypeError</code>; an <code>n_bootstrap</code> that is not an integer of at least one, a <code>confidence</code> that is not a number in (0, 1), texts not as many as the values and a <code>seed</code> that is neither <code>None</code>, a non-negative integer nor a <code>Generator</code> raise <code>ParameterError</code>.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">holm_correction</span><span class="p">(</span><span class="n">p_values</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Holm's correction for multiple comparisons: the p-values are sorted in ascending order, the i-th is multiplied by (m − i + 1), where m is the number of defined values, then the running maximum is taken and capped at one; <code>nan</code> stays <code>nan</code>.</p>
@@ -2736,7 +2736,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tr>
 </tbody>
 </table>
-<p>A p-value that is neither a number nor a missing one and p-values that are not a flat list raise <code>SourceTypeError</code>, and a p-value outside [0, 1] <code>ParameterError</code>.</p>
+<p>A p-value that is neither a number nor a missing one and p-values that are not a flat list raise <code>SourceTypeError</code>, and a p-value outside [0, 1] <code>SourceError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Code</label><label for="__tabbed_2_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2756,7 +2756,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </div>
 </div>
 <h2 id="split_windows">Windows of a text<a class="headerlink" href="#split_windows" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">split_windows</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">split_windows</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Cuts a text into consecutive windows of exactly <code>window</code> words, the words of <a href="../../extractors/words/"><code>WordsExtractor</code></a>, so the features that depend on length are comparable between texts. The rest is a window only with at least <code>min_words</code> words (by default a whole window, so it is dropped). A boundary goes before the first word of a window and the quotes, brackets and dashes that open it, so the punctuation stays with its phrase.</p>
 <table>
@@ -2800,8 +2800,8 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_windows</span>
 
-<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Раз два три четыре пять"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Он сказал: «Иди домой». Потом он вышел из комнаты"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Раз два три четыре пять"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Он сказал: «Иди домой». Потом он вышел из комнаты"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">

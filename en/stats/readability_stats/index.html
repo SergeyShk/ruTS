@@ -1025,7 +1025,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#flesch_reading_easy" class="md-nav__link">
+  <a href="#flesch_reading_ease" class="md-nav__link">
     <span class="md-ellipsis">
       
         Flesch reading ease
@@ -2410,7 +2410,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#flesch_reading_easy" class="md-nav__link">
+  <a href="#flesch_reading_ease" class="md-nav__link">
     <span class="md-ellipsis">
       
         Flesch reading ease
@@ -2689,7 +2689,7 @@
 
 
 <h1 id="readability-metrics">Readability metrics<a class="headerlink" href="#readability-metrics" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">ReadabilityStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">filter_nums</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">ReadabilityStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">preset</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">filter_nums</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The <a href="https://en.wikipedia.org/wiki/Readability">readability</a> metrics of a text from its basic statistics: the mean sentence length in words, the mean word length in syllables or letters, the share of polysyllabic and of long words and the variability of word length. The data source is a text, a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a> or ready basic statistics, which are reused as they are; the extractors are passed on to the basic statistics of the other sources. The formulas count only the letters of the counted words, so a word extractor that drops words does not lengthen the mean word.</p>
 <p>The metrics are properties computed on each access, so a change of the <code>coefficients</code> of an object applies at once.</p>
@@ -2904,7 +2904,7 @@
 <td style="text-align: left;">A harder text</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#flesch_reading_easy"><code>flesch_reading_easy</code></a></td>
+<td style="text-align: left;"><a href="#flesch_reading_ease"><code>flesch_reading_ease</code></a></td>
 <td style="text-align: left;">Ease of reading by the sentence length and the syllables per word</td>
 <td style="text-align: left;">Nominally 0-100, above 100 for the simplest texts and below 0 for the hardest</td>
 <td style="text-align: left;">An easier text</td>
@@ -2992,7 +2992,7 @@
 <div class="metric-card">
 <h3 id="flesch_kincaid_grade">Flesch-Kincaid grade<a class="headerlink" href="#flesch_kincaid_grade" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>flesch_kincaid_grade</code> · Kincaid et al., 1975</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_flesch_kincaid_grade</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.318</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">14.2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">30.5</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_flesch_kincaid_grade</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.318</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">14.2</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">30.5</span><span class="p">)</span>
 </code></pre></div>
 <p>The years of schooling needed to read the text, by the mean sentence length in words and the mean word length in syllables.</p>
 <div class="arithmatex">\[
@@ -3049,9 +3049,9 @@ a \cdot \frac{\textrm{Number of words}}{\textrm{Number of sentences}} + b \cdot 
 </table>
 </div>
 <div class="metric-card">
-<h3 id="flesch_reading_easy">Flesch reading ease<a class="headerlink" href="#flesch_reading_easy" title="Permanent link">&para;</a></h3>
-<p class="metric-meta"><code>flesch_reading_easy</code> · Flesch, 1948</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_flesch_reading_easy</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">60.1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">206.835</span><span class="p">)</span>
+<h3 id="flesch_reading_ease">Flesch reading ease<a class="headerlink" href="#flesch_reading_ease" title="Permanent link">&para;</a></h3>
+<p class="metric-meta"><code>flesch_reading_ease</code> · Flesch, 1948</p>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_flesch_reading_ease</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">1.3</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">60.1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">206.835</span><span class="p">)</span>
 </code></pre></div>
 <p>The ease of reading a text by the mean sentence length in words and the mean word length in syllables.</p>
 <div class="arithmatex">\[
@@ -3149,7 +3149,7 @@ c - a \cdot \frac{\textrm{Number of words}}{\textrm{Number of sentences}} - b \c
 <div class="metric-card">
 <h3 id="coleman_liau_index">Coleman-Liau index<a class="headerlink" href="#coleman_liau_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>coleman_liau_index</code> · Coleman and Liau, 1975</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_coleman_liau_index</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.055</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">20.33</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_coleman_liau_index</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.055</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">20.33</span><span class="p">)</span>
 </code></pre></div>
 <p>The years of schooling needed to read the text, by the letters and the sentences per 100 words.</p>
 <div class="arithmatex">\[
@@ -3208,7 +3208,7 @@ a \cdot \frac{100 \cdot \textrm{Number of letters}}{\textrm{Number of words}} - 
 <div class="metric-card">
 <h3 id="smog_index">SMOG index<a class="headerlink" href="#smog_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>smog_index</code> · McLaughlin, 1969</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_smog_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">64.6</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_smog_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">64.6</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
 </code></pre></div>
 <p>The years of schooling needed to read the text, by the polysyllabic words per sentence. In the original formula the polysyllabic words have three or more syllables and <code>b</code> brings their number to a sample of 30 sentences.</p>
 <div class="arithmatex">\[
@@ -3262,7 +3262,7 @@ a \cdot \sqrt{b \cdot \frac{\textrm{Number of polysyllabic words}}{\textrm{Numbe
 <div class="metric-card">
 <h3 id="automated_readability_index">Automated readability index (ARI)<a class="headerlink" href="#automated_readability_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>automated_readability_index</code> · Smith and Senter, 1967</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_automated_readability_index</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">6.26</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.2805</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">31.04</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_automated_readability_index</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">6.26</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.2805</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">31.04</span><span class="p">)</span>
 </code></pre></div>
 <p>The years of schooling needed to read the text, by the letters per word and the words per sentence.</p>
 <div class="arithmatex">\[
@@ -3614,7 +3614,7 @@ a \cdot \frac{\textrm{Number of letters}}{\textrm{Number of words}} + b \cdot \f
 <div class="metric-card">
 <h3 id="sis_grade">Solovyev, Ivanov and Solnyshkina formula<a class="headerlink" href="#sis_grade" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sis_grade</code> · <code>sis_grade_by_stage(stage)</code> · <a href="http://ftp.pdmi.ras.ru/pub/publicat/znsl/v529/p140.pdf">Solovyev, Ivanov, Solnyshkina, 2023</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sis_grade</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=-</span><span class="mf">17.5</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.56</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">2.45</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sis_grade</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=-</span><span class="mf">17.5</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.56</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">2.45</span><span class="p">)</span>
 </code></pre></div>
 <p>The school grade needed to read a Russian academic text, by the mean sentence length in words and the mean word length in letters. The formula was derived on the Russian Academic Corpus of 154 textbooks for grades 2-11 (5.7 million tokens); the mean error is about one grade. The authors counted the sentence length in tokens with punctuation, so the ruTS computation over words gives a slightly lower grade.</p>
 <div class="arithmatex">\[
@@ -3703,7 +3703,7 @@ a + b \cdot \frac{\textrm{Number of words}}{\textrm{Number of sentences}} + c \c
 <div class="metric-card">
 <h3 id="calc_sis_grade_freq">Solovyev, Ivanov and Solnyshkina formula with frequency<a class="headerlink" href="#calc_sis_grade_freq" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sis_grade_by_freq(mean_ipm, stage)</code> · <a href="http://ftp.pdmi.ras.ru/pub/publicat/znsl/v529/p140.pdf">Solovyev, Ivanov, Solnyshkina, 2023</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sis_grade_freq</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">mean_ipm</span><span class="p">,</span> <span class="n">a</span><span class="o">=-</span><span class="mf">14.46</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.58</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">2.15</span><span class="p">,</span> <span class="n">d</span><span class="o">=-</span><span class="mf">0.0026</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sis_grade_freq</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">mean_ipm</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=-</span><span class="mf">14.46</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.58</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">2.15</span><span class="p">,</span> <span class="n">d</span><span class="o">=-</span><span class="mf">0.0026</span><span class="p">)</span>
 </code></pre></div>
 <p>The variant of the general formula with a fourth feature FREQ2 - the mean frequency of the words of the text by the Lyashevskaya and Sharoff dictionary (table 7 of the paper): the more frequent the words, the lower the grade. The FREQ2 values of the paper (200-1000) correspond to the frequency of content words (<code>LexicalStats.mean_ipm_content</code>). On the <a href="../../datasets/textsbygrade/"><code>TextsByGrade</code></a> dataset the formula with frequency correlates with the grade no better than the formula without it (Spearman's ρ 0.76 against 0.78).</p>
 <div class="arithmatex">\[
@@ -3826,7 +3826,7 @@ a + b \cdot \frac{\textrm{Number of words}}{\textrm{Number of sentences}} + c \c
 <div class="metric-card">
 <h3 id="matskovsky_index">Matskovsky formula<a class="headerlink" href="#matskovsky_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>matskovsky_index</code> · Matskovsky, 1976</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_matskovsky_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.62</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.123</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.051</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_matskovsky_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.62</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.123</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="mf">0.051</span><span class="p">)</span>
 </code></pre></div>
 <p>The first readability formula for Russian - by the mean sentence length and the percentage of complex words; <code>ReadabilityStats</code> passes the number of words of at least 4 syllables to the function.</p>
 <div class="arithmatex">\[
@@ -3942,7 +3942,7 @@ a \cdot \frac{\textrm{Number of words}}{\textrm{Number of sentences}} + b \cdot 
 <div class="metric-card">
 <h3 id="dale_chall_index">Dale-Chall index<a class="headerlink" href="#dale_chall_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dale_chall_index</code> · <a href="https://en.wikipedia.org/wiki/Dale–Chall_readability_formula">Dale and Chall, 1948</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dale_chall_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.552</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.273</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dale_chall_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.552</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="mf">0.273</span><span class="p">)</span>
 </code></pre></div>
 <p>The years of schooling needed to understand the text, by the percentage of complex words and the mean sentence length. This is the adaptation of the <a href="https://github.com/infoculture/plainrussian">Plain Russian Language</a> project: the share of unfamiliar words by a list of 3000 familiar ones is replaced by the share of words of five or more syllables, and <code>ReadabilityStats</code> passes their number to the function (<code>ruts.constants.SMOG_COMPLEX_SYL_FACTOR</code>). The original coefficients of the formula are <code>0.1579</code> and <code>0.0496</code>.</p>
 <div class="arithmatex">\[
@@ -3994,7 +3994,7 @@ a \cdot \frac{100 \cdot \textrm{Number of complex words}}{\textrm{Number of word
 <div class="metric-card">
 <h3 id="gunning_fog_index">Gunning fog index<a class="headerlink" href="#gunning_fog_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>gunning_fog_index</code> · Gunning, 1952</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_gunning_fog_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_gunning_fog_index</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.4</span><span class="p">)</span>
 </code></pre></div>
 <p>The years of schooling needed to read the text, by the mean sentence length and the percentage of complex words, in the original formula the words of three or more syllables.</p>
 <div class="arithmatex">\[
@@ -4043,7 +4043,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <p class="metric-meta"><code>consensus_grade</code></p>
 <p>The <code>consensus_grade</code> attribute is the median of the values of the grade formulas (<code>grade_stats</code>) rounded half up, together with the reading ease in years of schooling (<code>reading_ease_to_grade</code>), not rounded. A library aligns the bounds of <code>reading_ease_grades</code>, and of each scale of <code>preset_reading_ease_grades</code>, with its scale of the reading ease, so that the consensus grade and <code>describe</code> read the value alike.</p>
 <p>The grade formulas of ruTS (<code>ruts.constants.READABILITY_GRADE_STATS</code>) are the Flesch-Kincaid test, the Coleman-Liau, SMOG, ARI, Dale-Chall and Gunning indices and the Solovyev, Ivanov and Solnyshkina formula.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_consensus_grade</span><span class="p">(</span><span class="n">grades</span><span class="p">,</span> <span class="n">flesch_reading_easy</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">to_grade</span><span class="o">=</span><span class="n">flesch_reading_easy_to_grade</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_consensus_grade</span><span class="p">(</span><span class="n">grades</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flesch_reading_ease</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">to_grade</span><span class="o">=</span><span class="n">flesch_reading_ease_to_grade</span><span class="p">)</span>
 </code></pre></div>
 <p>The median of the values of the grade formulas rounded half up, together with the reading ease in years of schooling by <code>to_grade</code>, not rounded - so a band of 8.5 votes for 8.5.</p>
 <div class="arithmatex">\[
@@ -4066,7 +4066,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <td style="text-align: left;">Values of the grade formulas</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>flesch_reading_easy</code></td>
+<td style="text-align: left;"><code>flesch_reading_ease</code></td>
 <td style="text-align: left;"><code>float</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Value of the reading ease</td>
@@ -4074,13 +4074,13 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <tr>
 <td style="text-align: left;"><code>to_grade</code></td>
 <td style="text-align: left;"><code>Callable</code></td>
-<td style="text-align: left;"><code>flesch_reading_easy_to_grade</code></td>
+<td style="text-align: left;"><code>flesch_reading_ease_to_grade</code></td>
 <td style="text-align: left;">Conversion of the reading ease into years of schooling</td>
 </tr>
 </tbody>
 </table>
 <p>No values at all, a grade or a reading ease that is not a finite number raise <code>ParameterError</code>; grades that are not a list and a <code>to_grade</code> that is not callable raise <code>SourceTypeError</code>.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">flesch_reading_easy_to_grade</span><span class="p">(</span><span class="n">flesch_reading_easy</span><span class="p">,</span> <span class="n">grades</span><span class="o">=</span><span class="p">((</span><span class="mi">90</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mf">8.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mf">10.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">14</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">17</span><span class="p">)),</span> <span class="n">below</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">flesch_reading_ease_to_grade</span><span class="p">(</span><span class="n">flesch_reading_ease</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">grades</span><span class="o">=</span><span class="p">((</span><span class="mi">90</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mf">8.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mf">10.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">14</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">17</span><span class="p">)),</span> <span class="n">below</span><span class="o">=</span><span class="mi">17</span><span class="p">)</span>
 </code></pre></div>
 <p>Conversion of the Flesch reading ease into years of schooling for the consensus grade: the grade of the first band whose lower bound the value reaches, or <code>below</code> under the last bound; values above 100 belong to the first band. A reading ease or a <code>below</code> that is not a finite number raises <code>ParameterError</code>, and so do <code>grades</code> that are empty or not pairs of finite numbers with descending bounds.</p>
 <p>The default bands of ruTS (<code>ruts.constants.READING_EASE_GRADES</code>, the <code>reading_ease_grades</code> attribute) follow the reading scale of the index; 14 and 17 are university years 1-3 and 4-6 by the <a href="#grade_to_age">table of stages</a>:</p>
@@ -4133,7 +4133,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>flesch_reading_easy</code></td>
+<td style="text-align: left;"><code>flesch_reading_ease</code></td>
 <td style="text-align: left;"><code>float</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Value of the reading ease</td>
@@ -4156,7 +4156,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <div class="metric-card">
 <h3 id="reading_time">Reading time<a class="headerlink" href="#reading_time" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>reading_time</code> · <code>reading_time_by_speed(wpm)</code> · <code>reading_time_by_norm(norm)</code> · Kuznetsov and Khromov, 1991</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_reading_time</span><span class="p">(</span><span class="n">n_words</span><span class="p">,</span> <span class="n">wpm</span><span class="o">=</span><span class="mi">180</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_reading_time</span><span class="p">(</span><span class="n">n_words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">wpm</span><span class="o">=</span><span class="mi">180</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
 </code></pre></div>
 <p>The reading time of a text in minutes: the number of words divided by the reading speed.</p>
 <div class="arithmatex">\[
@@ -4236,9 +4236,9 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <p>The index was fitted on Spanish texts and stays outside the <code>get_stats</code> of ruTS, but is available as the <code>mu_index</code> property; its function is <a href="https://sergeyshk.github.io/anyTS/stats/readability_stats/#mu_index"><code>calc_mu_index</code></a> of the anyTS core.</p>
 </div>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
-<p><code>describe_grade(stat)</code> returns the school stage and reader age for the consensus grade or the grade formula <code>stat</code>, <code>consensus_grade</code> by default; another metric raises <code>ParameterError</code>.</p>
+<p><code>describe_grade(stat)</code> returns the school stage and reader age for the consensus grade or the grade formula <code>stat</code>, <code>consensus_grade</code> by default; a name that is no statistic of the class raises <code>UnknownStatError</code>, another metric <code>ParameterError</code>.</p>
 <p>The consensus grade understates the grade of senior texts, see the <a href="#level_norms">stage norms</a>.</p>
-<p><code>describe_level(stat)</code> returns the band of the interpretation scale (<code>level_scale</code>) of the metric <code>stat</code>, <code>flesch_reading_easy</code> by default; a metric without a scale of bands and an undefined value (nan) raise <code>ParameterError</code>.</p>
+<p><code>describe_level(stat)</code> returns the band of the interpretation scale (<code>level_scale</code>) of the metric <code>stat</code>, <code>flesch_reading_ease</code> by default; a name that is no statistic of the class raises <code>UnknownStatError</code>, a metric without a scale of bands and an undefined value (nan) <code>ParameterError</code>.</p>
 <p><code>describe(stat)</code> returns the reading of any metric by its scale: for the consensus grade and a grade formula the school stage and reader age (<code>describe_grade</code>), for a metric with a scale of bands (<code>level_scale</code>) its band, for another metric of <code>grade_scales</code> the stage and age of the years of schooling its scale gives, and <code>None</code> for a metric without a scale or with an undefined value (nan). A name that is neither in <code>stats_desc</code> nor a public property of the class raises <code>UnknownStatError</code>.</p>
 <p><code>reading_time_by_speed(wpm)</code> returns the reading time of the text in minutes at the speed <code>wpm</code>, words per minute; a speed that is not a positive number raises <code>ParameterError</code>.</p>
 <p><code>reading_time_by_norm(norm)</code> returns the reading times of the text in minutes at the speeds of the norm <code>norm</code> of <code>reading_speed_norms</code>, in their order; an unknown norm raises <code>ParameterError</code>.</p>
@@ -4255,7 +4255,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <span class="n">text</span> <span class="o">=</span> <span class="s2">"Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"</span>
 <span class="n">rs</span> <span class="o">=</span> <span class="n">ReadabilityStats</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 <span class="n">rs</span><span class="o">.</span><span class="n">describe_grade</span><span class="p">(),</span> <span class="n">rs</span><span class="o">.</span><span class="n">describe_grade</span><span class="p">(</span><span class="s2">"gunning_fog_index"</span><span class="p">)</span>
-<span class="n">rs</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"flesch_reading_easy"</span><span class="p">),</span> <span class="n">rs</span><span class="o">.</span><span class="n">describe_level</span><span class="p">(</span><span class="s2">"lix"</span><span class="p">)</span>
+<span class="n">rs</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"flesch_reading_ease"</span><span class="p">),</span> <span class="n">rs</span><span class="o">.</span><span class="n">describe_level</span><span class="p">(</span><span class="s2">"lix"</span><span class="p">)</span>
 <span class="n">rs</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"rix"</span><span class="p">),</span> <span class="n">rs</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"matskovsky_index"</span><span class="p">)</span>
 <span class="n">rs</span><span class="o">.</span><span class="n">reading_time_by_speed</span><span class="p">(</span><span class="mi">120</span><span class="p">),</span> <span class="n">rs</span><span class="o">.</span><span class="n">reading_time_by_norm</span><span class="p">(</span><span class="s2">"grade_1"</span><span class="p">)</span>
 <span class="n">rs</span><span class="o">.</span><span class="n">get_stats</span><span class="p">()</span>
@@ -4267,7 +4267,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 ('6-й класс', None)
 (0.125, (0.375, 0.6))
 {'flesch_kincaid_grade': -2.0633333333333326,
- 'flesch_reading_easy': 87.16833333333334,
+ 'flesch_reading_ease': 87.16833333333334,
  'coleman_liau_index': 1.1700000000000053,
  'smog_index': 0.05,
  'automated_readability_index': 0.2941666666666656,
@@ -4288,7 +4288,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <h2 id="scales">Scales<a class="headerlink" href="#scales" title="Permanent link">&para;</a></h2>
 <p>The scales of bands of the Flesch index, LIX and RIX are given in their cards (<code>ruts.constants.READABILITY_LEVEL_SCALES</code>), and <code>describe</code> reads the grade formulas and the consensus grade by the education stages of <a href="#grade_to_age"><code>grade_to_age</code></a>.</p>
 <h3 id="grade_to_age">School stage and age<a class="headerlink" href="#grade_to_age" title="Permanent link">&para;</a></h3>
-<div class="signature highlight"><pre><span></span><code><span class="n">grade_to_age</span><span class="p">(</span><span class="n">grade</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s1">'1-3-й класс'</span><span class="p">,</span> <span class="s1">'6-8 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="s1">'4-6-й класс'</span><span class="p">,</span> <span class="s1">'9-11 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="s1">'7-9-й класс'</span><span class="p">,</span> <span class="s1">'12-14 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="s1">'10-11-й класс'</span><span class="p">,</span> <span class="s1">'15-16 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="s1">'1-3-й курс вуза'</span><span class="p">,</span> <span class="s1">'17-19 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="s1">'4-6-й курс вуза'</span><span class="p">,</span> <span class="s1">'20-22 года'</span><span class="p">)),</span> <span class="n">above</span><span class="o">=</span><span class="p">(</span><span class="s1">'аспирантура'</span><span class="p">,</span> <span class="s1">'старше 22 лет'</span><span class="p">))</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">grade_to_age</span><span class="p">(</span><span class="n">grade</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="s1">'1-3-й класс'</span><span class="p">,</span> <span class="s1">'6-8 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="s1">'4-6-й класс'</span><span class="p">,</span> <span class="s1">'9-11 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="s1">'7-9-й класс'</span><span class="p">,</span> <span class="s1">'12-14 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="s1">'10-11-й класс'</span><span class="p">,</span> <span class="s1">'15-16 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="s1">'1-3-й курс вуза'</span><span class="p">,</span> <span class="s1">'17-19 лет'</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="s1">'4-6-й курс вуза'</span><span class="p">,</span> <span class="s1">'20-22 года'</span><span class="p">)),</span> <span class="n">above</span><span class="o">=</span><span class="p">(</span><span class="s1">'аспирантура'</span><span class="p">,</span> <span class="s1">'старше 22 лет'</span><span class="p">))</span>
 </code></pre></div>
 <p>The school stage and reader age by the value of a grade formula: the value is rounded half up and falls into the first stage whose last year it does not exceed, values below 1 into the first stage; above the last stage lies <code>above</code>. A grade that is not a finite number, stages that are not quadruples of two whole years and two strings in ascending order of the years and an <code>above</code> that is not a pair of strings raise <code>ParameterError</code>.</p>
 <p>The default stages of ruTS are taken from the <code>GRADE_TEXT</code> table of the <a href="https://github.com/infoculture/plainrussian">Plain Russian Language</a> project (<code>ruts.constants.GRADE_AGE_LEVELS</code> and <code>POSTGRADUATE_LEVEL</code>):</p>
@@ -4401,9 +4401,9 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">READING_EASE_LEVELS</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.readability_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_flesch_reading_easy</span><span class="p">,</span> <span class="n">scale_level</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.readability_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_flesch_reading_ease</span><span class="p">,</span> <span class="n">scale_level</span>
 
-<span class="n">flesch</span> <span class="o">=</span> <span class="n">calc_flesch_reading_easy</span><span class="p">(</span><span class="n">n_syllables</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">n_sents</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">flesch</span> <span class="o">=</span> <span class="n">calc_flesch_reading_ease</span><span class="p">(</span><span class="n">n_syllables</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">n_sents</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">flesch</span><span class="p">,</span> <span class="n">scale_level</span><span class="p">(</span><span class="n">flesch</span><span class="p">,</span> <span class="n">READING_EASE_LEVELS</span><span class="p">)</span>
 </code></pre></div>
 </div>
@@ -4524,7 +4524,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 </tbody>
 </table>
 <h3 id="describe_level_norm">Norms and the reading of a feature<a class="headerlink" href="#describe_level_norm" title="Permanent link">&para;</a></h3>
-<div class="signature highlight"><pre><span></span><code><span class="n">level_norms</span><span class="p">(</span><span class="n">grade</span><span class="p">,</span> <span class="n">genre</span><span class="o">=</span><span class="s1">'fiction'</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">level_norms</span><span class="p">(</span><span class="n">grade</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">genre</span><span class="o">=</span><span class="s1">'fiction'</span><span class="p">)</span>
 </code></pre></div>
 <p>The norms (quartiles) of the features of <code>level_features</code> of the genre and of the education stage a grade belongs to (as in <a href="#grade_to_age"><code>grade_to_age</code></a>), or <code>None</code> for a stage without norms. A grade that is not a finite number and an unknown genre raise <code>ParameterError</code>.</p>
 <table>
@@ -4551,7 +4551,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 </tr>
 </tbody>
 </table>
-<div class="signature highlight"><pre><span></span><code><span class="n">describe_level_norm</span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">grade</span><span class="p">,</span> <span class="n">genre</span><span class="o">=</span><span class="s1">'fiction'</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">describe_level_norm</span><span class="p">(</span><span class="n">stat</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">grade</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">genre</span><span class="o">=</span><span class="s1">'fiction'</span><span class="p">)</span>
 </code></pre></div>
 <p>The reading of a feature of a text by the norms of the genre and of the stage a grade belongs to: «ниже нормы ступени» (below), «в норме ступени» (between the quartiles, inclusive) or «выше нормы ступени» (above), the bands of <code>ruts.constants.LEVEL_NORM_BANDS</code>. A stage without norms and an undefined value (nan) give <code>None</code>, an unknown feature raises <code>UnknownStatError</code>, and a value that is not a number, a grade that is not a finite number and an unknown genre raise <code>ParameterError</code>.</p>
 <table>

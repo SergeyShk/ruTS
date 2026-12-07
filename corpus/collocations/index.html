@@ -2335,8 +2335,8 @@
 
 
 <h1 id="_1">Коллокации<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<!-- core: corpus/collocations.md:collocations 43369c2 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">collocations</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="s1">'logdice'</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: corpus/collocations.md:collocations 9049027 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">collocations</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">measure</span><span class="o">=</span><span class="s1">'logdice'</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">node</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">top_n</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Поиск коллокаций - пар слов, которые встречаются вместе чаще, чем дала бы независимость: устойчивые сочетания, терминология, сочетаемость слова. Меры ассоциации те же, что в <a href="https://www.sketchengine.eu/wp-content/uploads/ske-statistics.pdf">Sketch Engine</a> и <a href="https://www.nltk.org/api/nltk.metrics.association.html"><code>nltk.metrics.association</code></a>.</p>
 <p>Пары упорядочены, как в NLTK: правое слово встречается не дальше <code>window</code> слов после левого, каждая пара позиций учитывается один раз; <code>window=1</code> дает биграммы. Меры берут частоту пары, деленную на размер окна (Church и Hanks 1990, так же в NLTK), так что ожидаемая частота не зависит от окна, а Dice и минимальная чувствительность не превышают единицы; <code>freq_pair</code> остается без деления. Поэтому при <code>window &gt; 1</code> пара, всегда стоящая рядом, получает logDice <span class="arithmatex">\(14 - \log_2 window\)</span> (13 при окне 2), а не 14, как в Sketch Engine с его сырым числом совстречаемостей; 14 достигает только пара, встречающаяся на каждом расстоянии в окне. <code>node</code> оставляет пары с заданным словом с любой стороны, а <code>side</code> - с одной из них: <code>"left"</code> - коллокаты перед этим словом, <code>"right"</code> - после него.</p>
@@ -2368,7 +2368,7 @@
 </div>
 </div>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<!-- core: corpus/collocations.md:collocations-parameters 947d2a4 -->
+<!-- core: corpus/collocations.md:collocations-parameters c88ae93 -->
 <table>
 <thead>
 <tr>
@@ -2429,7 +2429,7 @@
 </tr>
 </tbody>
 </table>
-<p>Слова, которые не список строк и не список таких списков, дают <code>SourceTypeError</code>, как и слова, большинство которых в тексте или в одном из текстов содержит пробел, - тексты вместо их слов; отсутствие слов дает <code>SourceError</code>. Неизвестная мера, <code>window</code> или <code>top_n</code>, который не целое число не меньше единицы, <code>min_freq</code>, который не целое число, <code>node</code>, который не строка, и <code>side</code>, который не <code>"left"</code> и не <code>"right"</code> или задан без <code>node</code>, дают <code>ParameterError</code>.</p>
+<p>Слова, которые не список строк и не список таких списков, дают <code>SourceTypeError</code>, как и слова, большинство которых в тексте или в одном из текстов содержит пробел, - тексты вместо их слов, - и <code>node</code>, который не строка; отсутствие слов дает <code>SourceError</code>. Неизвестная мера, <code>window</code> или <code>top_n</code>, который не целое число не меньше единицы, <code>min_freq</code>, который не целое число, и <code>side</code>, который не <code>"left"</code> и не <code>"right"</code> или задан без <code>node</code>, дают <code>ParameterError</code>.</p>
 <h2 id="_3">Результат<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <!-- core: corpus/collocations.md:Collocation f1761f5 -->
 <div class="signature highlight"><pre><span></span><code><span class="n">Collocation</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">freq_left</span><span class="p">,</span> <span class="n">freq_right</span><span class="p">,</span> <span class="n">freq_pair</span><span class="p">,</span> <span class="n">score</span><span class="p">)</span>

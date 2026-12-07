@@ -2307,7 +2307,7 @@
 </div>
 </div>
 <h2 id="word_stress">Ударный слог<a class="headerlink" href="#word_stress" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">word_stress</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">word_stress</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Номер ударного слога слова, считая с нуля: по букве ё, у односложного слова - единственный слог, иначе по словарю (пункт 1 <a href="../stats/verse_stats/#algorithm">алгоритма</a> стиховедческих статистик); у составного слова - последнее из ударений <a href="#word_stresses"><code>word_stresses</code></a>.</p>
 <table>
@@ -2361,7 +2361,7 @@
 </div>
 </div>
 <h2 id="word_stresses">Все ударения<a class="headerlink" href="#word_stresses" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">word_stresses</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">word_stresses</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Все ударные слоги слова по возрастанию. Составное слово через дефис, которого нет в словаре целиком, получает ударение каждой знаменательной части (<code>со-рок-во-ро-вка</code> - 0 и 3), частицы (-то, -либо, -нибудь и другие) безударны.</p>
 <table>
@@ -2409,7 +2409,7 @@
 </div>
 </div>
 <h2 id="stress_type">Тип окончания<a class="headerlink" href="#stress_type" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">stress_type</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">stress_type</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Тип окончания слова по месту главного ударения. Названия - как у клаузул стиха (<code>VERSE_CLAUSULAS</code>):</p>
 <table>

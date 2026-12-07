@@ -2269,7 +2269,7 @@
 
 
 <h1 id="_1">Морфологические статистики<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">MorphStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">MorphStats</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
 <!-- core: stats/morph_stats.md:MorphStats b75981e -->
 <p>Морфологические статистики текста: часть речи и признаки <a href="https://universaldependencies.org/u/feat/">Universal Dependencies</a> каждого слова, посчитанные по значениям или данные по словам. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; слова - слова Universal Dependencies его <a href="https://sergeyshk.github.io/anyTS/document/">документа</a> с буквой или цифрой (испанское <code>del</code> дает <code>de</code> и <code>el</code>), а их части речи и признаки - его столбцы <code>upos</code> и <code>feats</code>. Языковая библиотека размечает строку в своем <code>parse</code> или читает признаки в своем <code>analyze</code>.</p>
@@ -2278,8 +2278,8 @@
 <li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, <code>analyze</code>, который дает не объекты <code>MorphWord</code>;</li>
 <li><code>SourceError</code> - слова без частей речи, источник без слов.</li>
 </ul>
-<p>В ruTS разметка частей речи у <code>Document</code> не обязательна, поэтому <code>SourceError</code> дает только источник без слов; <code>SourceTypeError</code> дает также экстрактор другого типа.</p>
-<p>Класс расширяет <code>MorphStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/morph_stats/">anyTS</a> русским разбором слов и <a href="#markers">маркерами форм глагола</a>. Слова строки извлекает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a> или заданный экстрактор. Таблицы <code>print_stats</code> и <code>print_markers</code> и сообщения об ошибках - по-русски (<code>MORPHOLOGY_STATS_DESC</code>, <code>MORPHOLOGY_MARKERS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
+<p>В ruTS разметка частей речи у <code>Document</code> не обязательна, поэтому <code>SourceError</code> дает только источник без слов.</p>
+<p>Класс расширяет <code>MorphStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/morph_stats/">anyTS</a> русским разбором слов и <a href="#markers">маркерами форм глагола</a>. Слова строки извлекает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>. Таблицы <code>print_stats</code> и <code>print_markers</code> и сообщения об ошибках - по-русски (<code>MORPHOLOGY_STATS_DESC</code>, <code>MORPHOLOGY_MARKERS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2329,12 +2329,6 @@
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Источник данных</td>
 </tr>
-<tr>
-<td style="text-align: left;"><code>words_extractor</code></td>
-<td style="text-align: left;"><code>WordsExtractor</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Инструмент для извлечения слов; применяется и к <code>Document</code>, к его тексту</td>
-</tr>
 </tbody>
 </table>
 <h2 id="_3">Атрибуты<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
@@ -2372,7 +2366,7 @@
 </table>
 <p>В ruTS есть и атрибут <code>lemmas</code> (<code>tuple[str]</code>) - леммы слов по разбору ruMorph.</p>
 <h2 id="_4">Статистики<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>Статистики - часть речи <code>pos</code> и признаки из таблицы ниже (<code>MORPHOLOGY_FEATURES</code> из <code>ruts.constants</code>). Для <code>Document</code> с разметкой частей речи значения берутся из части речи и признаков слова, для строки - из разбора морфологического анализатора <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения (части речи и признаки UD по соглашениям корпуса SynTagRus), для <code>Document</code> без разметки - так же в предложениях, слова которых совпадают со словами строки. Остальные слова, как и с заданным экстрактором слов, получают первый разбор без учета соседних.</p>
+<p>Статистики - часть речи <code>pos</code> и признаки из таблицы ниже (<code>MORPHOLOGY_FEATURES</code> из <code>ruts.constants</code>). Для <code>Document</code> с разметкой частей речи значения берутся из части речи и признаков слова, для строки - из разбора морфологического анализатора <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения (части речи и признаки UD по соглашениям корпуса SynTagRus), для <code>Document</code> без разметки - так же в предложениях, слова которых совпадают со словами строки. Остальные слова получают первый разбор без учета соседних.</p>
 <table>
 <thead>
 <tr>
@@ -2549,7 +2543,7 @@
 <td style="text-align: left;">формы глагола с видом</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>p_passive</code></td>
+<td style="text-align: left;"><code>p_passive_participles</code></td>
 <td style="text-align: left;">страдательных причастий</td>
 <td style="text-align: left;">все формы глагола</td>
 </tr>
@@ -2560,7 +2554,7 @@
 </tr>
 </tbody>
 </table>
-<p>Сослагательное наклонение определяется по частице «бы» («б»), поэтому экстрактор слов не должен отбрасывать частицы.</p>
+<p>Сослагательное наклонение определяется по частице «бы» («б»).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2578,7 +2572,7 @@
  'p_participle': 0.3333333333333333,
  'p_converb': 0.0,
  'p_perfective': 0.6666666666666666,
- 'p_passive': 0.3333333333333333,
+ 'p_passive_participles': 0.3333333333333333,
  'p_reflexive': 0.0}
 </code></pre></div>
 </div>

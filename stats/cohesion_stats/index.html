@@ -2467,16 +2467,16 @@
 
 
 <h1 id="_1">Статистики связности<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">CohesionStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blank_lines</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">CohesionStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blank_lines</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <p>Статистики связности текста по образцу <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a> и <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a>: повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, экстрактор другого типа, коннекторы, которые не словарь словосочетаний и пар строк;</li>
+<li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, экстрактор предложений другого типа, коннекторы, которые не словарь словосочетаний и пар строк;</li>
 <li><code>SourceError</code> - источник без слов;</li>
 <li><code>ParameterError</code> - неизвестный класс или тип коннектора, <code>blank_lines</code>, который не <code>bool</code>.</li>
 </ul>
-<p>Класс расширяет <code>CohesionStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/cohesion_stats/">anyTS</a> русским слоем. Строку делит на предложения русский <a href="../../extractors/sentences/"><code>SentsExtractor</code></a>, а слова строки дает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a> или заданный <code>words_extractor</code>; предложения и слова <code>Document</code> - его собственные. <a href="#word_info">Признаки слов</a> строки берутся из разбора ruMorph в контексте предложения, у <code>Document</code> с разметкой ruMorph (<code>parse_document</code>) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У <code>Document</code> без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова, как и с заданным экстрактором слов, получают первый разбор ruMorph. Коннекторы ищет <a href="#ConnectorMatcher"><code>RussianConnectorMatcher</code></a> по словарю <a href="#connectors"><code>load_connectors</code></a>. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>COHESION_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
+<p>Класс расширяет <code>CohesionStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/cohesion_stats/">anyTS</a> русским слоем. Строку делит на предложения русский <a href="../../extractors/sentences/"><code>SentsExtractor</code></a>, а слова строки дает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>; предложения и слова <code>Document</code> - его собственные. <a href="#word_info">Признаки слов</a> строки берутся из разбора ruMorph в контексте предложения, у <code>Document</code> с разметкой ruMorph (<code>parse_document</code>) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У <code>Document</code> без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова получают первый разбор ruMorph. Коннекторы ищет <a href="#ConnectorMatcher"><code>RussianConnectorMatcher</code></a> по словарю <a href="#connectors"><code>load_connectors</code></a>. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>COHESION_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
 <p>Слова классифицируются по частям речи и признакам Universal Dependencies - разбора <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> для строки или разметки слов <code>Document</code>:</p>
 <table>
 <thead>
@@ -2594,12 +2594,6 @@
 <td style="text-align: left;">Инструмент для извлечения предложений; заданный, делит и <code>Document</code> по его тексту вместо его предложений</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>words_extractor</code></td>
-<td style="text-align: left;"><code>WordsExtractor</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Инструмент для извлечения слов; заданный, применяется и к тексту <code>Document</code></td>
-</tr>
-<tr>
 <td style="text-align: left;"><code>connectors</code></td>
 <td style="text-align: left;"><code>dict[str, tuple[str, str]]</code></td>
 <td style="text-align: left;"><code>None</code></td>
@@ -2666,7 +2660,7 @@
 </tr>
 </tbody>
 </table>
-<p>Заданные экстракторы хранятся в атрибутах <code>sents_extractor</code> и <code>words_extractor</code>, без них - <code>None</code>.</p>
+<p>Заданный экстрактор предложений хранится в атрибуте <code>sents_extractor</code>, без него - <code>None</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2859,8 +2853,8 @@
 <div class="metric-card">
 <h3 id="overlap">Бинарный повтор<a class="headerlink" href="#overlap" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>noun_overlap_adjacent</code> · <code>noun_overlap_all</code> · <code>argument_overlap_adjacent</code> · <code>argument_overlap_all</code> · <code>content_overlap_adjacent</code> · <code>content_overlap_all</code> · <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a></p>
-<!-- core: stats/cohesion_stats.md:calc_overlap 3af957e -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<!-- core: stats/cohesion_stats.md:calc_overlap 187d9b5 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>Бинарный повтор Coh-Metrix (CRFNO1, CRFAO1, CRFSO1 по соседним парам, CRFNOa, CRFAOa, CRFSOa по всем): доля пар предложений хотя бы с одним общим элементом; для текста короче двух предложений - <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -2894,8 +2888,8 @@
 <div class="metric-card">
 <h3 id="proportional_overlap">Пропорциональный повтор<a class="headerlink" href="#proportional_overlap" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>content_overlap_prop_adjacent</code> · <code>content_overlap_prop_all</code> · <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a></p>
-<!-- core: stats/cohesion_stats.md:calc_proportional_overlap 03ca6d0 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_proportional_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<!-- core: stats/cohesion_stats.md:calc_proportional_overlap f229218 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_proportional_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>Пропорциональный повтор Coh-Metrix (CRFCWO1, CRFCWOa): коэффициент Дайса пары предложений (<code>dice</code>), усредненный по парам; для текста короче двух предложений - <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -2962,8 +2956,8 @@
 <p class="metric-meta"><code>noun_overlap_2_sent</code> · <code>argument_overlap_2_sent</code> · <code>content_overlap_2_sent</code> · <code>noun_overlap_para</code> · <code>argument_overlap_para</code> · <code>content_overlap_para</code> · <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a></p>
 <!-- core: stats/cohesion_stats.md:CohesionStats-forward_overlap 7779dcb -->
 <p>Соседний повтор TAACO по леммам существительных, аргументов и знаменательных слов: доля разных лемм предложения, повторенных в одном из двух следующих предложений (<code>adjacent_overlap_2_*_sent</code>), и лемм абзаца, повторенных в следующем абзаце (<code>adjacent_overlap_*_para</code>), по всем предложениям или абзацам, у которых они есть (<code>calc_forward_overlap</code>). В отличие от бинарного повтора, пара сегментов учитывается по доле их общих лемм. Абзац - строка текста, как в TAACO, или часть между пустыми строками с <code>blank_lines</code> - для текста, строки которого переносятся внутри абзаца; его открывает слово с <code>paragraph_start</code>, в том числе внутри предложения, например когда парсер присоединяет заголовок к следующему предложению. Абзац без знаменательных слов, например номер главы, присоединяется к следующему, а последний такой - к предыдущему.</p>
-<!-- core: stats/cohesion_stats.md:calc_forward_overlap c36162e -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_forward_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="n">span</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<!-- core: stats/cohesion_stats.md:calc_forward_overlap 51a7fa7 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_forward_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">span</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 <p>Доля элементов сегмента, повторенных в следующих: разные элементы каждого сегмента, за которым идут еще <code>span</code> сегментов, встречающиеся в одном из этих сегментов, деленные на разные элементы таких сегментов; если сегментов не больше <code>span</code> или в них нет элементов, значение - <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -3231,8 +3225,8 @@
 </div>
 </div>
 <h2 id="calc_overlaps">Все повторы за один расчет<a class="headerlink" href="#calc_overlaps" title="Permanent link">&para;</a></h2>
-<!-- core: stats/cohesion_stats.md:calc_overlaps b6374f1 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlaps</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="n">proportional</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<!-- core: stats/cohesion_stats.md:calc_overlaps 4ecd9a3 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlaps</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">proportional</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>Значения <code>calc_overlap</code> и <code>calc_proportional_overlap</code> по соседним и по всем парам сразу - именованный кортеж <code>Overlap</code> с полями <code>adjacent</code>, <code>all</code>, <code>prop_adjacent</code> и <code>prop_all</code>; без <code>proportional</code> последние два равны <code>nan</code>. Значения по всем парам получаются без перебора каждой пары, и ни одно из них не зависит от порядка элементов в множествах.</p>
 <table>
@@ -3333,7 +3327,7 @@
 <p><code>is_subordinator(connector, pos=None)</code> проверяет, привязывает ли вхождение коннектора свою клаузу или группу к собственному предложению: коннектор из <code>subordinators</code> или однословный коннектор с частью речи <code>pos</code> <code>SCONJ</code> или <code>ADP</code>, но не из <code>parcellation</code>. Клауза подчинительного союза и группа предлога принадлежат предложению коннектора, где бы он ни стоял, поэтому подчинительный, открывающий предложение (<em>когда он пришел, ...</em>, <em>вопреки ожиданиям, ...</em>), не связывает его с предыдущими. Коннектор, который не <code>Connector</code>, дает <code>SourceTypeError</code>.</p>
 <p>Подчинительные в ruTS сверх однословных с частью речи <code>SCONJ</code> и <code>ADP</code> - <code>CONNECTOR_SUBORDINATORS</code>: многословные союзы и предлоги (<em>так как</em>, <em>несмотря на</em>) и однословные, которые разметка может отнести к другой части речи (<em>ежели</em>, <em>пока</em>). Союз из <code>CONNECTOR_PARCELLATION</code> (<em>ибо</em>) в начале предложения присоединяет его к предыдущему и подчинительным не считается.</p>
 <h2 id="find_connectors">Поиск коннекторов<a class="headerlink" href="#find_connectors" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">find_connectors</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sent_index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">breaks</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blocked</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">find_connectors</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">connectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sent_index</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pos</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">breaks</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">blocked</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Ищет коннекторы в предложении методом <code>find</code> сопоставителя <code>RussianConnectorMatcher</code> по словарю <code>connectors</code>, по умолчанию - по словарю <code>load_connectors</code>; остальные параметры и исключения - те же, что у сопоставителя и <code>find</code>.</p>
 <table>
@@ -3397,13 +3391,13 @@
 <h2 id="word_info">Признаки слова<a class="headerlink" href="#word_info" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">word_info</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">words_info</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">analyses</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">words_info</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">analyses</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">analysis_info</span><span class="p">(</span><span class="n">analysis</span><span class="p">)</span>
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">token_info</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">ud_info</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">tense</span><span class="p">,</span> <span class="n">aspect</span><span class="p">,</span> <span class="n">feats</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">ud_info</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">tense</span><span class="p">,</span> <span class="n">aspect</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">feats</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">word_text</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>

@@ -2235,7 +2235,7 @@
 
 
 <h1 id="basic-statistics">Basic statistics<a class="headerlink" href="#basic-statistics" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">BasicStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">complex_syl_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">long_word_letter_factor</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">filter_nums</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">BasicStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">complex_syl_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">long_word_letter_factor</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">filter_nums</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <p>The basic statistics of a text: the counts of its sentences, words, characters, syllables and punctuation marks and the distributions of its words. The data source is a text or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Letters are counted by <code>str.isalpha</code>, so digits, hyphens and marks inside a word are not letters.</p>
 <p>The words and the sentences come from the <a href="https://sergeyshk.github.io/anyTS/document/">document</a> of the source (<code>parse</code>): its tokens without punctuation marks and symbols such as <code>€</code> or <code>%</code> (<code>doc_words</code>) and its sentences; an extractor given is used on the text instead. A blank line ends a sentence of every source, since it ends a paragraph of the document. A sentence without words, such as punctuation alone, is not counted.</p>
@@ -2409,7 +2409,7 @@
 <tr>
 <td style="text-align: left;"><code>n_chars</code></td>
 <td style="text-align: left;"><code>int</code></td>
-<td style="text-align: left;">Number of characters without the line breaks (<code>LINE_BREAK</code>: <code>\n</code>, <code>\r\n</code>, <code>\r</code>, the vertical tab, the form feed, U+0085, U+2028, U+2029)</td>
+<td style="text-align: left;">Number of characters of the text in NFC, a letter with its accent one character, without the line breaks (<code>LINE_BREAK</code>: <code>\n</code>, <code>\r\n</code>, <code>\r</code>, the vertical tab, the form feed, U+0085, U+2028, U+2029)</td>
 <td style="text-align: left;">-</td>
 </tr>
 <tr>
@@ -2500,7 +2500,7 @@
                     'dash': 0,
                     'hyphen': 0,
                     'angle_quotes': 0,
-                    'straight_quotes': 0,
+                    'quotes': 0,
                     'parentheses': 0,
                     'other': 0},
  'p_unique_words': 0.8888888888888888,
@@ -2518,7 +2518,7 @@
 </div>
 <p>The <code>describe</code> method is that of the <a href="https://sergeyshk.github.io/anyTS/stats/stats/">statistics interface</a> of the anyTS core; the basic statistics have no scales, and it gives <code>None</code> for the statistics of <code>get_stats</code>.</p>
 <h2 id="by_parts">Parts of a text<a class="headerlink" href="#by_parts" title="Permanent link">&para;</a></h2>
-<p><code>by_parts(source, parts=None, **params)</code>, a class method, returns the statistics of every sentence (<code>parts="sentences"</code>), line (<code>"lines"</code>) or paragraph (<code>"paragraphs"</code>) of a data source, the first of the <code>part_kinds</code> of the class by default, as a <code>DataFrame</code>: a row per part, indexed by its number, with its <code>start</code> and <code>end</code> in the text and its flat statistics, joined by <code>stats_dataframe</code>. A line is the sentences between line breaks and a paragraph those between blank lines, so a text with a paragraph on every line has one paragraph; a sentence that runs over a line break, as in a verse, stays in one line. The source is parsed once, and the class with the parameters <code>params</code> counts every part. A part without words, such as a line of asterisks, or one the class cannot count keeps its row without statistics; a source with no part the class can count raises the error of the class. The numbers of the words and the sentences of the parts add up to those of the whole text, while the unique words, the shares and the means are those of every part, and a statistic that compares the sentences of a text is undefined in a part of one sentence.</p>
+<p><code>by_parts(source, *, kind=None, **params)</code>, a class method, returns the statistics of every sentence (<code>kind="sentences"</code>), line (<code>"lines"</code>) or paragraph (<code>"paragraphs"</code>) of a data source, the first of the <code>part_kinds</code> of the class by default, as a <code>DataFrame</code>: a row per part, indexed by its number, with its <code>start</code> and <code>end</code> in the text and its flat statistics, joined by <code>stats_dataframe</code>. A line is the sentences between line breaks and a paragraph those between blank lines, so a text with a paragraph on every line has one paragraph; a sentence that runs over a line break, as in a verse, stays in one line. The source is parsed once, and the class with the parameters <code>params</code> counts every part. A part without words, such as a line of asterisks, or one the class cannot count keeps its row without statistics; a source with no part the class can count raises the error of the class. The numbers of the words and the sentences of the parts add up to those of the whole text, while the unique words, the shares and the means are those of every part, and a statistic that compares the sentences of a text is undefined in a part of one sentence.</p>
 <p>The parts of a class are its <code>part_kinds</code>: <code>CohesionStats</code>, whose links run between sentences, counts lines, its paragraphs by default, and paragraphs, and <code>DiversityStats</code>, which takes words, no parts. Other parts and a class without parts raise <code>ParameterError</code>; the source and a part raise the errors of the class.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
 <div class="tabbed-content">
@@ -2527,7 +2527,7 @@
 
 <span class="n">text</span> <span class="o">=</span> <span class="s2">"Кот спит на окне. Пёс громко лает во дворе.</span><span class="se">\n\n</span><span class="s2">Птица поёт."</span>
 <span class="n">BasicStats</span><span class="o">.</span><span class="n">by_parts</span><span class="p">(</span><span class="n">text</span><span class="p">)[[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="s2">"n_words"</span><span class="p">,</span> <span class="s2">"n_syllables"</span><span class="p">]]</span>
-<span class="n">BasicStats</span><span class="o">.</span><span class="n">by_parts</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s2">"paragraphs"</span><span class="p">)[[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="s2">"n_sents"</span><span class="p">,</span> <span class="s2">"n_words"</span><span class="p">]]</span>
+<span class="n">BasicStats</span><span class="o">.</span><span class="n">by_parts</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"paragraphs"</span><span class="p">)[[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="s2">"n_sents"</span><span class="p">,</span> <span class="s2">"n_words"</span><span class="p">]]</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2545,7 +2545,7 @@ paragraph
 </div>
 </div>
 <h2 id="count_punctuations">Punctuation marks<a class="headerlink" href="#count_punctuations" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">count_punctuations</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">marks</span><span class="o">=</span><span class="n">PUNCTUATION_MARKS</span><span class="p">,</span> <span class="n">dash_pattern</span><span class="o">=</span><span class="n">DASH_PATTERN</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">count_punctuations</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">marks</span><span class="o">=</span><span class="n">PUNCTUATION_MARKS</span><span class="p">,</span> <span class="n">dash_pattern</span><span class="o">=</span><span class="n">DASH_PATTERN</span><span class="p">)</span>
 </code></pre></div>
 <p>Counts punctuation marks by type, the distribution of <code>c_punctuations</code>: commas, periods, question and exclamation marks, ellipses, colons, semicolons, dashes, hyphens, guillemets, quotation marks, parentheses and other marks. Dashes typed with hyphens (<code>dash_pattern</code>) are counted first, then ellipses - <code>…</code>, three or more periods, or two after <code>?</code> and <code>!</code>, one mark whose periods are not counted as periods (<code>Who?..</code> is a question and an ellipsis) - then each mark by its type in <code>marks</code>; any other character of the Unicode categories P and S is another mark (<code>§</code>, <code>€</code>, <code>°</code>).</p>
 <table>
@@ -2603,7 +2603,7 @@ paragraph
 </div>
 </div>
 <h2 id="dash_pattern">Dashes typed with hyphens<a class="headerlink" href="#dash_pattern" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">dash_pattern</span><span class="p">(</span><span class="n">conjunctions</span><span class="o">=</span><span class="p">(),</span> <span class="n">hanging_before_comma</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">dash_pattern</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">conjunctions</span><span class="o">=</span><span class="p">(),</span> <span class="n">hanging_before_comma</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <p>Builds the <code>dash_pattern</code> of <code>count_punctuations</code>. A hanging hyphen glued to a letter or a digit and carried on to a later word (<code>pre- and post-war</code>, <code>5- and 10-year</code>) stays a hyphen before spaces of a line and one of the <code>conjunctions</code>, case ignored, and with <code>hanging_before_comma</code> before a comma (<code>two-, three- and four-year</code>). A language whose dialogue closes a line with a hyphen before a comma (<code>-Come -he said-, and left</code>) leaves <code>hanging_before_comma</code> off. Without the parameters the pattern is <code>DASH_PATTERN</code>.</p>
 <table>
@@ -2652,7 +2652,7 @@ paragraph
 </div>
 </div>
 <h2 id="punctuation">Punctuation profile<a class="headerlink" href="#punctuation" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">punctuation_profile</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">punctuation_profile</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The frequencies of the punctuation marks by type (<code>count_punctuations</code>) per 1000 words and <code>yo_share</code> - the share of the letter ё among the letters е and ё, that is, whether the author writes ё. Without words or without the letters е and ё the values are <code>nan</code>. A text that is not a string raises <code>SourceTypeError</code>, a number of words that is not a non-negative integer <code>ParameterError</code>.</p>
 <table>

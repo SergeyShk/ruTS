@@ -2335,7 +2335,7 @@
 
 
 <h1 id="_1">Стиховедческие статистики<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">VerseStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">VerseStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Стиховедческие статистики текста: ударения, метр и стопы, рифмовка, окончания строк и строфы. Источник данных - текст с переносами строк или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
 <p>Строфы разделяются пустыми строками. Ударения ставятся по словарю <a href="../../datasets/stressdict/"><code>StressDict</code></a> и подгоняются под метр (<a href="#algorithm">алгоритм</a>). Знак ударения в тексте важнее словаря и на икт не переносится, поэтому текст после функции <a href="#accentuate"><code>accentuate</code></a>, где ударения расставлены без метра, дает другие значения, чем тот же текст без знаков; ударная по знаку проклитика забирает ударение слова за ней через пробел (на́ сердце). Сами знаки и мягкие переносы в строки не попадают.</p>
@@ -2525,7 +2525,7 @@
 <div class="metric-card">
 <h3 id="meter">Метр и стопы<a class="headerlink" href="#meter" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>meter</code> · <code>n_feet</code> · <code>c_feet</code> · <code>p_deviations</code> · <a href="https://ceur-ws.org/Vol-2523/paper27.pdf">Барахнин и др., 2019</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">detect_meter</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">detect_meter</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Метр стихотворения по <a href="#algorithm">алгоритму</a>: ямб, хорей, дактиль, амфибрахий, анапест или <code>None</code>, если силлабо-тонический метр не подобран, - так отсеиваются дольник, акцентный стих, силлабика, верлибр и проза. Число стоп строки - число ее иктов, <code>c_feet</code> - распределение строк по числу стоп, <code>p_deviations</code> считается после подгонки ударений под метр.</p>
 <table>
@@ -2608,7 +2608,7 @@
 <div class="metric-card">
 <h3 id="rhyme_scheme">Рифма<a class="headerlink" href="#rhyme_scheme" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>p_rhymed</code> · <code>rhyme_schemes</code> · <a href="https://github.com/Koziev/Rifma">RIFMA</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">rhyme_scheme</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">rhyme_scheme</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Схема рифмовки стихотворения: схемы строф через пробел, нерифмованные строки обозначены дефисом (<code>ABAB</code>, <code>-A-A</code>, <code>AABB CC</code>). У объекта схемы по строфам - в <code>rhyme_schemes</code>.</p>
 <table>
@@ -2720,7 +2720,7 @@
 <p>Рифма ищется в окне <code>RHYME_WINDOW</code> (4) строк внутри строфы по фонетическому ключу окончания - хвоста строки от последнего ударного слова: ударная гласная (я/а, ё/о, ю/у, ы/и сведены, е рифмуется и с о), группа согласных после нее по произношению (с оглушением и упрощением сочетаний: стн - сн) и число заударных слогов. Опорный согласный открытых мужских окончаний и заударные гласные не сравниваются, поэтому находятся и точные, и приблизительные рифмы (<em>пламя - память</em>, <em>лето - одетой</em>); окончания с разной группой согласных (<em>ветер - вечер</em>) не рифмуются. Буквы схемы рифмовки идут по порядку появления: прописные, затем строчные.</p>
 <p>Точность проверена на наборе <a href="https://github.com/Koziev/Rifma">RIFMA</a> (5121 строфа с ручной разметкой ударений и рифм, MIT): ударения совпадают с разметкой у 97% слов (у слов вне словаря - 77%), пары рифмующихся строк находятся с точностью 94% и полнотой 91%, схема строфы целиком совпадает в 78% случаев; метр не определен у 8% строф, в том числе у 3% - из-за порога <code>VERSE_MIN_STRESSES</code>. Часть поправок <code>STRESS_CORRECTIONS</code> собрана по этой же разметке, так что оценка ударений отчасти внутривыборочная: поправки, собранные по одной половине набора, добавляют на другой 0.1-0.2 процентного пункта.</p>
 <h2 id="accentuate">Расстановка ударений<a class="headerlink" href="#accentuate" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">accentuate</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">accentuate</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Расстановка знаков акута (U+0301) после ударных гласных текста по словарю, без учета метра (под метр ударения подгоняет метод <code>VerseStats.accentuate</code>); уже стоящий в тексте знак ударения сохраняется, а односложные предлоги, союзы и частицы и слова без найденного ударения остаются без знака.</p>
 <table>

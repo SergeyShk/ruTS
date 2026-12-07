@@ -2307,7 +2307,7 @@
 </div>
 </div>
 <h2 id="word_stress">Stressed syllable<a class="headerlink" href="#word_stress" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">word_stress</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">word_stress</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The number of the stressed syllable of a word, counting from zero: by the letter ё, the only syllable of a monosyllable, otherwise by the dictionary (step 1 of the <a href="../stats/verse_stats/#algorithm">algorithm</a> of the verse statistics); for a compound word, the last of the stresses of <a href="#word_stresses"><code>word_stresses</code></a>.</p>
 <table>
@@ -2361,7 +2361,7 @@
 </div>
 </div>
 <h2 id="word_stresses">All stresses<a class="headerlink" href="#word_stresses" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">word_stresses</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">word_stresses</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>All stressed syllables of a word in ascending order. A hyphenated compound that the dictionary lacks as a whole gets the stress of every content part (<code>со-рок-во-ро-вка</code> - 0 and 3), the particles (-то, -либо, -нибудь and others) are unstressed.</p>
 <table>
@@ -2409,7 +2409,7 @@
 </div>
 </div>
 <h2 id="stress_type">Ending type<a class="headerlink" href="#stress_type" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">stress_type</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">stress_type</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The type of the ending of a word by the position of its main stress. The names are those of verse clausulas (<code>VERSE_CLAUSULAS</code>):</p>
 <table>

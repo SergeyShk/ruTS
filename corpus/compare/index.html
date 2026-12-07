@@ -2235,7 +2235,7 @@
 
 
 <h1 id="_1">Сравнение корпусов<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">compare_corpora</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">compare_corpora</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Сравнивает два корпуса русских текстов по всем признакам текста сразу: какие статистики различают авторов, жанры, переводы, человеческие и сгенерированные тексты - и насколько. Для отдельных слов то же делает <a href="../keyness/"><code>keyness</code></a>, для расстояний между текстами - <a href="../stylometry/#delta"><code>delta</code></a>.</p>
 <p>Тексты режутся на окна по <code>window</code> слов функцией <a href="#split_windows"><code>split_windows</code></a>, признаки каждого окна считает <a href="#text_features"><code>text_features</code></a> или своя функция, а таблицы двух корпусов сравнивает <a href="#compare_features"><code>compare_features</code></a> ядра <a href="https://sergeyshk.github.io/anyTS/corpus/compare/">anyTS</a>.</p>
@@ -2335,7 +2335,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше <code>window</code>, метки, число выборок или зерно, которые не проходят <code>check_comparison_params</code>.</li>
 </ul>
 <h2 id="text_features">Признаки<a class="headerlink" href="#text_features" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">text_features</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">syntax</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 <p>Возвращает 190 признаков текста с префиксом по источнику, с <code>syntax=False</code> - 145; неопределенный признак равен <code>nan</code>.</p>
 <table>
@@ -2420,7 +2420,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <li><code>SourceError</code> - текст без слов;</li>
 <li><code>ParameterError</code> - <code>syntax</code>, который не <code>bool</code>.</li>
 </ul>
-<div class="signature highlight"><pre><span></span><code><span class="n">corpus_features</span><span class="p">(</span><span class="n">texts</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">text_features</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">corpus_features</span><span class="p">(</span><span class="n">texts</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="n">text_features</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Возвращает матрицу признаков окон с индексом (номер текста, номер окна), в том числе для своих классификаторов; тексты без слов и окна короче <code>min_words</code> пропускаются. <code>compare_corpora</code> - это <code>corpus_features</code> для каждого корпуса и <code>compare_features</code>; по отдельности они считают признаки один раз, чтобы сравнить несколько пар корпусов, например всех авторов попарно.</p>
 <table>
@@ -2467,8 +2467,8 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </ul>
 <p>Свои признаки передаются в <code>features</code> функцией текста, например признаки без синтаксиса - <code>partial(text_features, syntax=False)</code>.</p>
 <h2 id="compare_features">Сравнение таблиц признаков<a class="headerlink" href="#compare_features" title="Permanent link">&para;</a></h2>
-<!-- core: corpus/compare.md:compare_features d0c6e39 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">compare_features</span><span class="p">(</span><span class="n">table_a</span><span class="p">,</span> <span class="n">table_b</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: corpus/compare.md:compare_features 47a7c06 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">compare_features</span><span class="p">(</span><span class="n">table_a</span><span class="p">,</span> <span class="n">table_b</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Сравнивает два корпуса признак за признаком. Каждый корпус - таблица признаков своих окон, частей текстов примерно одинакового размера, чтобы признаки не зависели от длины текстов. Результат - по строке на столбец, по убыванию модуля дельты Клиффа: сначала признаки, которые различаются после поправки Холма (<code>p_holm</code> меньше 0,05), чтобы редкий признак со случайно большой дельтой не шел перед ними, затем остальные, признаки без статистик - в конце. Бутстрэп пересэмплирует целые тексты по уровню <code>text</code> индекса; без него каждая строка считается отдельным текстом. У каждого признака свой генератор, по зерну и имени признака, так что его интервал не зависит от остальных столбцов. Столбец, которого нет в одной из таблиц, дает <code>nan</code>.</p>
 <!-- core: corpus/compare.md:compare_features-parameters ded2441 -->
@@ -2521,8 +2521,8 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tbody>
 </table>
 <p>Таблица, которая не <code>DataFrame</code>, повторяет имя столбца или содержит столбец, который не числовой, дает <code>SourceTypeError</code>; остальные параметры проверяет <code>check_comparison_params</code>.</p>
-<!-- core: corpus/compare.md:check_comparison_params 0e3a98a -->
-<div class="signature highlight"><pre><span></span><code><span class="n">check_comparison_params</span><span class="p">(</span><span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: corpus/compare.md:check_comparison_params 294d7a9 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">check_comparison_params</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="p">(</span><span class="s1">'A'</span><span class="p">,</span> <span class="s1">'B'</span><span class="p">),</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет параметры <code>compare_features</code> до обработки текстов: дает <code>ParameterError</code>, если метки - не две строки, дающие разные столбцы (<code>("diff", "B")</code> повторило бы <code>median_diff</code>), число выборок бутстрэпа - не целое число не меньше единицы или зерно - не <code>None</code>, не неотрицательное целое число и не <code>Generator</code> numpy.</p>
 <h2 id="statistics">Статистики<a class="headerlink" href="#statistics" title="Permanent link">&para;</a></h2>
@@ -2651,8 +2651,8 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tbody>
 </table>
 <p>Значение, которое не число и не пропуск (<code>None</code>, <code>NA</code>), и значения, которые не плоский список, дают <code>SourceTypeError</code>.</p>
-<!-- core: corpus/compare.md:bootstrap_median_diff 63c1515 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">bootstrap_median_diff</span><span class="p">(</span><span class="n">values_a</span><span class="p">,</span> <span class="n">values_b</span><span class="p">,</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">rng</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">texts_a</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">texts_b</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: corpus/compare.md:bootstrap_median_diff d48e4fb -->
+<div class="signature highlight"><pre><span></span><code><span class="n">bootstrap_median_diff</span><span class="p">(</span><span class="n">values_a</span><span class="p">,</span> <span class="n">values_b</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_bootstrap</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">texts_a</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">texts_b</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Перцентильный бутстрэп-интервал разности медиан. С <code>texts_a</code> и <code>texts_b</code> пересэмплируются целые тексты, а медиана выборки берется по значениям ее текстов; при менее чем двух текстах на стороне интервал - <code>nan</code>.</p>
 <table>
@@ -2684,10 +2684,10 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <td style="text-align: left;">Число выборок бутстрэпа</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>rng</code></td>
-<td style="text-align: left;"><code>Generator</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Генератор случайных чисел numpy; <code>None</code> - новый без зерна</td>
+<td style="text-align: left;"><code>seed</code></td>
+<td style="text-align: left;"><code>int</code> / <code>Generator</code></td>
+<td style="text-align: left;"><code>0</code></td>
+<td style="text-align: left;">Зерно генератора случайных чисел, неотрицательное целое, или <code>Generator</code> numpy; <code>None</code> - случайное</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>confidence</code></td>
@@ -2715,8 +2715,8 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tr>
 </tbody>
 </table>
-<p>Значение, которое не число и не пропуск, значения, которые не плоский список, и тексты, которые не метки одного типа, дают <code>SourceTypeError</code>; <code>n_bootstrap</code>, который не целое число не меньше единицы, <code>confidence</code>, который не число в интервале (0, 1), число текстов, не равное числу значений, и <code>rng</code>, который не <code>Generator</code> numpy, - <code>ParameterError</code>.</p>
-<!-- core: corpus/compare.md:holm_correction 8dab7a9 -->
+<p>Значение, которое не число и не пропуск, значения, которые не плоский список, и тексты, которые не метки одного типа, дают <code>SourceTypeError</code>; <code>n_bootstrap</code>, который не целое число не меньше единицы, <code>confidence</code>, который не число в интервале (0, 1), число текстов, не равное числу значений, и <code>seed</code>, который не <code>None</code>, не неотрицательное целое и не <code>Generator</code>, - <code>ParameterError</code>.</p>
+<!-- core: corpus/compare.md:holm_correction 7d0715e -->
 <div class="signature highlight"><pre><span></span><code><span class="n">holm_correction</span><span class="p">(</span><span class="n">p_values</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Поправка Холма на множественные сравнения: p-значения сортируются по возрастанию, i-е умножается на (m − i + 1), где m - число определенных значений, затем берется накопленный максимум, ограниченный единицей; <code>nan</code> остается <code>nan</code>.</p>
@@ -2744,7 +2744,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </tr>
 </tbody>
 </table>
-<p>P-значение, которое не число и не пропуск, и p-значения, которые не плоский список, дают <code>SourceTypeError</code>, а p-значение вне [0, 1] - <code>ParameterError</code>.</p>
+<p>P-значение, которое не число и не пропуск, и p-значения, которые не плоский список, дают <code>SourceTypeError</code>, а p-значение вне [0, 1] - <code>SourceError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2764,7 +2764,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 </div>
 </div>
 <h2 id="split_windows">Окна текста<a class="headerlink" href="#split_windows" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">split_windows</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">split_windows</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Режет текст подряд на окна ровно по <code>window</code> слов (слова <a href="../../extractors/words/"><code>WordsExtractor</code></a>), так что признаки, зависящие от длины, сравнимы между текстами. Остаток становится окном, только если в нем не меньше <code>min_words</code> слов (по умолчанию окно целиком, то есть остаток отбрасывается). Граница проходит перед первым словом окна и открывающими его кавычками, скобками и тире, так что знаки остаются при своей фразе.</p>
 <table>
@@ -2808,8 +2808,8 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts.corpus</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_windows</span>
 
-<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Раз два три четыре пять"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Он сказал: «Иди домой». Потом он вышел из комнаты"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Раз два три четыре пять"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">split_windows</span><span class="p">(</span><span class="s2">"Он сказал: «Иди домой». Потом он вышел из комнаты"</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">

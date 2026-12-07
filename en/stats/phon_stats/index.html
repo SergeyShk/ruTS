@@ -2379,7 +2379,7 @@
 
 
 <h1 id="phonostatistics">Phonostatistics<a class="headerlink" href="#phonostatistics" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">PhonStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">PhonStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 <p>The phonetic statistics of a text: its sounds by class, their clusters, sequences and repetitions, and its syllables. A sound is a letter of a word by default, or a sound of its transcription when a library gives one. The data source is a text or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; the words are those of its <a href="https://sergeyshk.github.io/anyTS/document/">document</a> folded by <code>fold_form</code> (<code>doc_words</code>), or those of an extractor passed explicitly, used on the text.</p>
 <p>Raises:</p>
@@ -2601,7 +2601,7 @@
 <td style="text-align: left;">Heavier clusters</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#hiatus"><code>p_hiatus</code></a></td>
+<td style="text-align: left;"><a href="#hiatus"><code>hiatuses_per_word</code></a></td>
 <td style="text-align: left;">Hiatuses of <code>word_hiatus</code> per word</td>
 <td style="text-align: left;">0 and above, <code>nan</code> without sounds</td>
 <td style="text-align: left;">More vowels in a row</td>
@@ -2699,7 +2699,7 @@
 </div>
 <div class="metric-card">
 <h3 id="hiatus">Hiatuses<a class="headerlink" href="#hiatus" title="Permanent link">&para;</a></h3>
-<p class="metric-meta"><code>p_hiatus</code></p>
+<p class="metric-meta"><code>hiatuses_per_word</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_hiatus</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
 <p>The number of the vowel hiatuses, two or more vowels in a row inside a word: аэропорт, аист, поэзия (о-э). The iotated е, ё, ю, я after a vowel denote [j] and a vowel and make no hiatus: заяц, моя, красивая, читает.</p>
@@ -2777,9 +2777,9 @@
 <div class="metric-card">
 <h3 id="repetition_index">Alliteration and assonance<a class="headerlink" href="#repetition_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>alliteration</code> · <code>assonance</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_alliteration</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_alliteration</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_assonance</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_assonance</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 <p>The alliteration and assonance indices of a list of words: the repetition index <code>calc_repetition_index</code> over the consonant and over the vowel letters of the words.</p>
 <table>
@@ -2806,7 +2806,7 @@
 </tr>
 </tbody>
 </table>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition_index</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window_len</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition_index</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window_len</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The repetition index: the number of windows of <code>window_len</code> neighbouring words where a feature (a letter or a sound) occurs in two words or more, summed over the features, divided by the number expected if the words stood in random order. A window of shuffled words is a sample without replacement, so for a feature found in <span class="arithmatex">\(K\)</span> of the <span class="arithmatex">\(N\)</span> words, a window of <span class="arithmatex">\(w\)</span> words holds it in two words or more with the hypergeometric probability</p>
 <div class="arithmatex">\[
@@ -2916,7 +2916,7 @@ P = 1 - \frac{\binom{N-K}{w} + K \binom{N-K}{w-1}}{\binom{N}{w}}
  'p_voiceless': 0.2903225806451613,
  'consonant_vowel_ratio': 1.48,
  'p_heavy_clusters': 0.034482758620689655,
- 'p_hiatus': 0.0,
+ 'hiatuses_per_word': 0.0,
  'p_junction_hiatus': 0.0,
  'p_junction_clusters': 0.0,
  'cv_entropy': 3.1395722619867223,

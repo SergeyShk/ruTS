@@ -2335,7 +2335,7 @@
 
 
 <h1 id="verse-statistics">Verse statistics<a class="headerlink" href="#verse-statistics" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">VerseStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">VerseStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The verse statistics of a text: stresses, the meter and feet, rhyme, line endings and stanzas. The data source is a text with line breaks or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>.</p>
 <p>Stanzas are separated by blank lines. The stresses are placed by the <a href="../../datasets/stressdict/"><code>StressDict</code></a> dictionary and fitted to the meter (<a href="#algorithm">algorithm</a>). A stress mark in the text overrides the dictionary and is not moved to an ictus, so a text after the <a href="#accentuate"><code>accentuate</code></a> function, where the stresses are placed without a meter, gives other values than the same text without marks; a proclitic stressed by a mark takes away the stress of the word after it separated by a space (на́ сердце). The marks and soft hyphens themselves do not get into the lines.</p>
@@ -2525,7 +2525,7 @@
 <div class="metric-card">
 <h3 id="meter">Meter and feet<a class="headerlink" href="#meter" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>meter</code> · <code>n_feet</code> · <code>c_feet</code> · <code>p_deviations</code> · <a href="https://ceur-ws.org/Vol-2523/paper27.pdf">Barakhnin et al., 2019</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">detect_meter</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">detect_meter</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The meter of a poem by the <a href="#algorithm">algorithm</a>: ямб (iamb), хорей (trochee), дактиль (dactyl), амфибрахий (amphibrach), анапест (anapest) or <code>None</code> if no syllabo-tonic meter fits - this filters out dolnik, accentual verse, syllabic verse, free verse and prose. The number of feet of a line is the number of its ictuses, <code>c_feet</code> is the distribution of the lines by the number of feet, and <code>p_deviations</code> is counted after the stresses are fitted to the meter.</p>
 <table>
@@ -2608,7 +2608,7 @@
 <div class="metric-card">
 <h3 id="rhyme_scheme">Rhyme<a class="headerlink" href="#rhyme_scheme" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>p_rhymed</code> · <code>rhyme_schemes</code> · <a href="https://github.com/Koziev/Rifma">RIFMA</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">rhyme_scheme</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">rhyme_scheme</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The rhyme scheme of a poem: the stanza schemes separated by spaces, unrhymed lines marked with a hyphen (<code>ABAB</code>, <code>-A-A</code>, <code>AABB CC</code>). The object has the schemes by stanza in <code>rhyme_schemes</code>.</p>
 <table>
@@ -2720,7 +2720,7 @@
 <p>Rhymes are searched within a window of <code>RHYME_WINDOW</code> (4) lines inside a stanza by the phonetic key of the ending - the tail of the line from the last stressed word: the stressed vowel (я/а, ё/о, ю/у, ы/и are merged, е rhymes with о too), the consonant cluster after it as pronounced (with devoicing and simplification of clusters: стн - сн) and the number of syllables after the stress. The supporting consonant of open masculine endings and the post-tonic vowels are not compared, so both exact and approximate rhymes are found (<em>пламя - память</em>, <em>лето - одетой</em>); endings with different consonant clusters (<em>ветер - вечер</em>) do not rhyme. The letters of a rhyme scheme come in order of appearance: uppercase, then lowercase.</p>
 <p>The accuracy was checked on the <a href="https://github.com/Koziev/Rifma">RIFMA</a> dataset (5,121 stanzas with manual stress and rhyme annotation, MIT): stresses agree with the annotation for 97% of words (77% for out-of-dictionary words), pairs of rhyming lines are found with 94% precision and 91% recall, the whole stanza scheme matches in 78% of cases; the meter is undetermined for 8% of stanzas, including 3% because of the <code>VERSE_MIN_STRESSES</code> threshold. Part of the <code>STRESS_CORRECTIONS</code> fixes was collected from this very annotation, so the stress estimate is partly in-sample: the fixes collected from one half of the dataset add 0.1-0.2 percentage points on the other.</p>
 <h2 id="accentuate">Accentuation<a class="headerlink" href="#accentuate" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">accentuate</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">accentuate</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">stress_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Places acute accents (U+0301) after the stressed vowels of a text by the dictionary, without the meter (the <code>VerseStats.accentuate</code> method fits the stresses to it); a stress mark already in the text is kept, while monosyllabic prepositions, conjunctions and particles and words without a found stress stay unmarked.</p>
 <table>

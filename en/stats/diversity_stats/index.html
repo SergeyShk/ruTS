@@ -2995,7 +2995,7 @@
 
 
 <h1 id="lexical-diversity-metrics">Lexical diversity metrics<a class="headerlink" href="#lexical-diversity-metrics" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">DiversityStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">DiversityStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mattr_window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>The main <a href="https://en.wikipedia.org/wiki/Lexical_diversity">lexical diversity</a> metrics of a text, computed from its words.</p>
 <p>Raises:</p>
@@ -3112,10 +3112,10 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 </tbody>
 </table>
 <p>The constants of the defaults in parentheses, here and in the cards, are those of <code>anyts.constants</code>.</p>
-<p>The object keeps the words in <code>words</code>, a tuple, and the five parameters under their names, changeable on the object. <code>frequency_spectrum</code> is the frequency spectrum of the words (<code>calc_frequency_spectrum</code>), and <code>honore_r</code> an alias of <code>hapax_index</code>.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">check_params</span><span class="p">(</span><span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
+<p>The object keeps the words in <code>words</code>, a tuple, and the five parameters under their names, changeable on the object. <code>frequency_spectrum</code> is the frequency spectrum of the words (<code>calc_frequency_spectrum</code>).</p>
+<div class="signature highlight"><pre><span></span><code><span class="n">check_params</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">mattr_window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
 </code></pre></div>
-<p>Checks the parameters of the metrics: a <code>window_len</code> or an <code>hdd_sample_size</code> that is not an integer of at least one, an <code>mtld_min_len</code> that is not a non-negative integer, an <code>mtld_threshold</code> that is not a number in (0, 1) and a <code>log_base</code> that is not a finite number above 1 raise <code>ParameterError</code>. Called before the words are extracted, it reports a wrong parameter before an empty text.</p>
+<p>Checks the parameters of the metrics: a <code>mattr_window_len</code> or an <code>hdd_sample_size</code> that is not an integer of at least one, an <code>mtld_min_len</code> that is not a non-negative integer, an <code>mtld_threshold</code> that is not a number in (0, 1) and a <code>log_base</code> that is not a finite number above 1 raise <code>ParameterError</code>. Called before the words are extracted, it reports a wrong parameter before an empty text.</p>
 <h2 id="conventions">Conventions<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
 <p>Some metrics depend on conventions that differ between libraries. All of them except the comparison with the MTLD threshold are class parameters:</p>
 <table>
@@ -3494,7 +3494,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="sttr">Summer Type-Token Ratio (STTR)<a class="headerlink" href="#sttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>A logarithmic modification of TTR (Summer, 1966). The value depends on the logarithm base (see the <a href="#conventions">conventions</a>). It is <code>nan</code> for a text of one lexeme, where the numerator is undefined, and for a text no longer than the base (<span class="arithmatex">\(\log \log N \le 0\)</span>), including such windows of <code>calc_windowed</code>.</p>
 <div class="arithmatex">\[
@@ -3529,7 +3529,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mttr">Maas Type-Token Ratio (MTTR)<a class="headerlink" href="#mttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>A logarithmic modification of TTR (Maas, 1972). The value depends on the logarithm base (see the <a href="#conventions">conventions</a>).</p>
 <div class="arithmatex">\[
@@ -3564,7 +3564,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="dttr">Dugast Type-Token Ratio (DTTR)<a class="headerlink" href="#dttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>A logarithmic modification of TTR (Dugast, 1978), the reciprocal of the Maas metric. The value depends on the logarithm base (see the <a href="#conventions">conventions</a>). A text without repeated words has an infinite value.</p>
 <div class="arithmatex">\[
@@ -3599,7 +3599,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mattr">Moving Average Type-Token Ratio (MATTR)<a class="headerlink" href="#mattr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mattr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 </code></pre></div>
 <p>A moving-average modification of TTR (Covington &amp; McFall, 2010), independent of text length: a window of fixed size slides over the text, and the TTR of every window is averaged. For texts shorter than the window the TTR of the whole text is returned.</p>
 <table>
@@ -3631,7 +3631,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="msttr">Mean Segmental Type-Token Ratio (MSTTR)<a class="headerlink" href="#msttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>msttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 </code></pre></div>
 <p>A segmentation-based modification of TTR (Johnson, 1944), independent of text length: the text is split into segments of fixed size, and the TTR of every segment is averaged; an incomplete last segment is dropped. For texts shorter than the segment the TTR of the whole text is returned.</p>
 <table>
@@ -3663,7 +3663,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtld">Measure of Textual Lexical Diversity (MTLD)<a class="headerlink" href="#mtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtld</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
 </code></pre></div>
 <p>A modification of MSTTR (McCarthy, 2005), independent of text length: the number of words divided by the number of factors, the stretches on which TTR drops to the threshold (<code>TTR &lt;= threshold</code>, see the <a href="#conventions">conventions</a>). An incomplete last factor counts in proportion to how close its TTR came to the threshold. The value is the mean of a forward and a backward pass (McCarthy &amp; Jarvis, 2010). The minimum factor length is non-standard (Kyle's lexical-diversity), and a <code>min_len</code> of 0 disables it. If no factor completes and TTR never drops below 1, the value is infinity.</p>
 <table>
@@ -3701,7 +3701,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mamtld">Moving Average Measure of Textual Lexical Diversity (MA-MTLD)<a class="headerlink" href="#mamtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mamtld</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 <p>A moving-window modification of MTLD after MTLD-MA of koRpus: a factor starts at every position of the text, and the value is the mean length of the completed factors over a forward and a backward pass. koRpus makes the forward pass only, closes a factor at TTR strictly below the threshold and drops factors shorter than the minimum length instead of extending them. With a <code>step</code> of k a factor starts at every k-th position from either end, as <code>MTLDMA.steps</code> of koRpus, and only these factors are computed: a step of 10 is several times faster. If no factor completes, the value is <code>nan</code>. The metric is unstable on short texts.</p>
 <table>
@@ -3745,7 +3745,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtldw">MTLD with a moving window and text wrap (MTLD-W)<a class="headerlink" href="#mtldw" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtldw</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
 </code></pre></div>
 <p>A modification of MA-MTLD after <code>mtld_ma_wrap</code> of lexical-diversity and TAALED: factors not completed by the end of the text continue from its beginning, so all positions get equal weight. A factor cannot be longer than the text. If no factor completes, because the text is shorter than <code>min_len</code> or TTR drops to the threshold from no start, the value is <code>nan</code>. The metric is unstable on texts shorter than 100 words.</p>
 <table>
@@ -3783,7 +3783,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="hdd">Hypergeometric Distribution D (HD-D)<a class="headerlink" href="#hdd" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hdd</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 </code></pre></div>
 <p>An alternative to vocd-D (McCarthy &amp; Jarvis, 2010): the exact expected TTR of a random sample of <code>sample_size</code> words, without drawing samples. The hypergeometric distribution gives the probability that the sample holds each lexeme at least once; HD-D is the sum of these probabilities divided by the sample size. For texts shorter than 50 words or than the sample size the metric is undefined, and the value is <code>nan</code>.</p>
 <table>
@@ -3898,10 +3898,10 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 </div>
 <div class="metric-card">
 <h3 id="hapax_index">Hapax index (Honoré's R)<a class="headerlink" href="#hapax_index" title="Permanent link">&para;</a></h3>
-<p class="metric-meta"><code>hapax_index</code> · <code>honore_r</code> · <a href="https://en.wikipedia.org/wiki/Hapax_legomenon">Wikipedia</a></p>
+<p class="metric-meta"><code>hapax_index</code> · <a href="https://en.wikipedia.org/wiki/Hapax_legomenon">Wikipedia</a></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
-<p>A hapax (Greek ἅπαξ λεγόμενον - "said only once") is a word that occurs only once in a corpus: <em>baciyelmo</em>, Sancho Panza's word for the barber's basin that Don Quixote takes for a helmet, is a hapax of Cervantes (chapter 44 of the first part of <em>Don Quixote</em>). The index coincides with Honoré's measure (1979), with the natural logarithm. If all words of the text are hapaxes, the index is infinity; for texts shorter than two words it is undefined, and the value is <code>nan</code>. <code>calc_honore_r</code> is the same function.</p>
+<p>A hapax (Greek ἅπαξ λεγόμενον - "said only once") is a word that occurs only once in a corpus: <em>baciyelmo</em>, Sancho Panza's word for the barber's basin that Don Quixote takes for a helmet, is a hapax of Cervantes (chapter 44 of the first part of <em>Don Quixote</em>). The index coincides with Honoré's measure (1979), with the natural logarithm. If all words of the text are hapaxes, the index is infinity; for texts shorter than two words it is undefined, and the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
 100\times\frac{\ln {\textrm{(Number of words)}}}{1-\frac{\textrm{Number of hapaxes}}{\textrm{Number of lexemes}}}
 \]</div>
@@ -4094,7 +4094,7 @@ M = \frac{V}{V_2}
 <div class="metric-card">
 <h3 id="brunet_w">Brunet's W<a class="headerlink" href="#brunet_w" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>brunet_w</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">)</span>
 </code></pre></div>
 <p>Brunet's measure (Brunet, 1978). Values for texts usually lie within 10-20.</p>
 <div class="arithmatex">\[
@@ -4129,7 +4129,7 @@ W = N^{V^{-a}}, \quad a = 0.172
 <div class="metric-card">
 <h3 id="dugast_k">Dugast's k<a class="headerlink" href="#dugast_k" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dugast_k</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>Dugast's measure (Dugast, 1979), not to be confused with Dugast's U - the <a href="#dttr">DTTR</a> metric. The value depends on the logarithm base. For texts no longer than the base (<span class="arithmatex">\(\log N \le 1\)</span>) the measure is undefined, and the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4476,7 +4476,7 @@ H = -\sum_k p_k \log_2 p_k
 <div class="metric-card">
 <h3 id="burstiness">Burstiness<a class="headerlink" href="#burstiness" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>burstiness</code> · <a href="https://doi.org/10.1103/PhysRevE.94.032311">Kim and Jo 2016</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </code></pre></div>
 <p>How a lexeme comes in bursts rather than spread over the text, by the burstiness of Kim and Jo, which corrects that of Goh and Barabási for a finite number <span class="arithmatex">\(n\)</span> of events, averaged over the lexemes of <code>min_freq</code> occurrences or more (<code>BURSTINESS_MIN_FREQ</code>). For the <span class="arithmatex">\(n\)</span> occurrences of a lexeme, <span class="arithmatex">\(r\)</span> is the coefficient of variation of their <span class="arithmatex">\(n\)</span> intervals, the one from the last to the first around the end of the text included. The value is −1 for occurrences at equal intervals, the one around the end included (<em>a x a x a x a x a x</em> is −1, <em>a x a x a x a x a</em> about −0.69), near 0 for a rare lexeme at random places and up to 1 for occurrences in bursts; <code>nan</code> without such lexemes. On a short text or a window the lexemes of <code>min_freq</code> occurrences are mostly function words, and the value grows with the length of the text.</p>
 <div class="arithmatex">\[
@@ -4528,7 +4528,7 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 <div class="metric-card">
 <h3 id="windowed">Windowed computation<a class="headerlink" href="#windowed" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>windowed(stat)</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_windowed</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_windowed</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
 </code></pre></div>
 <p>The values of a metric over consecutive windows of equal length give their mean, their sample standard deviation and the confidence interval of the mean by Student's distribution. The standard way to compare texts of different lengths; Kubát and Milička's standardized TTR (not Summer's STTR) is a windowed TTR with a 1000-word window and a 95% interval. A text shorter than the window is a single window; <code>nan</code> windows are ignored. With fewer than two windows of a defined value the deviation and the interval are <code>nan</code>, and without any the mean too. A metric infinite in any window (e.g. the inverse Simpson's index on a window of unique words) makes the mean infinite and the deviation and the interval <code>nan</code>. The result is a <code>WindowStats</code> named tuple with the fields <code>mean</code>, <code>std</code>, <code>lower</code>, <code>upper</code> and <code>n_windows</code>, the number of the windows of a defined value.</p>
 <table>
@@ -4548,7 +4548,7 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 <td style="text-align: left;">List of words</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>func</code></td>
+<td style="text-align: left;"><code>metric</code></td>
 <td style="text-align: left;"><code>Callable</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Function computing the metric from a list of words</td>
@@ -4579,12 +4579,12 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 </tr>
 </tbody>
 </table>
-<p>A <code>func</code> that cannot be called raises <code>SourceTypeError</code>; a <code>window_len</code> or a <code>step</code> that is not an integer of at least one and a <code>confidence</code> that is not a number in (0, 1) raise <code>ParameterError</code>.</p>
+<p>A <code>metric</code> that cannot be called raises <code>SourceTypeError</code>; a <code>window_len</code> or a <code>step</code> that is not an integer of at least one and a <code>confidence</code> that is not a number in (0, 1) raise <code>ParameterError</code>.</p>
 <p>In ruTS <code>messages</code> defaults to <code>CORE_MESSAGES</code>.</p>
 </div>
 <p>Every function checks its words with <code>check_words</code>: a <code>text</code> that is a string, an iterator, a set or a table, or whose words are not strings, raises <code>SourceTypeError</code>; <code>fit_zipf_mandelbrot</code> takes a counter too.</p>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
-<p><code>windowed(stat, window_len=100, step=None, confidence=0.95)</code> computes a metric of <code>get_stats</code> by its name over windows: <code>calc_windowed</code> with the function of the metric and the parameters of the object. The other arguments, the result and the errors are those of <code>calc_windowed</code>; an unknown name raises <code>UnknownStatError</code>.</p>
+<p><code>windowed(stat, *, window_len=100, step=None, confidence=0.95)</code> computes a metric of <code>get_stats</code> by its name over windows: <code>calc_windowed</code> with the function of the metric and the parameters of the object. The other arguments, the result and the errors are those of <code>calc_windowed</code>; an unknown name raises <code>UnknownStatError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Code</label><label for="__tabbed_5_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">

@@ -2379,7 +2379,7 @@
 
 
 <h1 id="_1">Фоностатистики<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">PhonStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">PhonStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 <!-- core: stats/phon_stats.md:PhonStats 5f7c663 -->
 <p>Фоностатистики текста: его звуки по классам, их кластеры, последовательности и повторы, его слоги. Звук - по умолчанию буква слова, а если библиотека дает транскрипцию, звук транскрипции. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; слова - слова его <a href="https://sergeyshk.github.io/anyTS/document/">документа</a>, приведенные <code>fold_form</code> (<code>doc_words</code>) или слова явно переданного экстрактора, который применяется к тексту.</p>
@@ -2556,7 +2556,7 @@
 </div>
 </div>
 <h2 id="_4">Метрики<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<!-- core: stats/phon_stats.md:PhonStats-metrics e7c1f06 -->
+<!-- core: stats/phon_stats.md:PhonStats-metrics e40c75c -->
 <p>Каждая метрика - атрибут объекта, который вычисляется при его создании, а <code>get_stats</code> дает их все.</p>
 <table>
 <thead>
@@ -2605,7 +2605,7 @@
 <td style="text-align: left;">тяжелее кластеры</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="#hiatus"><code>p_hiatus</code></a></td>
+<td style="text-align: left;"><a href="#hiatus"><code>hiatuses_per_word</code></a></td>
 <td style="text-align: left;">Зияний <code>word_hiatus</code> на слово</td>
 <td style="text-align: left;">от 0, <code>nan</code> без звуков</td>
 <td style="text-align: left;">больше гласных подряд</td>
@@ -2705,7 +2705,7 @@
 </div>
 <div class="metric-card">
 <h3 id="hiatus">Зияния<a class="headerlink" href="#hiatus" title="Permanent link">&para;</a></h3>
-<p class="metric-meta"><code>p_hiatus</code></p>
+<p class="metric-meta"><code>hiatuses_per_word</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_hiatus</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
 <p>Количество зияний гласных - двух и более гласных подряд внутри слова: аэропорт, аист, поэзия (о-э). Йотированные е, ё, ю, я после гласной обозначают [j] и гласный и зияния не образуют: заяц, моя, красивая, читает.</p>
@@ -2786,9 +2786,9 @@
 <div class="metric-card">
 <h3 id="repetition_index">Аллитерация и ассонанс<a class="headerlink" href="#repetition_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>alliteration</code> · <code>assonance</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_alliteration</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_alliteration</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_assonance</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_assonance</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 <p>Индексы аллитерации и ассонанса списка слов - индекс повторов <code>calc_repetition_index</code> по согласным и по гласным буквам слов.</p>
 <table>
@@ -2815,8 +2815,8 @@
 </tr>
 </tbody>
 </table>
-<!-- core: stats/phon_stats.md:calc_repetition_index ea6ed82 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition_index</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window_len</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: stats/phon_stats.md:calc_repetition_index 089a182 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition_index</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window_len</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Индекс повторов: число окон из <code>window_len</code> соседних слов, в которых признак (буква или звук) встречается минимум в двух словах, в сумме по признакам, деленное на число, ожидаемое при случайном порядке слов. Окно перемешанных слов - выборка без возвращения, поэтому для признака, который есть в <span class="arithmatex">\(K\)</span> из <span class="arithmatex">\(N\)</span> слов, окно из <span class="arithmatex">\(w\)</span> слов содержит его минимум в двух словах с гипергеометрической вероятностью</p>
 <div class="arithmatex">\[
@@ -2928,7 +2928,7 @@ P = 1 - \frac{\binom{N-K}{w} + K \binom{N-K}{w-1}}{\binom{N}{w}}
  'p_voiceless': 0.2903225806451613,
  'consonant_vowel_ratio': 1.48,
  'p_heavy_clusters': 0.034482758620689655,
- 'p_hiatus': 0.0,
+ 'hiatuses_per_word': 0.0,
  'p_junction_hiatus': 0.0,
  'p_junction_clusters': 0.0,
  'cv_entropy': 3.1395722619867223,

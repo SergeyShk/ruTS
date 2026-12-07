@@ -2269,7 +2269,7 @@
 
 
 <h1 id="_1">Статистики лексической сложности<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">LexicalStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">freq_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">LexicalStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">freq_dict</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <!-- core: stats/lexical_stats.md:LexicalStats dd21beb -->
 <p>Лексическая сложность (lexical sophistication) по образцу TAALES (Kyle, Crossley и Berger, 2018) - насколько редки слова текста: статистики по частотному словарю и его униграммной модели, доли частотных полос списка самых частых лемм, лексическая плотность и доли имен собственных и сокращений. Статистики по словарю вычисляются при первом обращении, поэтому полосам и долям данные словаря не нужны. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>; он читается через свой <a href="https://sergeyshk.github.io/anyTS/document/">документ</a>: по умолчанию - его слова Universal Dependencies без чисел, с их леммами, частями речи и признаками.</p>
@@ -2278,9 +2278,9 @@
 <li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, словарь другого класса, чем у библиотеки, или, без <code>freq_dict_class</code>, словарь без <code>lookup</code> и <code>ipm</code> или его отсутствие; <code>analyze</code>, который дает не объекты <code>LexicalWord</code>;</li>
 <li><code>SourceError</code> - слова без частей речи, источник без слов.</li>
 </ul>
-<p>В ruTS <code>SourceTypeError</code> дает также экстрактор другого типа, <code>SourceError</code> - только источник без слов, а метрики по словарю без загруженного словаря - <code>DatasetNotFoundError</code>.</p>
+<p>В ruTS <code>SourceError</code> дает только источник без слов, а метрики по словарю без загруженного словаря - <code>DatasetNotFoundError</code>.</p>
 <p>Слова текста сравниваются с частотами языка (<a href="https://doi.org/10.3758/s13428-017-0924-4">TAALES</a>), а не между собой, как в <a href="../diversity_stats/">метриках лексического разнообразия</a>.</p>
-<p>Класс расширяет <code>LexicalStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/lexical_stats/">anyTS</a> русским слоем: словарь - <a href="../../datasets/freq2011/"><code>FreqDict</code></a> Ляшевской и Шарова (<code>freq_dict_class</code>), ранги лемм и размер списка (<code>rank</code>, <code>top_size</code>) - из вшитого списка лемм Шарова (<a href="#bands"><code>get_rank</code></a>). Слова строки извлекает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>, а слова <code>Document</code> без экстрактора - слова его документа (<code>ruts.utils.get_document</code>). Числа (2020, 5.5, 3-й) словами не считаются. Леммы дает ruMorph: для <code>Document</code> с разметкой частей речи - по части речи слова, для строки - в контексте предложения, для <code>Document</code> без разметки - так же в предложениях, слова которых совпадают со словами строки, а для остальных слов и с заданным экстрактором слов - по первому разбору; имена собственные и сокращения - по тому же разбору, а у <code>Document</code> с разметкой - по ее частям речи и признакам. Ключи слов в словаре (<code>keys</code>, <code>dictionary_keys</code>) - леммы, приведенные к его соглашениям функцией <code>dictionary_lemma</code>: должна - должен, денег - деньги, ночью - ночь. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски.</p>
+<p>Класс расширяет <code>LexicalStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/lexical_stats/">anyTS</a> русским слоем: словарь - <a href="../../datasets/freq2011/"><code>FreqDict</code></a> Ляшевской и Шарова (<code>freq_dict_class</code>), ранги лемм и размер списка (<code>rank</code>, <code>top_size</code>) - из вшитого списка лемм Шарова (<a href="#bands"><code>get_rank</code></a>). Слова строки извлекает русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>, а слова <code>Document</code> - слова его документа (<code>ruts.utils.get_document</code>). Числа (2020, 5.5, 3-й) словами не считаются. Леммы дает ruMorph: для <code>Document</code> с разметкой частей речи - по части речи слова, для строки - в контексте предложения, для <code>Document</code> без разметки - так же в предложениях, слова которых совпадают со словами строки, а для остальных слов - по первому разбору; имена собственные и сокращения - по тому же разбору, а у <code>Document</code> с разметкой - по ее частям речи и признакам. Ключи слов в словаре (<code>keys</code>, <code>dictionary_keys</code>) - леммы, приведенные к его соглашениям функцией <code>dictionary_lemma</code>: должна - должен, денег - деньги, ночью - ночь. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2334,12 +2334,6 @@
 <td style="text-align: left;">Источник данных</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>words_extractor</code></td>
-<td style="text-align: left;"><code>WordsExtractor</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Инструмент для извлечения слов; применяется и к <code>Document</code>, к его тексту</td>
-</tr>
-<tr>
 <td style="text-align: left;"><code>freq_dict</code></td>
 <td style="text-align: left;"><code>FreqDict</code></td>
 <td style="text-align: left;"><code>None</code></td>
@@ -2348,7 +2342,7 @@
 </tbody>
 </table>
 <h2 id="_3">Атрибуты<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<!-- core: stats/lexical_stats.md:LexicalStats-attributes 40e73ab -->
+<!-- core: stats/lexical_stats.md:LexicalStats-attributes dbd16d1 -->
 <table>
 <thead>
 <tr>
@@ -2367,6 +2361,11 @@
 <td style="text-align: left;"><code>words</code>, <code>lemmas</code></td>
 <td style="text-align: left;"><code>tuple[str]</code></td>
 <td style="text-align: left;">Слова и их леммы; полосы считаются по леммам</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>content</code>, <code>proper</code></td>
+<td style="text-align: left;"><code>tuple[bool]</code></td>
+<td style="text-align: left;">Знаменательное ли каждое слово и имя собственное ли оно</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>keys</code></td>

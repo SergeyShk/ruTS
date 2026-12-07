@@ -2125,7 +2125,7 @@
 
 
 <h1 id="n-">Извлечение символьных N-грамм<a class="headerlink" href="#n-" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">CharNgramsExtractor</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">lowercase</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">within_words</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">CharNgramsExtractor</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">lowercase</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">within_words</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">tokenizer</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <!-- core: extractors/char_ngrams.md:CharNgramsExtractor af76148 -->
 <p>Класс для извлечения символьных N-грамм из текста - последовательностей из N символов, взятых окном по строке. Символьные N-граммы - стандартный признак стилометрии и атрибуции авторства (Stamatatos 2009), они могут заменять слова в мерах вроде дельты Барроуза.</p>
@@ -2216,8 +2216,8 @@
 </tbody>
 </table>
 <p>Текст, который не строка, дает <code>SourceTypeError</code>, как и, при <code>within_words</code>, токенизатор, который нельзя вызвать или который возвращает не строки.</p>
-<!-- core: extractors/char_ngrams.md:CharNgramsExtractor-get_most_common 660dfe8 -->
-<p><code>get_most_common(n=10)</code> возвращает топ-N-граммы текста списком пар (N-грамма, частота), начиная с самой частой.</p>
+<!-- core: extractors/char_ngrams.md:CharNgramsExtractor-get_most_common d12a6ff -->
+<p><code>get_most_common(*, top_n=10)</code> возвращает топ-N-граммы текста списком пар (N-грамма, частота), начиная с самой частой.</p>
 <table>
 <thead>
 <tr>
@@ -2229,7 +2229,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>n</code></td>
+<td style="text-align: left;"><code>top_n</code></td>
 <td style="text-align: left;"><code>int</code></td>
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Количество топ-N-грамм</td>
@@ -2244,7 +2244,7 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="n">ce</span><span class="o">.</span><span class="n">get_most_common</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="n">ce</span><span class="o">.</span><span class="n">get_most_common</span><span class="p">(</span><span class="n">top_n</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">

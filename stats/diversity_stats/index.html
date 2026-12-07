@@ -2995,7 +2995,7 @@
 
 
 <h1 id="_1">Метрики лексического разнообразия<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">DiversityStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">DiversityStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mattr_window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <!-- core: stats/diversity_stats.md:DiversityStats 62610fe -->
 <p>Основные метрики <a href="https://ru.wikipedia.org/wiki/%D0%9A%D0%BE%D1%8D%D1%84%D1%84%D0%B8%D1%86%D0%B8%D0%B5%D0%BD%D1%82_%D0%BB%D0%B5%D0%BA%D1%81%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%80%D0%B0%D0%B7%D0%BD%D0%BE%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B8%D1%8F">лексического разнообразия</a> текста, вычисляемые по его словам.</p>
@@ -3113,12 +3113,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 </tbody>
 </table>
 <p>Константы умолчаний в скобках, здесь и в карточках, - из <code>anyts.constants</code>.</p>
-<!-- core: stats/diversity_stats.md:DiversityStats-attributes 2e73f9a -->
-<p>Объект хранит слова в <code>words</code>, кортежем, и пять параметров под их именами, изменяемые у объекта. <code>frequency_spectrum</code> - спектр частот слов (<code>calc_frequency_spectrum</code>), а <code>honore_r</code> - псевдоним <code>hapax_index</code>.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">check_params</span><span class="p">(</span><span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:DiversityStats-attributes 72c6de9 -->
+<p>Объект хранит слова в <code>words</code>, кортежем, и пять параметров под их именами, изменяемые у объекта. <code>frequency_spectrum</code> - спектр частот слов (<code>calc_frequency_spectrum</code>).</p>
+<div class="signature highlight"><pre><span></span><code><span class="n">check_params</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">mattr_window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">mtld_threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">mtld_min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">hdd_sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">log_base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: stats/diversity_stats.md:check_params 84612a6 -->
-<p>Проверка параметров метрик: <code>window_len</code> или <code>hdd_sample_size</code>, которые не целое число не меньше единицы, <code>mtld_min_len</code>, который не целое неотрицательное число, <code>mtld_threshold</code>, который не число в интервале (0, 1), и <code>log_base</code>, который не конечное число больше 1, дают <code>ParameterError</code>. Проверка выполняется до извлечения слов, поэтому о неверном параметре она сообщает раньше, чем о пустом тексте.</p>
+<!-- core: stats/diversity_stats.md:check_params 5cf9d95 -->
+<p>Проверка параметров метрик: <code>mattr_window_len</code> или <code>hdd_sample_size</code>, которые не целое число не меньше единицы, <code>mtld_min_len</code>, который не целое неотрицательное число, <code>mtld_threshold</code>, который не число в интервале (0, 1), и <code>log_base</code>, который не конечное число больше 1, дают <code>ParameterError</code>. Проверка выполняется до извлечения слов, поэтому о неверном параметре она сообщает раньше, чем о пустом тексте.</p>
 <h2 id="conventions">Соглашения<a class="headerlink" href="#conventions" title="Permanent link">&para;</a></h2>
 <!-- core: stats/diversity_stats.md:DiversityStats-conventions 22cd78d -->
 <p>Часть метрик зависит от соглашений, которые в разных библиотеках различаются. Все они, кроме сравнения с порогом MTLD, вынесены в параметры класса:</p>
@@ -3503,8 +3503,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="sttr">Summer Type-Token Ratio (STTR)<a class="headerlink" href="#sttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_sttr 1847a8d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_sttr 912ea4a -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>Логарифмическая модификация метрики TTR (Summer, 1966). Значение зависит от основания логарифма (см. <a href="#conventions">соглашения</a>). Оно равно <code>nan</code> для текста из одной лексемы, где числитель не определен, и для текста не длиннее основания (<span class="arithmatex">\(\log \log N \le 0\)</span>), в том числе для таких окон <code>calc_windowed</code>.</p>
 <div class="arithmatex">\[
@@ -3539,8 +3539,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mttr">Maas Type-Token Ratio (MTTR)<a class="headerlink" href="#mttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_mttr 4d5f1b1 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mttr 4dcd477 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>Логарифмическая модификация метрики TTR (Maas, 1972). Значение зависит от основания логарифма (см. <a href="#conventions">соглашения</a>).</p>
 <div class="arithmatex">\[
@@ -3575,8 +3575,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="dttr">Dugast Type-Token Ratio (DTTR)<a class="headerlink" href="#dttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_dttr 654db67 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_dttr d9acff9 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>Логарифмическая модификация метрики TTR (Dugast, 1978), обратная величина к метрике Maas. Значение зависит от основания логарифма (см. <a href="#conventions">соглашения</a>). У текста без повторяющихся слов значение бесконечно.</p>
 <div class="arithmatex">\[
@@ -3611,8 +3611,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mattr">Moving Average Type-Token Ratio (MATTR)<a class="headerlink" href="#mattr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mattr</code></p>
-<!-- core: stats/diversity_stats.md:calc_mattr e57be40 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mattr 553f89e -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики TTR со скользящей средней (Covington &amp; McFall, 2010), не зависящая от длины текста: окно фиксированного размера скользит по тексту, и TTR всех окон усредняется. Для текстов короче окна возвращается TTR всего текста.</p>
 <table>
@@ -3644,8 +3644,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="msttr">Mean Segmental Type-Token Ratio (MSTTR)<a class="headerlink" href="#msttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>msttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_msttr 21799ac -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_msttr 2493e73 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики TTR с сегментированием (Johnson, 1944), не зависящая от длины текста: текст делится на сегменты фиксированного размера, и TTR всех сегментов усредняется; неполный последний сегмент отбрасывается. Для текстов короче сегмента возвращается TTR всего текста.</p>
 <table>
@@ -3677,8 +3677,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtld">Measure of Textual Lexical Diversity (MTLD)<a class="headerlink" href="#mtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtld</code></p>
-<!-- core: stats/diversity_stats.md:calc_mtld 427e11b -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mtld 7ba611d -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики MSTTR (McCarthy, 2005), не зависящая от длины текста: количество слов, деленное на количество факторов - отрезков, на которых TTR опускается до порога (<code>TTR &lt;= threshold</code>, см. <a href="#conventions">соглашения</a>). Незавершенный последний фактор учитывается пропорционально тому, насколько его TTR приблизился к порогу. Значение - среднее двух проходов, в прямом и обратном порядке (McCarthy &amp; Jarvis, 2010). Минимальная длина фактора нестандартна (lexical-diversity Кайла), а <code>min_len</code>, равный 0, ее отключает. Если ни один фактор не завершен и TTR не опускается ниже 1, значение равно бесконечности.</p>
 <table>
@@ -3716,8 +3716,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mamtld">Moving Average Measure of Textual Lexical Diversity (MA-MTLD)<a class="headerlink" href="#mamtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mamtld</code></p>
-<!-- core: stats/diversity_stats.md:calc_mamtld 8e538bd -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mamtld 22fa442 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики MTLD со скользящим окном по образцу MTLD-MA из koRpus: фактор начинается с каждой позиции текста, а значение - средняя длина завершенных факторов по двум проходам, в прямом и обратном порядке. koRpus делает только прямой проход, закрывает фактор при TTR строго ниже порога и отбрасывает факторы короче минимальной длины, а не продлевает их. С шагом <code>step</code>, равным k, фактор начинается с каждой k-й позиции от каждого из концов текста, как <code>MTLDMA.steps</code> в koRpus, и вычисляются только эти факторы: шаг 10 в несколько раз быстрее. Если ни один фактор не завершен, значение равно <code>nan</code>. Метрика нестабильна на коротких текстах.</p>
 <table>
@@ -3761,8 +3761,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtldw">MTLD со скользящим окном и заворотом текста (MTLD-W)<a class="headerlink" href="#mtldw" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtldw</code></p>
-<!-- core: stats/diversity_stats.md:calc_mtldw 6e0e9fe -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mtldw 6f4cb82 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики MA-MTLD по образцу <code>mtld_ma_wrap</code> из lexical-diversity и TAALED: факторы, не завершенные до конца текста, продолжаются с его начала, поэтому все позиции получают равный вес. Фактор не может быть длиннее текста. Если ни один фактор не завершен, потому что текст короче <code>min_len</code> или TTR не опускается до порога ни с одного начала, значение равно <code>nan</code>. Метрика нестабильна на текстах короче 100 слов.</p>
 <table>
@@ -3800,8 +3800,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="hdd">Hypergeometric Distribution D (HD-D)<a class="headerlink" href="#hdd" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hdd</code></p>
-<!-- core: stats/diversity_stats.md:calc_hdd 44ad1ca -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_hdd 4d94a6b -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 </code></pre></div>
 <p>Альтернатива vocd-D (McCarthy &amp; Jarvis, 2010): точный ожидаемый TTR случайной выборки из <code>sample_size</code> слов, без отбора выборок. Гипергеометрическое распределение дает вероятность того, что каждая лексема попадет в выборку хотя бы раз; HD-D - сумма этих вероятностей, деленная на размер выборки. Для текстов короче 50 слов или короче размера выборки метрика не определена, и значение равно <code>nan</code>.</p>
 <table>
@@ -3919,11 +3919,11 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 </div>
 <div class="metric-card">
 <h3 id="hapax_index">Гапакс-индекс (Honoré's R)<a class="headerlink" href="#hapax_index" title="Permanent link">&para;</a></h3>
-<p class="metric-meta"><code>hapax_index</code> · <code>honore_r</code> · <a href="https://ru.wikipedia.org/wiki/Гапакс">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_hapax_index debfb9b -->
+<p class="metric-meta"><code>hapax_index</code> · <a href="https://ru.wikipedia.org/wiki/Гапакс">Википедия</a></p>
+<!-- core: stats/diversity_stats.md:calc_hapax_index f101a8d -->
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
-<p>Гапакс (греч. ἅπαξ λεγόμενον - «только раз названное») - слово, встретившееся в корпусе только один раз: <em>baciyelmo</em>, словечко Санчо Пансы для цирюльничьего тазика, который Дон Кихот принимает за шлем, - гапакс Сервантеса (глава 44 первой части «Дон Кихота»). Индекс совпадает с мерой Оноре (1979) и использует натуральный логарифм. Если все слова текста - гапаксы, индекс равен бесконечности; для текстов короче двух слов он не определен, и значение равно <code>nan</code>. <code>calc_honore_r</code> - та же функция.</p>
+<p>Гапакс (греч. ἅπαξ λεγόμενον - «только раз названное») - слово, встретившееся в корпусе только один раз: <em>baciyelmo</em>, словечко Санчо Пансы для цирюльничьего тазика, который Дон Кихот принимает за шлем, - гапакс Сервантеса (глава 44 первой части «Дон Кихота»). Индекс совпадает с мерой Оноре (1979) и использует натуральный логарифм. Если все слова текста - гапаксы, индекс равен бесконечности; для текстов короче двух слов он не определен, и значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
 100\times\frac{\ln {\textrm{(Количество слов)}}}{1-\frac{\textrm{Количество гапаксов}}{\textrm{Количество лексем}}}
 \]</div>
@@ -4122,8 +4122,8 @@ M = \frac{V}{V_2}
 <div class="metric-card">
 <h3 id="brunet_w">Мера Брюне (Brunet's W)<a class="headerlink" href="#brunet_w" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>brunet_w</code></p>
-<!-- core: stats/diversity_stats.md:calc_brunet_w 2ac7def -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_brunet_w 0cdb4fb -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Брюне (Brunet, 1978). Значения для текстов обычно лежат в пределах 10-20.</p>
 <div class="arithmatex">\[
@@ -4158,8 +4158,8 @@ W = N^{V^{-a}}, \quad a = 0.172
 <div class="metric-card">
 <h3 id="dugast_k">Мера Дюга (Dugast's k)<a class="headerlink" href="#dugast_k" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dugast_k</code></p>
-<!-- core: stats/diversity_stats.md:calc_dugast_k a8d476b -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_dugast_k b6abd42 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Дюга (Dugast, 1979), не путать с Dugast's U - метрикой <a href="#dttr">DTTR</a>. Значение зависит от основания логарифма. Для текстов не длиннее основания (<span class="arithmatex">\(\log N \le 1\)</span>) мера не определена, и значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4518,8 +4518,8 @@ H = -\sum_k p_k \log_2 p_k
 <div class="metric-card">
 <h3 id="burstiness">Взрывность<a class="headerlink" href="#burstiness" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>burstiness</code> · <a href="https://doi.org/10.1103/PhysRevE.94.032311">Kim и Jo (2016)</a></p>
-<!-- core: stats/diversity_stats.md:calc_burstiness 051a63c -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_burstiness 248cd92 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </code></pre></div>
 <p>Насколько лексема встречается всплесками, а не равномерно по тексту, - взрывность Kim и Jo, которая поправляет взрывность Goh и Barabási на конечное число событий <span class="arithmatex">\(n\)</span>, усредненная по лексемам, встретившимся не меньше <code>min_freq</code> раз (<code>BURSTINESS_MIN_FREQ</code>). Для <span class="arithmatex">\(n\)</span> вхождений лексемы <span class="arithmatex">\(r\)</span> - коэффициент вариации их <span class="arithmatex">\(n\)</span> интервалов, включая интервал от последнего вхождения до первого через конец текста. Значение равно −1 для вхождений через равные интервалы, включая интервал через конец (<em>a x a x a x a x a x</em> - −1, <em>a x a x a x a x a</em> - около −0.69), близко к 0 для редкой лексемы в случайных местах и доходит до 1 для вхождений всплесками; без таких лексем значение - <code>nan</code>. На коротком тексте или окне лексемы из <code>min_freq</code> вхождений - в основном служебные слова, а значение растет с длиной текста.</p>
 <div class="arithmatex">\[
@@ -4571,9 +4571,9 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 <div class="metric-card">
 <h3 id="windowed">Оконный расчет<a class="headerlink" href="#windowed" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>windowed(stat)</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_windowed</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_windowed</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">metric</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.95</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="n">CORE_MESSAGES</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: stats/diversity_stats.md:calc_windowed 40fa4f2 -->
+<!-- core: stats/diversity_stats.md:calc_windowed 4fb7644 -->
 <p>Значения метрики по последовательным окнам одинаковой длины дают их среднее, выборочное стандартное отклонение и доверительный интервал среднего по распределению Стьюдента. Стандартный способ сравнения текстов разной длины; стандартизированный TTR Кубата и Милички (не STTR Summer) - оконный TTR с окном 1000 слов и 95% интервалом. Текст короче окна - единственное окно; окна со значением <code>nan</code> не учитываются. Если окон с определенным значением меньше двух, отклонение и интервал равны <code>nan</code>, а если таких окон нет - и среднее. Метрика, бесконечная хотя бы в одном окне (например, обратный индекс Симпсона на окне из уникальных слов), делает среднее бесконечным, а отклонение и интервал - <code>nan</code>. Результат - именованный кортеж <code>WindowStats</code> с полями <code>mean</code>, <code>std</code>, <code>lower</code>, <code>upper</code> и <code>n_windows</code> - числом окон с определенным значением.</p>
 <table>
 <thead>
@@ -4592,7 +4592,7 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 <td style="text-align: left;">Список слов</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>func</code></td>
+<td style="text-align: left;"><code>metric</code></td>
 <td style="text-align: left;"><code>Callable</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Функция вычисления метрики по списку слов</td>
@@ -4623,13 +4623,13 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 </tr>
 </tbody>
 </table>
-<p><code>func</code>, который нельзя вызвать, дает <code>SourceTypeError</code>; <code>window_len</code> или <code>step</code>, которые не целое число не меньше единицы, и <code>confidence</code>, который не число в интервале (0, 1), дают <code>ParameterError</code>.</p>
+<p><code>metric</code>, который нельзя вызвать, дает <code>SourceTypeError</code>; <code>window_len</code> или <code>step</code>, которые не целое число не меньше единицы, и <code>confidence</code>, который не число в интервале (0, 1), дают <code>ParameterError</code>.</p>
 </div>
 <!-- core: stats/diversity_stats.md:diversity-checks 7b4fd23 -->
 <p>Каждая функция проверяет слова с помощью <code>check_words</code>: <code>text</code>, который является строкой, итератором, множеством или таблицей или слова которого не строки, дает <code>SourceTypeError</code>; <code>fit_zipf_mandelbrot</code> принимает и счетчик.</p>
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<!-- core: stats/diversity_stats.md:DiversityStats-windowed da979e4 -->
-<p><code>windowed(stat, window_len=100, step=None, confidence=0.95)</code> вычисляет метрику из <code>get_stats</code> по ее названию в окнах: <code>calc_windowed</code> с функцией метрики и параметрами объекта. Остальные аргументы, результат и ошибки - как у <code>calc_windowed</code>; неизвестное название дает <code>UnknownStatError</code>.</p>
+<!-- core: stats/diversity_stats.md:DiversityStats-windowed e2d371f -->
+<p><code>windowed(stat, *, window_len=100, step=None, confidence=0.95)</code> вычисляет метрику из <code>get_stats</code> по ее названию в окнах: <code>calc_windowed</code> с функцией метрики и параметрами объекта. Остальные аргументы, результат и ошибки - как у <code>calc_windowed</code>; неизвестное название дает <code>UnknownStatError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Код</label><label for="__tabbed_5_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">

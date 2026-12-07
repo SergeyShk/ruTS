@@ -2235,7 +2235,7 @@
 
 
 <h1 id="_1">Базовые статистики<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">BasicStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">complex_syl_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">long_word_letter_factor</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">filter_nums</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">BasicStats</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sents_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">words_extractor</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">normalize</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">complex_syl_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">long_word_letter_factor</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">filter_nums</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <!-- core: stats/basic_stats.md:BasicStats 17474b0 -->
 <p>Базовые статистики текста: количество его предложений, слов, символов, слогов и знаков препинания и распределения его слов. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Буквы считаются по <code>str.isalpha</code>, поэтому цифры, дефисы и знаки внутри слова буквами не являются.</p>
@@ -2338,7 +2338,7 @@
 <p>Объект хранит <code>normalize</code>, <code>complex_syl_factor</code>, <code>long_word_letter_factor</code> и <code>filter_nums</code> под их именами, а число отброшенных чисел - в <code>n_numbers</code>.</p>
 <p>В ruTS сложное слово - от четырех слогов, длинное - от шести букв: <code>COMPLEX_SYL_FACTOR = 4</code> и <code>LONG_WORD_LETTER_FACTOR = 6</code> из <code>ruts.constants</code>.</p>
 <h2 id="_3">Статистики<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<!-- core: stats/basic_stats.md:BasicStats-attributes ba0510d -->
+<!-- core: stats/basic_stats.md:BasicStats-attributes e4c787e -->
 <table>
 <thead>
 <tr>
@@ -2412,7 +2412,7 @@
 <tr>
 <td style="text-align: left;"><code>n_chars</code></td>
 <td style="text-align: left;"><code>int</code></td>
-<td style="text-align: left;">Количество символов без переносов строк (<code>LINE_BREAK</code>: <code>\n</code>, <code>\r\n</code>, <code>\r</code>, вертикальная табуляция, перевод страницы, U+0085, U+2028, U+2029)</td>
+<td style="text-align: left;">Количество символов текста в NFC, буква с ударением - один символ, без переносов строк (<code>LINE_BREAK</code>: <code>\n</code>, <code>\r\n</code>, <code>\r</code>, вертикальная табуляция, перевод страницы, U+0085, U+2028, U+2029)</td>
 <td style="text-align: left;">-</td>
 </tr>
 <tr>
@@ -2507,7 +2507,7 @@
                     'dash': 0,
                     'hyphen': 0,
                     'angle_quotes': 0,
-                    'straight_quotes': 0,
+                    'quotes': 0,
                     'parentheses': 0,
                     'other': 0},
  'p_unique_words': 0.8888888888888888,
@@ -2525,8 +2525,8 @@
 </div>
 <p>Метод <code>describe</code> - из <a href="https://sergeyshk.github.io/anyTS/stats/stats/">интерфейса статистик</a> ядра anyTS; шкал у базовых статистик нет, и для статистик <code>get_stats</code> он возвращает <code>None</code>.</p>
 <h2 id="by_parts">Части текста<a class="headerlink" href="#by_parts" title="Permanent link">&para;</a></h2>
-<!-- core: stats/stats.md:Stats-by_parts 6309e97 -->
-<p><code>by_parts(source, parts=None, **params)</code> - метод класса - возвращает статистики каждого предложения (<code>parts="sentences"</code>), строки (<code>"lines"</code>) или абзаца (<code>"paragraphs"</code>) источника данных, по умолчанию - первого вида из <code>part_kinds</code> класса, таблицей <code>DataFrame</code>: строка на каждую часть с ее номером в индексе, ее началом <code>start</code> и концом <code>end</code> в тексте и плоскими статистиками, объединенными <code>stats_dataframe</code>. Строка - это предложения между переводами строки, абзац - между пустыми строками, так что в тексте с абзацем на каждой строке абзац один; предложение, которое переходит через перевод строки, как в стихе, остается в одной строке. Источник разбирается один раз, и класс с параметрами <code>params</code> считает каждую часть. Часть без слов, например строка звездочек, или часть, которую класс посчитать не может, сохраняет свою строку без статистик; источник, в котором класс не может посчитать ни одной части, дает ошибку класса. Числа слов и предложений частей в сумме дают числа целого текста, а уникальные слова, доли и средние у каждой части свои; статистика, которая сравнивает предложения текста, в части из одного предложения не определена.</p>
+<!-- core: stats/stats.md:Stats-by_parts ae2e834 -->
+<p><code>by_parts(source, *, kind=None, **params)</code> - метод класса - возвращает статистики каждого предложения (<code>kind="sentences"</code>), строки (<code>"lines"</code>) или абзаца (<code>"paragraphs"</code>) источника данных, по умолчанию - первого вида из <code>part_kinds</code> класса, таблицей <code>DataFrame</code>: строка на каждую часть с ее номером в индексе, ее началом <code>start</code> и концом <code>end</code> в тексте и плоскими статистиками, объединенными <code>stats_dataframe</code>. Строка - это предложения между переводами строки, абзац - между пустыми строками, так что в тексте с абзацем на каждой строке абзац один; предложение, которое переходит через перевод строки, как в стихе, остается в одной строке. Источник разбирается один раз, и класс с параметрами <code>params</code> считает каждую часть. Часть без слов, например строка звездочек, или часть, которую класс посчитать не может, сохраняет свою строку без статистик; источник, в котором класс не может посчитать ни одной части, дает ошибку класса. Числа слов и предложений частей в сумме дают числа целого текста, а уникальные слова, доли и средние у каждой части свои; статистика, которая сравнивает предложения текста, в части из одного предложения не определена.</p>
 <p>Части класса - его <code>part_kinds</code>: <code>CohesionStats</code>, у которого связи идут между предложениями, считает строки (по умолчанию это его абзацы) и абзацы, а <code>DiversityStats</code>, который принимает слова, частей не считает. Другие части и класс без частей дают <code>ParameterError</code>; источник и часть дают ошибки класса.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
 <div class="tabbed-content">
@@ -2535,7 +2535,7 @@
 
 <span class="n">text</span> <span class="o">=</span> <span class="s2">"Кот спит на окне. Пёс громко лает во дворе.</span><span class="se">\n\n</span><span class="s2">Птица поёт."</span>
 <span class="n">BasicStats</span><span class="o">.</span><span class="n">by_parts</span><span class="p">(</span><span class="n">text</span><span class="p">)[[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="s2">"n_words"</span><span class="p">,</span> <span class="s2">"n_syllables"</span><span class="p">]]</span>
-<span class="n">BasicStats</span><span class="o">.</span><span class="n">by_parts</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s2">"paragraphs"</span><span class="p">)[[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="s2">"n_sents"</span><span class="p">,</span> <span class="s2">"n_words"</span><span class="p">]]</span>
+<span class="n">BasicStats</span><span class="o">.</span><span class="n">by_parts</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"paragraphs"</span><span class="p">)[[</span><span class="s2">"start"</span><span class="p">,</span> <span class="s2">"end"</span><span class="p">,</span> <span class="s2">"n_sents"</span><span class="p">,</span> <span class="s2">"n_words"</span><span class="p">]]</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -2553,8 +2553,8 @@ paragraph
 </div>
 </div>
 <h2 id="count_punctuations">Знаки препинания<a class="headerlink" href="#count_punctuations" title="Permanent link">&para;</a></h2>
-<!-- core: stats/basic_stats.md:count_punctuations b982de2 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">count_punctuations</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">marks</span><span class="o">=</span><span class="n">PUNCTUATION_MARKS</span><span class="p">,</span> <span class="n">dash_pattern</span><span class="o">=</span><span class="n">DASH_PATTERN</span><span class="p">)</span>
+<!-- core: stats/basic_stats.md:count_punctuations 4816f27 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">count_punctuations</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">marks</span><span class="o">=</span><span class="n">PUNCTUATION_MARKS</span><span class="p">,</span> <span class="n">dash_pattern</span><span class="o">=</span><span class="n">DASH_PATTERN</span><span class="p">)</span>
 </code></pre></div>
 <p>Считает знаки препинания по типам - распределение <code>c_punctuations</code>: запятые, точки, вопросительные и восклицательные знаки, многоточия, двоеточия, точки с запятой, тире, дефисы, кавычки-елочки, кавычки, скобки и прочие знаки. Сначала считаются тире, набранные дефисами (<code>dash_pattern</code>), затем многоточия - <code>…</code>, три и более точек или две после <code>?</code> и <code>!</code>, один знак, точки которого в точки не входят (<code>Кто там?..</code> - вопрос и многоточие), - затем каждый знак по его типу в <code>marks</code>; любой другой символ категорий Unicode P и S - прочий знак (<code>§</code>, <code>€</code>, <code>°</code>).</p>
 <table>
@@ -2612,8 +2612,8 @@ paragraph
 </div>
 </div>
 <h2 id="dash_pattern">Тире, набранные дефисами<a class="headerlink" href="#dash_pattern" title="Permanent link">&para;</a></h2>
-<!-- core: stats/basic_stats.md:dash_pattern 9d635ac -->
-<div class="signature highlight"><pre><span></span><code><span class="n">dash_pattern</span><span class="p">(</span><span class="n">conjunctions</span><span class="o">=</span><span class="p">(),</span> <span class="n">hanging_before_comma</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<!-- core: stats/basic_stats.md:dash_pattern 1c9550e -->
+<div class="signature highlight"><pre><span></span><code><span class="n">dash_pattern</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">conjunctions</span><span class="o">=</span><span class="p">(),</span> <span class="n">hanging_before_comma</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre></div>
 <p>Строит <code>dash_pattern</code> для <code>count_punctuations</code>. Висячий дефис, приклеенный к букве или цифре и отнесенный к следующему слову (<code>до- и послевоенный</code>, <code>5- и 10-летний</code>), остается дефисом перед пробелами строки и одним из союзов <code>conjunctions</code> без учета регистра, а с <code>hanging_before_comma</code> - и перед запятой (<code>двух-, трех- и четырехлетний</code>). Язык, в диалоге которого строку закрывает дефис перед запятой (<code>-Come -he said-, and left</code>), оставляет <code>hanging_before_comma</code> выключенным. Без параметров шаблон - <code>DASH_PATTERN</code>.</p>
 <table>
@@ -2662,7 +2662,7 @@ paragraph
 </div>
 </div>
 <h2 id="punctuation">Профиль пунктуации<a class="headerlink" href="#punctuation" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">punctuation_profile</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">punctuation_profile</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">n_words</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Частоты знаков препинания по типам (<code>count_punctuations</code>) на 1000 слов и <code>yo_share</code> - доля буквы ё среди букв е и ё, то есть пишет ли автор ё. Без слов или без букв е и ё значения - <code>nan</code>. Текст, который не строка, дает <code>SourceTypeError</code>, количество слов, которое не целое неотрицательное число, - <code>ParameterError</code>.</p>
 <table>
