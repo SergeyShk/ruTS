@@ -49,7 +49,7 @@ def test_download(network_dataset):
     assert sha256(network_dataset._filepath) == FILE_SHA256
     records = list(network_dataset)
     assert len(records) == 16405
-    assert len(network_dataset.authors) == 195
+    assert len(network_dataset.authors) == 194
     assert len(network_dataset.themes) == 20
 
 
@@ -161,6 +161,26 @@ def test_repeats_skipped(tmp_path):
     assert len(list(load_records(tmp_path / FILENAME))) == 3
     listok = next(dataset.get_records(title="Листок"))
     assert (listok["year_from"], listok["year_to"]) == (1841, 1841)
+
+
+def test_repeats_merged(tmp_path):
+    write_corpus(
+        tmp_path,
+        "<items><item><themes /><author>Михаил Лермонтов</author><name>K*</name>"
+        "<text>Оставь напрасные заботы</text></item>"
+        "<item><themes><item>О любви</item></themes><author>Апполон Григорьев</author>"
+        "<name>Песня</name><text>Ты рождена воспламенять</text></item>"
+        "<item><themes><item>О любви</item></themes><author>Михаил Лермонтов</author>"
+        "<name>К *** (Оставь напрасные заботы...)</name><date_from>1832</date_from>"
+        "<date_to>1832</date_to><text>Оставь напрасные  заботы</text></item>"
+        "</items>",
+    )
+    dataset = PoetryCorpus(data_dir=tmp_path)
+    poem = next(dataset.get_records(title="Оставь напрасные заботы"))
+    assert poem["title"] == "К *** (Оставь напрасные заботы...)"
+    assert (poem["year_from"], poem["year_to"], poem["themes"]) == (1832, 1832, ("О любви",))
+    assert len(list(dataset)) == 2
+    assert dataset.authors == {"Михаил Лермонтов": 1, "Аполлон Григорьев": 1}
 
 
 @pytest.mark.parametrize(

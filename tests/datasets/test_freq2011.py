@@ -198,7 +198,10 @@ def test_download_extracts_existing_archive(tmp_path, monkeypatch):
         freq2011_module, "download_file", lambda **kwargs: pytest.fail("loaded again")
     )
     assert len(dataset) == 9
+    # Архив, оставшийся от прежней версии, удаляется без загрузки
+    make_archive(tmp_path)
     dataset.download()
+    assert not (tmp_path / ARCHIVE).exists()
     assert dataset.lookup("кот").ipm == 40.3
 
 

@@ -4,19 +4,19 @@
 PoetryCorpus(*, data_dir=DEFAULT_DATASET_DIR)
 ```
 
-The Russian poetry corpus [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus) collected by Ilya Gusev for the [rupo](https://github.com/IlyaGusev/rupo) library: 16,405 poems by 195 authors of the 18th-20th centuries, 13 million characters. Every poem has an author and a title (or its first line), 12,611 have years of writing (from 1725 to 1996), 3,844 have themes, 20 themes in total:
+The Russian poetry corpus [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus) collected by Ilya Gusev for the [rupo](https://github.com/IlyaGusev/rupo) library: 16,405 poems by 194 authors of the 18th-20th centuries, 13 million characters. Every poem has an author and a title (or its first line), 12,629 have years of writing (from 1725 to 1996), 3,889 have themes, 20 themes in total:
 
 | Theme | Poems | Theme | Poems |
 | :---- | :---- | :---- | :---- |
-| О любви (love) | 2,790 | О природе (nature) | 72 |
-| Военные (war) | 722 | Патриотические (patriotic) | 71 |
-| О дружбе (friendship) | 149 | Посвящения (dedications) | 37 |
+| О любви (love) | 2,825 | О природе (nature) | 76 |
+| Военные (war) | 724 | Патриотические (patriotic) | 72 |
+| О дружбе (friendship) | 154 | Посвящения (dedications) | 38 |
 | Детские (children's) | 106 | Спортивные (sports) | 36 |
 | О животных (animals) | 78 | the other 11 themes | up to 21 each |
 
 The most poems are by Vysotsky (539), Pushkin (365), Blok (279), Akhmatova (276), Tyutchev and Ehrenburg (237 each). License - [Apache-2.0](https://github.com/IlyaGusev/PoetryCorpus/blob/master/LICENSE). The corpus suits [stylometry](../corpus/stylometry.md), verse studies and model training.
 
-The corpus file (27 MB) is downloaded from the repository at a pinned commit and read as a stream. Repeated texts under another title (289) are skipped, and the Latin look-alikes of Russian letters in Russian words are replaced with Cyrillic.
+The corpus file (27 MB) is downloaded from the repository at a pinned commit and read as a stream. Repeated texts (289) are merged into one record, and the Latin look-alikes of Russian letters in Russian words are replaced with Cyrillic.
 
 Raises:
 
