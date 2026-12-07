@@ -36,46 +36,53 @@ def test_split_windows():
         "улетели. Кот уснул. Завтра он",
         "снова будет сидеть на окне",
     ]
-    assert split_windows(text, 5) == windows
-    assert split_windows(text, 5, min_words=4) == [*windows, "и смотреть на птиц."]
-    assert split_windows(text, None) == [text]
-    assert split_windows(text, 100) == []
-    assert split_windows(text, 100, min_words=1) == [text]
-    assert split_windows(text, 40) == []
-    assert split_windows(text, 40, min_words=20) == [text]
-    assert split_windows(" \n" + text + "\n ", None) == [text]
-    assert len(split_windows(text, 8)) == 3
-    assert split_windows("Кто там?! Никого… Ушли!!!", None) == ["Кто там?! Никого… Ушли!!!"]
-    assert split_windows("— Ушли, — сказал он. — Все ушли.", None) == [
+    assert split_windows(text, window=5) == windows
+    assert split_windows(text, window=5, min_words=4) == [*windows, "и смотреть на птиц."]
+    assert split_windows(text, window=None) == [text]
+    assert split_windows(text, window=100) == []
+    assert split_windows(text, window=100, min_words=1) == [text]
+    assert split_windows(text, window=40) == []
+    assert split_windows(text, window=40, min_words=20) == [text]
+    assert split_windows(" \n" + text + "\n ", window=None) == [text]
+    assert len(split_windows(text, window=8)) == 3
+    assert split_windows("Кто там?! Никого… Ушли!!!", window=None) == ["Кто там?! Никого… Ушли!!!"]
+    assert split_windows("— Ушли, — сказал он. — Все ушли.", window=None) == [
         "— Ушли, — сказал он. — Все ушли."
     ]
-    assert split_windows("(Кот) спал. «Пёс» ел.", 2) == ["(Кот) спал.", "«Пёс» ел."]
-    assert split_windows("— Ушли, — сказал он. — Все ушли.", 3, min_words=1) == [
+    assert split_windows("(Кот) спал. «Пёс» ел.", window=2) == ["(Кот) спал.", "«Пёс» ел."]
+    assert split_windows("— Ушли, — сказал он. — Все ушли.", window=3, min_words=1) == [
         "— Ушли, — сказал он.",
         "— Все ушли.",
     ]
-    assert split_windows("«Кот» спал.\n(Пёс) ел!", 2) == ["«Кот» спал.", "(Пёс) ел!"]
+    assert split_windows("«Кот» спал.\n(Пёс) ел!", window=2) == ["«Кот» спал.", "(Пёс) ел!"]
     assert (
         text_features("— Ушли, — сказал он.")["punct_dash"]
-        == (corpus_features(["— Ушли, — сказал он."], None)["punct_dash"].iloc[0])
+        == (corpus_features(["— Ушли, — сказал он."], window=None)["punct_dash"].iloc[0])
     )
-    assert [len(chunk.split()) for chunk in split_windows(" ".join(["а"] * 1500), 1000)] == [1000]
-    lengths = [len(chunk.split()) for chunk in split_windows(" ".join(["а"] * 1500), 1000, 500)]
+    assert [
+        len(chunk.split()) for chunk in split_windows(" ".join(["а"] * 1500), window=1000)
+    ] == [1000]
+    lengths = [
+        len(chunk.split())
+        for chunk in split_windows(" ".join(["а"] * 1500), window=1000, min_words=500)
+    ]
     assert lengths == [1000, 500]
-    assert len(split_windows(" ".join(["а"] * 2500), 1000)) == 2
-    assert len(split_windows(" ".join(["а"] * 3999), 1000)) == 3
-    assert split_windows(" ".join(["а"] * 999), 1000) == []
-    assert split_windows("Кто там?! Никого… Ушли, все ушли!!! Вот так.", 3, min_words=1) == [
+    assert len(split_windows(" ".join(["а"] * 2500), window=1000)) == 2
+    assert len(split_windows(" ".join(["а"] * 3999), window=1000)) == 3
+    assert split_windows(" ".join(["а"] * 999), window=1000) == []
+    assert split_windows(
+        "Кто там?! Никого… Ушли, все ушли!!! Вот так.", window=3, min_words=1
+    ) == [
         "Кто там?! Никого…",
         "Ушли, все ушли!!!",
         "Вот так.",
     ]
-    assert split_windows("", 5) == []
-    assert split_windows("... !!!", 5) == []
+    assert split_windows("", window=5) == []
+    assert split_windows("... !!!", window=5) == []
     with pytest.raises(ValueError):
-        split_windows(text, 0)
+        split_windows(text, window=0)
     with pytest.raises(ValueError):
-        split_windows(text, 5, min_words=0)
+        split_windows(text, window=5, min_words=0)
 
 
 @pytest.mark.parametrize(
@@ -108,7 +115,7 @@ def test_split_windows():
     ],
 )
 def test_split_windows_closing_marks(source, expected):
-    assert split_windows(source, 4) == expected
+    assert split_windows(source, window=4) == expected
 
 
 def test_text_features():
@@ -295,8 +302,8 @@ def test_min_words_above_window():
     with pytest.raises(
         ParameterError, match=r"^Наименьшее число слов в окне не может быть больше окна$"
     ):
-        split_windows(text, 5, min_words=6)
-    assert split_windows(text, None, min_words=100) == []
+        split_windows(text, window=5, min_words=6)
+    assert split_windows(text, window=None, min_words=100) == []
 
 
 def test_text_features_readability_without_numbers():

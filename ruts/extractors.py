@@ -141,7 +141,7 @@ class CharNgramsExtractor(anyts.CharNgramsExtractor):
         >>> ce = CharNgramsExtractor(n=3, lowercase=True)
         >>> ce.extract(text)[:6]
         ('кот', 'от ', 'т с', ' си', 'сид', 'иде')
-        >>> ce.get_most_common(2)
+        >>> ce.get_most_common(top_n=2)
         [(' на', 2), ('на ', 2)]
         >>> CharNgramsExtractor(n=3, lowercase=True, within_words=True).extract(text)
         ('кот', 'сид', 'иде', 'дел', 'окн', 'кне', 'пёс', 'пол', 'олу')

@@ -100,8 +100,8 @@ The functions are those of the [anyTS](https://sergeyshk.github.io/anyTS/corpus/
 === "Result"
 
     ```
-    [ZetaScore(word='кот', dp_target=0.6666666666666666, dp_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0), ZetaScore(word='окне', dp_target=0.6666666666666666, dp_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0)]
-    ZetaScore(word='собака', dp_target=0.0, dp_comparison=0.6666666666666666, zeta=-0.6666666666666666, log_zeta=-2.0)
+    [ZetaScore(word='кот', share_target=0.6666666666666666, share_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0), ZetaScore(word='окне', share_target=0.6666666666666666, share_comparison=0.0, zeta=0.6666666666666666, log_zeta=2.0)]
+    ZetaScore(word='собака', share_target=0.0, share_comparison=0.6666666666666666, zeta=-0.6666666666666666, log_zeta=-2.0)
     ```
 
 --8<-- "corpus/stylometry.md:zeta_segments"

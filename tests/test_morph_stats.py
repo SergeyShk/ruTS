@@ -6,7 +6,7 @@ import pytest
 from anyseg import Document
 from anyts.document import get_tree
 
-from ruts import MorphStats, WordsExtractor
+from ruts import MorphStats
 from ruts.constants import MORPHOLOGY_MARKERS_DESC, MORPHOLOGY_STATS_DESC
 from ruts.morph_stats import (
     analysis_to_ud,
@@ -293,9 +293,8 @@ def test_init_document_context():
         ms.tags[1]
         == "Aspect=Perf|Mood=Ind|Number=Plur|Subcat=Intr|Tense=Past|VerbForm=Fin|Voice=Act"
     )
-    # Строка разбирается в контексте, как документ, а заданный экстрактор слов - по слову
+    # Строка разбирается в контексте, как документ
     assert MorphStats(source).pos[-1] == "NOUN"
-    assert MorphStats(source, words_extractor=WordsExtractor()).pos[-1] == "VERB"
 
 
 def test_proper_nouns_by_case():
@@ -466,7 +465,6 @@ def test_answer_particle():
     for source in (text, get_document(text), parse_document(text)):
         assert MorphStats(source).get_stats("tense", "polarity", filter_none=True) == expected
     assert MorphStats(text).pos[0] == "PART"
-    assert MorphStats(text, words_extractor=WordsExtractor()).pos[0] == "PART"
     # Слово с неразрывным дефисом не сбивает счет «нет» в словах и в тексте
     hyphenated = "Нет, я не пойду. Нет\u2011нет да и заглянет."
     assert MorphStats(hyphenated).pos[0] == "PART"
@@ -511,10 +509,10 @@ def test_short_form_of_ud_annotation():
 
 
 def test_parse_verb():
-    assert parse_verb("стали", "стать").lemma == "стать"
-    assert parse_verb("стали", "сталь").lemma == "стать"
+    assert parse_verb("стали", lemma="стать").lemma == "стать"
+    assert parse_verb("стали", lemma="сталь").lemma == "стать"
     assert parse_verb("стали").pos == "VERB"
-    assert parse_verb("читающий", "читать").feats["VerbForm"] == "Part"
+    assert parse_verb("читающий", lemma="читать").feats["VerbForm"] == "Part"
     assert parse_verb("стол") is None
 
 
@@ -627,7 +625,12 @@ def test_lemmas_document():
     [
         (
             "Если бы я знал, я бы пришел за книгами, прочитанными вчера",
-            {"p_indicative": 0.0, "p_conditional": 1.0, "p_participle": 1 / 3, "p_passive": 1 / 3},
+            {
+                "p_indicative": 0.0,
+                "p_conditional": 1.0,
+                "p_participle": 1 / 3,
+                "p_passive_participles": 1 / 3,
+            },
         ),
         ("Иди сюда, не спорь", {"p_imperative": 1.0, "p_perfective": 0.0}),
         ("Хорошо бы ему уехать, а он остаётся и молчит", {"p_conditional": 0.0}),
@@ -706,7 +709,6 @@ def test_lemmas_in_context():
     text = "Стоит подождать, банки закрыты. Физики спорят о политике."
     lemmas = ("стоить", "подождать", "банк", "закрыть", "физик", "спорить", "о", "политика")
     assert MorphStats(text).lemmas == MorphStats(parse_document(text)).lemmas == lemmas
-    assert MorphStats(text, words_extractor=WordsExtractor()).lemmas[2] == "банка"
 
 
 def test_lemmas_filtered_analyze():

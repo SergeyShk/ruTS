@@ -145,13 +145,19 @@ def test_init_string_lists():
     [
         (lambda: find_long_sents([], 0), r"^Количество слов в длинном предложении"),
         (lambda: find_complex_words([], 0), r"^Наименьшее число слогов сложного слова"),
-        (lambda: calc_alliteration_runs(["кот"], 2), r"^Порог аллитерации должен лежать"),
-        (lambda: find_alliteration([], 0), r"^Порог аллитерации должен лежать"),
+        (
+            lambda: calc_alliteration_runs(["кот"], threshold=2),
+            r"^Порог аллитерации должен лежать",
+        ),
+        (lambda: find_alliteration([], threshold=0), r"^Порог аллитерации должен лежать"),
         (
             lambda: find_phrase_highlights([], 123, "cliches", "штамп"),
             r"^Параметр phrases должен быть списком строк, а не int$",
         ),
-        (lambda: find_connector_highlights([], None, 1), r"^Ожидается строка текста, а не int$"),
+        (
+            lambda: find_connector_highlights([], None, text=1),
+            r"^Ожидается строка текста, а не int$",
+        ),
     ],
 )
 def test_finder_messages_in_russian(call, match):
@@ -230,7 +236,9 @@ def test_layers_selection(document):
 
 
 def test_layers_unknown():
-    with pytest.raises(ValueError, match=r"^Неизвестный слой подсветки: typos$"):
+    with pytest.raises(
+        ValueError, match=r"^Неизвестный слой подсветки: typos\. Доступные слои: \("
+    ):
         highlight(text, layers=["typos"])
 
 
@@ -401,11 +409,11 @@ def test_style_layers_in_context():
 def test_stopwords_list():
     source = "Он сказал, что не придёт, и ушёл."
     words = get_text_words(source)
-    assert [source[h.start : h.end] for h in find_stopwords(words, ["ОН", "ушел"])] == [
+    assert [source[h.start : h.end] for h in find_stopwords(words, stopwords=["ОН", "ушел"])] == [
         "Он",
         "ушёл",
     ]
-    assert find_stopwords(words, []) == []
+    assert find_stopwords(words, stopwords=[]) == []
     assert [source[h.start : h.end] for h in find_stopwords(words)] == ["Он", "что", "не", "и"]
 
 
@@ -689,7 +697,7 @@ def test_cliches():
         ("как правило", "штамп: «как правило»")
     ]
     assert fragments(officialese_text, "cliches", cliches=[]) == []
-    assert find_cliches(get_text_words("имеет место быть"), None) == [
+    assert find_cliches(get_text_words("имеет место быть"), cliches=None) == [
         Highlight(0, 16, "cliches", "штамп: «иметь место быть»")
     ]
     # Штамп в своем контексте, как в StyleStats: «жил в свете» и «стояли на местах» - не штампы
@@ -698,7 +706,7 @@ def test_cliches():
         "Работники на местах. Решение приняли. На местах его ждут. Все стояли на местах."
     )
     words = get_text_words(sample)
-    found = find_cliches(words, None, get_text_sents(sample, words))
+    found = find_cliches(words, cliches=None, sents=get_text_sents(sample, words))
     assert [sample[h.start : h.end] for h in found] == ["В свете", "на местах", "На местах"]
 
 
@@ -738,7 +746,7 @@ def test_connectors():
 
 def test_connectors_pos():
     source = "Раз он пришёл, значит, всё хорошо. В тот раз это значит много."
-    assert [h.note for h in highlight(source, "connectors").highlights] == [
+    assert [h.note for h in highlight(source, layers="connectors").highlights] == [
         "коннектор «раз»: условные, первичные",
         "коннектор «значит»: причинные, первичные",
     ]
@@ -746,7 +754,7 @@ def test_connectors_pos():
     words = get_doc_words(document)
     assert words[:2] == [Word(0, 3, "Раз", "SCONJ", "раз"), Word(4, 6, "он", "PRON", "он")]
     assert [word.pos for word in get_doc_words(get_document(source))] == [None] * 12
-    assert [h.note for h in highlight(document, "connectors").highlights] == [
+    assert [h.note for h in highlight(document, layers="connectors").highlights] == [
         "коннектор «раз»: условные, первичные",
         "коннектор «значит»: причинные, первичные",
     ]
@@ -817,8 +825,8 @@ def test_byte_order_mark_document():
     [
         (lambda: find_long_sents([Sent(0, 3, 1)], 0), ValueError),
         (lambda: find_complex_words([Word(0, 3, "кот", None)], 0), ValueError),
-        (lambda: calc_alliteration_runs(["кот"], 0), ValueError),
-        (lambda: find_alliteration([Word(0, 3, "кот", None)], 1.5), ValueError),
+        (lambda: calc_alliteration_runs(["кот"], threshold=0), ValueError),
+        (lambda: find_alliteration([Word(0, 3, "кот", None)], threshold=1.5), ValueError),
         (lambda: calc_alliteration_runs("кот"), TypeError),
     ],
 )

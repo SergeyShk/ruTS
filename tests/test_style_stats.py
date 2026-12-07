@@ -114,14 +114,16 @@ def test_classic_nausea(ss):
 
 def test_academic_nausea(ss):
     # стоп-слова (нет, а, когда - 7 из 15) в число самых частых не входят, доля - от всех слов
-    assert calc_academic_nausea(riddle, 1) == pytest.approx(100 * 1 / 15)
-    assert calc_academic_nausea(riddle, 3) == pytest.approx(100 * 3 / 15)
-    assert calc_academic_nausea(riddle, 100) == pytest.approx(100 * 8 / 15)
-    assert calc_academic_nausea(riddle, 1, stopwords=["когда"]) == pytest.approx(100 * 2 / 15)
+    assert calc_academic_nausea(riddle, top_n=1) == pytest.approx(100 * 1 / 15)
+    assert calc_academic_nausea(riddle, top_n=3) == pytest.approx(100 * 3 / 15)
+    assert calc_academic_nausea(riddle, top_n=100) == pytest.approx(100 * 8 / 15)
+    assert calc_academic_nausea(riddle, top_n=1, stopwords=["когда"]) == pytest.approx(
+        100 * 2 / 15
+    )
     # значений x3, значениями x2 и восемь слов по одному разу
     assert ss.academic_nausea == pytest.approx(100 * 13 / 61)
     assert StyleStats(text, top_n=3).academic_nausea == pytest.approx(
-        calc_academic_nausea(ss.words, 3)
+        calc_academic_nausea(ss.words, top_n=3)
     )
     # со своим списком стоп-слов самое частое - «или» x2, а не «значений» x3
     nausea = StyleStats(text, top_n=1, nausea_stopwords=["значений"]).academic_nausea
@@ -138,12 +140,12 @@ def test_stopwords_lists():
     )
     assert StyleStats(source, stopwords=["когда"]).academic_nausea == pytest.approx(100 * 8 / 15)
     assert StyleStats(source, nausea_stopwords=["когда"]).water == pytest.approx(100 * 5 / 15)
-    assert calc_water(["всё", "все"], ["ВСЁ"]) == 100.0
-    assert calc_academic_nausea(["всё", "кот"], 1, stopwords=["все"]) == 50.0
+    assert calc_water(["всё", "все"], stopwords=["ВСЁ"]) == 100.0
+    assert calc_academic_nausea(["всё", "кот"], top_n=1, stopwords=["все"]) == 50.0
 
 
 def test_nausea_words(ss):
-    assert find_nausea_words(["кот", "и", "кот", "и", "пес"], 1) == {"кот": 2}
+    assert find_nausea_words(["кот", "и", "кот", "и", "пес"], top_n=1) == {"кот": 2}
     assert find_nausea_words(["кот", "и", "кот"], stopwords=["КОТ"]) == {"и": 1}
     assert find_nausea_words([]) == {}
     words = ss.nausea_words()
@@ -291,7 +293,7 @@ def test_describe():
     for stat in ("cliches", "spam", "zipf_naturalness"):
         assert ss.describe(stat) is None
     assert StyleStats("слово " * 49).describe("classic_nausea") == "у верхней границы нормы Advego"
-    for stat in ("flesch_reading_easy", "words", ["water"]):
+    for stat in ("flesch_reading_ease", "words", ["water"]):
         with pytest.raises(UnknownStatError):
             ss.describe(stat)
 

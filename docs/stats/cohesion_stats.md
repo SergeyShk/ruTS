@@ -1,18 +1,18 @@
 # Статистики связности
 
 ``` {.python .signature}
-CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=None, blank_lines=False)
+CohesionStats(source, *, sents_extractor=None, connectors=None, blank_lines=False)
 ```
 
 Статистики связности текста по образцу [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664) и [TAACO](https://doi.org/10.3758/s13428-015-0651-7): повторы слов в предложениях, данность, темпоральная связность и коннекторы словаря. Предложения сравниваются по леммам. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg).
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка и не `Document`, экстрактор другого типа, коннекторы, которые не словарь словосочетаний и пар строк;
+- `SourceTypeError` - источник, который не строка и не `Document`, экстрактор предложений другого типа, коннекторы, которые не словарь словосочетаний и пар строк;
 - `SourceError` - источник без слов;
 - `ParameterError` - неизвестный класс или тип коннектора, `blank_lines`, который не `bool`.
 
-Класс расширяет `CohesionStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) русским слоем. Строку делит на предложения русский [`SentsExtractor`](../extractors/sentences.md), а слова строки дает русский [`WordsExtractor`](../extractors/words.md) или заданный `words_extractor`; предложения и слова `Document` - его собственные. [Признаки слов](#word_info) строки берутся из разбора ruMorph в контексте предложения, у `Document` с разметкой ruMorph (`parse_document`) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У `Document` без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова, как и с заданным экстрактором слов, получают первый разбор ruMorph. Коннекторы ищет [`RussianConnectorMatcher`](#ConnectorMatcher) по словарю [`load_connectors`](#connectors). Таблица `print_stats` и сообщения об ошибках - по-русски (`COHESION_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
+Класс расширяет `CohesionStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/cohesion_stats/) русским слоем. Строку делит на предложения русский [`SentsExtractor`](../extractors/sentences.md), а слова строки дает русский [`WordsExtractor`](../extractors/words.md); предложения и слова `Document` - его собственные. [Признаки слов](#word_info) строки берутся из разбора ruMorph в контексте предложения, у `Document` с разметкой ruMorph (`parse_document`) - из этой разметки, с другой разметкой - часть речи, время и вид из разметки слова с леммой по ruMorph. У `Document` без разметки в контексте разбираются предложения, слова которых совпадают со словами строки, а остальные слова получают первый разбор ruMorph. Коннекторы ищет [`RussianConnectorMatcher`](#ConnectorMatcher) по словарю [`load_connectors`](#connectors). Таблица `print_stats` и сообщения об ошибках - по-русски (`COHESION_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 Слова классифицируются по частям речи и признакам Universal Dependencies - разбора [ruMorph](https://github.com/SergeyShk/ruMorph) для строки или разметки слов `Document`:
 
@@ -83,7 +83,6 @@ CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=Non
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` | - | Источник данных |
 | `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений; заданный, делит и `Document` по его тексту вместо его предложений |
-| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; заданный, применяется и к тексту `Document` |
 | `connectors` | `dict[str, tuple[str, str]]` | `None` | Класс и тип по коннектору; по умолчанию словарь `load_connectors` |
 | `blank_lines` | `bool` | `False` | Абзацы только после пустых строк - для текста, строки которого переносятся внутри абзаца; по умолчанию абзац - строка |
 
@@ -101,7 +100,7 @@ CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=Non
 | `n_connectors`, `connector_spans`, `c_connectors` | `int`, `tuple[Connector]`, `dict[str, int]` | Количество коннекторов, их вхождения и количество вхождений по коннекторам |
 | `n_inter_connectors` | `int` | Количество межпредложенческих коннекторов |
 
-Заданные экстракторы хранятся в атрибутах `sents_extractor` и `words_extractor`, без них - `None`.
+Заданный экстрактор предложений хранится в атрибуте `sents_extractor`, без него - `None`.
 
 === "Код"
 
@@ -162,9 +161,9 @@ CohesionStats(source, sents_extractor=None, words_extractor=None, connectors=Non
 `noun_overlap_adjacent` · `noun_overlap_all` · `argument_overlap_adjacent` · `argument_overlap_all` · `content_overlap_adjacent` · `content_overlap_all` · [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664)
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:calc_overlap 3af957e -->
+<!-- core: stats/cohesion_stats.md:calc_overlap 187d9b5 -->
 ``` {.python .signature}
-calc_overlap(sets, adjacent=True)
+calc_overlap(sets, *, adjacent=True)
 ```
 
 Бинарный повтор Coh-Metrix (CRFNO1, CRFAO1, CRFSO1 по соседним парам, CRFNOa, CRFAOa, CRFSOa по всем): доля пар предложений хотя бы с одним общим элементом; для текста короче двух предложений - `nan`.
@@ -187,9 +186,9 @@ $$
 `content_overlap_prop_adjacent` · `content_overlap_prop_all` · [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664)
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:calc_proportional_overlap 03ca6d0 -->
+<!-- core: stats/cohesion_stats.md:calc_proportional_overlap f229218 -->
 ``` {.python .signature}
-calc_proportional_overlap(sets, adjacent=True)
+calc_proportional_overlap(sets, *, adjacent=True)
 ```
 
 Пропорциональный повтор Coh-Metrix (CRFCWO1, CRFCWOa): коэффициент Дайса пары предложений (`dice`), усредненный по парам; для текста короче двух предложений - `nan`.
@@ -231,9 +230,9 @@ $$
 <!-- core: stats/cohesion_stats.md:CohesionStats-forward_overlap 7779dcb -->
 Соседний повтор TAACO по леммам существительных, аргументов и знаменательных слов: доля разных лемм предложения, повторенных в одном из двух следующих предложений (`adjacent_overlap_2_*_sent`), и лемм абзаца, повторенных в следующем абзаце (`adjacent_overlap_*_para`), по всем предложениям или абзацам, у которых они есть (`calc_forward_overlap`). В отличие от бинарного повтора, пара сегментов учитывается по доле их общих лемм. Абзац - строка текста, как в TAACO, или часть между пустыми строками с `blank_lines` - для текста, строки которого переносятся внутри абзаца; его открывает слово с `paragraph_start`, в том числе внутри предложения, например когда парсер присоединяет заголовок к следующему предложению. Абзац без знаменательных слов, например номер главы, присоединяется к следующему, а последний такой - к предыдущему.
 
-<!-- core: stats/cohesion_stats.md:calc_forward_overlap c36162e -->
+<!-- core: stats/cohesion_stats.md:calc_forward_overlap 51a7fa7 -->
 ``` {.python .signature}
-calc_forward_overlap(sets, span=1)
+calc_forward_overlap(sets, *, span=1)
 ```
 
 Доля элементов сегмента, повторенных в следующих: разные элементы каждого сегмента, за которым идут еще `span` сегментов, встречающиеся в одном из этих сегментов, деленные на разные элементы таких сегментов; если сегментов не больше `span` или в них нет элементов, значение - `nan`.
@@ -454,9 +453,9 @@ load_connectors()
 
 ## Все повторы за один расчет { #calc_overlaps }
 
-<!-- core: stats/cohesion_stats.md:calc_overlaps b6374f1 -->
+<!-- core: stats/cohesion_stats.md:calc_overlaps 4ecd9a3 -->
 ``` {.python .signature}
-calc_overlaps(sets, proportional=True)
+calc_overlaps(sets, *, proportional=True)
 ```
 
 Значения `calc_overlap` и `calc_proportional_overlap` по соседним и по всем парам сразу - именованный кортеж `Overlap` с полями `adjacent`, `all`, `prop_adjacent` и `prop_all`; без `proportional` последние два равны `nan`. Значения по всем парам получаются без перебора каждой пары, и ни одно из них не зависит от порядка элементов в множествах.
@@ -517,7 +516,7 @@ RussianConnectorMatcher(connectors)
 ## Поиск коннекторов { #find_connectors }
 
 ``` {.python .signature}
-find_connectors(words, connectors=None, sent_index=0, pos=None, breaks=None, blocked=None)
+find_connectors(words, *, connectors=None, sent_index=0, pos=None, breaks=None, blocked=None)
 ```
 
 Ищет коннекторы в предложении методом `find` сопоставителя `RussianConnectorMatcher` по словарю `connectors`, по умолчанию - по словарю `load_connectors`; остальные параметры и исключения - те же, что у сопоставителя и `find`.
@@ -562,7 +561,7 @@ word_info(word)
 ```
 
 ``` {.python .signature}
-words_info(sents, text, analyses=None)
+words_info(sents, text, *, analyses=None)
 ```
 
 ``` {.python .signature}
@@ -574,7 +573,7 @@ token_info(token)
 ```
 
 ``` {.python .signature}
-ud_info(word, pos, tense, aspect, feats=None)
+ud_info(word, pos, tense, aspect, *, feats=None)
 ```
 
 ``` {.python .signature}

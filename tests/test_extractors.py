@@ -223,12 +223,12 @@ class TestWordsExtractor:
     def test_get_most_common_value_error(self):
         with pytest.raises(ValueError):
             we = WordsExtractor()
-            we.get_most_common(0)
+            we.get_most_common(top_n=0)
 
     def test_get_most_common(self, text):
         we = WordsExtractor()
         we.extract(text)
-        assert we.get_most_common(1) == [("значений", 3)]
+        assert we.get_most_common(top_n=1) == [("значений", 3)]
 
 
 class TestCharNgramsExtractor:
@@ -247,7 +247,7 @@ class TestCharNgramsExtractor:
     def test_lowercase(self):
         ce = CharNgramsExtractor(n=3, lowercase=True)
         assert ce.extract(self.text)[:6] == ("кот", "от ", "т с", " си", "сид", "иде")
-        assert ce.get_most_common(2) == [(" на", 2), ("на ", 2)]
+        assert ce.get_most_common(top_n=2) == [(" на", 2), ("на ", 2)]
 
     def test_within_words(self):
         ce = CharNgramsExtractor(n=3, lowercase=True, within_words=True)
@@ -276,7 +276,7 @@ class TestCharNgramsExtractor:
         with pytest.raises(ValueError):
             CharNgramsExtractor(n=0)
         with pytest.raises(ValueError):
-            CharNgramsExtractor().get_most_common(0)
+            CharNgramsExtractor().get_most_common(top_n=0)
         with pytest.raises(TypeError):
             CharNgramsExtractor(within_words=True, tokenizer=42).extract(self.text)
 

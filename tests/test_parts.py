@@ -76,7 +76,7 @@ def test_parts_add_up(cls, kind, parsed, params):
     whole = cls(source, **params.get(cls, {}))
     flat = whole.get_stats(flat=True)
     for parts in cls.part_kinds:
-        table = cls.by_parts(source, parts, **params.get(cls, {}))
+        table = cls.by_parts(source, kind=parts, **params.get(cls, {}))
         for key in ADDITIVE[cls](whole):
             total = int(table[key].fillna(0).sum()) if key in table else 0
             assert total == flat[key], (parts, key)
@@ -100,10 +100,10 @@ def test_by_parts(cls, parsed, params):
     sizes = {"sentences": 5, "lines": 3, "paragraphs": 2}
     for source in sources(parsed).values():
         for parts in cls.part_kinds:
-            table = cls.by_parts(source, parts, **params.get(cls, {}))
+            table = cls.by_parts(source, kind=parts, **params.get(cls, {}))
             assert len(table) == sizes[parts]
             assert table.index.name == parts[:-1]
-    paragraphs = cls.by_parts(document, "paragraphs", **params.get(cls, {}))
+    paragraphs = cls.by_parts(document, kind="paragraphs", **params.get(cls, {}))
     assert list(paragraphs["start"]) == [0, len(VERSE) + 2]
 
 
@@ -118,6 +118,6 @@ def test_by_parts_syntax(parsed):
 def test_by_parts_kinds():
     """VerseStats считает только строфы, DiversityStats - не считает частей; ошибки - русские"""
     with pytest.raises(ruts.ParameterError, match="Части должны быть одним из видов"):
-        ruts.VerseStats.by_parts(TEXT, "sentences")
+        ruts.VerseStats.by_parts(TEXT, kind="sentences")
     with pytest.raises(ruts.ParameterError, match="считает текст целиком"):
         ruts.DiversityStats.by_parts(TEXT)

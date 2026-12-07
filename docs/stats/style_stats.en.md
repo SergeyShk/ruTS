@@ -1,7 +1,7 @@
 # SEO style metrics
 
 ``` {.python .signature}
-StyleStats(source, words_extractor=None, stopwords=None, top_n=10, cliches=None, nausea_stopwords=None)
+StyleStats(source, *, words_extractor=None, stopwords=None, top_n=10, cliches=None, nausea_stopwords=None)
 ```
 
 --8<-- "stats/style_stats.md:StyleStats"
@@ -74,7 +74,7 @@ The bands of the cards are the norms of [Advego](https://advego.com/text/seo/) a
 { .metric-meta }
 
 ``` {.python .signature}
-calc_academic_nausea(text, top_n=10, stopwords=None)
+calc_academic_nausea(text, *, top_n=10, stopwords=None)
 ```
 
 The share of the occurrences of the `top_n` most frequent significant words among all the words, in percent.
@@ -96,7 +96,7 @@ $$
 | `(15, 100]` | above the Advego norm |
 
 ``` {.python .signature}
-find_nausea_words(text, top_n=10, stopwords=None)
+find_nausea_words(text, *, top_n=10, stopwords=None)
 ```
 
 The `top_n` most frequent words without the stop words, those the academic nausea counts, with their occurrences: the most frequent first, words of equal frequency in the order of the text.
@@ -137,7 +137,7 @@ Whether a word is insignificant for the academic nausea: conjunctions, particles
 { .metric-meta }
 
 ``` {.python .signature}
-calc_water(text, stopwords=None)
+calc_water(text, *, stopwords=None)
 ```
 
 The share of the words without content, in percent: the words of `stopwords` or, without the list, the words of `is_water_word`. Advego's "water" is a different indicator; it is not implemented here.
@@ -180,7 +180,7 @@ Whether a word is "water": conjunctions, particles (and бы), pronominal nouns 
 { .metric-meta }
 
 ``` {.python .signature}
-calc_zipf_naturalness(text, top_n=10)
+calc_zipf_naturalness(text, *, top_n=10)
 ```
 
 The agreement of the frequencies of the most frequent words with the ideal distribution of [Zipf's law](https://en.wikipedia.org/wiki/Zipf's_law), $f_r = f_1 / r$, where $f_1$ is the frequency of the most frequent word and $r$ the rank. The ranks run from 2 to $R = \min(\textrm{top}_n, V, f_1)$, where $V$ is the number of lexemes. Negative values are cut to 0. Without ranks to compare - all the words hapaxes, one lexeme or `top_n` below 2 - the value is `nan`.

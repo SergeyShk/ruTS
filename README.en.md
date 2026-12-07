@@ -97,17 +97,17 @@ The plots need matplotlib and graphviz of the extra `viz`: `pip install "ruts[vi
  'syllables_entropy': 1.6577427265048887,
  'c_punctuations': {'comma': 1, 'period': 0, 'question': 0, 'exclamation': 0,
                     'ellipsis': 0, 'colon': 1, 'semicolon': 0, 'dash': 0,
-                    'hyphen': 0, 'angle_quotes': 0, 'straight_quotes': 0,
+                    'hyphen': 0, 'angle_quotes': 0, 'quotes': 0,
                     'parentheses': 0, 'other': 0}}
 
->>> ReadabilityStats(text).flesch_reading_easy
+>>> ReadabilityStats(text).flesch_reading_ease
 74.93500000000003
 
 >>> DiversityStats(text).ttr
 0.8888888888888888
 ```
 
-The statistics of every sentence, line or paragraph come as a table with a row per part: `BasicStats.by_parts(text, "sentences")`, and so for the other classes.
+The statistics of every sentence, line or paragraph come as a table with a row per part: `BasicStats.by_parts(text, kind="sentences")`, and so for the other classes.
 
 The same statistics without Python - with the command `ruts` (a table, JSON or CSV, by parts of a text) and an HTML report in one page:
 
@@ -139,13 +139,13 @@ Configurable extractors of sentences, words and character n-grams are used in th
 >>> we.extract(text)
 ('иметь', 'рубль', 'иметь', 'друг', 'иметь_рубль', 'рубль_иметь', 'иметь_друг')
 
->>> we.get_most_common(3)
+>>> we.get_most_common(top_n=3)
 [('иметь', 2), ('рубль', 1), ('друг', 1)]
 
 >>> ce = CharNgramsExtractor(n=3, lowercase=True)
 >>> ce.extract(text)[:5]
 ('не ', 'е и', ' им', 'име', 'мей')
->>> ce.get_most_common(2)
+>>> ce.get_most_common(top_n=2)
 [(' им', 2), ('име', 2)]
 ```
 
@@ -210,7 +210,7 @@ Coefficients of the adapted formulas are selected by the [preset](https://sergey
  'consensus_grade': 1.5,
  'dale_chall_index': 4.095000000000001,
  'flesch_kincaid_grade': -2.0633333333333326,
- 'flesch_reading_easy': 87.16833333333334,
+ 'flesch_reading_ease': 87.16833333333334,
  'gunning_fog_index': 6.0,
  'lix': 28.333333333333336,
  'matskovsky_index': 9.351,
@@ -241,7 +241,7 @@ Coefficients of the adapted formulas are selected by the [preset](https://sergey
 >>> rs.describe_grade()
 '1-3-й класс (6-8 лет)'
 
->>> rs.describe("flesch_reading_easy"), rs.describe("lix")
+>>> rs.describe("flesch_reading_ease"), rs.describe("lix")
 ('6-й класс', 'очень простые тексты, детские книги')
 ```
 
@@ -445,7 +445,7 @@ By letters, without devoicing or stress:
  'hardness': 0.5625,
  'mean_syllable_len': 2.48,
  'p_heavy_clusters': 0.034482758620689655,
- 'p_hiatus': 0.0,
+ 'hiatuses_per_word': 0.0,
  'p_junction_clusters': 0.0,
  'p_junction_hiatus': 0.0,
  'p_open_syllables': 0.76,
@@ -743,7 +743,7 @@ Matplotlib plots accept `ax` and return `Axes`. Highlighting is rendered in Jupy
 >>> text = "\n".join(text for text in sc.get_texts(limit=100))
 >>> we = WordsExtractor(use_lexemes=True, filter_nums=True)
 >>> tokens_with_count = Counter(word for word in we.extract(text) if not is_stopword(word))
->>> zipf(tokens_with_count, num_words=100, num_labels=10, log=False, show_theory=True, alpha=1.1)
+>>> zipf(tokens_with_count, top_n=100, n_labels=10, log=False, show_theory=True, alpha=1.1)
 ```
 
 <p align="center">

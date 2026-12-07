@@ -129,7 +129,7 @@ class StressDict(Dataset):
         get_records: Получение записей словаря
     """
 
-    def __init__(self, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
+    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
         super().__init__(NAME, meta=META)
         self.data_dir = to_path(data_dir).resolve()
         self._filepath = self.data_dir.joinpath(FILENAME)
@@ -164,7 +164,7 @@ class StressDict(Dataset):
             raise DatasetNotFoundError(msg)
         return True
 
-    def download(self, force: bool = False) -> None:
+    def download(self, *, force: bool = False) -> None:
         """
         Загрузка словаря из сети и извлечение файла
 
@@ -191,7 +191,7 @@ class StressDict(Dataset):
             if sha256(archive) != ARCHIVE_SHA256:
                 archive.unlink(missing_ok=True)
                 raise DownloadError(CORE_MESSAGES["checksum"].format(path=archive))
-            extract_archive(archive, self.data_dir)
+            extract_archive(archive, extract_dir=self.data_dir)
         self.check_data()
         load_index.cache_clear()
 
@@ -209,7 +209,7 @@ class StressDict(Dataset):
                 word, _, accented = line.rstrip("\n").partition("\t")
                 yield {"word": word, "stress": stress_from_accented(accented)}
 
-    def get_records(self, limit: int | None = None) -> Generator[dict[str, Any], None, None]:
+    def get_records(self, *, limit: int | None = None) -> Generator[dict[str, Any], None, None]:
         """
         Получение записей словаря
 
@@ -225,7 +225,7 @@ class StressDict(Dataset):
         check_limit(limit)
         yield from islice(self, limit)
 
-    def get_texts(self, limit: int | None = None) -> Generator[str, None, None]:
+    def get_texts(self, *, limit: int | None = None) -> Generator[str, None, None]:
         """
         Получение словоформ словаря
 
@@ -235,7 +235,7 @@ class StressDict(Dataset):
         Вывод:
             generator[str]: Генератор словоформ
         """
-        for record in self.get_records(limit):
+        for record in self.get_records(limit=limit):
             yield record["word"]
 
     def lookup(self, word: str) -> int | None:

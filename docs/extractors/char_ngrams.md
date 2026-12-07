@@ -1,7 +1,7 @@
 # Извлечение символьных N-грамм
 
 ``` {.python .signature}
-CharNgramsExtractor(n=2, lowercase=False, within_words=False, tokenizer=None)
+CharNgramsExtractor(*, n=2, lowercase=False, within_words=False, tokenizer=None)
 ```
 
 <!-- core: extractors/char_ngrams.md:CharNgramsExtractor af76148 -->
@@ -57,12 +57,12 @@ CharNgramsExtractor(n=2, lowercase=False, within_words=False, tokenizer=None)
 
 Текст, который не строка, дает `SourceTypeError`, как и, при `within_words`, токенизатор, который нельзя вызвать или который возвращает не строки.
 
-<!-- core: extractors/char_ngrams.md:CharNgramsExtractor-get_most_common 660dfe8 -->
-`get_most_common(n=10)` возвращает топ-N-граммы текста списком пар (N-грамма, частота), начиная с самой частой.
+<!-- core: extractors/char_ngrams.md:CharNgramsExtractor-get_most_common d12a6ff -->
+`get_most_common(*, top_n=10)` возвращает топ-N-граммы текста списком пар (N-грамма, частота), начиная с самой частой.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `n` | `int` | `10` | Количество топ-N-грамм |
+| `top_n` | `int` | `10` | Количество топ-N-грамм |
 
 Количество, которое не целое число не меньше единицы, дает `ParameterError`.
 
@@ -72,7 +72,7 @@ CharNgramsExtractor(n=2, lowercase=False, within_words=False, tokenizer=None)
 === "Код"
 
     ``` python
-    ce.get_most_common(2)
+    ce.get_most_common(top_n=2)
     ```
 
 === "Результат"

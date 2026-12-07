@@ -101,7 +101,7 @@ class Report(anyts.report.Report):
         ("basic", "n_chars"),
         ("basic", "n_words"),
         ("basic", "n_syllables"),
-        ("readability", "flesch_reading_easy"),
+        ("readability", "flesch_reading_ease"),
         ("style", "water"),
     )
     highlight_class = HighlightedText

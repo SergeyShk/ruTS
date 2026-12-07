@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 def sentence_lengths_plot(
     source: str | Document | Iterable[int],
+    *,
     window: int = 10,
     inset: bool = True,
     ax: Axes | None = None,
@@ -59,18 +60,19 @@ def sentence_lengths_plot(
     )
     return core_sentence_lengths_plot(
         source,
-        window,
-        inset,
-        ax,
-        russian_labels("sentence_lengths_plot", labels),
-        sents_extractor,
-        words_extractor,
+        window=window,
+        inset=inset,
+        ax=ax,
+        labels=russian_labels("sentence_lengths_plot", labels),
+        sents_extractor=sents_extractor,
+        words_extractor=words_extractor,
         messages=CORE_MESSAGES,
     )
 
 
 def sentence_lengths(
     source: str | Document | Iterable[int],
+    *,
     sents_extractor: SentsExtractor | None = None,
     words_extractor: WordsExtractor | None = None,
 ) -> list[int]:
@@ -100,8 +102,13 @@ def sentence_lengths(
         >>> sentence_lengths("Кот спит. Где пёс? - Ест, - сказала она.")
         [2, 2, 3]
     """
+    source, sents_extractor, words_extractor = _lengths_args(
+        source, sents_extractor, words_extractor
+    )
     return core_sentence_lengths(
-        *_lengths_args(source, sents_extractor, words_extractor),
+        source,
+        sents_extractor=sents_extractor,
+        words_extractor=words_extractor,
         messages=CORE_MESSAGES,
     )
 

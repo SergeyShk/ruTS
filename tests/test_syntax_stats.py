@@ -843,10 +843,10 @@ def test_text_split_predicates():
 
 def test_is_split_predicate_noun_verb():
     words = tree_words("Провели работу. Получили работу. Получили разрешение.")
-    assert is_split_predicate_noun(words[1], words[0])
-    assert not is_split_predicate_noun(words[4], words[3])
+    assert is_split_predicate_noun(words[1], verb=words[0])
+    assert not is_split_predicate_noun(words[4], verb=words[3])
     assert is_split_predicate_noun(words[4])
-    assert is_split_predicate_noun(words[7], words[6])
+    assert is_split_predicate_noun(words[7], verb=words[6])
 
 
 @pytest.mark.parametrize(
@@ -1263,9 +1263,9 @@ def test_split_predicate_noun_checks_the_verb():
     """Глагол оборота от вызывающего тоже проверяется"""
     document = parse_document("Он оказал помощь.")
     words = tree_words(document)
-    assert is_split_predicate_noun(words[2], words[1])
+    assert is_split_predicate_noun(words[2], verb=words[1])
     with pytest.raises(SourceTypeError, match=r"^Ожидается слово дерева TreeWord, а не Word$"):
-        is_split_predicate_noun(words[2], document.words[1])
+        is_split_predicate_noun(words[2], verb=document.words[1])
 
 
 @pytest.mark.parametrize(

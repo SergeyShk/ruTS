@@ -307,10 +307,10 @@ RUSSIAN = {
         "calc_coleman_liau_index",
         "calc_consensus_grade",
         "calc_flesch_kincaid_grade",
-        "calc_flesch_reading_easy",
+        "calc_flesch_reading_ease",
         "calc_reading_time",
         "calc_smog_index",
-        "flesch_reading_easy_to_grade",
+        "flesch_reading_ease_to_grade",
         "grade_to_age",
     },
     "ruts.unadapted_readability_stats": {
@@ -436,11 +436,8 @@ def test_extractor_type_messages(name):
         "BasicStats",
         "ReadabilityStats",
         "DiversityStats",
-        "MorphStats",
         "StyleStats",
         "PhonStats",
-        "CohesionStats",
-        "LexicalStats",
     ],
 )
 def test_no_words_after_the_words_extractor(name):
@@ -487,28 +484,34 @@ def test_new_core_message_falls_back_to_english():
 
     patched = MappingProxyType({**MESSAGES, "new_key": "New message"})
     merged = MappingProxyType({**patched, **_RU_CORE_MESSAGES})
-    check_messages(merged, patched)
+    check_messages(merged, defaults=patched)
     assert merged["new_key"] == "New message"
 
 
 @pytest.mark.parametrize(
     ("call", "match"),
     [
-        (lambda: ruts.DiversityStats("Кот спит", window_len=0), r"^Размер окна должен быть"),
-        (lambda: ruts.DiversityStats("Кот спит").windowed("ttr", 0), r"^Размер окна должен быть"),
+        (lambda: ruts.DiversityStats("Кот спит", mattr_window_len=0), r"^Размер окна должен быть"),
+        (
+            lambda: ruts.DiversityStats("Кот спит").windowed("ttr", window_len=0),
+            r"^Размер окна должен быть",
+        ),
         (
             lambda: ruts.ReadabilityStats("Кот спит.").describe("x"),
             r"^'?Неизвестная статистика: x",
         ),
         (lambda: ruts.BasicStats("Кот спит.", complex_syl_factor=0), r"^Наименьшее число слогов"),
         (lambda: calc_windowed(["кот"] * 5, calc_ttr, window_len=0), r"^Размер окна должен быть"),
-        (lambda: check_params(window_len=0), r"^Размер окна должен быть"),
-        (lambda: calc_reading_time(10, 0), r"^Скорость чтения должна быть"),
+        (lambda: check_params(mattr_window_len=0), r"^Размер окна должен быть"),
+        (lambda: calc_reading_time(10, wpm=0), r"^Скорость чтения должна быть"),
         (lambda: ruts.WordsExtractor(ngram_range=(2, 1)), r"^Нижняя граница N-грамм больше"),
         (lambda: ruts.SentsExtractor(min_len=-1), r"^Границы длины предложения не могут"),
         (lambda: ruts.CharNgramsExtractor(n=0), r"^Длина N-граммы должна быть больше 0"),
-        (lambda: split_windows("Кот спит", 0), r"^Размер окна должен быть"),
-        (lambda: split_windows("Кот спит", 2, 3), r"^Наименьшее число слов в окне не может"),
+        (lambda: split_windows("Кот спит", window=0), r"^Размер окна должен быть"),
+        (
+            lambda: split_windows("Кот спит", window=2, min_words=3),
+            r"^Наименьшее число слов в окне не может",
+        ),
         (lambda: sentence_rhythm([3, -1]), r"^Длины предложений не могут быть отрицательными"),
     ],
 )
@@ -524,7 +527,7 @@ def test_core_messages_in_russian(call, match):
         (lambda: find_verbal_nouns([1]), "text"),
         (lambda: expand_phrases([1], []), "text"),
         (lambda: expand_phrases([], [1]), "phrases"),
-        (lambda: find_cliches([], [1]), "phrases"),
+        (lambda: find_cliches([], cliches=[1]), "phrases"),
         (lambda: calc_consonant_clusters([1]), "text"),
         (lambda: calc_hiatus([1]), "text"),
         (lambda: calc_cv_entropy([1]), "text"),

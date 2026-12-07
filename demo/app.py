@@ -222,8 +222,8 @@ def readability_summary(rs: ReadabilityStats) -> str:
     return (
         f"### {rs.describe_grade()}\n\n"
         f"Сводный класс по семи формулам класса и индексу Флеша - **{rs.consensus_grade:.1f}**, "
-        f"индекс удобочитаемости Флеша - **{floor(rs.flesch_reading_easy)}** "
-        f"({rs.describe('flesch_reading_easy')}), "
+        f"индекс удобочитаемости Флеша - **{floor(rs.flesch_reading_ease)}** "
+        f"({rs.describe('flesch_reading_ease')}), "
         f"время чтения - **{format_reading_time(rs.reading_time)}**."
     )
 
@@ -344,8 +344,8 @@ def zipf_image(counter: Counter[str]) -> Image.Image:
         fig, ax = plt.subplots(figsize=(7, 4.5))
         zipf(
             counter,
-            num_words=min(ZIPF_WORDS, len(counter)),
-            num_labels=6,
+            top_n=min(ZIPF_WORDS, len(counter)),
+            n_labels=6,
             show_theory=True,
             alpha=1.1,
             show_fit=True,

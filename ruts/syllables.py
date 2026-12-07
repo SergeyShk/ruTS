@@ -114,7 +114,7 @@ def count_syllables(word: str) -> int:
     return _count_syllables(strip_marks(word))
 
 
-def word_stress(word: str, stress_dict: StressDict | None = None) -> int | None:
+def word_stress(word: str, *, stress_dict: StressDict | None = None) -> int | None:
     """
     Определение ударного слога слова
 
@@ -145,7 +145,7 @@ def word_stress(word: str, stress_dict: StressDict | None = None) -> int | None:
     return _word_stress(strip_marks(word).lower(), stress_dict)
 
 
-def word_stresses(word: str, stress_dict: StressDict | None = None) -> list[int]:
+def word_stresses(word: str, *, stress_dict: StressDict | None = None) -> list[int]:
     """
     Определение всех ударных слогов слова
 
@@ -177,7 +177,7 @@ def word_stresses(word: str, stress_dict: StressDict | None = None) -> list[int]
     return list(_word_stresses(strip_marks(word).lower(), stress_dict))
 
 
-def stress_type(word: str, stress_dict: StressDict | None = None) -> str | None:
+def stress_type(word: str, *, stress_dict: StressDict | None = None) -> str | None:
     """
     Определение типа окончания слова по месту ударения
 
@@ -198,7 +198,7 @@ def stress_type(word: str, stress_dict: StressDict | None = None) -> str | None:
         SourceTypeError: Если слово не строка или словарь ударений не StressDict
         DatasetNotFoundError: Если словарь ударений не загружен
     """
-    stress = word_stress(word, stress_dict)
+    stress = word_stress(word, stress_dict=stress_dict)
     if stress is None:
         return None
     tail = _count_vowels(strip_marks(word).lower()) - stress - 1

@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from functools import cache, lru_cache
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import anyts
 import anyts.lexical_stats
@@ -47,7 +47,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
         полосы - по вшитому списку 10 000 лемм Шарова, леммы - ruMorph: у Document
         с разметкой частей речи - по части речи слова, у строки - в контексте предложения,
         у Document без разметки - так же в предложениях с теми же словами, что
-        у строки; с words_extractor и для остальных слов - первый разбор. Числа (2020, 5.5, 3-й) словами не считаются. Полосы
+        у строки; для остальных слов - первый разбор. Числа (2020, 5.5, 3-й) словами не считаются. Полосы
         и лексическая плотность считаются без загруженного FreqDict
 
     Ссылки:
@@ -81,8 +81,6 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
 
     Аргументы:
         source (str|Document): Источник данных (строка или Document)
-        words_extractor (WordsExtractor): Инструмент для извлечения слов;
-            если задан, применяется и к тексту Document
         freq_dict (FreqDict): Частотный словарь; если не задан, используется FreqDict()
             из директории по умолчанию
 
@@ -125,7 +123,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
 
     Исключения:
         SourceTypeError: Если источник данных не строка и не Document,
-            экстрактор или частотный словарь другого типа
+            или частотный словарь другого типа
         SourceError: Если в источнике данных отсутствуют слова
         DatasetNotFoundError: При обращении к метрикам по словарю, если словарь не загружен
     """
@@ -136,17 +134,6 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
     stats_headers = ("Статистика", "Значение")
     messages = CORE_MESSAGES
 
-    def __init__(
-        self,
-        source: str | Document,
-        words_extractor: anyts.WordsExtractor | None = None,
-        freq_dict: FreqDict | None = None,
-    ):
-        if words_extractor is not None and not isinstance(words_extractor, anyts.WordsExtractor):
-            raise SourceTypeError(self.messages["words_extractor_type"])
-        self._words_extractor = words_extractor
-        super().__init__(source, freq_dict)
-
     def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document)"""
         return get_document(source)
@@ -154,14 +141,9 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
     def analyze(self, source: str | Document) -> list[LexicalWord]:
         """Слова без чисел с леммами ruMorph (у строки - в контексте предложения) и признаками
         знаменательного слова, имени собственного и аббревиатуры"""
-        extractor = self._words_extractor
         infos: list[WordInfo]
-        parsed = is_document(source)
-        if parsed and extractor is not None:
-            source = cast("Document", source).text
-            parsed = False
-        if parsed:
-            document = self._document(source)
+        if is_document(source):
+            document = self.document_of(source)
             all_words = [word for word in get_tree(document).words if has_words(word.form)]
             texts = [_word_text(word) for word in all_words]
             keep = [not is_number(text) for text in texts]
@@ -184,15 +166,11 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
                     if flag
                 ]
         elif isinstance(source, str):
-            if extractor is None:
-                pairs = [pair for pair in analyze_text(source) if not is_number(pair[0])]
-                words = [word for word, _ in pairs]
-                infos = [analysis_info(analysis) for _, analysis in pairs]
-            else:
-                words = [word for word in extractor.extract(source) if not is_number(word)]
-                infos = [word_info(word) for word in words]
+            pairs = [pair for pair in analyze_text(source) if not is_number(pair[0])]
+            words = [word for word, _ in pairs]
+            infos = [analysis_info(analysis) for _, analysis in pairs]
         else:
-            raise source_type_error(self.messages, source)
+            raise source_type_error(source, messages=self.messages)
         return [
             LexicalWord(word, info.lemma, info.content, info.proper, info.abbreviation)
             for word, info in zip(words, infos, strict=True)
@@ -225,7 +203,7 @@ def is_number(word: str) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return anyts.utils.is_number(word, NUMBER_PATTERN)
+    return anyts.utils.is_number(word, pattern=NUMBER_PATTERN)
 
 
 @cache

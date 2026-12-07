@@ -55,8 +55,7 @@ def test_russian_labels_by_default():
 def test_labels_over_the_russian_ones():
     ax = zipf(COUNTER, labels={"title": "Ципф"})
     assert (ax.get_title(), ax.get_xlabel()) == ("Ципф", "Ранк слова")
-    # labels можно передать и позиционно
-    assert heaps_plot(WORDS, None, {"title": "Хипс"}).get_title() == "Хипс"
+    assert heaps_plot(WORDS, labels={"title": "Хипс"}).get_title() == "Хипс"
     with pytest.raises(ParameterError):
         zipf(COUNTER, labels={"unknown": "x"})
     with pytest.raises(ParameterError):
@@ -100,7 +99,10 @@ DISTANCES = pd.DataFrame([[0.0, 1.0], [1.0, 0.0]], index=["а", "б"], columns=[
 @pytest.mark.parametrize(
     ("call", "match"),
     [
-        (lambda: keyness_plot(STRONG, field="x"), r"^Неизвестное поле ключевого слова: x$"),
+        (
+            lambda: keyness_plot(STRONG, field="x"),
+            r"^Неизвестное поле ключевого слова: x\. Доступные поля: \(",
+        ),
         (lambda: collocation_network(123), r"^Ожидается список коллокаций, а не int$"),
         (lambda: dendrogram_plot(DISTANCES, method="x"), r"^Неизвестный метод объединения"),
         (lambda: rhythm_plot([], "x"), r"^Ритму нужна хотя бы одна строка$"),

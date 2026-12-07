@@ -1,7 +1,7 @@
 # Character N-gram extraction
 
 ``` {.python .signature}
-CharNgramsExtractor(n=2, lowercase=False, within_words=False, tokenizer=None)
+CharNgramsExtractor(*, n=2, lowercase=False, within_words=False, tokenizer=None)
 ```
 
 --8<-- "extractors/char_ngrams.md:CharNgramsExtractor"
@@ -42,7 +42,7 @@ The class extends the `CharNgramsExtractor` of the [anyTS](https://sergeyshk.git
 === "Code"
 
     ``` python
-    ce.get_most_common(2)
+    ce.get_most_common(top_n=2)
     ```
 
 === "Result"

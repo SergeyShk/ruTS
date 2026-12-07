@@ -77,7 +77,7 @@ Raises:
 ## Stressed syllable { #word_stress }
 
 ``` {.python .signature}
-word_stress(word, stress_dict=None)
+word_stress(word, *, stress_dict=None)
 ```
 
 The number of the stressed syllable of a word, counting from zero: by the letter ё, the only syllable of a monosyllable, otherwise by the dictionary (step 1 of the [algorithm](stats/verse_stats.md#algorithm) of the verse statistics); for a compound word, the last of the stresses of [`word_stresses`](#word_stresses).
@@ -117,7 +117,7 @@ Raises:
 ## All stresses { #word_stresses }
 
 ``` {.python .signature}
-word_stresses(word, stress_dict=None)
+word_stresses(word, *, stress_dict=None)
 ```
 
 All stressed syllables of a word in ascending order. A hyphenated compound that the dictionary lacks as a whole gets the stress of every content part (`со-рок-во-ро-вка` - 0 and 3), the particles (-то, -либо, -нибудь and others) are unstressed.
@@ -151,7 +151,7 @@ Raises:
 ## Ending type { #stress_type }
 
 ``` {.python .signature}
-stress_type(word, stress_dict=None)
+stress_type(word, *, stress_dict=None)
 ```
 
 The type of the ending of a word by the position of its main stress. The names are those of verse clausulas (`VERSE_CLAUSULAS`):

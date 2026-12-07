@@ -414,7 +414,9 @@ def is_clause_head(token: TreeWord) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _core_is_clause_head(token, _is_infinitive_periphrasis, _verb_form)
+    return _core_is_clause_head(
+        token, is_infinitive_periphrasis=_is_infinitive_periphrasis, verb_form=_verb_form
+    )
 
 
 _core_is_clause_head = unchecked(anyts.syntax_stats.is_clause_head)
@@ -462,7 +464,7 @@ def is_predicate(token: TreeWord) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _core_is_predicate(token, _verb_form)
+    return _core_is_predicate(token, verb_form=_verb_form)
 
 
 _core_is_predicate = unchecked(anyts.syntax_stats.is_predicate)
@@ -492,7 +494,7 @@ def _is_infinitive_clause(
 ) -> bool:
     """is_infinitive_clause с проверкой сочетания одной предикации"""
     return anyts.syntax_stats.is_infinitive_clause(
-        token, is_infinitive_periphrasis, verb_form=_verb_form
+        token, is_infinitive_periphrasis=is_infinitive_periphrasis, verb_form=_verb_form
     )
 
 
@@ -548,7 +550,10 @@ def is_subordinate_clause_head(token: TreeWord) -> bool:
         bool: Результат проверки
     """
     return anyts.syntax_stats.is_subordinate_clause_head(
-        token, is_clause_head, _verb_form, is_subordinating_mark=is_subordinating_mark
+        token,
+        is_clause_head=is_clause_head,
+        verb_form=_verb_form,
+        is_subordinating_mark=is_subordinating_mark,
     )
 
 
@@ -580,9 +585,11 @@ def is_subordinating_mark(token: TreeWord) -> bool:
     before = [
         _folded(word) for word in words[max(token.index - 2, 0) : token.index] if _is_word(word)
     ]
-    if anyts.syntax_stats.is_subordinating_mark(token, {"как"}):
+    if anyts.syntax_stats.is_subordinating_mark(token, subordinating_marks={"как"}):
         return bool(before) and before[-1] in COMPOUND_AS_PREV_WORDS
-    if not anyts.syntax_stats.is_subordinating_mark(token, SUBORDINATING_MARKS):
+    if not anyts.syntax_stats.is_subordinating_mark(
+        token, subordinating_marks=SUBORDINATING_MARKS
+    ):
         return False
     if " ".join(before) in NON_SUBORDINATING_PREV_PHRASES:
         return False
@@ -662,7 +669,10 @@ def is_infinitive_clause_head(token: TreeWord) -> bool:
         bool: Результат проверки
     """
     return anyts.syntax_stats.is_infinitive_clause_head(
-        token, is_clause_head, _verb_form, is_subordinating_mark=is_subordinating_mark
+        token,
+        is_clause_head=is_clause_head,
+        verb_form=_verb_form,
+        is_subordinating_mark=is_subordinating_mark,
     )
 
 
@@ -778,7 +788,7 @@ def is_participle_clause(token: TreeWord) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _core_is_participle_clause(token, _verb_form)
+    return _core_is_participle_clause(token, verb_form=_verb_form)
 
 
 _core_is_participle_clause = unchecked(anyts.syntax_stats.is_participle_clause)
@@ -820,7 +830,7 @@ def get_lemma(token: TreeWord) -> str:
     Вывод:
         str: Лемма
     """
-    return lemmatize(token.form, token.upos or "")
+    return lemmatize(token.form, pos=token.upos or "")
 
 
 _get_lemma = unchecked(get_lemma)
@@ -857,7 +867,7 @@ _is_light_verb = unchecked(is_light_verb)
 
 def _verb_lemmas(token: TreeWord) -> set[str]:
     """Леммы глагола по ruMorph: с частью речи токена и как глагола"""
-    return {normalize_yo(_get_lemma(token)), normalize_yo(lemmatize(token.form, "VERB"))}
+    return {normalize_yo(_get_lemma(token)), normalize_yo(lemmatize(token.form, pos="VERB"))}
 
 
 @_takes_word
@@ -887,7 +897,7 @@ _is_reflexive = unchecked(is_reflexive)
 
 
 @_takes_word
-def is_split_predicate_noun(token: TreeWord, verb: TreeWord | None = None) -> bool:
+def is_split_predicate_noun(token: TreeWord, *, verb: TreeWord | None = None) -> bool:
     """
     Проверка, может ли токен быть именной частью расщепленного сказуемого
 
@@ -948,7 +958,7 @@ def find_split_predicates(tokens: Iterable[TreeWord]) -> list[tuple[TreeWord, Tr
         candidates = [
             child
             for child in _get_children(token)
-            if _is_split_predicate_noun(child, token) and _is_nominal_part(child, token)
+            if _is_split_predicate_noun(child, verb=token) and _is_nominal_part(child, token)
         ]
         if candidates:
             pairs.append((token, min(candidates, key=_nominal_part_rank)))

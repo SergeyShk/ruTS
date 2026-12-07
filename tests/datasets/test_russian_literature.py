@@ -367,9 +367,9 @@ def test_numbered_notes(dataset, monkeypatch):
 
 
 def test_trim_work():
-    assert trim_work("Статья\nДЕКАДЕНТ\nПовесть", "ДЕКАДЕНТ") == "Повесть"
+    assert trim_work("Статья\nДЕКАДЕНТ\nПовесть", start="ДЕКАДЕНТ") == "Повесть"
     assert trim_work("Пьеса\n  Конец\nДругая пьеса", end="Конец") == "Пьеса"
-    assert trim_work("Текст", "ДЕКАДЕНТ", "Конец") == "Текст"
+    assert trim_work("Текст", start="ДЕКАДЕНТ", end="Конец") == "Текст"
 
 
 def test_helpers(tmp_path):

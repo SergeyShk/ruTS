@@ -1,8 +1,8 @@
 # Коллокации
 
-<!-- core: corpus/collocations.md:collocations 43369c2 -->
+<!-- core: corpus/collocations.md:collocations 9049027 -->
 ``` {.python .signature}
-collocations(words, window=5, measure='logdice', min_freq=2, node=None, top_n=None, side=None, *, messages=None)
+collocations(words, *, window=5, measure='logdice', min_freq=2, node=None, top_n=None, side=None, messages=None)
 ```
 
 Поиск коллокаций - пар слов, которые встречаются вместе чаще, чем дала бы независимость: устойчивые сочетания, терминология, сочетаемость слова. Меры ассоциации те же, что в [Sketch Engine](https://www.sketchengine.eu/wp-content/uploads/ske-statistics.pdf) и [`nltk.metrics.association`](https://www.nltk.org/api/nltk.metrics.association.html).
@@ -40,7 +40,7 @@ collocations(words, window=5, measure='logdice', min_freq=2, node=None, top_n=No
 
 ## Параметры
 
-<!-- core: corpus/collocations.md:collocations-parameters 947d2a4 -->
+<!-- core: corpus/collocations.md:collocations-parameters c88ae93 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `words` | `list[str]` / `list[list[str]]` | - | Слова текста по порядку или список текстов |
@@ -52,7 +52,7 @@ collocations(words, window=5, measure='logdice', min_freq=2, node=None, top_n=No
 | `side` | `str` | `None` | При заданном слове - сторона его коллокатов: `"left"` или `"right"`; `None` - обе |
 | `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-Слова, которые не список строк и не список таких списков, дают `SourceTypeError`, как и слова, большинство которых в тексте или в одном из текстов содержит пробел, - тексты вместо их слов; отсутствие слов дает `SourceError`. Неизвестная мера, `window` или `top_n`, который не целое число не меньше единицы, `min_freq`, который не целое число, `node`, который не строка, и `side`, который не `"left"` и не `"right"` или задан без `node`, дают `ParameterError`.
+Слова, которые не список строк и не список таких списков, дают `SourceTypeError`, как и слова, большинство которых в тексте или в одном из текстов содержит пробел, - тексты вместо их слов, - и `node`, который не строка; отсутствие слов дает `SourceError`. Неизвестная мера, `window` или `top_n`, который не целое число не меньше единицы, `min_freq`, который не целое число, и `side`, который не `"left"` и не `"right"` или задан без `node`, дают `ParameterError`.
 
 ## Результат
 

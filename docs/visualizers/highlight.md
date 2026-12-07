@@ -1,7 +1,7 @@
 # Подсветка текста
 
 ``` {.python .signature}
-HighlightedText(source, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
+HighlightedText(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
 ```
 
 <!-- core: visualizers/highlight.md:HighlightedText 2615626 -->
@@ -14,7 +14,7 @@ HighlightedText(source, layers=None, long_sent_word_factor=20, complex_syl_facto
 - `ParameterError` - слои, которые не имя и не список имен, неизвестный слой или слой, которому нужна разметка, отсутствующая у источника.
 
 ``` {.python .signature}
-highlight(source, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
+highlight(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
 ```
 
 Функция `highlight` возвращает объект `HighlightedText` ruTS со слоями в стиле сервисов [Главред](https://glvrd.ru/) и [Тургенев](https://turgenev.ashmanov.com/):

@@ -1,7 +1,7 @@
 # Конкорданс KWIC
 
 ``` {.python .signature}
-kwic(source, keyword, window=5, by_lemma=False, ignore_case=True)
+kwic(source, keyword, *, window=5, by_lemma=False, ignore_case=True)
 ```
 
 <!-- core: corpus/kwic.md:kwic 4d1c4e3 -->
@@ -69,9 +69,9 @@ Concordance(start, end, left, keyword, right)
 
 ## Выровненные строки { #format_kwic }
 
-<!-- core: corpus/kwic.md:format_kwic 2be15d3 -->
+<!-- core: corpus/kwic.md:format_kwic d8c2df4 -->
 ``` {.python .signature}
-format_kwic(concordances, width=40, *, messages=None)
+format_kwic(concordances, *, width=40, messages=None)
 ```
 
 Собирает строки в текст, выровненный по ключевому слову, по строке на вхождение: левый контекст обрезается слева и прижимается к правому краю, правый обрезается справа. Строки могут прийти из любого итерируемого объекта и берутся в нормальной форме композиции Unicode (NFC), так что ширина считает символы так, как они показываются.
@@ -84,9 +84,9 @@ format_kwic(concordances, width=40, *, messages=None)
 
 Строки, переданные строкой (`str`), неитерируемым объектом или не конкордансами, дают `SourceTypeError`, а `width`, который не целое число не меньше единицы, - `ParameterError`.
 
-<!-- core: corpus/kwic.md:print_kwic ec934d7 -->
+<!-- core: corpus/kwic.md:print_kwic cad6996 -->
 ``` {.python .signature}
-print_kwic(concordances, width=40, *, messages=None)
+print_kwic(concordances, *, width=40, messages=None)
 ```
 
 Печатает результат `format_kwic`.

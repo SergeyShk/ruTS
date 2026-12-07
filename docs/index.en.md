@@ -172,7 +172,7 @@ More on dependencies and installing from the repository - on the [Installation](
     text = "Существуют три вида лжи: ложь, наглая ложь и статистика"
 
     BasicStats(text).get_stats()
-    ReadabilityStats(text).flesch_reading_easy
+    ReadabilityStats(text).flesch_reading_ease
     DiversityStats(text).ttr
     ```
 
@@ -206,7 +206,7 @@ More on dependencies and installing from the repository - on the [Installation](
                         'dash': 0,
                         'hyphen': 0,
                         'angle_quotes': 0,
-                        'straight_quotes': 0,
+                        'quotes': 0,
                         'parentheses': 0,
                         'other': 0}}
     74.93500000000003

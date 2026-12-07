@@ -1,7 +1,7 @@
 # Russian poetry corpus
 
 ``` {.python .signature}
-PoetryCorpus(data_dir=DEFAULT_DATASET_DIR)
+PoetryCorpus(*, data_dir=DEFAULT_DATASET_DIR)
 ```
 
 The Russian poetry corpus [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus) collected by Ilya Gusev for the [rupo](https://github.com/IlyaGusev/rupo) library: 16,694 poems by 195 authors of the 18th-20th centuries, 13 million characters. Every poem has an author and a title (or its first line), 12,857 have years of writing (from 1725 to 1996), 3,904 have themes, 20 themes in total:

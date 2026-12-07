@@ -77,7 +77,7 @@ count_syllables(word)
 ## Ударный слог { #word_stress }
 
 ``` {.python .signature}
-word_stress(word, stress_dict=None)
+word_stress(word, *, stress_dict=None)
 ```
 
 Номер ударного слога слова, считая с нуля: по букве ё, у односложного слова - единственный слог, иначе по словарю (пункт 1 [алгоритма](stats/verse_stats.md#algorithm) стиховедческих статистик); у составного слова - последнее из ударений [`word_stresses`](#word_stresses).
@@ -117,7 +117,7 @@ word_stress(word, stress_dict=None)
 ## Все ударения { #word_stresses }
 
 ``` {.python .signature}
-word_stresses(word, stress_dict=None)
+word_stresses(word, *, stress_dict=None)
 ```
 
 Все ударные слоги слова по возрастанию. Составное слово через дефис, которого нет в словаре целиком, получает ударение каждой знаменательной части (`со-рок-во-ро-вка` - 0 и 3), частицы (-то, -либо, -нибудь и другие) безударны.
@@ -151,7 +151,7 @@ word_stresses(word, stress_dict=None)
 ## Тип окончания { #stress_type }
 
 ``` {.python .signature}
-stress_type(word, stress_dict=None)
+stress_type(word, *, stress_dict=None)
 ```
 
 Тип окончания слова по месту главного ударения. Названия - как у клаузул стиха (`VERSE_CLAUSULAS`):

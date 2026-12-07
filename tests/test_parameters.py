@@ -7,7 +7,6 @@ from ruts import (
     CohesionStats,
     DiversityStats,
     LexicalStats,
-    MorphStats,
     PhonStats,
     ReadabilityStats,
     SentsExtractor,
@@ -56,9 +55,9 @@ INTEGERS = {
     "calc_alliteration(window_len)": lambda: calc_alliteration(WORDS, window_len=3.0),
     "calc_assonance(window_len)": lambda: calc_assonance(WORDS, window_len=True),
     "kwic(window)": lambda: kwic(TEXT, "кот", window=1.5),
-    "split_windows(window)": lambda: split_windows(TEXT, 1.5),
-    "split_windows(window=True)": lambda: split_windows(TEXT, True),
-    "split_windows(min_words)": lambda: split_windows(TEXT, 10, min_words=2.0),
+    "split_windows(window)": lambda: split_windows(TEXT, window=1.5),
+    "split_windows(window=True)": lambda: split_windows(TEXT, window=True),
+    "split_windows(min_words)": lambda: split_windows(TEXT, window=10, min_words=2.0),
     "corpus_features(window)": lambda: corpus_features([TEXT], window=2.5),
     "compare_corpora(n_bootstrap)": lambda: compare_corpora([TEXT], [TEXT], n_bootstrap=1.5),
     "find_connectors(pos)": lambda: find_connectors(["но", "не"], pos=["CCONJ"]),
@@ -97,10 +96,7 @@ WORD_LISTS = {
     "DiversityStats(words_extractor)": lambda: DiversityStats(TEXT, words_extractor="x"),
     "PhonStats(words_extractor)": lambda: PhonStats(TEXT, words_extractor="x"),
     "StyleStats(words_extractor)": lambda: StyleStats(TEXT, words_extractor="x"),
-    "MorphStats(words_extractor)": lambda: MorphStats(TEXT, words_extractor="x"),
-    "LexicalStats(words_extractor)": lambda: LexicalStats(TEXT, words_extractor="x"),
     "CohesionStats(sents_extractor)": lambda: CohesionStats(TEXT, sents_extractor="x"),
-    "CohesionStats(words_extractor)": lambda: CohesionStats(TEXT, words_extractor="x"),
     "LexicalStats(freq_dict)": lambda: LexicalStats(TEXT, freq_dict="x"),
     "calc_surprisal(freq_dict)": lambda: calc_surprisal(WORDS, "x"),
     "text_features": lambda: text_features(None),
@@ -201,14 +197,7 @@ EXTRACTED_WORDS = {
         DiversityStats(source, words_extractor=extractor).words
     ),
     "StyleStats": lambda source, extractor: StyleStats(source, words_extractor=extractor).words,
-    "MorphStats": lambda source, extractor: MorphStats(source, words_extractor=extractor).words,
     "PhonStats": lambda source, extractor: PhonStats(source, words_extractor=extractor).words,
-    "LexicalStats": lambda source, extractor: (
-        LexicalStats(source, words_extractor=extractor).words
-    ),
-    "CohesionStats": lambda source, extractor: (
-        CohesionStats(source, words_extractor=extractor).words
-    ),
 }
 
 

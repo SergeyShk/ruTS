@@ -258,7 +258,7 @@ def _strip_words(value: Any) -> Any:
     return type(value)(items) if isinstance(value, list | tuple) else list(items)
 
 
-def take_marks(text: str, positions: bool = True) -> tuple[str, list[int], set[int]]:
+def take_marks(text: str, *, positions: bool = True) -> tuple[str, list[int], set[int]]:
     """
     Текст без знаков ударения и мягких переносов с картой позиций и ударениями
 
@@ -406,7 +406,7 @@ def is_pronominal(analysis: rumorph.Analysis) -> bool:
 
 
 @_word_cache(maxsize=131072)
-def lemmatize(word: str, pos: str = "") -> str:
+def lemmatize(word: str, *, pos: str = "") -> str:
     """
     Лемматизация словоформы ruMorph с учетом части речи Universal Dependencies
 
@@ -710,7 +710,7 @@ def find_phrases(words: Sequence[str], phrases: Collection[str]) -> list[tuple[i
         list[tuple[int, int]]: Границы найденных словосочетаний как срезы words;
             пустые словосочетания пропускаются
     """
-    return anyts.utils.find_phrases(words, phrases, normalize_yo)
+    return anyts.utils.find_phrases(words, phrases, normalize=normalize_yo)
 
 
 def iter_tokens(text: str) -> Iterator[tuple[int, int, str]]:

@@ -6,9 +6,9 @@
 
 ## Дендрограмма { #dendrogram_plot }
 
-<!-- core: visualizers/stylometry.md:dendrogram_plot 17a4b7b -->
+<!-- core: visualizers/stylometry.md:dendrogram_plot 6852d23 -->
 ``` {.python .signature}
-dendrogram_plot(distances, method='ward', ax=None, labels=None, *, messages=None)
+dendrogram_plot(distances, *, method='ward', ax=None, labels=None, messages=None)
 ```
 
 Иерархическая кластеризация `scipy.cluster.hierarchy` по матрице расстояний между текстами, по умолчанию методом Уорда, как у [Evert и др. (2015)](https://aclanthology.org/W15-0709.pdf); листья подписываются по индексу матрицы. Столбцы берутся в порядке строк.
@@ -25,9 +25,9 @@ dendrogram_plot(distances, method='ward', ax=None, labels=None, *, messages=None
 
 ## Главные компоненты { #pca_plot }
 
-<!-- core: visualizers/stylometry.md:pca_plot 8c006b9 -->
+<!-- core: visualizers/stylometry.md:pca_plot 263a269 -->
 ``` {.python .signature}
-pca_plot(corpus, n_mfw=100, culling=0.0, ax=None, labels=None, *, messages=None)
+pca_plot(corpus, *, n_mfw=100, culling=0.0, ax=None, labels=None, messages=None)
 ```
 
 Метод главных компонент по z-оценкам относительных частот самых частых единиц (`frequency_table`, `z_scores`): тексты на плоскости двух первых компонент с их именами, доли объясненной дисперсии - в подписях осей.
@@ -45,9 +45,9 @@ pca_plot(corpus, n_mfw=100, culling=0.0, ax=None, labels=None, *, messages=None)
 
 ## Многомерное шкалирование { #mds_plot }
 
-<!-- core: visualizers/stylometry.md:mds_plot eaa1895 -->
+<!-- core: visualizers/stylometry.md:mds_plot bc292e0 -->
 ``` {.python .signature}
-mds_plot(distances, ax=None, labels=None, *, messages=None)
+mds_plot(distances, *, ax=None, labels=None, messages=None)
 ```
 
 Классическое многомерное шкалирование (Torgerson 1952) по любой матрице расстояний: два главных собственных вектора дважды центрированной матрицы квадратов расстояний, так что расстояния между точками приближают расстояния матрицы. Столбцы берутся в порядке строк.
@@ -63,9 +63,9 @@ mds_plot(distances, ax=None, labels=None, *, messages=None)
 
 ## Расстояния внутри и между авторами { #delta_histogram_plot }
 
-<!-- core: visualizers/stylometry.md:delta_histogram_plot 965b719 -->
+<!-- core: visualizers/stylometry.md:delta_histogram_plot fb3bd91 -->
 ``` {.python .signature}
-delta_histogram_plot(distances, authors, bins=20, ax=None, labels=None, *, messages=None)
+delta_histogram_plot(distances, authors, *, bins=20, ax=None, labels=None, messages=None)
 ```
 
 Гистограммы расстояний пар текстов одного автора и пар текстов разных авторов - плотности по общим интервалам, так что группы разного размера сравнимы. Чем меньше гистограммы перекрываются, тем лучше расстояния различают авторов - проверка числа единиц и варианта дельты на текстах известных авторов. Столбцы берутся в порядке строк.
@@ -83,9 +83,9 @@ delta_histogram_plot(distances, authors, bins=20, ax=None, labels=None, *, messa
 
 ## Скользящая дельта { #rolling_delta_plot }
 
-<!-- core: visualizers/stylometry.md:rolling_delta_plot 8753d6b -->
+<!-- core: visualizers/stylometry.md:rolling_delta_plot 2d1d18a -->
 ``` {.python .signature}
-rolling_delta_plot(distances, ax=None, labels=None, *, messages=None)
+rolling_delta_plot(distances, *, ax=None, labels=None, messages=None)
 ```
 
 Расстояния `rolling_delta` - линия для каждого эталонного текста по серединам окон: самая нижняя линия - ближайший эталон части текста, а там, где линии пересекаются, меняется стиль.
@@ -101,9 +101,9 @@ rolling_delta_plot(distances, ax=None, labels=None, *, messages=None)
 
 ## Диаграмма рассеяния Zeta { #zeta_scatter_plot }
 
-<!-- core: visualizers/stylometry.md:zeta_scatter_plot 301b520 -->
+<!-- core: visualizers/stylometry.md:zeta_scatter_plot d679197 -->
 ``` {.python .signature}
-zeta_scatter_plot(segments, ax=None, labels=None, *, messages=None)
+zeta_scatter_plot(segments, *, ax=None, labels=None, messages=None)
 ```
 
 Сегменты `zeta_segments` на плоскости долей избегаемых слов (горизонтальная ось) и предпочитаемых слов (вертикальная ось), у каждого корпуса свой цвет, как на графике `oppose` в stylo.
@@ -119,9 +119,9 @@ zeta_scatter_plot(segments, ax=None, labels=None, *, messages=None)
 
 ## Кривые Менденхолла { #mendenhall_plot }
 
-<!-- core: visualizers/stylometry.md:mendenhall_plot 955f8e8 -->
+<!-- core: visualizers/stylometry.md:mendenhall_plot f2e38e8 -->
 ``` {.python .signature}
-mendenhall_plot(corpus, ax=None, labels=None, *, messages=None)
+mendenhall_plot(corpus, *, ax=None, labels=None, messages=None)
 ```
 
 Доли слов по длине в символах (`mendenhall_curve`) для каждого текста на одном графике; длина, которой нет ни у одного слова, рисуется в нуле.

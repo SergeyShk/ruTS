@@ -17,7 +17,7 @@ from ruts.visualizers import zipf
 text = "\n".join(SovChLit().get_texts(limit=100))
 we = WordsExtractor(use_lexemes=True, filter_nums=True)
 counts = Counter(word for word in we.extract(text) if not is_stopword(word))
-ax = zipf(counts, num_words=100, num_labels=10, log=False, show_theory=True, alpha=1.1)
+ax = zipf(counts, top_n=100, n_labels=10, log=False, show_theory=True, alpha=1.1)
 ax.figure.savefig("zipf.png")
 ```
 

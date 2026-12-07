@@ -1,7 +1,7 @@
 # Basic statistics
 
 ``` {.python .signature}
-BasicStats(source, sents_extractor=None, words_extractor=None, normalize=False, complex_syl_factor=4, long_word_letter_factor=6, filter_nums=False)
+BasicStats(source, *, sents_extractor=None, words_extractor=None, normalize=False, complex_syl_factor=4, long_word_letter_factor=6, filter_nums=False)
 ```
 
 --8<-- "stats/basic_stats.md:BasicStats"
@@ -102,7 +102,7 @@ The normalized statistics `p_*` are not in the table.
                         'dash': 0,
                         'hyphen': 0,
                         'angle_quotes': 0,
-                        'straight_quotes': 0,
+                        'quotes': 0,
                         'parentheses': 0,
                         'other': 0},
      'p_unique_words': 0.8888888888888888,
@@ -129,7 +129,7 @@ The `describe` method is that of the [statistics interface](https://sergeyshk.gi
 
     text = "Кот спит на окне. Пёс громко лает во дворе.\n\nПтица поёт."
     BasicStats.by_parts(text)[["start", "end", "n_words", "n_syllables"]]
-    BasicStats.by_parts(text, "paragraphs")[["start", "end", "n_sents", "n_words"]]
+    BasicStats.by_parts(text, kind="paragraphs")[["start", "end", "n_sents", "n_words"]]
     ```
 
 === "Result"
@@ -202,7 +202,7 @@ Without the parameters the pattern is the `DASH_PATTERN` of the core (`anyts.bas
 ## Punctuation profile { #punctuation }
 
 ``` {.python .signature}
-punctuation_profile(text, n_words=None)
+punctuation_profile(text, *, n_words=None)
 ```
 
 The frequencies of the punctuation marks by type (`count_punctuations`) per 1000 words and `yo_share` - the share of the letter ё among the letters е and ё, that is, whether the author writes ё. Without words or without the letters е and ё the values are `nan`. A text that is not a string raises `SourceTypeError`, a number of words that is not a non-negative integer `ParameterError`.

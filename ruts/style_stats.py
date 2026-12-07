@@ -195,7 +195,7 @@ class StyleStats(anyts.style_stats.StyleStats):
     def is_phrase_match(self, text: Sequence[str], phrase: str, start: int, end: int) -> bool:
         """Штамп в своем контексте по предложениям слов и знакам между ними (is_cliche_in_context)"""
         return is_cliche_in_context(
-            text, phrase, start, end, self._form_sentences, self._form_breaks
+            text, phrase, start, end, sentences=self._form_sentences, breaks=self._form_breaks
         )
 
     def nouns(self) -> list[tuple[str, str]]:
@@ -215,6 +215,7 @@ def is_cliche_in_context(
     phrase: str,
     start: int,
     end: int,
+    *,
     sentences: Sequence[int] | None = None,
     breaks: Sequence[bool] | None = None,
 ) -> bool:
@@ -420,6 +421,7 @@ def is_parenthetical(word: str) -> bool:
 
 def calc_academic_nausea(
     text: Sequence[str],
+    *,
     top_n: int = NAUSEA_TOP_N,
     stopwords: Collection[str] | None = None,
 ) -> float:
@@ -444,8 +446,8 @@ def calc_academic_nausea(
     """
     return anyts.style_stats.calc_academic_nausea(
         text,
-        top_n,
-        stopwords,
+        top_n=top_n,
+        stopwords=stopwords,
         is_stopword=is_stopword,
         normalize=normalize_yo,
         messages=CORE_MESSAGES,
@@ -454,6 +456,7 @@ def calc_academic_nausea(
 
 def find_nausea_words(
     text: Sequence[str],
+    *,
     top_n: int = NAUSEA_TOP_N,
     stopwords: Collection[str] | None = None,
 ) -> dict[str, int]:
@@ -479,15 +482,15 @@ def find_nausea_words(
     """
     return anyts.style_stats.find_nausea_words(
         text,
-        top_n,
-        stopwords,
+        top_n=top_n,
+        stopwords=stopwords,
         is_stopword=is_stopword,
         normalize=normalize_yo,
         messages=CORE_MESSAGES,
     )
 
 
-def calc_water(text: Sequence[str], stopwords: Collection[str] | None = None) -> float:
+def calc_water(text: Sequence[str], *, stopwords: Collection[str] | None = None) -> float:
     """
     Вычисление водности
 
@@ -508,11 +511,11 @@ def calc_water(text: Sequence[str], stopwords: Collection[str] | None = None) ->
         float: Значение водности в процентах
     """
     return anyts.style_stats.calc_water(
-        text, stopwords, is_water_word=is_water_word, normalize=normalize_yo
+        text, stopwords=stopwords, is_water_word=is_water_word, normalize=normalize_yo
     )
 
 
-def calc_zipf_naturalness(text: Sequence[str], top_n: int = NAUSEA_TOP_N) -> float:
+def calc_zipf_naturalness(text: Sequence[str], *, top_n: int = NAUSEA_TOP_N) -> float:
     """
     Вычисление естественности текста по закону Ципфа
 
@@ -531,7 +534,7 @@ def calc_zipf_naturalness(text: Sequence[str], top_n: int = NAUSEA_TOP_N) -> flo
         float: Значение естественности в процентах; nan, если рангов для сравнения нет
             (все слова - гапаксы, одна лексема или top_n меньше 2)
     """
-    return anyts.style_stats.calc_zipf_naturalness(text, top_n, messages=CORE_MESSAGES)
+    return anyts.style_stats.calc_zipf_naturalness(text, top_n=top_n, messages=CORE_MESSAGES)
 
 
 def calc_keyword_density(text: Sequence[str], keywords: Collection[str]) -> dict[str, float]:
@@ -553,7 +556,7 @@ def calc_keyword_density(text: Sequence[str], keywords: Collection[str]) -> dict
     Вывод:
         dict[str, float]: Плотность каждого ключевого слова в процентах
     """
-    return anyts.style_stats.calc_keyword_density(text, keywords, normalize_yo)
+    return anyts.style_stats.calc_keyword_density(text, keywords, normalize=normalize_yo)
 
 
 def calc_verbal_nouns(text: Sequence[str]) -> float:
@@ -573,7 +576,7 @@ def calc_verbal_nouns(text: Sequence[str]) -> float:
     check_words(text, "text", message=CORE_MESSAGES["words_param"])
     nouns = list(_iter_nouns(text))
     verbal = sum(1 for _, analysis in nouns if is_verbal_noun(analysis.lemma))
-    return safe_divide(verbal, len(nouns), nan) * 100
+    return safe_divide(verbal, len(nouns), default=nan) * 100
 
 
 def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
@@ -703,7 +706,7 @@ def calc_parentheticals(text: Sequence[str]) -> float:
     """
     return anyts.style_stats.calc_parentheticals(
         text,
-        PARENTHETICALS,
+        phrases=PARENTHETICALS,
         is_parenthetical=is_parenthetical,
         expand=expand_phrases,
         normalize=normalize_yo,
@@ -733,7 +736,7 @@ def find_parentheticals(text: Sequence[str]) -> list[tuple[int, int]]:
     """
     return anyts.style_stats.find_parentheticals(
         text,
-        PARENTHETICALS,
+        phrases=PARENTHETICALS,
         is_parenthetical=is_parenthetical,
         expand=expand_phrases,
         normalize=normalize_yo,

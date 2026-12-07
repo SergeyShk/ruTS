@@ -1,7 +1,7 @@
 # Статистики лексической сложности
 
 ``` {.python .signature}
-LexicalStats(source, words_extractor=None, freq_dict=None)
+LexicalStats(source, *, freq_dict=None)
 ```
 
 <!-- core: stats/lexical_stats.md:LexicalStats dd21beb -->
@@ -12,11 +12,11 @@ LexicalStats(source, words_extractor=None, freq_dict=None)
 - `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, словарь другого класса, чем у библиотеки, или, без `freq_dict_class`, словарь без `lookup` и `ipm` или его отсутствие; `analyze`, который дает не объекты `LexicalWord`;
 - `SourceError` - слова без частей речи, источник без слов.
 
-В ruTS `SourceTypeError` дает также экстрактор другого типа, `SourceError` - только источник без слов, а метрики по словарю без загруженного словаря - `DatasetNotFoundError`.
+В ruTS `SourceError` дает только источник без слов, а метрики по словарю без загруженного словаря - `DatasetNotFoundError`.
 
 Слова текста сравниваются с частотами языка ([TAALES](https://doi.org/10.3758/s13428-017-0924-4)), а не между собой, как в [метриках лексического разнообразия](diversity_stats.md).
 
-Класс расширяет `LexicalStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/lexical_stats/) русским слоем: словарь - [`FreqDict`](../datasets/freq2011.md) Ляшевской и Шарова (`freq_dict_class`), ранги лемм и размер списка (`rank`, `top_size`) - из вшитого списка лемм Шарова ([`get_rank`](#bands)). Слова строки извлекает русский [`WordsExtractor`](../extractors/words.md), а слова `Document` без экстрактора - слова его документа (`ruts.utils.get_document`). Числа (2020, 5.5, 3-й) словами не считаются. Леммы дает ruMorph: для `Document` с разметкой частей речи - по части речи слова, для строки - в контексте предложения, для `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки, а для остальных слов и с заданным экстрактором слов - по первому разбору; имена собственные и сокращения - по тому же разбору, а у `Document` с разметкой - по ее частям речи и признакам. Ключи слов в словаре (`keys`, `dictionary_keys`) - леммы, приведенные к его соглашениям функцией `dictionary_lemma`: должна - должен, денег - деньги, ночью - ночь. Таблица `print_stats` и сообщения об ошибках - по-русски.
+Класс расширяет `LexicalStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/lexical_stats/) русским слоем: словарь - [`FreqDict`](../datasets/freq2011.md) Ляшевской и Шарова (`freq_dict_class`), ранги лемм и размер списка (`rank`, `top_size`) - из вшитого списка лемм Шарова ([`get_rank`](#bands)). Слова строки извлекает русский [`WordsExtractor`](../extractors/words.md), а слова `Document` - слова его документа (`ruts.utils.get_document`). Числа (2020, 5.5, 3-й) словами не считаются. Леммы дает ruMorph: для `Document` с разметкой частей речи - по части речи слова, для строки - в контексте предложения, для `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки, а для остальных слов - по первому разбору; имена собственные и сокращения - по тому же разбору, а у `Document` с разметкой - по ее частям речи и признакам. Ключи слов в словаре (`keys`, `dictionary_keys`) - леммы, приведенные к его соглашениям функцией `dictionary_lemma`: должна - должен, денег - деньги, ночью - ночь. Таблица `print_stats` и сообщения об ошибках - по-русски.
 
 === "Код"
 
@@ -58,16 +58,16 @@ LexicalStats(source, words_extractor=None, freq_dict=None)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` | - | Источник данных |
-| `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов; применяется и к `Document`, к его тексту |
 | `freq_dict` | `FreqDict` | `None` | Частотный словарь; по умолчанию `FreqDict()` из директории по умолчанию |
 
 ## Атрибуты
 
-<!-- core: stats/lexical_stats.md:LexicalStats-attributes 40e73ab -->
+<!-- core: stats/lexical_stats.md:LexicalStats-attributes dbd16d1 -->
 | Атрибут | Тип | Описание |
 | :------ | :-- | :------- |
 | `freq_dict` | `FrequencyDictionary` | Частотный словарь |
 | `words`, `lemmas` | `tuple[str]` | Слова и их леммы; полосы считаются по леммам |
+| `content`, `proper` | `tuple[bool]` | Знаменательное ли каждое слово и имя собственное ли оно |
 | `keys` | `tuple[str]` | Ключи слов в словаре |
 | `entries` | `tuple[FrequencyEntry / None]` | Статьи словаря, `None` для слова вне его |
 | `ranks` | `tuple[int / None]` | Ранги лемм, `None` вне списка |

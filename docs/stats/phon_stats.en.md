@@ -1,7 +1,7 @@
 # Phonostatistics
 
 ``` {.python .signature}
-PhonStats(source, words_extractor=None, window_len=3)
+PhonStats(source, *, words_extractor=None, window_len=3)
 ```
 
 --8<-- "stats/phon_stats.md:PhonStats"
@@ -131,7 +131,7 @@ The distribution of the consonant clusters of the words by length. A cluster is 
 
 ### Hiatuses { #hiatus }
 
-`p_hiatus`
+`hiatuses_per_word`
 { .metric-meta }
 
 ``` {.python .signature}
@@ -206,11 +206,11 @@ The CV pattern of a word or a syllable: vowels are marked `V`, consonants `C`, a
 { .metric-meta }
 
 ``` {.python .signature}
-calc_alliteration(text, window_len=3)
+calc_alliteration(text, *, window_len=3)
 ```
 
 ``` {.python .signature}
-calc_assonance(text, window_len=3)
+calc_assonance(text, *, window_len=3)
 ```
 
 The alliteration and assonance indices of a list of words: the repetition index `calc_repetition_index` over the consonant and over the vowel letters of the words.
@@ -298,7 +298,7 @@ The methods `get_stats`, `to_dataframe`, [`by_parts`](basic_stats.md#by_parts), 
      'p_voiceless': 0.2903225806451613,
      'consonant_vowel_ratio': 1.48,
      'p_heavy_clusters': 0.034482758620689655,
-     'p_hiatus': 0.0,
+     'hiatuses_per_word': 0.0,
      'p_junction_hiatus': 0.0,
      'p_junction_clusters': 0.0,
      'cv_entropy': 3.1395722619867223,

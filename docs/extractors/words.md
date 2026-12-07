@@ -1,7 +1,7 @@
 # Извлечение слов
 
 ``` {.python .signature}
-WordsExtractor(tokenizer=None, filter_punct=True, filter_nums=False, use_lexemes=False, stopwords=None, lowercase=False, ngram_range=(1, 1), min_len=0, max_len=0)
+WordsExtractor(*, tokenizer=None, filter_punct=True, filter_nums=False, use_lexemes=False, stopwords=None, lowercase=False, ngram_range=(1, 1), min_len=0, max_len=0)
 ```
 
 <!-- core: extractors/words.md:WordsExtractor ee077d8 -->
@@ -60,12 +60,12 @@ WordsExtractor(tokenizer=None, filter_punct=True, filter_nums=False, use_lexemes
 
 Текст, который не строка, и токенизатор, который нельзя вызвать или который возвращает не строки, дают `SourceTypeError`.
 
-<!-- core: extractors/words.md:WordsExtractor-get_most_common 7c47d0f -->
-`get_most_common(n=10)` возвращает топ-слова текста списком пар (слово, частота), начиная с самого частого.
+<!-- core: extractors/words.md:WordsExtractor-get_most_common 3c53226 -->
+`get_most_common(*, top_n=10)` возвращает топ-слова текста списком пар (слово, частота), начиная с самого частого.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `n` | `int` | `10` | Количество топ-слов |
+| `top_n` | `int` | `10` | Количество топ-слов |
 
 Количество, которое не целое число не меньше единицы, дает `ParameterError`.
 
@@ -75,7 +75,7 @@ WordsExtractor(tokenizer=None, filter_punct=True, filter_nums=False, use_lexemes
 === "Код"
 
     ``` python
-    we.get_most_common(3)
+    we.get_most_common(top_n=3)
     ```
 
 === "Результат"

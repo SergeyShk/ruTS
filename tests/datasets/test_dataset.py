@@ -27,12 +27,12 @@ BUNDLED_DIR = Path(__file__).parents[2] / "ruts" / "datasets" / "data"
 
 class TestErrorDataset(Dataset):
     def __init__(self, name, meta):
-        super().__init__(name, meta)
+        super().__init__(name, meta=meta)
 
 
 class TestDataset(Dataset):
     def __init__(self, name, meta):
-        super().__init__(name, meta)
+        super().__init__(name, meta=meta)
 
     def __iter__(self):
         super().__iter__()

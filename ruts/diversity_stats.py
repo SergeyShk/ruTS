@@ -32,7 +32,6 @@ from anyts.diversity_stats import (
     calc_hdd as calc_hdd,
     calc_heaps_beta as calc_heaps_beta,
     calc_herdan_vm as calc_herdan_vm,
-    calc_honore_r as calc_honore_r,
     calc_httr as calc_httr,
     calc_inverse_simpson_index as calc_inverse_simpson_index,
     calc_mamtld as calc_mamtld,
@@ -67,19 +66,19 @@ if TYPE_CHECKING:
 
 
 def check_params(
-    window_len: int = MATTR_WINDOW_LEN,
+    *,
+    mattr_window_len: int = MATTR_WINDOW_LEN,
     mtld_threshold: float = MTLD_TTR_THRESHOLD,
     mtld_min_len: int = MTLD_MIN_LEN,
     hdd_sample_size: int = HDD_SAMPLE_SIZE,
     log_base: float = DIVERSITY_LOG_BASE,
-    *,
     messages: Mapping[str, str] = CORE_MESSAGES,
 ) -> None:
     """
     Проверка параметров метрик лексического разнообразия
 
     Аргументы:
-        window_len (int): Размер окна для MATTR и сегмента для MSTTR
+        mattr_window_len (int): Размер окна для MATTR и сегмента для MSTTR
         mtld_threshold (float): Порог TTR для MTLD, MA-MTLD и MTLD-W
         mtld_min_len (int): Минимальная длина фактора для MTLD, MA-MTLD и MTLD-W
         hdd_sample_size (int): Размер выборки для HD-D
@@ -90,22 +89,22 @@ def check_params(
         ParameterError: Если параметр не число своего типа или вне допустимых значений
     """
     anyts.diversity_stats.check_params(
-        window_len,
-        mtld_threshold,
-        mtld_min_len,
-        hdd_sample_size,
-        log_base,
+        mattr_window_len=mattr_window_len,
+        mtld_threshold=mtld_threshold,
+        mtld_min_len=mtld_min_len,
+        hdd_sample_size=hdd_sample_size,
+        log_base=log_base,
         messages=core_messages(messages),
     )
 
 
 def calc_windowed(
     text: Sequence[str],
-    func: Callable[[Sequence[str]], float],
+    metric: Callable[[Sequence[str]], float],
+    *,
     window_len: int = 100,
     step: int | None = None,
     confidence: float = 0.95,
-    *,
     messages: Mapping[str, str] = CORE_MESSAGES,
 ) -> WindowStats:
     """
@@ -118,7 +117,7 @@ def calc_windowed(
 
     Аргументы:
         text (list[str]): Список слов
-        func (callable): Функция, вычисляющая метрику по списку слов
+        metric (callable): Функция, вычисляющая метрику по списку слов
         window_len (int): Размер окна
         step (int): Шаг окна, по умолчанию равен размеру окна
         confidence (float): Уровень доверия
@@ -132,7 +131,12 @@ def calc_windowed(
         SourceTypeError: Если слова не список строк или метрика не функция
     """
     return anyts.diversity_stats.calc_windowed(
-        text, func, window_len, step, confidence, messages=core_messages(messages)
+        text,
+        metric,
+        window_len=window_len,
+        step=step,
+        confidence=confidence,
+        messages=core_messages(messages),
     )
 
 
@@ -167,7 +171,7 @@ class DiversityStats(anyts.DiversityStats):
         words_extractor (WordsExtractor): Инструмент для извлечения слов; для Document
             применяется к его тексту, без него слова - токены документа
             с буквой или цифрой
-        window_len (int): Размер окна для MATTR и сегмента для MSTTR, по умолчанию 50 слов
+        mattr_window_len (int): Размер окна для MATTR и сегмента для MSTTR, по умолчанию 50 слов
         mtld_threshold (float): Порог TTR для MTLD, MA-MTLD и MTLD-W, по умолчанию 0.72
         mtld_min_len (int): Минимальная длина фактора для MTLD, MA-MTLD и MTLD-W,
             по умолчанию 10 слов
@@ -195,7 +199,6 @@ class DiversityStats(anyts.DiversityStats):
         inverse_simpson_index (float): Обратный индекс Симпсона (1/D)
         gini_simpson_index (float): Индекс Джини-Симпсона (1-D)
         hapax_index (float): Гапакс-индекс, он же Honoré's R
-        honore_r (float): Псевдоним для гапакс-индекса
         yule_k (float): Характеристика Юла (Yule's K)
         yule_i (float): Обратная характеристика Юла (Yule's I)
         herdan_vm (float): Мера Хердана (Herdan's Vm)
@@ -235,8 +238,9 @@ class DiversityStats(anyts.DiversityStats):
     def __init__(
         self,
         source: str | Document,
+        *,
         words_extractor: anyts.WordsExtractor | None = None,
-        window_len: int = MATTR_WINDOW_LEN,
+        mattr_window_len: int = MATTR_WINDOW_LEN,
         mtld_threshold: float = MTLD_TTR_THRESHOLD,
         mtld_min_len: int = MTLD_MIN_LEN,
         hdd_sample_size: int = HDD_SAMPLE_SIZE,
@@ -245,15 +249,15 @@ class DiversityStats(anyts.DiversityStats):
         if words_extractor is not None and not isinstance(words_extractor, anyts.WordsExtractor):
             raise SourceTypeError(self.messages["words_extractor_type"])
         check_params(
-            window_len,
-            mtld_threshold,
-            mtld_min_len,
-            hdd_sample_size,
-            log_base,
+            mattr_window_len=mattr_window_len,
+            mtld_threshold=mtld_threshold,
+            mtld_min_len=mtld_min_len,
+            hdd_sample_size=hdd_sample_size,
+            log_base=log_base,
             messages=self.messages,
         )
         if not (isinstance(source, str) or is_document(source)):
-            raise source_type_error(self.messages, source)
+            raise source_type_error(source, messages=self.messages)
         words: Sequence[str] = (
             document_words(get_document(source))
             if words_extractor is None
@@ -261,9 +265,9 @@ class DiversityStats(anyts.DiversityStats):
         )
         super().__init__(
             [fold_form(word) for word in words],
-            window_len,
-            mtld_threshold,
-            mtld_min_len,
-            hdd_sample_size,
-            log_base,
+            mattr_window_len=mattr_window_len,
+            mtld_threshold=mtld_threshold,
+            mtld_min_len=mtld_min_len,
+            hdd_sample_size=hdd_sample_size,
+            log_base=log_base,
         )

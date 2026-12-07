@@ -1,7 +1,7 @@
 # Метрики лексического разнообразия
 
 ``` {.python .signature}
-DiversityStats(source, words_extractor=None, window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10)
+DiversityStats(source, *, words_extractor=None, mattr_window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10)
 ```
 
 <!-- core: stats/diversity_stats.md:DiversityStats 62610fe -->
@@ -80,15 +80,15 @@ DiversityStats(source, words_extractor=None, window_len=50, mtld_threshold=0.72,
 
 Константы умолчаний в скобках, здесь и в карточках, - из `anyts.constants`.
 
-<!-- core: stats/diversity_stats.md:DiversityStats-attributes 2e73f9a -->
-Объект хранит слова в `words`, кортежем, и пять параметров под их именами, изменяемые у объекта. `frequency_spectrum` - спектр частот слов (`calc_frequency_spectrum`), а `honore_r` - псевдоним `hapax_index`.
+<!-- core: stats/diversity_stats.md:DiversityStats-attributes 72c6de9 -->
+Объект хранит слова в `words`, кортежем, и пять параметров под их именами, изменяемые у объекта. `frequency_spectrum` - спектр частот слов (`calc_frequency_spectrum`).
 
 ``` {.python .signature}
-check_params(window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10, *, messages=CORE_MESSAGES)
+check_params(*, mattr_window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_sample_size=42, log_base=10, messages=CORE_MESSAGES)
 ```
 
-<!-- core: stats/diversity_stats.md:check_params 84612a6 -->
-Проверка параметров метрик: `window_len` или `hdd_sample_size`, которые не целое число не меньше единицы, `mtld_min_len`, который не целое неотрицательное число, `mtld_threshold`, который не число в интервале (0, 1), и `log_base`, который не конечное число больше 1, дают `ParameterError`. Проверка выполняется до извлечения слов, поэтому о неверном параметре она сообщает раньше, чем о пустом тексте.
+<!-- core: stats/diversity_stats.md:check_params 5cf9d95 -->
+Проверка параметров метрик: `mattr_window_len` или `hdd_sample_size`, которые не целое число не меньше единицы, `mtld_min_len`, который не целое неотрицательное число, `mtld_threshold`, который не число в интервале (0, 1), и `log_base`, который не конечное число больше 1, дают `ParameterError`. Проверка выполняется до извлечения слов, поэтому о неверном параметре она сообщает раньше, чем о пустом тексте.
 
 ## Соглашения { #conventions }
 
@@ -253,9 +253,9 @@ $$
 `sttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_sttr 1847a8d -->
+<!-- core: stats/diversity_stats.md:calc_sttr 912ea4a -->
 ``` {.python .signature}
-calc_sttr(text, base=10)
+calc_sttr(text, *, base=10)
 ```
 
 Логарифмическая модификация метрики TTR (Summer, 1966). Значение зависит от основания логарифма (см. [соглашения](#conventions)). Оно равно `nan` для текста из одной лексемы, где числитель не определен, и для текста не длиннее основания ($\log \log N \le 0$), в том числе для таких окон `calc_windowed`.
@@ -280,9 +280,9 @@ $$
 `mttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mttr 4d5f1b1 -->
+<!-- core: stats/diversity_stats.md:calc_mttr 4dcd477 -->
 ``` {.python .signature}
-calc_mttr(text, base=10)
+calc_mttr(text, *, base=10)
 ```
 
 Логарифмическая модификация метрики TTR (Maas, 1972). Значение зависит от основания логарифма (см. [соглашения](#conventions)).
@@ -307,9 +307,9 @@ $$
 `dttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_dttr 654db67 -->
+<!-- core: stats/diversity_stats.md:calc_dttr d9acff9 -->
 ``` {.python .signature}
-calc_dttr(text, base=10)
+calc_dttr(text, *, base=10)
 ```
 
 Логарифмическая модификация метрики TTR (Dugast, 1978), обратная величина к метрике Maas. Значение зависит от основания логарифма (см. [соглашения](#conventions)). У текста без повторяющихся слов значение бесконечно.
@@ -334,9 +334,9 @@ $$
 `mattr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mattr e57be40 -->
+<!-- core: stats/diversity_stats.md:calc_mattr 553f89e -->
 ``` {.python .signature}
-calc_mattr(text, window_len=50)
+calc_mattr(text, *, window_len=50)
 ```
 
 Модификация метрики TTR со скользящей средней (Covington & McFall, 2010), не зависящая от длины текста: окно фиксированного размера скользит по тексту, и TTR всех окон усредняется. Для текстов короче окна возвращается TTR всего текста.
@@ -357,9 +357,9 @@ calc_mattr(text, window_len=50)
 `msttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_msttr 21799ac -->
+<!-- core: stats/diversity_stats.md:calc_msttr 2493e73 -->
 ``` {.python .signature}
-calc_msttr(text, segment_len=50)
+calc_msttr(text, *, segment_len=50)
 ```
 
 Модификация метрики TTR с сегментированием (Johnson, 1944), не зависящая от длины текста: текст делится на сегменты фиксированного размера, и TTR всех сегментов усредняется; неполный последний сегмент отбрасывается. Для текстов короче сегмента возвращается TTR всего текста.
@@ -380,9 +380,9 @@ calc_msttr(text, segment_len=50)
 `mtld`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mtld 427e11b -->
+<!-- core: stats/diversity_stats.md:calc_mtld 7ba611d -->
 ``` {.python .signature}
-calc_mtld(text, min_len=10, threshold=0.72)
+calc_mtld(text, *, min_len=10, threshold=0.72)
 ```
 
 Модификация метрики MSTTR (McCarthy, 2005), не зависящая от длины текста: количество слов, деленное на количество факторов - отрезков, на которых TTR опускается до порога (`TTR <= threshold`, см. [соглашения](#conventions)). Незавершенный последний фактор учитывается пропорционально тому, насколько его TTR приблизился к порогу. Значение - среднее двух проходов, в прямом и обратном порядке (McCarthy & Jarvis, 2010). Минимальная длина фактора нестандартна (lexical-diversity Кайла), а `min_len`, равный 0, ее отключает. Если ни один фактор не завершен и TTR не опускается ниже 1, значение равно бесконечности.
@@ -404,9 +404,9 @@ calc_mtld(text, min_len=10, threshold=0.72)
 `mamtld`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mamtld 8e538bd -->
+<!-- core: stats/diversity_stats.md:calc_mamtld 22fa442 -->
 ``` {.python .signature}
-calc_mamtld(text, min_len=10, threshold=0.72, step=1)
+calc_mamtld(text, *, min_len=10, threshold=0.72, step=1)
 ```
 
 Модификация метрики MTLD со скользящим окном по образцу MTLD-MA из koRpus: фактор начинается с каждой позиции текста, а значение - средняя длина завершенных факторов по двум проходам, в прямом и обратном порядке. koRpus делает только прямой проход, закрывает фактор при TTR строго ниже порога и отбрасывает факторы короче минимальной длины, а не продлевает их. С шагом `step`, равным k, фактор начинается с каждой k-й позиции от каждого из концов текста, как `MTLDMA.steps` в koRpus, и вычисляются только эти факторы: шаг 10 в несколько раз быстрее. Если ни один фактор не завершен, значение равно `nan`. Метрика нестабильна на коротких текстах.
@@ -429,9 +429,9 @@ calc_mamtld(text, min_len=10, threshold=0.72, step=1)
 `mtldw`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mtldw 6e0e9fe -->
+<!-- core: stats/diversity_stats.md:calc_mtldw 6f4cb82 -->
 ``` {.python .signature}
-calc_mtldw(text, min_len=10, threshold=0.72)
+calc_mtldw(text, *, min_len=10, threshold=0.72)
 ```
 
 Модификация метрики MA-MTLD по образцу `mtld_ma_wrap` из lexical-diversity и TAALED: факторы, не завершенные до конца текста, продолжаются с его начала, поэтому все позиции получают равный вес. Фактор не может быть длиннее текста. Если ни один фактор не завершен, потому что текст короче `min_len` или TTR не опускается до порога ни с одного начала, значение равно `nan`. Метрика нестабильна на текстах короче 100 слов.
@@ -453,9 +453,9 @@ calc_mtldw(text, min_len=10, threshold=0.72)
 `hdd`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_hdd 44ad1ca -->
+<!-- core: stats/diversity_stats.md:calc_hdd 4d94a6b -->
 ``` {.python .signature}
-calc_hdd(text, sample_size=42)
+calc_hdd(text, *, sample_size=42)
 ```
 
 Альтернатива vocd-D (McCarthy & Jarvis, 2010): точный ожидаемый TTR случайной выборки из `sample_size` слов, без отбора выборок. Гипергеометрическое распределение дает вероятность того, что каждая лексема попадет в выборку хотя бы раз; HD-D - сумма этих вероятностей, деленная на размер выборки. Для текстов короче 50 слов или короче размера выборки метрика не определена, и значение равно `nan`.
@@ -545,15 +545,15 @@ $$
 
 ### Гапакс-индекс (Honoré's R) { #hapax_index }
 
-`hapax_index` · `honore_r` · [Википедия](https://ru.wikipedia.org/wiki/Гапакс)
+`hapax_index` · [Википедия](https://ru.wikipedia.org/wiki/Гапакс)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_hapax_index debfb9b -->
+<!-- core: stats/diversity_stats.md:calc_hapax_index f101a8d -->
 ``` {.python .signature}
 calc_hapax_index(text)
 ```
 
-Гапакс (греч. ἅπαξ λεγόμενον - «только раз названное») - слово, встретившееся в корпусе только один раз: *baciyelmo*, словечко Санчо Пансы для цирюльничьего тазика, который Дон Кихот принимает за шлем, - гапакс Сервантеса (глава 44 первой части «Дон Кихота»). Индекс совпадает с мерой Оноре (1979) и использует натуральный логарифм. Если все слова текста - гапаксы, индекс равен бесконечности; для текстов короче двух слов он не определен, и значение равно `nan`. `calc_honore_r` - та же функция.
+Гапакс (греч. ἅπαξ λεγόμενον - «только раз названное») - слово, встретившееся в корпусе только один раз: *baciyelmo*, словечко Санчо Пансы для цирюльничьего тазика, который Дон Кихот принимает за шлем, - гапакс Сервантеса (глава 44 первой части «Дон Кихота»). Индекс совпадает с мерой Оноре (1979) и использует натуральный логарифм. Если все слова текста - гапаксы, индекс равен бесконечности; для текстов короче двух слов он не определен, и значение равно `nan`.
 
 $$
 100\times\frac{\ln {\textrm{(Количество слов)}}}{1-\frac{\textrm{Количество гапаксов}}{\textrm{Количество лексем}}}
@@ -716,9 +716,9 @@ $$
 `brunet_w`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_brunet_w 2ac7def -->
+<!-- core: stats/diversity_stats.md:calc_brunet_w 0cdb4fb -->
 ``` {.python .signature}
-calc_brunet_w(text, a=0.172)
+calc_brunet_w(text, *, a=0.172)
 ```
 
 Мера Брюне (Brunet, 1978). Значения для текстов обычно лежат в пределах 10-20.
@@ -743,9 +743,9 @@ $$
 `dugast_k`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_dugast_k a8d476b -->
+<!-- core: stats/diversity_stats.md:calc_dugast_k b6abd42 -->
 ``` {.python .signature}
-calc_dugast_k(text, base=10)
+calc_dugast_k(text, *, base=10)
 ```
 
 Мера Дюга (Dugast, 1979), не путать с Dugast's U - метрикой [DTTR](#dttr). Значение зависит от основания логарифма. Для текстов не длиннее основания ($\log N \le 1$) мера не определена, и значение равно `nan`.
@@ -1050,9 +1050,9 @@ fit_heaps(text)
 `burstiness` · [Kim и Jo (2016)](https://doi.org/10.1103/PhysRevE.94.032311)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_burstiness 051a63c -->
+<!-- core: stats/diversity_stats.md:calc_burstiness 248cd92 -->
 ``` {.python .signature}
-calc_burstiness(text, min_freq=5)
+calc_burstiness(text, *, min_freq=5)
 ```
 
 Насколько лексема встречается всплесками, а не равномерно по тексту, - взрывность Kim и Jo, которая поправляет взрывность Goh и Barabási на конечное число событий $n$, усредненная по лексемам, встретившимся не меньше `min_freq` раз (`BURSTINESS_MIN_FREQ`). Для $n$ вхождений лексемы $r$ - коэффициент вариации их $n$ интервалов, включая интервал от последнего вхождения до первого через конец текста. Значение равно −1 для вхождений через равные интервалы, включая интервал через конец (*a x a x a x a x a x* - −1, *a x a x a x a x a* - около −0.69), близко к 0 для редкой лексемы в случайных местах и доходит до 1 для вхождений всплесками; без таких лексем значение - `nan`. На коротком тексте или окне лексемы из `min_freq` вхождений - в основном служебные слова, а значение растет с длиной текста.
@@ -1095,22 +1095,22 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_windowed(text, func, window_len=100, step=None, confidence=0.95, *, messages=CORE_MESSAGES)
+calc_windowed(text, metric, *, window_len=100, step=None, confidence=0.95, messages=CORE_MESSAGES)
 ```
 
-<!-- core: stats/diversity_stats.md:calc_windowed 40fa4f2 -->
+<!-- core: stats/diversity_stats.md:calc_windowed 4fb7644 -->
 Значения метрики по последовательным окнам одинаковой длины дают их среднее, выборочное стандартное отклонение и доверительный интервал среднего по распределению Стьюдента. Стандартный способ сравнения текстов разной длины; стандартизированный TTR Кубата и Милички (не STTR Summer) - оконный TTR с окном 1000 слов и 95% интервалом. Текст короче окна - единственное окно; окна со значением `nan` не учитываются. Если окон с определенным значением меньше двух, отклонение и интервал равны `nan`, а если таких окон нет - и среднее. Метрика, бесконечная хотя бы в одном окне (например, обратный индекс Симпсона на окне из уникальных слов), делает среднее бесконечным, а отклонение и интервал - `nan`. Результат - именованный кортеж `WindowStats` с полями `mean`, `std`, `lower`, `upper` и `n_windows` - числом окон с определенным значением.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
-| `func` | `Callable` | - | Функция вычисления метрики по списку слов |
+| `metric` | `Callable` | - | Функция вычисления метрики по списку слов |
 | `window_len` | `int` | `100` | Размер окна |
 | `step` | `int` | `None` | Шаг окна; по умолчанию равен размеру окна, и окна не пересекаются |
 | `confidence` | `float` | `0.95` | Уровень доверия |
 | `messages` | `dict[str, str]` | `CORE_MESSAGES` | Сообщения об ошибках по ключам |
 
-`func`, который нельзя вызвать, дает `SourceTypeError`; `window_len` или `step`, которые не целое число не меньше единицы, и `confidence`, который не число в интервале (0, 1), дают `ParameterError`.
+`metric`, который нельзя вызвать, дает `SourceTypeError`; `window_len` или `step`, которые не целое число не меньше единицы, и `confidence`, который не число в интервале (0, 1), дают `ParameterError`.
 
 </div>
 
@@ -1119,8 +1119,8 @@ calc_windowed(text, func, window_len=100, step=None, confidence=0.95, *, message
 
 ## Методы
 
-<!-- core: stats/diversity_stats.md:DiversityStats-windowed da979e4 -->
-`windowed(stat, window_len=100, step=None, confidence=0.95)` вычисляет метрику из `get_stats` по ее названию в окнах: `calc_windowed` с функцией метрики и параметрами объекта. Остальные аргументы, результат и ошибки - как у `calc_windowed`; неизвестное название дает `UnknownStatError`.
+<!-- core: stats/diversity_stats.md:DiversityStats-windowed e2d371f -->
+`windowed(stat, *, window_len=100, step=None, confidence=0.95)` вычисляет метрику из `get_stats` по ее названию в окнах: `calc_windowed` с функцией метрики и параметрами объекта. Остальные аргументы, результат и ошибки - как у `calc_windowed`; неизвестное название дает `UnknownStatError`.
 
 === "Код"
 

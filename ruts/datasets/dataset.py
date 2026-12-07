@@ -49,7 +49,7 @@ def substring_filter(field: str, value: str) -> Filter:
     Исключения:
         ParameterError: Если подстрока не строка
     """
-    return anyts.datasets.substring_filter(field, value, normalize_yo, messages=CORE_MESSAGES)
+    return anyts.datasets.substring_filter(field, value, fold=normalize_yo, messages=CORE_MESSAGES)
 
 
 def is_numbered(path: Path) -> bool:
@@ -66,7 +66,7 @@ def is_numbered(path: Path) -> bool:
 
 
 def is_complete(
-    dirpath: Path, counts: Mapping[str, int], is_record: Callable[[Path], bool] = is_numbered
+    dirpath: Path, counts: Mapping[str, int], *, is_record: Callable[[Path], bool] = is_numbered
 ) -> bool:
     """
     Проверка, что в каждой директории набора данных есть все файлы записей

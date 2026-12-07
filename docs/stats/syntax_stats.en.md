@@ -545,7 +545,7 @@ is_reflexive(token)
 ```
 
 ``` {.python .signature}
-is_split_predicate_noun(token, verb=None)
+is_split_predicate_noun(token, *, verb=None)
 ```
 
 The split predicates are pairs of a verb and a noun in the order of the words: a light verb (`is_light_verb`) with a lemma of `LIGHT_VERBS` (осуществлять, проводить, оказывать and reflexive passives such as проводиться) with a nominal part (`is_split_predicate_noun`), a noun with a verbal lemma (`ruts.utils.is_verbal_noun`) or a lemma of `SPLIT_PREDICATE_NOUNS` (роль, работа, помощь) with a verb `verb` of its own phrase (оказать помощь, but not получить работу). At most one nominal part is taken per verb in the order of preference `obj`, `nsubj:pass`, `nsubj` (only for a reflexive or passive verb, `is_reflexive`), `iobj`, `nmod`, `obl`; prepositional adjuncts and the passive agent (`obl:agent`, instrumental `obl`) are not counted.

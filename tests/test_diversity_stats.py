@@ -46,7 +46,7 @@ def ds():
 @pytest.mark.parametrize(
     "kwargs",
     [
-        {"window_len": 0},
+        {"mattr_window_len": 0},
         {"mtld_threshold": 0},
         {"mtld_threshold": 1},
         {"mtld_min_len": -1},
@@ -60,13 +60,13 @@ def test_init_params_error(kwargs):
 
 
 def test_init_params():
-    ds = DiversityStats(TEXT, window_len=20, mtld_threshold=0.9, mtld_min_len=5, log_base=e)
-    assert ds.mattr == pytest.approx(calc_mattr(ds.words, 20))
-    assert ds.msttr == pytest.approx(calc_msttr(ds.words, 20))
-    assert ds.mtld == pytest.approx(calc_mtld(ds.words, 5, 0.9))
-    assert ds.mttr == pytest.approx(calc_mttr(ds.words, e))
+    ds = DiversityStats(TEXT, mattr_window_len=20, mtld_threshold=0.9, mtld_min_len=5, log_base=e)
+    assert ds.mattr == pytest.approx(calc_mattr(ds.words, window_len=20))
+    assert ds.msttr == pytest.approx(calc_msttr(ds.words, segment_len=20))
+    assert ds.mtld == pytest.approx(calc_mtld(ds.words, min_len=5, threshold=0.9))
+    assert ds.mttr == pytest.approx(calc_mttr(ds.words, base=e))
     assert ds.mttr != pytest.approx(calc_mttr(ds.words))
-    assert ds.dugast_k == pytest.approx(calc_dugast_k(ds.words, e))
+    assert ds.dugast_k == pytest.approx(calc_dugast_k(ds.words, base=e))
 
 
 def test_init_value_error():
@@ -109,7 +109,7 @@ def test_init_extractor_lowercase():
     """Слова приводятся к нижнему регистру при любом экстракторе"""
     text = "Тезаурусы - особый класс. ТЕЗАУРУСЫ - Особый класс."
     default = DiversityStats(text)
-    custom = DiversityStats(text, WordsExtractor())
+    custom = DiversityStats(text, words_extractor=WordsExtractor())
     assert custom.words == default.words
     assert custom.ttr == default.ttr == pytest.approx(3 / 6)
 
@@ -119,14 +119,15 @@ def test_init_document_with_extractor():
     document = get_document(RIDDLE_TEXT)
     extractor = WordsExtractor(stopwords=["а", "когда"])
     assert (
-        DiversityStats(document, extractor).words == DiversityStats(RIDDLE_TEXT, extractor).words
+        DiversityStats(document, words_extractor=extractor).words
+        == DiversityStats(RIDDLE_TEXT, words_extractor=extractor).words
     )
-    assert "а" not in DiversityStats(document, extractor).words
+    assert "а" not in DiversityStats(document, words_extractor=extractor).words
 
 
 def test_init_params_checked_first():
     with pytest.raises(ParameterError):
-        DiversityStats("+ _", window_len=0)
+        DiversityStats("+ _", mattr_window_len=0)
 
 
 def test_custom_words_extractor():

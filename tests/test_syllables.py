@@ -83,27 +83,27 @@ def test_syllabify_joins_back():
 
 
 def test_word_stress(stress_dict):
-    assert word_stress("корова", stress_dict) == 1
-    assert word_stress("Корова", stress_dict) == 1
-    assert word_stress("ёжик", stress_dict) == 0
-    assert word_stress("мой", stress_dict) == 0
-    assert word_stress("еще", stress_dict) == 1
-    assert word_stress("ещё", stress_dict) == 1
-    assert word_stress("бою", stress_dict) == 1
-    assert word_stress("спешит", stress_dict) == 1
-    assert word_stress("кто-нибудь", stress_dict) == 0
-    assert word_stress("по-прежнему", stress_dict) == 1
-    assert word_stress("мороз-воевода", stress_dict) == 4
-    assert word_stress("все-таки", stress_dict) == 0
-    assert word_stress("желанье", stress_dict) == 1
-    assert word_stress("желанья", stress_dict) == 1
-    assert word_stress("забыв", stress_dict) == 1
-    assert word_stress("забывши", stress_dict) == 1
-    assert word_stress("собака", stress_dict) is None
-    assert word_stress("собака-корова", stress_dict) is None
-    assert word_stress("вздрогнув", stress_dict) is None
-    assert word_stress("ь", stress_dict) is None
-    assert word_stress("xyz", stress_dict) is None
+    assert word_stress("корова", stress_dict=stress_dict) == 1
+    assert word_stress("Корова", stress_dict=stress_dict) == 1
+    assert word_stress("ёжик", stress_dict=stress_dict) == 0
+    assert word_stress("мой", stress_dict=stress_dict) == 0
+    assert word_stress("еще", stress_dict=stress_dict) == 1
+    assert word_stress("ещё", stress_dict=stress_dict) == 1
+    assert word_stress("бою", stress_dict=stress_dict) == 1
+    assert word_stress("спешит", stress_dict=stress_dict) == 1
+    assert word_stress("кто-нибудь", stress_dict=stress_dict) == 0
+    assert word_stress("по-прежнему", stress_dict=stress_dict) == 1
+    assert word_stress("мороз-воевода", stress_dict=stress_dict) == 4
+    assert word_stress("все-таки", stress_dict=stress_dict) == 0
+    assert word_stress("желанье", stress_dict=stress_dict) == 1
+    assert word_stress("желанья", stress_dict=stress_dict) == 1
+    assert word_stress("забыв", stress_dict=stress_dict) == 1
+    assert word_stress("забывши", stress_dict=stress_dict) == 1
+    assert word_stress("собака", stress_dict=stress_dict) is None
+    assert word_stress("собака-корова", stress_dict=stress_dict) is None
+    assert word_stress("вздрогнув", stress_dict=stress_dict) is None
+    assert word_stress("ь", stress_dict=stress_dict) is None
+    assert word_stress("xyz", stress_dict=stress_dict) is None
 
 
 def test_count_syllables():
@@ -112,16 +112,16 @@ def test_count_syllables():
 
 
 def test_word_stresses(stress_dict):
-    assert word_stresses("корова", stress_dict) == [1]
-    assert word_stresses("мороз-воевода", stress_dict) == [1, 4]
-    assert word_stresses("сорок-воровка", stress_dict) == [0, 3]
-    assert word_stresses("кто-нибудь", stress_dict) == [0]
-    assert word_stresses("корова-ли", stress_dict) == [1]
-    assert word_stresses("корова-же", stress_dict) == [1]
-    assert word_stresses("по-прежнему", stress_dict) == [1]
-    assert word_stresses("по-то", stress_dict) == [0]
-    assert word_stresses("собака-корова", stress_dict) == []
-    assert word_stresses("xyz", stress_dict) == []
+    assert word_stresses("корова", stress_dict=stress_dict) == [1]
+    assert word_stresses("мороз-воевода", stress_dict=stress_dict) == [1, 4]
+    assert word_stresses("сорок-воровка", stress_dict=stress_dict) == [0, 3]
+    assert word_stresses("кто-нибудь", stress_dict=stress_dict) == [0]
+    assert word_stresses("корова-ли", stress_dict=stress_dict) == [1]
+    assert word_stresses("корова-же", stress_dict=stress_dict) == [1]
+    assert word_stresses("по-прежнему", stress_dict=stress_dict) == [1]
+    assert word_stresses("по-то", stress_dict=stress_dict) == [0]
+    assert word_stresses("собака-корова", stress_dict=stress_dict) == []
+    assert word_stresses("xyz", stress_dict=stress_dict) == []
 
 
 @pytest.mark.parametrize(
@@ -137,7 +137,7 @@ def test_word_stresses(stress_dict):
     ],
 )
 def test_stress_type(stress_dict, word, expected):
-    assert stress_type(word, stress_dict) == expected
+    assert stress_type(word, stress_dict=stress_dict) == expected
 
 
 @pytest.mark.parametrize(
@@ -169,12 +169,12 @@ def test_previous_modules():
 
 
 def test_compound_stresses_with_yo(stress_dict):
-    assert word_stresses("чёрно-белый", stress_dict) == [0, 2]
-    assert word_stresses("далёко-далёко", stress_dict) == [1, 4]
-    assert word_stresses("далеко-далеко", stress_dict) == [5]
-    assert word_stresses("всё-таки", stress_dict) == [0]
-    assert word_stresses("ёлка-собака", stress_dict) == [0]
-    assert stress_type("чёрно-белый", stress_dict) == "женская"
+    assert word_stresses("чёрно-белый", stress_dict=stress_dict) == [0, 2]
+    assert word_stresses("далёко-далёко", stress_dict=stress_dict) == [1, 4]
+    assert word_stresses("далеко-далеко", stress_dict=stress_dict) == [5]
+    assert word_stresses("всё-таки", stress_dict=stress_dict) == [0]
+    assert word_stresses("ёлка-собака", stress_dict=stress_dict) == [0]
+    assert stress_type("чёрно-белый", stress_dict=stress_dict) == "женская"
 
 
 def test_stress_marks():

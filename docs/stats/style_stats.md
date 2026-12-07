@@ -1,7 +1,7 @@
 # SEO-метрики стиля
 
 ``` {.python .signature}
-StyleStats(source, words_extractor=None, stopwords=None, top_n=10, cliches=None, nausea_stopwords=None)
+StyleStats(source, *, words_extractor=None, stopwords=None, top_n=10, cliches=None, nausea_stopwords=None)
 ```
 
 <!-- core: stats/style_stats.md:StyleStats 652f83d -->
@@ -125,7 +125,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_academic_nausea(text, top_n=10, stopwords=None)
+calc_academic_nausea(text, *, top_n=10, stopwords=None)
 ```
 
 Доля вхождений `top_n` самых частых значимых слов среди всех слов в процентах.
@@ -147,7 +147,7 @@ $$
 | `(15; 100]` | выше нормы Advego |
 
 ``` {.python .signature}
-find_nausea_words(text, top_n=10, stopwords=None)
+find_nausea_words(text, *, top_n=10, stopwords=None)
 ```
 
 `top_n` самых частых слов без стоп-слов, которые считает академическая тошнота, с числом вхождений: сначала самые частые, слова равной частоты - в порядке текста.
@@ -188,7 +188,7 @@ is_stopword(word)
 { .metric-meta }
 
 ``` {.python .signature}
-calc_water(text, stopwords=None)
+calc_water(text, *, stopwords=None)
 ```
 
 Доля слов без содержания в процентах: слов из `stopwords` или, без списка, слов `is_water_word`. «Вода» Advego - другой показатель, здесь он не реализован.
@@ -244,7 +244,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_zipf_naturalness(text, top_n=10)
+calc_zipf_naturalness(text, *, top_n=10)
 ```
 
 Согласие частот самых частых слов с идеальным распределением [закона Ципфа](https://en.wikipedia.org/wiki/Zipf's_law) $f_r = f_1 / r$, где $f_1$ - частота самого частого слова, $r$ - ранг. Ранги берутся от 2 до $R = \min(\textrm{top}_n, V, f_1)$, где $V$ - количество лексем. Отрицательные значения обрезаются до 0. Без рангов для сравнения - все слова гапаксы, одна лексема или `top_n` меньше 2 - значение равно `nan`.

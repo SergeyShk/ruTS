@@ -252,7 +252,7 @@ class RussianLiterature(Dataset):
         get_records: Получение записей (с заголовками) из набора данных
     """
 
-    def __init__(self, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
+    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
         super().__init__(NAME, meta=META)
         self.data_dir = to_path(data_dir).resolve()
         self.genres = GENRES
@@ -289,7 +289,7 @@ class RussianLiterature(Dataset):
             raise DatasetNotFoundError(msg)
         return True
 
-    def download(self, force: bool = False) -> None:
+    def download(self, *, force: bool = False) -> None:
         """
         Загрузка набора данных из сети и извлечение файлов
 
@@ -305,7 +305,14 @@ class RussianLiterature(Dataset):
             DataFileError: Если проверенный архив не удалось извлечь
         """
         missing = not self.__is_complete()
-        fetch_archive(DOWNLOAD_URL, self._filepath, ARCHIVE_SHA256, missing, force, USER_AGENT)
+        fetch_archive(
+            DOWNLOAD_URL,
+            self._filepath,
+            ARCHIVE_SHA256,
+            missing,
+            force=force,
+            user_agent=USER_AGENT,
+        )
         self.check_data()
 
     def __is_complete(self) -> bool:
@@ -315,7 +322,9 @@ class RussianLiterature(Dataset):
         Вывод:
             bool: Результат проверки
         """
-        return is_complete(self._dirpath, TEXT_COUNTS, lambda path: path.suffix == ".txt") and all(
+        return is_complete(
+            self._dirpath, TEXT_COUNTS, is_record=lambda path: path.suffix == ".txt"
+        ) and all(
             self._dirpath.joinpath(author, "info.csv").is_file()
             for author in TEXT_COUNTS
             if author not in WITHOUT_INFO
@@ -323,6 +332,7 @@ class RussianLiterature(Dataset):
 
     def get_texts(
         self,
+        *,
         genre: str | None = None,
         author: str | None = None,
         year_from: int | None = None,
@@ -353,6 +363,7 @@ class RussianLiterature(Dataset):
 
     def get_records(
         self,
+        *,
         genre: str | None = None,
         author: str | None = None,
         year_from: int | None = None,
@@ -427,7 +438,8 @@ class RussianLiterature(Dataset):
                         text = clean_text(raw)
                         if key in NUMBERED_NOTES:
                             text = _remove(NUMBERED_NOTE, text)
-                        text = trim_work(text, *WORK_BOUNDS.get(key, (None, None)))
+                        start, end = WORK_BOUNDS.get(key, (None, None))
+                        text = trim_work(text, start=start, end=end)
                         text = strip_header(text, author, filepath.stem)
                         yield {**record, "text": text, "file": filepath}
 
@@ -691,7 +703,7 @@ def _remove(pattern: re.Pattern[str], text: str, condition: Any = None) -> str:
     return "".join(parts)
 
 
-def trim_work(text: str, start: str | None = None, end: str | None = None) -> str:
+def trim_work(text: str, *, start: str | None = None, end: str | None = None) -> str:
     """
     Выделение произведения из файла с чужим текстом
 
