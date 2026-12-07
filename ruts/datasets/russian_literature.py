@@ -263,11 +263,9 @@ class RussianLiterature(Dataset):
     @property
     def filepath(self) -> str | None:
         """
-        Путь к архиву набора данных
+        Путь к каталогу текстов набора данных; None, пока набор не загружен
         """
-        if self._filepath.is_file():
-            return str(self._filepath)
-        return None
+        return str(self._dirpath) if self.__is_complete() else None
 
     def check_data(self) -> bool:
         """
@@ -295,7 +293,8 @@ class RussianLiterature(Dataset):
 
         Описание:
             Поврежденный архив загружается заново один раз; если архив уже есть,
-            а набор неполон, архив извлекается заново
+            а набор неполон, архив извлекается заново. Извлеченный архив удаляется,
+            и полный набор без force не загружается заново
 
         Аргументы:
             force (bool): Загрузить набор данных, даже если он уже загружен
@@ -305,14 +304,17 @@ class RussianLiterature(Dataset):
             DataFileError: Если проверенный архив не удалось извлечь
         """
         missing = not self.__is_complete()
-        fetch_archive(
-            DOWNLOAD_URL,
-            self._filepath,
-            ARCHIVE_SHA256,
-            missing,
-            force=force,
-            user_agent=USER_AGENT,
-        )
+        if missing or force:
+            fetch_archive(
+                DOWNLOAD_URL,
+                self._filepath,
+                ARCHIVE_SHA256,
+                missing,
+                force=force,
+                user_agent=USER_AGENT,
+            )
+            # Тексты извлечены: архив больше не нужен
+            self._filepath.unlink(missing_ok=True)
         self.check_data()
 
     def __is_complete(self) -> bool:

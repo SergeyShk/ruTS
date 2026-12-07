@@ -26,7 +26,7 @@ def dataset(tmp_path_factory):
 def test_download(tmp_path):
     dataset = SovChLit(data_dir=tmp_path)
     dataset.download()
-    assert Path(dataset._filepath).is_file()
+    assert not dataset._filepath.exists()
     assert dataset.check_data()
 
 
@@ -35,6 +35,7 @@ def test_download_extracts_existing_archive(tmp_path):
     shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
     dataset.download()
     assert dataset.check_data()
+    assert not dataset._filepath.exists()
 
 
 def test_download_replaces_broken_archive(tmp_path, monkeypatch):

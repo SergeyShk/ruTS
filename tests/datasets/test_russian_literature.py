@@ -423,9 +423,11 @@ def test_download_extracts(tmp_path, monkeypatch):
     assert calls == [False, True]
     assert dataset.filepath is None
     archive = make_archive(tmp_path)
+    content = archive.read_bytes()
     monkeypatch.setattr(russian_literature_module, "ARCHIVE_SHA256", sha256(archive))
     dataset.download()
     assert dataset.filepath is not None
+    assert not archive.exists()
     assert [record["title"] for record in dataset.get_records(genre="poems")] == [
         "Парус",
         "19 октября",
@@ -434,7 +436,12 @@ def test_download_extracts(tmp_path, monkeypatch):
     monkeypatch.setattr(anyts.datasets, "download_file", lambda **kwargs: "")
     dataset.download()
     assert len(list(dataset)) == len(TEXTS)
-    monkeypatch.setattr(anyts.datasets, "download_file", lambda **kwargs: str(archive))
+
+    def download_again(**kwargs):
+        archive.write_bytes(content)
+        return str(archive)
+
+    monkeypatch.setattr(anyts.datasets, "download_file", download_again)
     dataset.download(force=True)
     assert sorted(path.name for path in dataset._dirpath.iterdir()) == [
         "poems",
@@ -443,7 +450,6 @@ def test_download_extracts(tmp_path, monkeypatch):
     ]
     assert len(list(dataset)) == len(TEXTS)
     shutil.rmtree(dataset._dirpath / "poems")
-    monkeypatch.setattr(anyts.datasets, "download_file", lambda **kwargs: "")
     dataset.download()
     assert len(list(dataset)) == len(TEXTS)
     (dataset._dirpath / "prose/Chekhov/Альбом.txt").unlink()

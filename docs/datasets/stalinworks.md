@@ -61,7 +61,7 @@ StalinWorks(*, data_dir=DEFAULT_DATASET_DIR)
 
 ## Методы
 
-`download(force=False)` загружает архив `stalin_works_v1.tar.xz` из сети с проверкой контрольной суммы и извлекает файлы в директорию `stalin_works_v1`.
+`download(force=False)` загружает архив `stalin_works_v1.tar.xz` из сети с проверкой контрольной суммы, извлекает файлы в директорию `stalin_works_v1` и удаляет архив.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |

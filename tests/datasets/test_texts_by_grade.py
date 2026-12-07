@@ -69,8 +69,8 @@ def test_download(dataset):
     if dataset.filepath:
         pytest.skip(f"Не нужно загружать набор данных при каждом запуске теста {dataset.filepath}")
     dataset.download()
-    assert Path(dataset._filepath).is_file()
-    assert Path(dataset.data_dir).is_dir()
+    assert not dataset._filepath.exists()
+    assert dataset.filepath is not None
 
 
 def test_oserror():
@@ -179,6 +179,7 @@ def test_download_extracts_existing_archive(tmp_path):
     shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
     dataset.download()
     assert dataset.check_data()
+    assert not dataset._filepath.exists()
 
 
 def test_download_replaces_broken_archive(tmp_path, monkeypatch):

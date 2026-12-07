@@ -44,7 +44,7 @@ Raises:
 
 ## Methods
 
-`download(force=False)` downloads the dictionary and extracts the file; if the archive exists but the dictionary file does not, the archive is extracted again. The archive is checked against a SHA-256 checksum, a corrupted or replaced file is deleted.
+`download(force=False)` downloads the dictionary, extracts the file and deletes the archive. The archive is checked against a SHA-256 checksum, a corrupted or replaced file is deleted.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

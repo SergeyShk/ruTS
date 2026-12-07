@@ -46,7 +46,7 @@ Raises:
 
 ## Methods
 
-`download(force=False)` downloads the archive `sov_chrest_lit_v1.tar.xz` from the network with checksum verification and extracts the files into the `sov_chrest_lit_v1` directory.
+`download(force=False)` downloads the archive `sov_chrest_lit_v1.tar.xz` from the network with checksum verification, extracts the files into the `sov_chrest_lit_v1` directory and deletes the archive.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

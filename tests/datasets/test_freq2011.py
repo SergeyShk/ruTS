@@ -193,6 +193,10 @@ def test_download_extracts_existing_archive(tmp_path, monkeypatch):
     assert dataset.filepath is None
     dataset.download()
     assert dataset.filepath is not None
+    assert not (tmp_path / ARCHIVE).exists()
+    monkeypatch.setattr(
+        freq2011_module, "download_file", lambda **kwargs: pytest.fail("loaded again")
+    )
     assert len(dataset) == 9
     dataset.download()
     assert dataset.lookup("кот").ipm == 40.3
@@ -200,8 +204,11 @@ def test_download_extracts_existing_archive(tmp_path, monkeypatch):
 
 def test_download_force_reloads(tmp_path, monkeypatch):
     archive = make_archive(tmp_path)
+    content = archive.read_bytes()
     monkeypatch.setattr(freq2011_module, "ARCHIVE_SHA256", sha256(archive))
-    monkeypatch.setattr(freq2011_module, "download_file", lambda **kwargs: str(archive))
+    monkeypatch.setattr(
+        freq2011_module, "download_file", lambda **kwargs: str(make_archive(tmp_path, content))
+    )
     dataset = FreqDict(data_dir=tmp_path)
     dataset.download()
     before = dataset.entries

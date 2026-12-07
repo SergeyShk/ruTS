@@ -46,7 +46,7 @@ SovChLit(*, data_dir=DEFAULT_DATASET_DIR)
 
 ## Методы
 
-`download(force=False)` загружает архив `sov_chrest_lit_v1.tar.xz` из сети с проверкой контрольной суммы и извлекает файлы в директорию `sov_chrest_lit_v1`.
+`download(force=False)` загружает архив `sov_chrest_lit_v1.tar.xz` из сети с проверкой контрольной суммы, извлекает файлы в директорию `sov_chrest_lit_v1` и удаляет архив.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |

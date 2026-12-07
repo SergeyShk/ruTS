@@ -57,7 +57,7 @@ Raises:
 
 ## Methods
 
-`download(force=False)` downloads the archive from the network with checksum verification and extracts the files.
+`download(force=False)` downloads the archive from the network with checksum verification, extracts the files and deletes the archive.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
