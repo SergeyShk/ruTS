@@ -56,7 +56,7 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 
 `check_data()` checks that the dataset is downloaded completely and returns `True`; a dataset that is not downloaded or incomplete raises `DatasetNotFoundError` with the commands to download it.
 
-`get_texts(grade=None, book=None, year=None, category=None, text_type=None, subject=None, author=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
+`get_texts(grade=None, book=None, year=None, category=None, text_type=None, title=None, author=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -65,13 +65,13 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 | `year` | `int` | `None` | Year of publication |
 | `category` | `str` | `None` | Text category (substring, ignoring case and ё) |
 | `text_type` | `str` | `None` | Text type: `Рассказ`, `Стихотворение`, `Сказка`, `Пословица`, `Загадка`, `Песня`, `Басня`, `Совет` or `Шутка` |
-| `subject` | `str` | `None` | Text title (substring, ignoring case and ё) |
+| `title` | `str` | `None` | Text title (substring, ignoring case and ё) |
 | `author` | `str` | `None` | Text author (substring, ignoring case and ё) |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |
 
-An unknown grade level or text type, a `book`, `category`, `subject` or `author` that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file a record cannot be extracted from `DataFileError`.
+An unknown grade level or text type, a `book`, `category`, `title` or `author` that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file a record cannot be extracted from `DataFileError`.
 
 === "Code"
 
@@ -87,7 +87,7 @@ An unknown grade level or text type, a `book`, `category`, `subject` or `author`
     Зайчик бегает по парте и по карте на стене.
     ```
 
-`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `grade` - grade level, `book` - book, `year` - year of publication, `category` - category, `type` - text type, `subject` - title, `author` - author, `text` - text, `file` - path to the file.
+`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `grade` - grade level, `book` - book, `year` - year of publication, `category` - category, `type` - text type, `title` - title, `author` - author, `text` - text, `file` - path to the file.
 
 === "Code"
 
@@ -105,7 +105,7 @@ An unknown grade level or text type, a `book`, `category`, `subject` or `author`
      'year': 1963,
      'category': 'Весна',
      'type': 'Стихотворение',
-     'subject': 'Март',
+     'title': 'Март',
      'author': 'С. Маршак',
      'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\n'
              'Зайчик бегает по парте и по карте на стене.'}

@@ -337,6 +337,7 @@ class RussianLiterature(Dataset):
         *,
         genre: str | None = None,
         author: str | None = None,
+        title: str | None = None,
         year_from: int | None = None,
         year_to: int | None = None,
         min_len: int | None = None,
@@ -349,6 +350,7 @@ class RussianLiterature(Dataset):
         Аргументы:
             genre (str): Жанр из GENRES - prose, poems, publicism или drama
             author (str): Автор (подстрока русского имени без учета регистра и буквы ё)
+            title (str): Название (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
             min_len (int): Минимальная длина текста (в символах)
@@ -358,7 +360,9 @@ class RussianLiterature(Dataset):
         Вывод:
             generator[str]: Генератор текстов
         """
-        fields, lengths = self.__get_filters(genre, author, year_from, year_to, min_len, max_len)
+        fields, lengths = self.__get_filters(
+            genre, author, title, year_from, year_to, min_len, max_len
+        )
         check_limit(limit)
         for record in islice(self.__filtered_iter(fields, lengths), limit):
             yield record["text"]
@@ -368,6 +372,7 @@ class RussianLiterature(Dataset):
         *,
         genre: str | None = None,
         author: str | None = None,
+        title: str | None = None,
         year_from: int | None = None,
         year_to: int | None = None,
         min_len: int | None = None,
@@ -380,6 +385,7 @@ class RussianLiterature(Dataset):
         Аргументы:
             genre (str): Жанр из GENRES - prose, poems, publicism или drama
             author (str): Автор (подстрока русского имени без учета регистра и буквы ё)
+            title (str): Название (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
             min_len (int): Минимальная длина текста (в символах)
@@ -389,7 +395,9 @@ class RussianLiterature(Dataset):
         Вывод:
             generator[dict[str, object]]: Генератор записей
         """
-        fields, lengths = self.__get_filters(genre, author, year_from, year_to, min_len, max_len)
+        fields, lengths = self.__get_filters(
+            genre, author, title, year_from, year_to, min_len, max_len
+        )
         check_limit(limit)
         yield from islice(self.__filtered_iter(fields, lengths), limit)
 
@@ -489,6 +497,7 @@ class RussianLiterature(Dataset):
     def __get_filters(
         genre: str | None,
         author: str | None,
+        title: str | None,
         year_from: int | None,
         year_to: int | None,
         min_len: int | None,
@@ -503,6 +512,7 @@ class RussianLiterature(Dataset):
         Аргументы:
             genre (str): Жанр из GENRES
             author (str): Автор (подстрока русского имени без учета регистра и буквы ё)
+            title (str): Название (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
             min_len (int): Минимальная длина текста (в символах)
@@ -525,6 +535,8 @@ class RussianLiterature(Dataset):
             filters.append(lambda record: record["genre"] == genre)
         if author is not None:
             filters.append(substring_filter("author", author))
+        if title is not None:
+            filters.append(substring_filter("title", title))
         if year_from is not None:
             filters.append(
                 lambda record: record["year_from"] is not None and record["year_from"] >= year_from

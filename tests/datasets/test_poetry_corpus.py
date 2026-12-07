@@ -95,6 +95,9 @@ def test_records(dataset):
 def test_filters(dataset):
     assert [r["title"] for r in dataset.get_records(author="пушкин")] == ["К***"]
     assert [r["title"] for r in dataset.get_records(theme="любв")] == ["К***"]
+    assert [r["author"] for r in dataset.get_records(title="ЗАБЫВШИ")] == ["Михаил Лермонтов"]
+    with pytest.raises(ValueError):
+        _ = list(dataset.get_records(title=1))
     assert [r["author"] for r in dataset.get_records(year_from=1830)] == []
     assert [r["author"] for r in dataset.get_records(year_from=1826)] == ["Михаил Лермонтов"]
     assert [r["author"] for r in dataset.get_records(year_to=1826)] == ["Александр Пушкин"]

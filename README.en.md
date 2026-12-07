@@ -681,9 +681,9 @@ Texts come plain or as records with metadata, filtered by various criteria.
  'category': 'Весна',
  'file': PosixPath('.../ruts_data/texts/sov_chrest_lit_v1/grade_1/114'),
  'grade': 1,
- 'subject': 'Март',
  'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\n'
          'Зайчик бегает по парте и по карте на стене.',
+ 'title': 'Март',
  'type': 'Стихотворение',
  'year': 1963}
 ```

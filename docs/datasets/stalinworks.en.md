@@ -71,7 +71,7 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 
 `check_data()` checks that the dataset is downloaded completely and returns `True`; a dataset that is not downloaded or incomplete raises `DatasetNotFoundError` with the commands to download it.
 
-`get_texts(volume=None, year=None, text_type=None, is_translation=None, source=None, subject=None, topic=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
+`get_texts(volume=None, year=None, text_type=None, is_translation=None, source=None, title=None, topic=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -80,13 +80,13 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 | `text_type` | `str` | `None` | Text type: `Протокол`, `Прошение`, `Стихотворение`, `Телеграмма`, `Доклад`, `Приказ`, `Статья`, `Выступление`, `Беседа`, `Записка`, `Отчет`, `Письмо`, `Брошюра`, `Прокламация`, `Постановление`, `Резолюция` or `Комментарий`; the dataset has no texts of `Протокол`, `Прошение` and `Стихотворение` |
 | `is_translation` | `bool` | `None` | Translation flag |
 | `source` | `str` | `None` | Original source of the texts (substring, ignoring case and ё) |
-| `subject` | `str` | `None` | Text title (substring, ignoring case and ё) |
+| `title` | `str` | `None` | Text title (substring, ignoring case and ё) |
 | `topic` | `str` | `None` | Text subsection title (substring, ignoring case and ё) |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |
 
-A volume number outside 1-16, an unknown text type, a `source`, `subject` or `topic` that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file a record cannot be extracted from `DataFileError`.
+A volume number outside 1-16, an unknown text type, a `source`, `title` or `topic` that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file a record cannot be extracted from `DataFileError`.
 
 === "Code"
 
@@ -107,7 +107,7 @@ A volume number outside 1-16, an unknown text type, a `source`, `subject` or `to
     10. III.37 г.
     ```
 
-`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `volume` - volume number, `year` - year of writing, `type` - text type, `is_translation` - translation flag, `source` - original source, `subject` - title, `topic` - subsection, `text` - text, `file` - path to the file.
+`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `volume` - volume number, `year` - year of writing, `type` - text type, `is_translation` - translation flag, `source` - original source, `title` - title, `topic` - subsection, `text` - text, `file` - path to the file.
 
 === "Code"
 
@@ -125,7 +125,7 @@ A volume number outside 1-16, an unknown text type, a `source`, `subject` or `to
      'type': 'Письмо',
      'is_translation': False,
      'source': 'Книга "Иосиф Сталин в объятиях семьи"',
-     'subject': 'Письмо матери 10 марта 1937 года',
+     'title': 'Письмо матери 10 марта 1937 года',
      'topic': '',
      'text': 'Маме – моей привет!\n'
              'Как живет, как чувствует себя мама – моя? Передают, что ты здорова и бодра. '

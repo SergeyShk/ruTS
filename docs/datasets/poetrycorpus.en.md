@@ -68,11 +68,12 @@ A file that cannot be downloaded or fails the checksum twice raises `DownloadErr
 
 `check_data()` checks that the corpus file is in place and returns `True`; a corpus that is not downloaded raises `DatasetNotFoundError` with the commands to download it.
 
-`get_texts(author=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
+`get_texts(author=None, title=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `author` | `str` | `None` | Author (substring, ignoring case and ё) |
+| `title` | `str` | `None` | Title or first line (substring, ignoring case and ё) |
 | `theme` | `str` | `None` | Theme (substring, ignoring case and ё) |
 | `year_from` | `int` | `None` | Earliest year of writing |
 | `year_to` | `int` | `None` | Latest year of writing |
@@ -80,7 +81,7 @@ A file that cannot be downloaded or fails the checksum twice raises `DownloadErr
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |
 
-Poems without a year do not pass the year filters. An `author` or a `theme` that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a corpus that is not downloaded `DatasetNotFoundError`, a file the records cannot be extracted from `DataFileError`.
+Poems without a year do not pass the year filters. An `author`, a `title` or a `theme` that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a corpus that is not downloaded `DatasetNotFoundError`, a file the records cannot be extracted from `DataFileError`.
 
 === "Code"
 

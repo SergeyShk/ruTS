@@ -77,9 +77,9 @@ class SovChLit(Dataset):
          'category': 'Весна',
          'file': ...Path('.../texts/sov_chrest_lit_v1/grade_1/114'),
          'grade': 1,
-         'subject': 'Март',
          'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\\n'
                  'Зайчик бегает по парте и по карте на стене.',
+         'title': 'Март',
          'type': 'Стихотворение',
          'year': 1963}
 
@@ -168,7 +168,7 @@ class SovChLit(Dataset):
         year: int | None = None,
         category: str | None = None,
         text_type: str | None = None,
-        subject: str | None = None,
+        title: str | None = None,
         author: str | None = None,
         min_len: int | None = None,
         max_len: int | None = None,
@@ -183,7 +183,7 @@ class SovChLit(Dataset):
             year (int): Год издания книги
             category (str): Категория текстов (подстрока без учета регистра и буквы ё)
             text_type (str): Тип текстов из TEXT_TYPES
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             author (str): Автор текстов (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
@@ -193,7 +193,7 @@ class SovChLit(Dataset):
             generator[str]: Генератор текстов
         """
         filters = self.__get_filters(
-            grade, book, year, category, text_type, subject, author, min_len, max_len
+            grade, book, year, category, text_type, title, author, min_len, max_len
         )
         check_limit(limit)
         for record in islice(self.__filtered_iter(filters), limit):
@@ -207,7 +207,7 @@ class SovChLit(Dataset):
         year: int | None = None,
         category: str | None = None,
         text_type: str | None = None,
-        subject: str | None = None,
+        title: str | None = None,
         author: str | None = None,
         min_len: int | None = None,
         max_len: int | None = None,
@@ -222,7 +222,7 @@ class SovChLit(Dataset):
             year (int): Год издания книги
             category (str): Категория текстов (подстрока без учета регистра и буквы ё)
             text_type (str): Тип текстов из TEXT_TYPES
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             author (str): Автор текстов (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
@@ -232,7 +232,7 @@ class SovChLit(Dataset):
             generator[dict[str, object]]: Генератор записей
         """
         filters = self.__get_filters(
-            grade, book, year, category, text_type, subject, author, min_len, max_len
+            grade, book, year, category, text_type, title, author, min_len, max_len
         )
         check_limit(limit)
         yield from islice(self.__filtered_iter(filters), limit)
@@ -295,7 +295,7 @@ class SovChLit(Dataset):
                 "year": int(headers[2]),
                 "category": headers[3],
                 "type": headers[4],
-                "subject": headers[5],
+                "title": headers[5],
                 "author": headers[6],
                 "text": text,
                 "file": filepath,
@@ -310,7 +310,7 @@ class SovChLit(Dataset):
         year: int | None,
         category: str | None,
         text_type: str | None,
-        subject: str | None,
+        title: str | None,
         author: str | None,
         min_len: int | None,
         max_len: int | None,
@@ -324,7 +324,7 @@ class SovChLit(Dataset):
             year (int): Год издания книги
             category (str): Категория текстов (подстрока без учета регистра и буквы ё)
             text_type (str): Тип текстов из TEXT_TYPES
-            subject (str): Наименование текста (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             author (str): Автор текста (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
@@ -354,8 +354,8 @@ class SovChLit(Dataset):
             if text_type not in TEXT_TYPES:
                 raise ParameterError(f"Некорректно выбран тип текста - {text_type}")
             filters.append(lambda record: record["type"] == text_type)
-        if subject is not None:
-            filters.append(substring_filter("subject", subject))
+        if title is not None:
+            filters.append(substring_filter("title", title))
         if author is not None:
             filters.append(substring_filter("author", author))
         filters.extend(length_filters(min_len, max_len))

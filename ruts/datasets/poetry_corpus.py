@@ -162,6 +162,7 @@ class PoetryCorpus(Dataset):
         self,
         *,
         author: str | None = None,
+        title: str | None = None,
         theme: str | None = None,
         year_from: int | None = None,
         year_to: int | None = None,
@@ -174,6 +175,7 @@ class PoetryCorpus(Dataset):
 
         Аргументы:
             author (str): Автор (подстрока без учета регистра и буквы ё)
+            title (str): Название или первая строка (подстрока без учета регистра и буквы ё)
             theme (str): Тема (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
@@ -184,7 +186,7 @@ class PoetryCorpus(Dataset):
         Вывод:
             generator[str]: Генератор текстов
         """
-        filters = self.__get_filters(author, theme, year_from, year_to, min_len, max_len)
+        filters = self.__get_filters(author, title, theme, year_from, year_to, min_len, max_len)
         check_limit(limit)
         for record in islice(self.__filtered_iter(filters), limit):
             yield record["text"]
@@ -193,6 +195,7 @@ class PoetryCorpus(Dataset):
         self,
         *,
         author: str | None = None,
+        title: str | None = None,
         theme: str | None = None,
         year_from: int | None = None,
         year_to: int | None = None,
@@ -205,6 +208,7 @@ class PoetryCorpus(Dataset):
 
         Аргументы:
             author (str): Автор (подстрока без учета регистра и буквы ё)
+            title (str): Название или первая строка (подстрока без учета регистра и буквы ё)
             theme (str): Тема (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
@@ -215,7 +219,7 @@ class PoetryCorpus(Dataset):
         Вывод:
             generator[dict[str, object]]: Генератор записей
         """
-        filters = self.__get_filters(author, theme, year_from, year_to, min_len, max_len)
+        filters = self.__get_filters(author, title, theme, year_from, year_to, min_len, max_len)
         check_limit(limit)
         yield from islice(self.__filtered_iter(filters), limit)
 
@@ -252,6 +256,7 @@ class PoetryCorpus(Dataset):
     @staticmethod
     def __get_filters(
         author: str | None,
+        title: str | None,
         theme: str | None,
         year_from: int | None,
         year_to: int | None,
@@ -266,6 +271,7 @@ class PoetryCorpus(Dataset):
 
         Аргументы:
             author (str): Автор (подстрока без учета регистра и буквы ё)
+            title (str): Название или первая строка (подстрока без учета регистра и буквы ё)
             theme (str): Тема (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
@@ -284,6 +290,8 @@ class PoetryCorpus(Dataset):
         filters: Filters = []
         if author is not None:
             filters.append(substring_filter("author", author))
+        if title is not None:
+            filters.append(substring_filter("title", title))
         if theme is not None:
             if not isinstance(theme, str):
                 raise ParameterError(f"Тема должна быть строкой, а не {type(theme).__name__}")

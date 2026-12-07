@@ -97,7 +97,7 @@ def test_get_texts_max_len(dataset, max_len):
 
 
 def test_get_records(dataset):
-    fields = ["grade", "book", "year", "category", "type", "subject", "author"]
+    fields = ["grade", "book", "year", "category", "type", "title", "author"]
     for record in dataset.get_records(limit=2):
         assert isinstance(record, dict)
         assert all(field in record for field in fields)
@@ -139,9 +139,9 @@ def test_get_records_text_type(dataset, text_type, expected):
     assert len(records) == expected
 
 
-@pytest.mark.parametrize("subject, expected", [("Лиса", 6), ("Погляди", 3), ("Ленин", 6)])
-def test_get_records_subject(dataset, subject, expected):
-    records = list(dataset.get_records(subject=subject))
+@pytest.mark.parametrize("title, expected", [("Лиса", 6), ("Погляди", 3), ("Ленин", 6)])
+def test_get_records_title(dataset, title, expected):
+    records = list(dataset.get_records(title=title))
     assert len(records) == expected
 
 
@@ -187,6 +187,6 @@ def test_empty_header_field(dataset):
     assert any(record["author"] == "" for record in dataset)
 
 
-@pytest.mark.parametrize("subject, expected", [("(", 0), (".", 1), ("лиса", 6)])
-def test_subject_escaped(dataset, subject, expected):
-    assert len(list(dataset.get_records(subject=subject))) == expected
+@pytest.mark.parametrize("title, expected", [("(", 0), (".", 1), ("лиса", 6)])
+def test_title_escaped(dataset, title, expected):
+    assert len(list(dataset.get_records(title=title))) == expected

@@ -67,22 +67,22 @@ TextsByGrade(*, data_dir=DEFAULT_DATASET_DIR)
 
 `check_data()` проверяет, что набор данных загружен полностью, и возвращает `True`; незагруженный или неполный набор дает `DatasetNotFoundError` с командами загрузки.
 
-`get_texts(grade=None, subject=None, min_len=None, max_len=None, limit=None)` извлекает тексты (без заголовков) из набора данных.
+`get_texts(grade=None, title=None, min_len=None, max_len=None, limit=None)` извлекает тексты (без заголовков) из набора данных.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `grade` | `int` | `None` | Уровень сложности текстов (1, 3-12, 15, 17) |
-| `subject` | `str` | `None` | Наименование текстов (подстрока без учета регистра и буквы ё) |
+| `title` | `str` | `None` | Название текста (подстрока без учета регистра и буквы ё) |
 | `min_len` | `int` | `None` | Минимальная длина текста (в символах) |
 | `max_len` | `int` | `None` | Максимальная длина текста (в символах) |
 | `limit` | `int` | `None` | Количество текстов |
 
-Неизвестный уровень сложности, `subject`, который не строка, граница длины, которая не целое положительное число, минимум больше максимума и `limit`, который не целое неотрицательное число, дают `ParameterError`; незагруженный набор данных - `DatasetNotFoundError`, файл, из которого не удалось извлечь запись, - `DataFileError`.
+Неизвестный уровень сложности, `title`, который не строка, граница длины, которая не целое положительное число, минимум больше максимума и `limit`, который не целое неотрицательное число, дают `ParameterError`; незагруженный набор данных - `DatasetNotFoundError`, файл, из которого не удалось извлечь запись, - `DataFileError`.
 
 === "Код"
 
     ``` python
-    for text in tbg.get_texts(grade=1, subject="Ряба", limit=1):
+    for text in tbg.get_texts(grade=1, title="Ряба", limit=1):
         print(text[:105])
     ```
 
@@ -92,7 +92,7 @@ TextsByGrade(*, data_dir=DEFAULT_DATASET_DIR)
     Жил себе дед да баба, у них была курочка Ряба; снесла под полом яичко - пестро, востро, костяно, мудрено!
     ```
 
-`get_records` с теми же параметрами извлекает записи (с заголовками) из набора данных. Поля записи: `grade` - уровень сложности, `subject` - наименование текста, `source` - адрес источника (пустая строка у «Золотого ключика» и доклада Госсовета, адреса которых не опубликованы), `text` - текст, `file` - путь к файлу.
+`get_records` с теми же параметрами извлекает записи (с заголовками) из набора данных. Поля записи: `grade` - уровень сложности, `title` - название, `source` - адрес источника (пустая строка у «Золотого ключика» и доклада Госсовета, адреса которых не опубликованы), `text` - текст, `file` - путь к файлу.
 
 === "Код"
 
@@ -100,7 +100,7 @@ TextsByGrade(*, data_dir=DEFAULT_DATASET_DIR)
     from ruts import ReadabilityStats
 
     for record in tbg.get_records(grade=17, limit=3):
-        print(record["subject"][:40], round(ReadabilityStats(record["text"]).consensus_grade, 1))
+        print(record["title"][:40], round(ReadabilityStats(record["text"]).consensus_grade, 1))
     ```
 
 === "Результат"

@@ -67,22 +67,22 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 
 `check_data()` checks that the dataset is downloaded completely and returns `True`; a dataset that is not downloaded or incomplete raises `DatasetNotFoundError` with the commands to download it.
 
-`get_texts(grade=None, subject=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
+`get_texts(grade=None, title=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `grade` | `int` | `None` | Grade level of the texts (1, 3-12, 15, 17) |
-| `subject` | `str` | `None` | Text title (substring, ignoring case and ё) |
+| `title` | `str` | `None` | Text title (substring, ignoring case and ё) |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |
 
-An unknown grade level, a `subject` that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file a record cannot be extracted from `DataFileError`.
+An unknown grade level, a `title` that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file a record cannot be extracted from `DataFileError`.
 
 === "Code"
 
     ``` python
-    for text in tbg.get_texts(grade=1, subject="Ряба", limit=1):
+    for text in tbg.get_texts(grade=1, title="Ряба", limit=1):
         print(text[:105])
     ```
 
@@ -92,7 +92,7 @@ An unknown grade level, a `subject` that is not a string, a length bound that is
     Жил себе дед да баба, у них была курочка Ряба; снесла под полом яичко - пестро, востро, костяно, мудрено!
     ```
 
-`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `grade` - grade level, `subject` - text title, `source` - source URL (an empty string for "Золотой ключик" and the State Council report, whose addresses are not published), `text` - text, `file` - path to the file.
+`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `grade` - grade level, `title` - title, `source` - source URL (an empty string for "Золотой ключик" and the State Council report, whose addresses are not published), `text` - text, `file` - path to the file.
 
 === "Code"
 
@@ -100,7 +100,7 @@ An unknown grade level, a `subject` that is not a string, a length bound that is
     from ruts import ReadabilityStats
 
     for record in tbg.get_records(grade=17, limit=3):
-        print(record["subject"][:40], round(ReadabilityStats(record["text"]).consensus_grade, 1))
+        print(record["title"][:40], round(ReadabilityStats(record["text"]).consensus_grade, 1))
     ```
 
 === "Result"
