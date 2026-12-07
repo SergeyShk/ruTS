@@ -14,6 +14,7 @@ from .dataset import (
     is_complete,
     is_numbered,
     length_filters,
+    name_filter,
     substring_filter,
     to_path,
 )
@@ -42,6 +43,8 @@ TEXT_TYPES = [
 GRADES = (1,)
 # Опубликованный архив не меняется, неполный набор узнается по числу файлов
 FILE_COUNTS = {"grade_1": 179}
+# Опечатка распознавания в заголовках: цифра 3 вместо буквы З
+AUTHOR_FIXES = {"3. Александрова": "З. Александрова"}
 DEFAULT_DATASET_DIR = DEFAULT_DATA_DIR.joinpath("texts")
 
 
@@ -184,7 +187,7 @@ class SovChLit(Dataset):
             category (str): Категория текстов (подстрока без учета регистра и буквы ё)
             text_type (str): Тип текстов из TEXT_TYPES
             title (str): Название текста (подстрока без учета регистра и буквы ё)
-            author (str): Автор текстов (подстрока без учета регистра и буквы ё)
+            author (str): Автор (подстрока или имя с инициалами, без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
             limit (int): Количество текстов
@@ -223,7 +226,7 @@ class SovChLit(Dataset):
             category (str): Категория текстов (подстрока без учета регистра и буквы ё)
             text_type (str): Тип текстов из TEXT_TYPES
             title (str): Название текста (подстрока без учета регистра и буквы ё)
-            author (str): Автор текстов (подстрока без учета регистра и буквы ё)
+            author (str): Автор (подстрока или имя с инициалами, без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
             limit (int): Количество текстов
@@ -296,7 +299,7 @@ class SovChLit(Dataset):
                 "category": headers[3],
                 "type": headers[4],
                 "title": headers[5],
-                "author": headers[6],
+                "author": AUTHOR_FIXES.get(headers[6], headers[6]),
                 "text": text,
                 "file": filepath,
             }
@@ -325,7 +328,7 @@ class SovChLit(Dataset):
             category (str): Категория текстов (подстрока без учета регистра и буквы ё)
             text_type (str): Тип текстов из TEXT_TYPES
             title (str): Название текста (подстрока без учета регистра и буквы ё)
-            author (str): Автор текста (подстрока без учета регистра и буквы ё)
+            author (str): Автор (подстрока или имя с инициалами, без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
 
@@ -357,6 +360,6 @@ class SovChLit(Dataset):
         if title is not None:
             filters.append(substring_filter("title", title))
         if author is not None:
-            filters.append(substring_filter("author", author))
+            filters.append(name_filter("author", author))
         filters.extend(length_filters(min_len, max_len))
         return filters

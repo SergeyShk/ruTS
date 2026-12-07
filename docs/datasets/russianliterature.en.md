@@ -72,7 +72,7 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `genre` | `str` | `None` | Genre: `prose`, `poems`, `publicism` or `drama` |
-| `author` | `str` | `None` | Author (substring of the Russian name, ignoring case and ё) |
+| `author` | `str` | `None` | Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
 | `title` | `str` | `None` | Title (substring, ignoring case and ё) |
 | `year_from` | `int` | `None` | Earliest year of writing |
 | `year_to` | `int` | `None` | Latest year of writing |

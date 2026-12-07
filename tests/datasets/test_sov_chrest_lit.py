@@ -146,7 +146,15 @@ def test_get_records_title(dataset, title, expected):
 
 
 @pytest.mark.parametrize(
-    "author, expected", [("Скребицкий", 10), ("Михалков", 4), ("Чуковский", 1)]
+    "author, expected",
+    [
+        ("Скребицкий", 10),
+        ("Михалков", 4),
+        ("Чуковский", 1),
+        ("Лев Толстой", 13),
+        ("Алексей Толстой", 0),
+        ("Зинаида Александрова", 3),
+    ],
 )
 def test_get_records_author(dataset, author, expected):
     records = list(dataset.get_records(author=author))

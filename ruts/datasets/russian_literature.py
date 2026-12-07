@@ -16,6 +16,7 @@ from .dataset import (
     fetch_archive,
     is_complete,
     length_filters,
+    name_filter,
     substring_filter,
     to_path,
 )
@@ -349,7 +350,7 @@ class RussianLiterature(Dataset):
 
         Аргументы:
             genre (str): Жанр из GENRES - prose, poems, publicism или drama
-            author (str): Автор (подстрока русского имени без учета регистра и буквы ё)
+            author (str): Автор (подстрока или русское имя с инициалами, без учета регистра и буквы ё)
             title (str): Название (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
@@ -384,7 +385,7 @@ class RussianLiterature(Dataset):
 
         Аргументы:
             genre (str): Жанр из GENRES - prose, poems, publicism или drama
-            author (str): Автор (подстрока русского имени без учета регистра и буквы ё)
+            author (str): Автор (подстрока или русское имя с инициалами, без учета регистра и буквы ё)
             title (str): Название (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
@@ -511,7 +512,7 @@ class RussianLiterature(Dataset):
 
         Аргументы:
             genre (str): Жанр из GENRES
-            author (str): Автор (подстрока русского имени без учета регистра и буквы ё)
+            author (str): Автор (подстрока или русское имя с инициалами, без учета регистра и буквы ё)
             title (str): Название (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
             year_to (int): Наибольший год написания
@@ -534,7 +535,7 @@ class RussianLiterature(Dataset):
                 raise ParameterError(f"Некорректно выбран жанр {GENRES} - {genre}")
             filters.append(lambda record: record["genre"] == genre)
         if author is not None:
-            filters.append(substring_filter("author", author))
+            filters.append(name_filter("author", author))
         if title is not None:
             filters.append(substring_filter("title", title))
         if year_from is not None:

@@ -52,6 +52,28 @@ def substring_filter(field: str, value: str) -> Filter:
     return anyts.datasets.substring_filter(field, value, fold=normalize_yo, messages=CORE_MESSAGES)
 
 
+def name_filter(field: str, value: str) -> Filter:
+    """
+    Фильтр записей по имени человека в поле без учета регистра и буквы ё
+
+    Описание:
+        Подходит подстрока поля или те же слова в любом порядке: инициал - слово
+        на ту же букву, и хотя бы одно слово не инициал. «Лев Толстой» находит
+        «Л. Толстой», но не «Алексей Толстой», а «Маршак» - не «М. Пришвин»
+
+    Аргументы:
+        field (str): Наименование поля записи
+        value (str): Имя или его часть
+
+    Вывод:
+        Filter: Фильтр-предикат
+
+    Исключения:
+        ParameterError: Если имя не строка
+    """
+    return anyts.datasets.name_filter(field, value, fold=normalize_yo, messages=CORE_MESSAGES)
+
+
 def is_numbered(path: Path) -> bool:
     """
     Проверка, что файл - запись набора данных, названная номером

@@ -66,7 +66,7 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 | `category` | `str` | `None` | Text category (substring, ignoring case and ё) |
 | `text_type` | `str` | `None` | Text type: `Рассказ`, `Стихотворение`, `Сказка`, `Пословица`, `Загадка`, `Песня`, `Басня`, `Совет` or `Шутка` |
 | `title` | `str` | `None` | Text title (substring, ignoring case and ё) |
-| `author` | `str` | `None` | Text author (substring, ignoring case and ё) |
+| `author` | `str` | `None` | Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |

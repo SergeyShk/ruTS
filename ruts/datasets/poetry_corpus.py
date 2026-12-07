@@ -10,7 +10,15 @@ from anyts.datasets import Filters, sha256
 from ..constants import CORE_MESSAGES, DEFAULT_DATA_DIR, USER_AGENT
 from ..exceptions import DataFileError, DatasetNotFoundError, DownloadError, ParameterError
 from ..utils import normalize_yo
-from .dataset import Dataset, check_limit, download_file, length_filters, substring_filter, to_path
+from .dataset import (
+    Dataset,
+    check_limit,
+    download_file,
+    length_filters,
+    name_filter,
+    substring_filter,
+    to_path,
+)
 
 NAME = "poetry_corpus"
 META = {
@@ -174,7 +182,7 @@ class PoetryCorpus(Dataset):
         Получение текстов (без заголовков) из набора данных
 
         Аргументы:
-            author (str): Автор (подстрока без учета регистра и буквы ё)
+            author (str): Автор (подстрока или имя с инициалами, без учета регистра и буквы ё)
             title (str): Название или первая строка (подстрока без учета регистра и буквы ё)
             theme (str): Тема (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
@@ -207,7 +215,7 @@ class PoetryCorpus(Dataset):
         Получение записей (с заголовками) из набора данных
 
         Аргументы:
-            author (str): Автор (подстрока без учета регистра и буквы ё)
+            author (str): Автор (подстрока или имя с инициалами, без учета регистра и буквы ё)
             title (str): Название или первая строка (подстрока без учета регистра и буквы ё)
             theme (str): Тема (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
@@ -270,7 +278,7 @@ class PoetryCorpus(Dataset):
             Стихотворения без года не проходят фильтры по годам
 
         Аргументы:
-            author (str): Автор (подстрока без учета регистра и буквы ё)
+            author (str): Автор (подстрока или имя с инициалами, без учета регистра и буквы ё)
             title (str): Название или первая строка (подстрока без учета регистра и буквы ё)
             theme (str): Тема (подстрока без учета регистра и буквы ё)
             year_from (int): Наименьший год написания
@@ -289,7 +297,7 @@ class PoetryCorpus(Dataset):
         """
         filters: Filters = []
         if author is not None:
-            filters.append(substring_filter("author", author))
+            filters.append(name_filter("author", author))
         if title is not None:
             filters.append(substring_filter("title", title))
         if theme is not None:

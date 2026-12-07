@@ -176,6 +176,7 @@ def test_records(dataset):
 def test_filters(dataset):
     assert [r["title"] for r in dataset.get_records(genre="publicism")] == ["Не могу молчать"]
     assert [r["title"] for r in dataset.get_records(author="лермонтов")] == ["Парус"]
+    assert [r["title"] for r in dataset.get_records(author="М. Лермонтов")] == ["Парус"]
     assert [r["author"] for r in dataset.get_records(title="годунов")] == ["Александр Пушкин"]
     with pytest.raises(ValueError):
         _ = list(dataset.get_records(title=1))
