@@ -150,17 +150,14 @@ class SovChLit(Dataset):
             DataFileError: Если проверенный архив не удалось извлечь
         """
         missing = not is_complete(self._dirpath, FILE_COUNTS)
-        if missing or force:
-            fetch_archive(
-                DOWNLOAD_URL,
-                self._filepath,
-                ARCHIVE_SHA256,
-                missing,
-                force=force,
-                user_agent=USER_AGENT,
-            )
-            # Тексты извлечены: архив больше не нужен
-            self._filepath.unlink(missing_ok=True)
+        fetch_archive(
+            DOWNLOAD_URL,
+            self._filepath,
+            ARCHIVE_SHA256,
+            missing,
+            force=force,
+            user_agent=USER_AGENT,
+        )
         self.check_data()
 
     def get_texts(
