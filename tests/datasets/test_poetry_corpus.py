@@ -5,7 +5,7 @@ import pytest
 from anyts.datasets import sha256
 
 from ruts.datasets import PoetryCorpus, poetry_corpus as poetry_corpus_module
-from ruts.datasets.poetry_corpus import FILE_SHA256, FILENAME, load_records
+from ruts.datasets.poetry_corpus import FILE_SHA256, FILENAME, fix_homoglyphs, load_records
 
 XML = """<?xml version="1.0" encoding="UTF-8"?><items>
 <item><themes></themes><author>Михаил Лермонтов</author><date_from>1829</date_from>
@@ -48,7 +48,7 @@ def test_download(network_dataset):
     network_dataset.download()
     assert sha256(network_dataset._filepath) == FILE_SHA256
     records = list(network_dataset)
-    assert len(records) == 16694
+    assert len(records) == 16405
     assert len(network_dataset.authors) == 195
     assert len(network_dataset.themes) == 20
 
@@ -142,6 +142,56 @@ def test_load_records_without_title(tmp_path):
     assert records[0]["title"] == "День прошел, и ночь..."
     assert records[0]["text"] == "День прошел, и ночь!..\nВторая строка."
     assert records[1]["title"] == ""
+
+
+def test_repeats_skipped(tmp_path):
+    write_corpus(
+        tmp_path,
+        "<items><item><author>Александр Пушкин</author><name>В альбом</name>"
+        "<text>Я помню чудное мгновенье</text></item>"
+        "<item><author>Александр Пушкин</author><name>В АЛЬБОМ</name>"
+        "<text>Я помню  чудное\nмгновенье</text></item>"
+        "<item><author>Михаил Лермонтов</author><name>Листок</name><date_from>1941</date_from>"
+        "<date_to>1941</date_to><text>Дубовый листок оторвался от ветки родимой</text></item>"
+        "</items>",
+    )
+    dataset = PoetryCorpus(data_dir=tmp_path)
+    assert [record["title"] for record in dataset] == ["В альбом", "Листок"]
+    assert dataset.authors == {"Александр Пушкин": 1, "Михаил Лермонтов": 1}
+    assert len(list(load_records(tmp_path / FILENAME))) == 3
+    listok = next(dataset.get_records(title="Листок"))
+    assert (listok["year_from"], listok["year_to"]) == (1841, 1841)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Куда ты холоден и cyx!", "Куда ты холоден и сух!"),
+        ("B саду, до пят\nAx, и над ним", "В саду, до пят\nАх, и над ним"),
+        ("тлeнья и бoжию", "тленья и божию"),
+        ("X а р о н", "Х а р о н"),
+        # Латинские слова и римские числа остаются
+        (
+            '"Aussи la nommai-je "Ma chere conscience!"',
+            '"Aussи la nommai-je "Ma chere conscience!"',
+        ),
+        ("финально шел XX век,", "финально шел XX век,"),
+        ("O Zauberei der erstern Liebe", "O Zauberei der erstern Liebe"),
+        ("Тот запах White-Rose и чая,", "Тот запах White-Rose и чая,"),
+    ],
+)
+def test_fix_homoglyphs(text, expected):
+    assert fix_homoglyphs(text) == expected
+
+
+def test_load_records_homoglyphs(tmp_path):
+    write_corpus(
+        tmp_path,
+        "<items><item><author>А</author><name /><text>Ax, тлeнья!\nВторая</text></item></items>",
+    )
+    record = next(load_records(tmp_path / FILENAME))
+    assert record["title"] == "Ах, тленья..."
+    assert record["text"] == "Ах, тленья!\nВторая"
 
 
 def test_download_checks_sha(tmp_path, monkeypatch):

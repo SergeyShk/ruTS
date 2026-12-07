@@ -1,6 +1,9 @@
+import re
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Generator
+from functools import partial
+from hashlib import blake2b
 from itertools import islice
 from pathlib import Path
 from typing import Any
@@ -32,6 +35,15 @@ DOWNLOAD_URL = f"https://github.com/IlyaGusev/PoetryCorpus/raw/{COMMIT}/datasets
 FILENAME = "poetry_corpus.xml"
 FILE_SHA256 = "3f6e43fb066916f3ee32dd7b63488c4831b62a29f72caa41e806a8ef59749c89"
 DEFAULT_DATASET_DIR = DEFAULT_DATA_DIR.joinpath("texts")
+# Опечатки дат исходного корпуса: годы написания по автору и названию
+YEAR_FIXES = {("Михаил Лермонтов", "Листок"): (1841, 1841)}
+# Латинские буквы, неотличимые от русских, и их русские пары
+HOMOGLYPHS = str.maketrans("aceopxyABCEHKMOPTXY", "асеорхуАВСЕНКМОРТХУ")
+_HOMOGLYPH_LETTERS = frozenset("aceopxyABCEHKMOPTXY")
+_LETTERS = re.compile(r"[^\W\d_]+")
+_LATIN = re.compile(r"[a-zA-Z]")
+_CYRILLIC = re.compile(r"[а-яёА-ЯЁ]")
+_ROMAN = re.compile(r"[IVXLCDM]{2,}")
 
 
 class PoetryCorpus(Dataset):
@@ -39,9 +51,9 @@ class PoetryCorpus(Dataset):
     Класс для работы с корпусом русской поэзии PoetryCorpus
 
     Описание:
-        16 694 стихотворения 195 авторов XVIII-XX веков (13 млн символов), собранные
+        16 405 стихотворений 195 авторов XVIII-XX веков (13 млн символов), собранные
         Ильей Гусевым для библиотеки rupo: автор, название (у безымянных - первая строка
-        с многоточием), годы написания (у 12 857) и темы (у 3 904). Лицензия Apache-2.0;
+        с многоточием), годы написания (у 12 611) и темы (у 3 844). Лицензия Apache-2.0;
         корпус подходит для стилометрии, стиховедения и сравнения авторов
 
     Ссылки:
@@ -236,7 +248,8 @@ class PoetryCorpus(Dataset):
         Итерация по набору данных
 
         Описание:
-            Файл читается потоково, память не зависит от размера корпуса
+            Файл читается потоково. Стихотворение, текст которого повторяет более раннее
+            с точностью до пробелов, регистра и буквы ё, пропускается
 
         Вывод:
             generator[dict[str, object]]: Генератор записей
@@ -245,7 +258,14 @@ class PoetryCorpus(Dataset):
             DataFileError: Если не удалось извлечь записи из файла
         """
         self.check_data()
-        yield from load_records(self._filepath)
+        seen: set[bytes] = set()
+        for record in load_records(self._filepath):
+            # Хранятся хэши, а не тексты корпуса
+            text = normalize_yo(" ".join(record["text"].split()))
+            key = blake2b(text.encode(), digest_size=16).digest()
+            if key not in seen:
+                seen.add(key)
+                yield record
 
     def __filtered_iter(self, filters: Filters) -> Generator[dict[str, Any], None, None]:
         """
@@ -342,16 +362,24 @@ def load_records(filepath: str | Path) -> Generator[dict[str, Any], None, None]:
                 continue
             depth -= 1
             if element.tag == "item" and depth == 1:
+                author = (element.findtext("author") or "").strip()
+                text = fix_homoglyphs((element.findtext("text") or "").strip())
+                title = fix_homoglyphs((element.findtext("name") or "").strip()) or _first_line(
+                    text
+                )
+                year_from, year_to = YEAR_FIXES.get(
+                    (author, title),
+                    (_year(element.findtext("date_from")), _year(element.findtext("date_to"))),
+                )
                 yield {
-                    "author": (element.findtext("author") or "").strip(),
-                    "title": (element.findtext("name") or "").strip()
-                    or _first_line(element.findtext("text") or ""),
+                    "author": author,
+                    "title": title,
                     "themes": tuple(
                         (theme.text or "").strip() for theme in element.findall("themes/item")
                     ),
-                    "year_from": _year(element.findtext("date_from")),
-                    "year_to": _year(element.findtext("date_to")),
-                    "text": (element.findtext("text") or "").strip(),
+                    "year_from": year_from,
+                    "year_to": year_to,
+                    "text": text,
                 }
                 element.clear()
     except ET.ParseError as e:
@@ -359,6 +387,49 @@ def load_records(filepath: str | Path) -> Generator[dict[str, Any], None, None]:
             "Не удалось извлечь записи из файла, загрузите его заново: "
             ">>> PoetryCorpus().download(force=True)"
         ) from e
+
+
+def fix_homoglyphs(text: str) -> str:
+    """
+    Замена латинских двойников русских букв кириллицей
+
+    Описание:
+        В слове с кириллицей двойники заменяются, если другой латиницы в нем нет
+        («тлeнья»); слово целиком из двойников - в строке с кириллицей, где нет
+        другой латиницы («Ax», «B саду»). Латинские слова и цитаты («Ma chere
+        conscience») и римские числа («XX век») остаются
+
+    Аргументы:
+        text (str): Текст стихотворения
+
+    Вывод:
+        str: Текст без латинских двойников
+    """
+    if not _LATIN.search(text):
+        return text
+    lines = []
+    for line in text.split("\n"):
+        latin = [
+            word
+            for word in _LETTERS.findall(line)
+            if _LATIN.search(word) and not _CYRILLIC.search(word)
+        ]
+        whole = bool(_CYRILLIC.search(line)) and all(_is_homoglyphic(word) for word in latin)
+        lines.append(_LETTERS.sub(partial(_replace_homoglyphs, whole=whole), line))
+    return "\n".join(lines)
+
+
+def _is_homoglyphic(word: str) -> bool:
+    return set(_LATIN.findall(word)) <= _HOMOGLYPH_LETTERS
+
+
+def _replace_homoglyphs(match: re.Match[str], *, whole: bool) -> str:
+    word = match.group()
+    if not _LATIN.search(word) or not _is_homoglyphic(word):
+        return word
+    if _CYRILLIC.search(word) or (whole and not _ROMAN.fullmatch(word)):
+        return word.translate(HOMOGLYPHS)
+    return word
 
 
 def _first_line(text: str) -> str:

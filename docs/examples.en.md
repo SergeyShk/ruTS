@@ -30,7 +30,7 @@ Jupyter notebooks in the [examples/](https://github.com/SergeyShk/ruTS/tree/mast
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/05_poetry.ipynb)
 
-[05_poetry.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/05_poetry.ipynb) - verse statistics and phonostatistics on `PoetryCorpus` (16,694 poems of the 18th-20th centuries): the Onegin stanza through `VerseStats`, meters and the number of feet by era and by author, the stress profile of the iambic tetrameter against Taranovsky's manual counts, rhyme schemes and line endings, stressed vowels and alliteration, a check of stresses and rhymes on the RIFMA dataset.
+[05_poetry.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/05_poetry.ipynb) - verse statistics and phonostatistics on `PoetryCorpus` (16,405 poems of the 18th-20th centuries): the Onegin stanza through `VerseStats`, meters and the number of feet by era and by author, the stress profile of the iambic tetrameter against Taranovsky's manual counts, rhyme schemes and line endings, stressed vowels and alliteration, a check of stresses and rhymes on the RIFMA dataset.
 
 ## Running locally
 

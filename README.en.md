@@ -657,7 +657,7 @@ Preprocessed datasets:
 *   [stalin_works](https://sergeyshk.github.io/ruTS/en/datasets/stalinworks/) - the collected works of Stalin
 *   [freq2011](https://sergeyshk.github.io/ruTS/en/datasets/freq2011/) - the Lyashevskaya-Sharoff frequency dictionary: 52,138 lemmas of the Russian National Corpus
 *   [texts_by_grade](https://sergeyshk.github.io/ruTS/en/datasets/textsbygrade/) - texts with grade labels from the Plain Russian Language project (CC0)
-*   [poetry_corpus](https://sergeyshk.github.io/ruTS/en/datasets/poetrycorpus/) - Ilya Gusev's PoetryCorpus: 16,694 poems by 195 authors (Apache-2.0)
+*   [poetry_corpus](https://sergeyshk.github.io/ruTS/en/datasets/poetrycorpus/) - Ilya Gusev's PoetryCorpus: 16,405 poems by 195 authors (Apache-2.0)
 *   [russian_literature](https://sergeyshk.github.io/ruTS/en/datasets/russianliterature/) - the RusLit collection of Russian classics: 373 works by 12 authors (public domain)
 *   [stress_dict](https://sergeyshk.github.io/ruTS/en/datasets/stressdict/) - Ilya Koziev's stress dictionary: 1.68 million word forms (CC0)
 
