@@ -77,28 +77,9 @@ The plots need matplotlib and graphviz of the extra `viz`: `pip install "ruts[vi
 
 >>> text = "Существуют три вида лжи: ложь, наглая ложь и статистика"
 
->>> BasicStats(text).get_stats()
-{'c_letters': {1: 1, 3: 2, 4: 3, 6: 1, 10: 2},
- 'c_syllables': {1: 5, 2: 1, 3: 1, 4: 2},
- 'n_sents': 1,
- 'n_words': 9,
- 'n_unique_words': 8,
- 'n_long_words': 3,
- 'n_complex_words': 2,
- 'n_simple_words': 7,
- 'n_monosyllable_words': 5,
- 'n_polysyllable_words': 4,
- 'n_chars': 55,
- 'n_letters': 45,
- 'n_spaces': 8,
- 'n_syllables': 18,
- 'n_punctuations': 2,
- 'letters_entropy': 2.197159723424149,
- 'syllables_entropy': 1.6577427265048887,
- 'c_punctuations': {'comma': 1, 'period': 0, 'question': 0, 'exclamation': 0,
-                    'ellipsis': 0, 'colon': 1, 'semicolon': 0, 'dash': 0,
-                    'hyphen': 0, 'angle_quotes': 0, 'quotes': 0,
-                    'parentheses': 0, 'other': 0}}
+>>> bs = BasicStats(text)
+>>> bs.n_words, bs.n_syllables, bs.n_complex_words
+(9, 18, 2)
 
 >>> ReadabilityStats(text).flesch_reading_ease
 74.93500000000003
@@ -107,7 +88,7 @@ The plots need matplotlib and graphviz of the extra `viz`: `pip install "ruts[vi
 0.8888888888888888
 ```
 
-The statistics of every sentence, line or paragraph come as a table with a row per part: `BasicStats.by_parts(text, kind="sentences")`, and so for the other classes.
+All the statistics of a class come as the dictionary `get_stats()` and the table `print_stats()`, those of every sentence, line or paragraph as the table `BasicStats.by_parts(text, kind="sentences")` with a row per part; and so for the other classes.
 
 The same statistics without Python - with the command `ruts` (a table, JSON or CSV, by parts of a text) and an HTML report in one page:
 
@@ -139,8 +120,6 @@ The second corpus, the method and the run are on the [comparison](https://sergey
 
 ### Object extraction
 
-Configurable extractors of sentences, words and character n-grams are used in the statistics and in stylometry.
-
 ```python
 >>> import re
 >>> from ruts import CharNgramsExtractor, SentsExtractor, WordsExtractor
@@ -171,8 +150,6 @@ See the docs for [words](https://sergeyshk.github.io/ruTS/en/extractors/words/),
 <summary><b>Basic statistics</b></summary>
 
 <br>
-
-The numbers of sentences, words, syllables, characters and punctuation marks, the distributions of words by the number of letters and syllables, the entropy of word lengths. The statistics can be printed in a readable form:
 
 ```python
 >>> from ruts import BasicStats
@@ -207,34 +184,13 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/basic_stat
 
 <br>
 
-Twelve formulas, from Flesch-Kincaid, SMOG and LIX to the Matskovsky and Tuldava formulas (the full list is in the `print_stats` output below). The [formulas of other languages](https://sergeyshk.github.io/ruTS/en/stats/unadapted_readability_stats/) (`UnadaptedReadabilityStats`) - FORCAST, Wiener Sachtextformel, Gulpease and others - use their original coefficients, without a calibration for Russian: they suit comparing texts, not a grade of the Russian school.
-
-On top of the formulas come a consensus grade, the reader's age, the scales of the Flesch index, LIX and RIX, reading time and the school [stage norms](https://sergeyshk.github.io/ruTS/en/stats/readability_stats/#level_norms) for literary and educational texts.
-
-Coefficients of the adapted formulas are selected by the [preset](https://sergeyshk.github.io/ruTS/en/stats/readability_stats/#presets) `preset`: `plainrussian` (the default, the [Plain Russian Language](https://github.com/infoculture/plainrussian) project), `fiction` (Oborneva, fiction) and `academic` (Solovyev, Ivanov, Solnyshkina, textbooks).
+Twelve formulas (the full list is in the `print_stats` output below), a consensus grade, the reader's age, the scales of the Flesch index, LIX and RIX, reading time and the school [stage norms](https://sergeyshk.github.io/ruTS/en/stats/readability_stats/#level_norms) for literary and educational texts. The coefficients are selected by the [preset](https://sergeyshk.github.io/ruTS/en/stats/readability_stats/#presets) `preset`: `plainrussian` (the default, the [Plain Russian Language](https://github.com/infoculture/plainrussian) project), `fiction` (Oborneva, fiction) and `academic` (Solovyev, Ivanov, Solnyshkina, textbooks). The [formulas of other languages](https://sergeyshk.github.io/ruTS/en/stats/unadapted_readability_stats/) (`UnadaptedReadabilityStats`) use their original coefficients: they suit comparing texts, not a grade of the Russian school.
 
 ```python
->>> from pprint import pprint
 >>> from ruts import ReadabilityStats
 
 >>> text = "Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"
 >>> rs = ReadabilityStats(text)
-
->>> pprint(rs.get_stats())
-{'automated_readability_index': 0.2941666666666656,
- 'coleman_liau_index': 1.1700000000000053,
- 'consensus_grade': 1.5,
- 'dale_chall_index': 4.095000000000001,
- 'flesch_kincaid_grade': -2.0633333333333326,
- 'flesch_reading_ease': 87.16833333333334,
- 'gunning_fog_index': 6.0,
- 'lix': 28.333333333333336,
- 'matskovsky_index': 9.351,
- 'reading_time': 0.08333333333333333,
- 'rix': 2.0,
- 'sis_grade': 1.5166666666666675,
- 'smog_index': 0.05,
- 'tuldava': 1.9601520984261356}
 
 >>> rs.print_stats()
                 Метрика                 | Значение
@@ -270,57 +226,19 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/readabilit
 
 <br>
 
-*   Type-Token Ratio (TTR) and its variations: RTTR, CTTR, HTTR, STTR, MTTR, DTTR, MATTR, MSTTR
-*   MTLD, MA-MTLD, MTLD-W and HD-D
-*   Simpson's indices, the hapax index, the measures of Baayen, Yule, Herdan, Sichel, Michéa, Brunet, Dugast and Orlov
-*   Shannon entropy, evenness, perplexity and the burstiness of frequent lexemes
-*   Zipf's law slope (α) and Heaps' law exponent (β)
-
 Any measure can be computed over windows with a confidence interval via the `windowed` method. Some of the implementations were borrowed from the [lexical_diversity](https://github.com/kristopherkyle/lexical_diversity) project.
 
 ```python
->>> from pprint import pprint
 >>> from ruts import DiversityStats
 
 >>> text = "Ног нет, а хожу, рта нет, а скажу: когда спать, когда вставать, когда работу начинать"
 
->>> pprint(DiversityStats(text).get_stats())
-{'alpha2': 0.5,
- 'baayen_p': 0.5333333333333333,
- 'brunet_w': 6.00637847898991,
- 'burstiness': nan,
- 'cttr': 2.008316044185609,
- 'dttr': 10.268784661968118,
- 'dugast_k': 14.783895126869226,
- 'entropy': 3.3232314287976203,
- 'evenness': 0.9606293157795304,
- 'gini_simpson_index': 0.9523809523809523,
- 'hapax_index': 992.9517404041437,
- 'hapax_ratio': 0.7272727272727273,
- 'hdd': nan,
- 'heaps_beta': 0.8366147342060046,
- 'herdan_vm': 0.1421338109037403,
- 'httr': 0.8854692840710255,
- 'inverse_simpson_index': 21.0,
- 'mamtld': 12.0,
- 'mattr': 0.7333333333333333,
- 'michea_m': 5.5,
- 'msttr': 0.7333333333333333,
- 'mtld': 15.0,
- 'mtldw': 13.25,
- 'mttr': 0.09738250756232528,
- 'orlov_z': nan,
- 'perplexity': 10.009038104159247,
- 'rttr': 2.840187787218772,
- 'sichel_s': 0.18181818181818182,
- 'simpson_index': 0.047619047619047616,
- 'sttr': 0.2500605793160848,
- 'ttr': 0.7333333333333333,
- 'yule_i': 8.642857142857142,
- 'yule_k': 444.44444444444446,
- 'zipf_alpha': 0.4884512334695912}
+>>> ds = DiversityStats(text)
 
->>> DiversityStats(text).windowed("ttr", window_len=5)
+>>> ds.mattr, ds.mtld, ds.yule_k
+(0.7333333333333333, 15.0, 444.44444444444446)
+
+>>> ds.windowed("ttr", window_len=5)
 WindowStats(mean=0.9333333333333332, std=0.11547005383792512, lower=0.6464898180167025, upper=1.220176848649964, n_windows=3)
 ```
 
@@ -333,10 +251,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/diversity_
 
 <br>
 
-The part of speech and 15 features - case, aspect, tense, mood, transitivity and others - in [Universal Dependencies](https://universaldependencies.org/u/feat/) terms by the [ruMorph](https://github.com/SergeyShk/ruMorph) analysis in the context of the sentence.
-
 ```python
->>> from pprint import pprint
 >>> from ruts import MorphStats
 
 >>> text = "Постарайтесь получить то, что любите, иначе придется полюбить то, что получили"
@@ -345,29 +260,11 @@ The part of speech and 15 features - case, aspect, tense, mood, transitivity and
 >>> ms.pos
 ('VERB', 'VERB', 'PRON', 'PRON', 'VERB', 'ADV', 'VERB', 'VERB', 'PRON', 'PRON', 'VERB')
 
->>> pprint(ms.get_stats())
-{'animacy': {None: 7, 'Inan': 4},
- 'aspect': {None: 5, 'Imp': 1, 'Perf': 5},
- 'case': {None: 7, 'Acc': 4},
- 'degree': {None: 10, 'Pos': 1},
- 'gender': {None: 7, 'Neut': 4},
- 'involvement': {None: 10, 'Ex': 1},
- 'mood': {None: 7, 'Imp': 1, 'Ind': 3},
- 'number': {None: 3, 'Plur': 3, 'Sing': 5},
- 'person': {None: 8, '2': 2, '3': 1},
- 'polarity': {None: 11},
- 'pos': {'ADV': 1, 'PRON': 4, 'VERB': 6},
- 'style_variant': {None: 11},
- 'tense': {None: 8, 'Fut': 1, 'Past': 1, 'Pres': 1},
- 'transitivity': {None: 5, 'Intr': 2, 'Tran': 4},
- 'verb_form': {None: 5, 'Fin': 4, 'Inf': 2},
- 'voice': {None: 5, 'Act': 4, 'Mid': 2}}
-
->>> ms.print_stats('pos', 'tense')
----------------Часть речи---------------
-Глагол                        |    6
-Местоимение-существительное   |    4
-Наречие                       |    1
+>>> ms.print_stats('mood', 'tense')
+---------------Наклонение---------------
+Неизвестно                    |    7
+Изъявительное                 |    3
+Повелительное                 |    1
 
 -----------------Время------------------
 Неизвестно                    |    8
@@ -387,12 +284,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/morph_stat
 
 <br>
 
-SEO metrics by the commonly accepted definitions (the formulas of the services are not published):
-
-*   Classic and academic nausea, water content, spam score
-*   Naturalness by Zipf's law, keyword and phrase density
-*   Lexical officialese markers: verbal nouns, compound prepositions, parentheticals, clichés
-*   Reading of the metrics by the norms of [Advego](https://advego.com/text/seo/) and [Text.ru](https://text.ru/seo)
+The metrics follow the commonly accepted definitions (the formulas of the services are not published), `describe` reads them by the norms of [Advego](https://advego.com/text/seo/) and [Text.ru](https://text.ru/seo):
 
 ```python
 >>> from pprint import pprint
@@ -439,12 +331,6 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/style_stat
 
 By letters, without devoicing or stress:
 
-*   Shares of vowels, sonorants, voiced and voiceless consonants, consonant-to-vowel ratio
-*   Consonant clusters and vowel hiatus, at the junctions of words too
-*   Entropy of word CV patterns and "hardness"
-*   Alliteration and assonance indices relative to expected repetitions
-*   Syllables by the rising sonority rule: share of open syllables, mean syllable length
-
 ```python
 >>> from pprint import pprint
 >>> from ruts import PhonStats
@@ -483,15 +369,6 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/phon_stats
 
 <br>
 
-Over the [ruSyntax](https://github.com/SergeyShk/ruSyntax) dependency tree:
-
-*   Dependency distances, tree depth, verb valency
-*   Coordination chains, clauses and subordinate clauses, the L2SCA indices
-*   Noun phrase modifiers, prepositional and genitive chains
-*   Word order, syntactic similarity of adjacent sentences
-*   Participial and adverbial participial clauses, passive voice, infinitives and negations
-*   Syntactic officialese markers: split predicates ("осуществлять проверку"), noun-to-verb ratio
-
 ```python
 >>> from ruts import SyntaxStats
 
@@ -515,12 +392,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/syntax_sta
 
 <br>
 
-Without a dependency parse, after Coh-Metrix and TAACO:
-
-*   Noun, argument and content word overlap between sentences and paragraphs
-*   Givenness: shares of pronouns, demonstratives and content words already seen, pronoun-to-noun ratio
-*   Temporal cohesion: tense and aspect repetition in adjacent sentences
-*   Connective density per 1000 words by seven classes (causal, adversative and others), type and position - by an own dictionary of 316 connectives
+Without a dependency parse, after Coh-Metrix and TAACO; the connectives come from an own dictionary of 316 entries:
 
 ```python
 >>> from ruts import CohesionStats
@@ -549,12 +421,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/cohesion_s
 
 <br>
 
-How rare the words of a text are relative to the language (lexical sophistication in the spirit of TAALES):
-
-*   Mean frequency, range and dispersion of lemmas by the Lyashevskaya-Sharoff frequency dictionary (downloaded once: `FreqDict().download()`)
-*   Shares of words in the top-1000 to top-10000 frequency bands by the embedded Sharoff list - no dictionary download needed
-*   Surprisal and perplexity, dictionary coverage, lexical density
-*   The Solovyev-Ivanov-Solnyshkina formula with frequency - `ReadabilityStats.sis_grade_by_freq`
+How rare the words of a text are relative to the language, in the spirit of TAALES. The frequency dictionary is downloaded once, and the frequency bands need none - they use the embedded Sharoff list:
 
 ```python
 >>> from ruts import LexicalStats
@@ -581,12 +448,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/lexical_st
 
 <br>
 
-Stresses, meter and rhyme for syllabo-tonic verse:
-
-*   Stresses by a stress mark in the text, by the letter ё and by Ilya Koziev's dictionary (downloaded once: `StressDict().download()`)
-*   Meter by the Barakhnin algorithm - from iamb to anapest, `None` for dolnik, free verse and prose; number of feet, pyrrhics, stress profile
-*   Rhyme schemes (`ABAB`, `-A-A`), ending types, stanzas
-*   On the RIFMA dataset stresses agree with the manual annotation for 97% of words, rhymes are found with 94% precision and 91% recall
+The meter of syllabo-tonic verse follows the Barakhnin algorithm and is `None` for dolnik, free verse and prose. On the RIFMA dataset stresses agree with the manual annotation for 97% of words, rhymes are found with 94% precision and 91% recall:
 
 ```python
 >>> from ruts import VerseStats
@@ -619,14 +481,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/verse_stat
 
 <br>
 
-Functions of the `ruts.corpus` subpackage over word lists; results are lists of named tuples (`pd.DataFrame(result)` gives a table) or tables right away:
-
-*   Keywords relative to a reference corpus or the Lyashevskaya-Sharoff frequency dictionary: G², Log Ratio, %DIFF and other measures
-*   Collocations within a window by logDice, MI, t-score and other association measures, collocates of a single word
-*   Dispersion of words across text parts: Gries's DP, Juilland's D and others
-*   KWIC concordance by word form or lemma; Zipf-Mandelbrot fit - `fit_zipf_mandelbrot` in `ruts.diversity_stats`
-*   Stylometry: Burrows's Delta with variants and rolling Delta, Zeta, Kilgarriff's chi-square, Mendenhall curve, function word profile
-*   Corpus comparison `compare_corpora` across 190 text features, 145 without syntax: the Mann-Whitney test with Holm correction, effect sizes and bootstrap intervals
+Functions of the `ruts.corpus` subpackage over word lists return lists of named tuples (`pd.DataFrame(result)` gives a table) or tables right away:
 
 ```python
 >>> from ruts import WordsExtractor
@@ -713,17 +568,7 @@ A dataset is downloaded once by the `download()` method; before the download `ge
 
 <br>
 
-Kinds of plots:
-
-*   [Zipf's law](https://sergeyshk.github.io/ruTS/en/visualizers/zipf/)
-*   [Literature Fingerprinting](https://sergeyshk.github.io/ruTS/en/visualizers/fingerprinting/)
-*   [Word Tree](https://sergeyshk.github.io/ruTS/en/visualizers/word_tree/)
-*   [Text highlighting](https://sergeyshk.github.io/ruTS/en/visualizers/highlight/) by 15 layers in five groups: readability, syntax, officialese, style, phonics
-*   [Corpus plots](https://sergeyshk.github.io/ruTS/en/visualizers/corpus/): lexical dispersion, keyness chart, collocation network
-*   [Stylometry plots](https://sergeyshk.github.io/ruTS/en/visualizers/stylometry/): dendrogram and principal components by Delta, rolling Delta, Zeta markers, Mendenhall curves
-*   [Vocabulary growth and frequency spectrum](https://sergeyshk.github.io/ruTS/en/visualizers/vocabulary/), [sentence lengths](https://sergeyshk.github.io/ruTS/en/visualizers/sentences/) with a moving average, the [rhythm of the lines](https://sergeyshk.github.io/ruTS/en/visualizers/verse/) of a verse
-
-Matplotlib plots accept `ax` and return `Axes`. Highlighting is rendered in Jupyter as HTML with a legend; six layers are on by default, `layers="all"` enables every layer:
+Matplotlib plots accept `ax` and return `Axes`. [Text highlighting](https://sergeyshk.github.io/ruTS/en/visualizers/highlight/) by 15 layers in five groups - readability, syntax, officialese, style, phonics - is rendered in Jupyter as HTML with a legend; six layers are on by default, `layers="all"` enables every layer:
 
 ```python
 >>> from ruts.visualizers import highlight
@@ -768,93 +613,9 @@ Matplotlib plots accept `ax` and return `Axes`. Highlighting is rendered in Jupy
 
 </details>
 
-## Development
-
-The project uses [uv](https://docs.astral.sh/uv/) for dependency management and [ruff](https://docs.astral.sh/ruff/) for linting and formatting.
-
-```bash
-git clone https://github.com/SergeyShk/ruTS.git
-cd ruTS
-
-make deps        # create the environment and install dependencies
-make test        # run the tests and docstring examples (doctest)
-make lint        # ruff + mypy
-```
-
-Run `make help` for the full list of commands.
-
-The documentation is bilingual ([mkdocs-static-i18n](https://github.com/ultrabug/mkdocs-static-i18n)): the Russian pages `docs/*.md` and the English `docs/*.en.md` are edited together. The English pages of the anyTS core sections include its text, the Russian ones translate it - see [CONTRIBUTING.md](https://github.com/SergeyShk/ruTS/blob/master/CONTRIBUTING.md).
-
-The installed version is `ruts.__version__`. The exceptions inherit `ruts.RutsError` and built-in Python classes (`ValueError`, `TypeError` and others), and messages about downloading datasets go to the `anyts` logger and are silent by default - see the [Exceptions and logging](https://sergeyshk.github.io/ruTS/en/exceptions/) page.
-
-Before submitting changes, install the hooks - the linters on commit and the tests on push:
-
-```bash
-uv run pre-commit install
-```
-
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome - [issues](https://github.com/SergeyShk/ruTS/issues) are open. The workflow and the checks before a pull request are in [CONTRIBUTING.md](https://github.com/SergeyShk/ruTS/blob/master/CONTRIBUTING.md) (in Russian), the rules of conduct are in the [code of conduct](https://github.com/SergeyShk/ruTS/blob/master/CODE_OF_CONDUCT.md).
-
-<details>
-<summary><b>Project structure</b></summary>
-
-<br>
-
-*   **docs** - project documentation
-*   **ruts**:
-    *   basic_stats.py - basic text statistics
-    *   cli.py - the `ruts` command
-    *   cohesion_stats.py - cohesion statistics
-    *   constants.py - main constants
-    *   diversity_stats.py - lexical diversity metrics
-    *   exceptions.py - library exceptions
-    *   extractors.py - tools for object extraction from a text
-    *   lexical_stats.py - lexical sophistication statistics
-    *   morph_stats.py - morphological statistics
-    *   phon_stats.py - phonostatistics
-    *   readability_stats.py - readability metrics
-    *   report.py - HTML report
-    *   style_stats.py - SEO style metrics
-    *   syllables.py - syllables and stress
-    *   syntax_stats.py - syntactic statistics
-    *   unadapted_readability_stats.py - readability formulas of other languages
-    *   utils.py - helper tools
-    *   verse_stats.py - verse statistics: stresses, meter, rhyme, stanzas
-    *   **corpus** - corpus measures:
-        *   collocations.py - collocations and association measures
-        *   compare.py - corpus comparison by text features
-        *   dispersion.py - word dispersion across text parts
-        *   keyness.py - keywords relative to a reference corpus
-        *   kwic.py - KWIC concordance
-        *   stylometry.py - Burrows's Delta, Zeta and other stylometry measures
-    *   **datasets** - datasets:
-        *   dataset.py - base class for working with datasets
-        *   freq2011.py - the Lyashevskaya-Sharoff frequency dictionary
-        *   poetry_corpus.py - Ilya Gusev's PoetryCorpus
-        *   russian_literature.py - the RusLit collection of Russian classics
-        *   sov_chrest_lit.py - soviet reading-books for literature classes
-        *   stalin_works.py - the collected works of Stalin
-        *   stress_dict.py - the Koziev stress dictionary
-        *   texts_by_grade.py - texts with grade labels from the Plain Russian Language project
-    *   **resources** - embedded lexical resources (the most frequent lemmas list, the connectives dictionary)
-    *   **visualizers** - tools for text visualization:
-        *   corpus.py - lexical dispersion, keyness chart, collocation network
-        *   fingerprinting.py - Literature Fingerprinting
-        *   highlight.py - text highlighting
-        *   sentences.py - sentence lengths
-        *   stylometry.py - dendrogram, principal components, scaling, distances within and between authors, rolling Delta, Zeta markers, Mendenhall curves
-        *   verse.py - rhythm of the lines
-        *   vocabulary.py - Heaps' law and frequency spectrum
-        *   word_tree.py - Word Tree
-        *   zipf.py - Zipf's law
-*   **tests** - tests mirroring the package structure
-*   **scripts** - scripts that fetch the anyTS documentation pages, draw the pipeline figure and run the comparison with textstat and textacy
-*   **examples** - example notebooks
-*   **demo** - Gradio demo for Hugging Face Spaces
-
-</details>
+Bug reports, ideas and pull requests are welcome - [issues](https://github.com/SergeyShk/ruTS/issues) are open. The development environment, the checks before a pull request and the layout of the repository are in [CONTRIBUTING.md](https://github.com/SergeyShk/ruTS/blob/master/CONTRIBUTING.md) (in Russian), the rules of conduct are in the [code of conduct](https://github.com/SergeyShk/ruTS/blob/master/CODE_OF_CONDUCT.md).
 
 ## Authors
 

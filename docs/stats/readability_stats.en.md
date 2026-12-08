@@ -253,25 +253,6 @@ The default coefficients come from the [Plain Russian Language](https://github.c
 | `b` | `float` | `0.2805` | Coefficient b, at the mean sentence length |
 | `c` | `float` | `31.04` | Coefficient c, the constant |
 
-The grade can be read as reader age:
-
-| Value | Age |
-| :---- | :-- |
-| `1` | 6-7 years |
-| `2` | 7-8 years |
-| `3` | 8-9 years |
-| `4` | 9-10 years |
-| `5` | 10-11 years |
-| `6` | 11-12 years |
-| `7` | 12-13 years |
-| `8` | 13-14 years |
-| `9` | 14-15 years |
-| `10` | 15-16 years |
-| `11` | 16-17 years |
-| `12` | 17-18 years |
-| `13` | 18-24 years |
-| `14` | 24+ years |
-
 </div>
 
 <div class="metric-card" markdown>

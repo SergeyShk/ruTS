@@ -46,9 +46,10 @@ make docs-build  # mkdocs build --strict, если менялась докуме
 
 ## Как устроен репозиторий
 
-- `ruts/` - пакет: классы статистик, экстракторы, `corpus/`, `datasets/`, `visualizers/`, `resources/`.
+- `ruts/` - пакет: классы статистик, экстракторы, команда `ruts` (`cli.py`) и HTML-отчет (`report.py`), `corpus/`, `datasets/`, `visualizers/`, `resources/`.
 - `tests/` - тесты, повторяющие структуру пакета; `conftest.py` в корне обслуживает doctest.
 - `docs/` - документация MkDocs (Material), `mkdocs.yml` - навигация и перевод её на английский.
+- `scripts/` - загрузка страниц документации anyTS, картинка конвейера и сравнение с textstat и textacy.
 - `demo/` - демо на Gradio для Hugging Face Spaces.
 - `examples/` - ноутбуки с примерами; зависимости ставятся отдельно (`uv sync --group examples`), после правок ноутбуки выполняются командой `make notebooks`, выводы хранятся в файлах, метаданные выполнения убирает nbstripout.
 - `.github/workflows/` - CI (`ci.yml`), публикация (`publish.yml`), документация (`docs.yml`), демо (`demo.yml`), ноутбуки (`examples.yml`, по расписанию и вручную).

@@ -171,7 +171,8 @@ pip install ruts
 
     text = "Существуют три вида лжи: ложь, наглая ложь и статистика"
 
-    BasicStats(text).get_stats()
+    bs = BasicStats(text)
+    bs.n_words, bs.n_syllables, bs.n_complex_words
     ReadabilityStats(text).flesch_reading_ease
     DiversityStats(text).ttr
     ```
@@ -179,41 +180,12 @@ pip install ruts
 === "Результат"
 
     ```
-    {'c_letters': {1: 1, 3: 2, 4: 3, 6: 1, 10: 2},
-     'c_syllables': {1: 5, 2: 1, 3: 1, 4: 2},
-     'n_sents': 1,
-     'n_words': 9,
-     'n_unique_words': 8,
-     'n_long_words': 3,
-     'n_complex_words': 2,
-     'n_simple_words': 7,
-     'n_monosyllable_words': 5,
-     'n_polysyllable_words': 4,
-     'n_chars': 55,
-     'n_letters': 45,
-     'n_spaces': 8,
-     'n_syllables': 18,
-     'n_punctuations': 2,
-     'letters_entropy': 2.197159723424149,
-     'syllables_entropy': 1.6577427265048887,
-     'c_punctuations': {'comma': 1,
-                        'period': 0,
-                        'question': 0,
-                        'exclamation': 0,
-                        'ellipsis': 0,
-                        'colon': 1,
-                        'semicolon': 0,
-                        'dash': 0,
-                        'hyphen': 0,
-                        'angle_quotes': 0,
-                        'quotes': 0,
-                        'parentheses': 0,
-                        'other': 0}}
+    (9, 18, 2)
     74.93500000000003
     0.8888888888888888
     ```
 
-Любую статистику можно вывести на экран в читаемом виде:
+Все статистики класса словарем дает `get_stats()`, а таблицей на экране - `print_stats()`:
 
 === "Код"
 

@@ -388,7 +388,7 @@ MORPHOLOGY_FEATURES = {
     "number": "Number",
     "person": "Person",
     "polarity": "Polarity",
-    "style_variant": "StyleVariant",
+    "style_variant": "Variant",
     "tense": "Tense",
     "transitivity": "Subcat",
     "verb_form": "VerbForm",

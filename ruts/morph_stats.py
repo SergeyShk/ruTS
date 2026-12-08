@@ -328,7 +328,6 @@ def analysis_to_ud(analysis: rumorph.Analysis) -> dict[str, str | None]:
     features: dict[str, str | None] = {"pos": analysis.pos or None}
     for stat, feature in MORPHOLOGY_FEATURES.items():
         features[stat] = feats.get(feature)
-    features["style_variant"] = "Short" if feats.get("Variant") == "Short" else None
     labels = analysis.labels
     for stat, values in LABEL_FEATURES.items():
         features[stat] = next((value for label, value in values.items() if label in labels), None)
@@ -502,8 +501,6 @@ def token_to_ud(token: TreeWord) -> dict[str, str | None]:
     for stat, feature in MORPHOLOGY_FEATURES.items():
         value = morph.get(feature)
         features[stat] = value or None
-    if features["style_variant"] is None and "Short" in morph.get("Variant", "").split(","):
-        features["style_variant"] = "Short"
     feats = "|".join(f"{name}={value}" for name, value in morph.items())
     verb = (
         parse_verb(token.form, lemma=token.lemma or "", feats=feats)
