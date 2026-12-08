@@ -119,6 +119,18 @@ ruts report текст.txt -o отчет.html
 
 Разбор одного рассказа всеми инструментами библиотеки - в ноутбуке [examples/01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) (открывается в [Colab](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)), остальные ноутбуки - на странице [примеров](https://sergeyshk.github.io/ruTS/examples/).
 
+## Сравнение с textstat и textacy
+
+На 915 окнах учебников 1-11-го класса ([Иванов, 2022](https://doi.org/10.3389/frai.2022.1008411)) библиотеки одинаково упорядочивают тексты по сложности, но textstat и textacy считают класс по английским коэффициентам и завышают его на 9-11 классов:
+
+| Библиотека | ρ Спирмена | Ошибка, классов | Тыс. знаков в секунду |
+| :--------- | :--------- | :-------------- | :-------------------- |
+| ruTS, сводный класс | 0.81 | 3.6 | 2229 |
+| textstat, сводный класс | 0.74 | 9.1 | 964 |
+| textacy, тест Флеша-Кинкайда | 0.81 | 10.7 | 44 |
+
+Второй корпус, методика и запуск - на странице [сравнения](https://sergeyshk.github.io/ruTS/benchmark/).
+
 ## Возможности
 
 ### Извлечение объектов

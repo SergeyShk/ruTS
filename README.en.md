@@ -119,6 +119,18 @@ ruts report text.txt -o report.html
 
 A walkthrough of one short story with every tool of the library is in the notebook [examples/01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) (opens in [Colab](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)), the other notebooks are on the [examples](https://sergeyshk.github.io/ruTS/en/examples/) page.
 
+## Comparison with textstat and textacy
+
+On 915 windows of the textbooks of grades 1-11 ([Ivanov, 2022](https://doi.org/10.3389/frai.2022.1008411)) the libraries order the texts by difficulty alike, but textstat and textacy compute the grade with the English coefficients and overstate it by 9-11 grades:
+
+| Library | Spearman's ρ | Error, grades | Thousand characters per second |
+| :------ | :----------- | :------------ | :----------------------------- |
+| ruTS, consensus grade | 0.81 | 3.6 | 2229 |
+| textstat, consensus grade | 0.74 | 9.1 | 964 |
+| textacy, Flesch-Kincaid test | 0.81 | 10.7 | 44 |
+
+The second corpus, the method and the run are on the [comparison](https://sergeyshk.github.io/ruTS/en/benchmark/) page.
+
 ## Features
 
 ### Object extraction
