@@ -735,24 +735,24 @@ The default stages of ruTS are taken from the `GRADE_TEXT` table of the [Plain R
 
 ## Stage norms { #level_norms }
 
-The `ruts.constants.LEVEL_NORMS` table holds the norms of the features of the education stages - the usual ranges (quartiles: half of the usual texts of a stage lie outside the band) of the sentence length in words, the word length in letters, the share of words of five or more syllables and the lexical diversity MTLD of literary (`fiction`) and educational (`textbook`) texts. The literary norms come from texts of at least 100 words labeled with the stage in the [`SovChLit`](../datasets/sovchlit.md) (except articles, popular science essays and memoirs) and [`TextsByGrade`](../datasets/textsbygrade.md) datasets; school stages with at least 10 such texts have them:
+The `ruts.constants.LEVEL_NORMS` table holds the norms of the features of the education stages - the usual ranges (quartiles: half of the usual texts of a stage lie outside the band) of the sentence length in words, the word length in letters, the share of words of five or more syllables, the lexical diversity MTLD and the consensus grade of literary (`fiction`) and educational (`textbook`) texts. The literary norms come from texts of at least 100 words labeled with the stage in the [`SovChLit`](../datasets/sovchlit.md) (except articles, popular science essays and memoirs) and [`TextsByGrade`](../datasets/textsbygrade.md) datasets; school stages with at least 10 such texts have them:
 
-| Stage | Texts | Words per sentence | Letters per word | Share of words of 5+ syllables | MTLD |
-| :---- | :---- | :----------------- | :--------------- | :----------------------------- | :--- |
-| grades 1-3 | 64 | 7.4-10.3 | 4.54-4.96 | 0.0-0.019 | 103-169 |
-| grades 4-6 | 12 | 10.1-14.6 | 5.15-5.33 | 0.039-0.052 | 220-369 |
-| grades 10-11 | 18 | 15.0-18.4 | 5.11-5.57 | 0.035-0.065 | 276-513 |
+| Stage | Texts | Words per sentence | Letters per word | Share of words of 5+ syllables | MTLD | Consensus grade |
+| :---- | :---- | :----------------- | :--------------- | :----------------------------- | :--- | :-------------- |
+| grades 1-3 | 64 | 7.4-10.3 | 4.55-4.96 | 0.0-0.019 | 103-169 | 0.9-3.1 |
+| grades 4-6 | 12 | 10.1-14.6 | 5.15-5.33 | 0.039-0.052 | 219-369 | 4.8-6.4 |
+| grades 10-11 | 18 | 15.0-18.4 | 5.11-5.57 | 0.035-0.065 | 276-513 | 5.6-9.0 |
 
 The educational norms (`genre="textbook"`) come from windows of 500 words, at most 30 windows a textbook, of 38 textbooks of the natural world, ecology, computer science and technology of primary school, social studies of grades 5-11 and history of grades 10-11 ([Ivanov, 2022](https://doi.org/10.3389/frai.2022.1008411)):
 
-| Stage | Textbooks | Words per sentence | Letters per word | Share of words of 5+ syllables | MTLD |
-| :---- | :-------- | :----------------- | :--------------- | :----------------------------- | :--- |
-| grades 1-3 | 13 | 7.4-9.6 | 5.34-5.77 | 0.046-0.078 | 171-290 |
-| grades 4-6 | 7 | 8.6-11.4 | 5.49-6.04 | 0.063-0.108 | 197-349 |
-| grades 7-9 | 6 | 11.1-14.7 | 6.03-6.72 | 0.116-0.178 | 259-500 |
-| grades 10-11 | 12 | 13.9-16.1 | 6.31-6.82 | 0.138-0.19 | 301-556 |
+| Stage | Textbooks | Words per sentence | Letters per word | Share of words of 5+ syllables | MTLD | Consensus grade |
+| :---- | :-------- | :----------------- | :--------------- | :----------------------------- | :--- | :-------------- |
+| grades 1-3 | 13 | 7.4-9.6 | 5.35-5.77 | 0.046-0.078 | 170-288 | 5.0-7.0 |
+| grades 4-6 | 7 | 8.5-11.3 | 5.52-6.08 | 0.064-0.108 | 195-342 | 6.5-9.0 |
+| grades 7-9 | 6 | 11.1-14.4 | 6.09-6.77 | 0.116-0.179 | 253-492 | 10.0-14.0 |
+| grades 10-11 | 12 | 13.5-16.0 | 6.44-6.92 | 0.144-0.193 | 294-538 | 12.5-15.5 |
 
-The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 of 64), so a text for grades 2-3 can come out above the norm, the sentence length above all. The consensus grade of the texts of the norms of grades 10-11 has a median of 7.5 and puts 2 of 18 at grades 10-11, so a text the consensus grade puts at grades 10-11 usually comes out above these norms in sentence or word length. The consensus grade overstates educational texts instead, so the grade for the educational norms is the one the text is meant for, not the consensus grade. The literary norms of grades 4-6 and 10-11 come from excerpts of 20th-century prose, and the classics of the school curriculum («Муму», «Ионыч», «Отцы и дети») come out below them more often. The features of a text shorter than 100 words, MTLD above all, should not be compared with the norms.
+The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 of 64), so a text for grades 2-3 can come out above the norm, the sentence length above all. The consensus grade understates the literary texts of grades 10-11 and overstates the educational ones, so the grade of the norms is that of the reader, and the level of a text for the reader's stage is read by the feature `consensus_grade` of the norms of its genre. The literary norms of grades 4-6 and 10-11 come from excerpts of 20th-century prose, and the classics of the school curriculum («Муму», «Ионыч», «Отцы и дети») come out below them more often. The features of a text shorter than 100 words, MTLD above all, should not be compared with the norms.
 
 ### Features of a text { #level_features }
 
@@ -760,7 +760,7 @@ The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 
 level_features(source)
 ```
 
-The features of a text that the stage norms cover - words per sentence, letters per word, the share of words of five or more syllables and MTLD - computed the same way as the norms. The features of a `Document` are computed from its text, not from its sentences. A source that is neither a string nor a `Document` raises `SourceTypeError`, a source without words or sentences `SourceError`.
+The features of a text that the stage norms cover - words per sentence, letters per word, the share of words of five or more syllables, MTLD and the consensus grade - without the numbers, as for the readability formulas and the norms. The features of a `Document` are computed from its text, not from its sentences. A source that is neither a string nor a `Document` raises `SourceTypeError`, a source without words or sentences `SourceError`.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -776,7 +776,7 @@ The norms (quartiles) of the features of `level_features` of the genre and of th
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `grade` | `float` | - | Grade of the reader or consensus grade of a text |
+| `grade` | `float` | - | Grade of the reader |
 | `genre` | `str` | `'fiction'` | Genre of the norms: `fiction` - literary texts, `textbook` - educational ones |
 
 ``` {.python .signature}
@@ -789,7 +789,7 @@ The reading of a feature of a text by the norms of the genre and of the stage a 
 | :-------- | :--- | :------ | :---------- |
 | `stat` | `str` | - | Name of a feature of `ruts.constants.LEVEL_NORMS_DESC` |
 | `value` | `float` | - | Value of the feature |
-| `grade` | `float` | - | Grade of the reader or consensus grade of a text |
+| `grade` | `float` | - | Grade of the reader |
 | `genre` | `str` | `'fiction'` | Genre of the norms: `fiction` - literary texts, `textbook` - educational ones |
 
 === "Code"
@@ -809,9 +809,10 @@ The reading of a feature of a text by the norms of the genre and of the stage a 
 
     ```
     ((7.4, 10.3), None)
-    (11.1, 14.7)
+    (11.1, 14.4)
     {'words_per_sent': 'выше нормы ступени',
      'letters_per_word': 'в норме ступени',
      'p_smog_complex_words': 'в норме ступени',
-     'mtld': 'выше нормы ступени'}
+     'mtld': 'выше нормы ступени',
+     'consensus_grade': 'выше нормы ступени'}
     ```

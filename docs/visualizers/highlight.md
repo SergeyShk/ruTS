@@ -83,7 +83,7 @@ highlight(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4
      'converb_clauses': 1,
      'genitive_chains': 2,
      'split_predicates': 0,
-     'verbal_nouns': 10,
+     'verbal_nouns': 9,
      'compound_prepositions': 0,
      'cliches': 1,
      'stopwords': 7,

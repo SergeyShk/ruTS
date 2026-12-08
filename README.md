@@ -724,7 +724,7 @@ SEO-метрики по общепринятым определениям (фо�
 >>> ht.counts
 {'long_sents': 1, 'complex_words': 26, 'passive': 3, 'genitive_chains': 2, 'split_predicates': 0, 'cliches': 1}
 >>> highlight(text, layers=["verbal_nouns", "connectors", "rare_words"]).counts
-{'rare_words': 3, 'verbal_nouns': 10, 'connectors': 4}
+{'rare_words': 3, 'verbal_nouns': 9, 'connectors': 4}
 >>> ht  # в Jupyter отобразится подсветка, разметка доступна через ht.to_html()
 ```
 

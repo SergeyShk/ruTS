@@ -13,7 +13,7 @@ from anyts.readability_stats import (
     calc_rix as calc_rix,
     scale_level as scale_level,
 )
-from anyts.utils import is_document, safe_divide
+from anyts.utils import fold_form, is_document, is_number, safe_divide
 
 from .basic_stats import BasicStats
 from .constants import (
@@ -34,9 +34,8 @@ from .constants import (
     SIS_GRADE_STAGES,
     SMOG_COMPLEX_SYL_FACTOR,
 )
-from .diversity_stats import DiversityStats
 from .exceptions import ParameterError, UnknownStatError
-from .utils import core_messages
+from .utils import core_messages, document_words, get_document
 
 if TYPE_CHECKING:
     from anyseg import Document
@@ -753,9 +752,9 @@ def level_features(source: str | Document) -> dict[str, float]:
     Признаки текста, для которых есть нормы ступеней обучения (LEVEL_NORMS)
 
     Описание:
-        Слов в предложении, букв в слове (числа - тоже слова, как при подборе норм),
-        доля слов от пяти слогов (сложные слова SMOG) и лексическое разнообразие MTLD -
-        так же, как у норм (describe_level_norm). Признаки Document считаются
+        Слов в предложении, букв в слове, доля слов от пяти слогов (сложные слова SMOG),
+        лексическое разнообразие MTLD и сводный класс - без чисел, как у формул
+        удобочитаемости и норм (describe_level_norm). Признаки Document считаются
         по его тексту
 
     Аргументы:
@@ -772,16 +771,22 @@ def level_features(source: str | Document) -> dict[str, float]:
         >>> from ruts.readability_stats import level_features
         >>> features = level_features("Ног нет, а хожу. Рта нет, а скажу: когда спать, когда вставать.")
         >>> {stat: round(value, 2) for stat, value in features.items()}
-        {'words_per_sent': 6.0, 'letters_per_word': 3.83, 'p_smog_complex_words': 0.0, 'mtld': 13.44}
+        {'words_per_sent': 6.0, 'letters_per_word': 3.83, 'p_smog_complex_words': 0.0, 'mtld': 13.44, 'consensus_grade': -2.5}
     """
-    text = source.text if is_document(source) else source
-    bs = BasicStats(text)
+    document = get_document(source.text if is_document(source) else source)
+    bs = BasicStats(document, filter_nums=True)
     n_words = bs.n_words
+    words = [
+        fold_form(word)
+        for word in document_words(document)
+        if not is_number(word, pattern=bs.number_pattern)
+    ]
     return {
         "words_per_sent": n_words / bs.n_sents,
         "letters_per_word": sum(n * count for n, count in bs.c_letters.items()) / n_words,
         "p_smog_complex_words": bs.count_words_by_syllables(SMOG_COMPLEX_SYL_FACTOR) / n_words,
-        "mtld": DiversityStats(text).mtld,
+        "mtld": anyts.DiversityStats(words).mtld,
+        "consensus_grade": ReadabilityStats(bs).consensus_grade,
     }
 
 
@@ -796,7 +801,7 @@ def level_norms(grade: float, *, genre: str = "fiction") -> dict[str, tuple[floa
         ступени 1-11-го класса. Результат - копия, справочник он не меняет
 
     Аргументы:
-        grade (float): Класс читателя или сводный класс текста
+        grade (float): Класс читателя
         genre (str): Жанр норм (fiction, textbook)
 
     Вывод:
@@ -810,8 +815,8 @@ def level_norms(grade: float, *, genre: str = "fiction") -> dict[str, tuple[floa
         >>> from ruts.readability_stats import level_norms
         >>> level_norms(2)["words_per_sent"], level_norms(8)
         ((7.4, 10.3), None)
-        >>> level_norms(8, genre="textbook")["words_per_sent"]
-        (11.1, 14.7)
+        >>> level_norms(5, genre="textbook")["consensus_grade"]
+        (6.5, 9.0)
     """
     number: object = grade
     if isinstance(number, bool) or not isinstance(number, Real) or not isfinite(grade):
@@ -842,7 +847,7 @@ def describe_level_norm(
     Аргументы:
         stat (str): Название признака из LEVEL_NORMS_DESC
         value (float): Значение признака
-        grade (float): Класс читателя или сводный класс текста
+        grade (float): Класс читателя
         genre (str): Жанр норм (fiction, textbook)
 
     Вывод:
@@ -857,8 +862,10 @@ def describe_level_norm(
         >>> from ruts.readability_stats import describe_level_norm
         >>> describe_level_norm("words_per_sent", 6.0, 2), describe_level_norm("words_per_sent", 12, 5)
         ('ниже нормы ступени', 'в норме ступени')
-        >>> describe_level_norm("words_per_sent", 12, 5, genre="textbook")
-        'выше нормы ступени'
+        >>> describe_level_norm("consensus_grade", 8.0, 5), describe_level_norm(
+        ...     "consensus_grade", 8.0, 5, genre="textbook"
+        ... )
+        ('выше нормы ступени', 'в норме ступени')
     """
     if not isinstance(stat, str) or stat not in LEVEL_NORMS_DESC:
         raise UnknownStatError(
