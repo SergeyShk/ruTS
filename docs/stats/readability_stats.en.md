@@ -622,7 +622,7 @@ The index was fitted on Spanish texts and stays outside the `get_stats` of ruTS,
 
 --8<-- "stats/readability_stats.md:ReadabilityStats-describe_grade"
 
-The consensus grade understates the grade of senior texts, see the [stage norms](#level_norms).
+The consensus grade is below the grade of the reader for the literary texts of senior grades and above it for the educational ones, see the [stage norms](#level_norms).
 
 --8<-- "stats/readability_stats.md:ReadabilityStats-describe_level"
 
@@ -752,7 +752,7 @@ The educational norms (`genre="textbook"`) come from windows of 500 words, at mo
 | grades 7-9 | 6 | 11.1-14.4 | 6.09-6.77 | 0.116-0.179 | 253-492 | 10.0-14.0 |
 | grades 10-11 | 12 | 13.5-16.0 | 6.44-6.92 | 0.144-0.193 | 294-538 | 12.5-15.5 |
 
-The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 of 64), so a text for grades 2-3 can come out above the norm, the sentence length above all. The consensus grade understates the literary texts of grades 10-11 and overstates the educational ones, so the grade of the norms is that of the reader, and the level of a text for the reader's stage is read by the feature `consensus_grade` of the norms of its genre. The literary norms of grades 4-6 and 10-11 come from excerpts of 20th-century prose, and the classics of the school curriculum («Муму», «Ионыч», «Отцы и дети») come out below them more often. The features of a text shorter than 100 words, MTLD above all, should not be compared with the norms.
+The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 of 64), so a text for grades 2-3 can come out above the norm, the sentence length above all. The grade of the norms is that of the reader, and the level of a text for the reader's stage is read by the feature `consensus_grade` of the norms of its genre. The literary norms of grades 4-6 and 10-11 come from excerpts of 20th-century prose, and the classics of the school curriculum («Муму», «Ионыч», «Отцы и дети») come out below them more often. The features of a text shorter than 100 words, MTLD above all, should not be compared with the norms.
 
 ### Features of a text { #level_features }
 
