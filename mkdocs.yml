@@ -12,6 +12,7 @@ nav:
       - О проекте: index.md
       - Установка: installation.md
       - Примеры: examples.md
+      - Сравнение с textstat и textacy: benchmark.md
       - Командная строка: cli.md
       - Исключения и логирование: exceptions.md
       - Авторы: authors.md
@@ -114,6 +115,7 @@ plugins:
             О проекте: About
             Установка: Installation
             Примеры: Examples
+            Сравнение с textstat и textacy: Comparison with textstat and textacy
             Командная строка: Command line
             Исключения и логирование: Exceptions and logging
             Авторы: Authors
