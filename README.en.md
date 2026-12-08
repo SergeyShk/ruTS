@@ -52,7 +52,7 @@ Try it without installing in the [demo on Hugging Face Spaces](https://huggingfa
 * **[Verse statistics](https://sergeyshk.github.io/ruTS/en/stats/verse_stats/)** - stresses by the Koziev dictionary, meter, stress profile, rhyme schemes, stanzas
 * **[Corpus measures](https://sergeyshk.github.io/ruTS/en/corpus/keyness/)** - keywords, collocations, word dispersion, KWIC concordance, stylometry, corpus comparison across all features with effect sizes
 * **[Datasets](https://sergeyshk.github.io/ruTS/en/datasets/sovchlit/)** - ready-to-use preprocessed corpora with filtering
-* **[Visualizations](https://sergeyshk.github.io/ruTS/en/visualizers/zipf/)** - Zipf's law, Literature Fingerprinting, Word Tree, text highlighting by readability and style layers, corpus and stylometry plots
+* **[Visualizations](https://sergeyshk.github.io/ruTS/en/visualizers/zipf/)** - Zipf's law, Literature Fingerprinting, Word Tree, text highlighting by readability and style layers, corpus and stylometry plots, vocabulary growth and frequency spectrum, sentence lengths, the rhythm of verse lines
 
 ## Installation
 
