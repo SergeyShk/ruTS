@@ -1,4 +1,4 @@
-site_name: RuTS
+site_name: ruTS
 site_description: "Библиотека для извлечения статистик из текстов на русском языке"
 site_url: https://sergeyshk.github.io/ruTS/
 repo_url: https://github.com/SergeyShk/ruTS
@@ -96,6 +96,14 @@ plugins:
       lang:
         - ru
         - en
+  # Карточки ссылок; локально выключены - им нужна системная библиотека cairo
+  - social:
+      enabled: !ENV [CI, false]
+      cards_layout_options:
+        background_color: "#ffffff"
+        color: "#1976d2"
+        logo: docs/img/favicon.png
+        font_family: Source Sans 3
   - i18n:
       docs_structure: suffix
       fallback_to_default: true

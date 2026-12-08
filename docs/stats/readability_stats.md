@@ -66,7 +66,7 @@ ReadabilityStats(source, *, sents_extractor=None, words_extractor=None, preset=N
 
 | Пресет | Источник | Корпус | Тест Флеша-Кинкайда | Индекс Флеша |
 | :----- | :------- | :----- | :------------------ | :----------- |
-| `plainrussian` | [Plain Russian Language](https://github.com/infoculture/plainrussian) (Бегтин) | 68 текстов с метками класса | `0.318·ASL + 14.2·ASW − 30.5` | `206.835 − 1.3·ASL − 60.1·ASW` (Оборнева, вариант А) |
+| `plainrussian` | [Plain Russian Language](https://github.com/infoculture/plainrussian) (Бегтин) | 55 текстов с метками класса | `0.318·ASL + 14.2·ASW − 30.5` | `206.835 − 1.3·ASL − 60.1·ASW` (Оборнева, вариант А) |
 | `fiction` | Оборнева (2005/2006) | около 6 млн слов художественных текстов | `0.5·ASL + 8.4·ASW − 15.59` | `206.835 − 1.3·ASL − 60.1·ASW` (вариант А) |
 | `academic` | Соловьёв, Иванов, Солнышкина (2018); Солнышкина и Кисельников (2015) | 14 учебников обществознания для 5-11 классов | `0.36·ASL + 5.76·ASW − 11.97` (FKG_SIS) | `206.836 − 1.52·ASL − 65.14·ASW` (Оборнева, вариант Б) |
 
@@ -444,7 +444,7 @@ $$
 
 ### Формула Соловьёва, Иванова, Солнышкиной с частотностью { #calc_sis_grade_freq }
 
-`sis_grade_by_freq(mean_ipm, stage)` · [Соловьёв, Иванов, Солнышкина, 2023](http://ftp.pdmi.ras.ru/pub/publicat/znsl/v529/p140.pdf)
+`sis_grade_by_freq(mean_ipm, *, stage=None)` · [Соловьёв, Иванов, Солнышкина, 2023](http://ftp.pdmi.ras.ru/pub/publicat/znsl/v529/p140.pdf)
 { .metric-meta }
 
 ``` {.python .signature}
@@ -762,7 +762,7 @@ $$
 `sis_grade_by_stage(stage)` возвращает значение [формулы Соловьёва, Иванова, Солнышкиной](#sis_grade) с коэффициентами ступени обучения `stage`: `2-4`, `5-7` или `8-11`; неизвестная ступень дает `ParameterError`.
 { #sis_grade_by_stage }
 
-`sis_grade_by_freq(mean_ipm, stage=None)` возвращает значение [формулы с частотностью](#calc_sis_grade_freq) при средней частотности знаменательных слов `mean_ipm` - атрибуте [`mean_ipm_content`](lexical_stats.md#frequency) класса `LexicalStats` - с коэффициентами ступени `stage` или, без нее, общей формулы. Отрицательная, бесконечная или нечисловая частотность и неизвестная ступень дают `ParameterError`, а `nan` дает `nan`.
+`sis_grade_by_freq(mean_ipm, *, stage=None)` возвращает значение [формулы с частотностью](#calc_sis_grade_freq) при средней частотности знаменательных слов `mean_ipm` - атрибуте [`mean_ipm_content`](lexical_stats.md#frequency) класса `LexicalStats` - с коэффициентами ступени `stage` или, без нее, общей формулы. Отрицательная, бесконечная или нечисловая частотность и неизвестная ступень дают `ParameterError`, а `nan` дает `nan`.
 { #sis_grade_by_freq }
 
 <!-- core: stats/readability_stats.md:ReadabilityStats-get_stats 0cb58e2 -->

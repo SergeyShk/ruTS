@@ -106,10 +106,10 @@ LexicalStats(source, *, freq_dict=None)
 
 ### Частотность по словарю { #frequency }
 
-`coverage` · `mean_ipm` · `mean_ipm_content` · `mean_log_ipm` · `mean_log_ipm_content` · `mean_range` · `mean_dispersion` · [Ляшевская, Шаров](http://dict.ruslang.ru/freq.php)
+`coverage` · `mean_ipm` · `mean_ipm_content` · `mean_log_ipm` · `mean_log_ipm_content` · `mean_range` · `mean_dispersion` · [Ляшевская, Шаров](https://dict.ruslang.ru/freq.php)
 { .metric-meta }
 
-Метрики считаются по статьям `FreqDict` для ключей слов (`keys`, `entries`). Средняя частотность в ipm чувствительна к служебным словам (и - 35 000 ipm, в - 31 000), поэтому для сравнения текстов удобнее логарифм частотности или средняя по знаменательным словам. `mean_ipm_content` - признак FREQ2 формулы Соловьёва, Иванова, Солнышкиной ([`sis_grade_by_freq`](readability_stats.md#sis_grade_by_freq)).
+Метрики считаются по статьям `FreqDict` для ключей слов (`keys`, `entries`). Средняя частотность в ipm чувствительна к служебным словам (и - 36 000 ipm, в - 31 000), поэтому для сравнения текстов удобнее логарифм частотности или средняя по знаменательным словам. `mean_ipm_content` - признак FREQ2 формулы Соловьёва, Иванова, Солнышкиной ([`sis_grade_by_freq`](readability_stats.md#sis_grade_by_freq)).
 
 Редкие слова опускают покрытие и логарифм частотности и поднимают сюрпризал и долю вне топ-10000:
 

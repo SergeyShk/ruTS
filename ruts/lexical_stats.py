@@ -52,7 +52,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
 
     Ссылки:
         https://doi.org/10.3758/s13428-017-0924-4 (Kyle, Crossley, Berger 2018, TAALES)
-        http://dict.ruslang.ru/freq.php
+        https://dict.ruslang.ru/freq.php
 
     Пример использования:
         >>> from ruts import LexicalStats

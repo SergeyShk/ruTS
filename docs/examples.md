@@ -6,13 +6,13 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)
 
-[01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) - рассказ Чехова «Смерть чиновника» через все инструменты библиотеки по порядку: экстракторы, все группы статистик, подсветка и графики. В конце статистики всех текстов набора `TextsByGrade` сводятся в таблицу по классам текста.
+[01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) - рассказ Чехова «Смерть чиновника» через инструменты библиотеки по порядку: экстракторы, классы статистик, подсветка и графики. В конце статистики всех текстов набора `TextsByGrade` сводятся в таблицу по классам текста.
 
 ## Сложность текста по ступеням обучения
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb)
 
-[02_text_complexity_by_grade.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb) - 68 текстов `TextsByGrade` с меткой класса от 1 до 17 как ось сложности, на которую по очереди накладываются все группы статистик: формулы удобочитаемости и пресеты коэффициентов, лексика, синтаксис и морфология, связность. В конце - проверка на независимой хрестоматии для первого класса `SovChLit`.
+[02_text_complexity_by_grade.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb) - 68 текстов `TextsByGrade` с меткой класса от 1 до 17 как ось сложности, на которую по очереди накладываются группы статистик: формулы удобочитаемости и пресеты коэффициентов, лексика, синтаксис и морфология, связность. В конце - проверка на независимой хрестоматии для первого класса `SovChLit`.
 
 ## Попарное сравнение прозаиков
 

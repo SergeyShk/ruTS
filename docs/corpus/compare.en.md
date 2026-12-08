@@ -39,22 +39,22 @@ Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/r
 
     ```
                                             median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-    cohesion_content_overlap_2_sent                0.067           0.111  -0.049   -0.035   -1.478       -0.835  0.083     0.0
-    cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.200       -0.793  0.104     0.0
-    cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.319       -0.754  0.123     0.0
-    cohesion_content_overlap_adjacent              0.201           0.345  -0.171   -0.114   -1.223       -0.716  0.142     0.0
-    cohesion_content_overlap_all                   0.096           0.181  -0.113   -0.061   -1.113       -0.712  0.144     0.0
+    cohesion_content_overlap_2_sent                0.067           0.111  -0.049   -0.035   -1.473       -0.833  0.084     0.0
+    cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.199       -0.793  0.104     0.0
+    cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.315       -0.752  0.124     0.0
+    cohesion_content_overlap_adjacent              0.200           0.343  -0.171   -0.114   -1.220       -0.715  0.142     0.0
+    cohesion_content_overlap_all                   0.096           0.180  -0.113   -0.061   -1.112       -0.712  0.144     0.0
     punct_ellipsis                                12.000           2.000   4.000   20.012    2.037        0.703  0.852     0.0
-    cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.030       -0.650  0.175     0.0
-    cohesion_noun_overlap_all                      0.048           0.098  -0.068   -0.031   -0.908       -0.649  0.176     0.0
-    cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.081   -1.006       -0.646  0.177     0.0
-    syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
+    cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.027       -0.649  0.176     0.0
+    cohesion_noun_overlap_all                      0.048           0.097  -0.068   -0.031   -0.906       -0.648  0.176     0.0
+    cohesion_noun_overlap_adjacent                 0.113           0.217  -0.130   -0.081   -1.005       -0.645  0.177     0.0
+    cohesion_p_given                               0.312           0.367  -0.064   -0.033   -1.164       -0.638  0.181     0.0
     {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
     ```
 
-Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often, and Chekhov has several times more ellipses and exclamations per 1000 words; Tolstoy has twice as many converb clauses per sentence. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of `cohesion_content_overlap_all` with `sents_mean` over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (`cohesion_content_overlap_2_sent`) repeats it only weakly (0.18 and 0.30). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.
+Cohesion sets the corpora apart most: Tolstoy repeats nouns and content words in adjacent and following sentences more often, and Chekhov has several times more ellipses and exclamations per 1000 words; Tolstoy has twice as many converb clauses per sentence. The overlaps in adjacent and in all pairs of sentences partly repeat the sentence length (the Spearman ρ of `cohesion_content_overlap_all` with `sents_mean` over the windows is 0.86 for Chekhov and 0.76 for Tolstoy), while the share of the lemmas repeated in the next two sentences (`cohesion_content_overlap_2_sent`) repeats it only weakly (0.18 and 0.31). Twenty works of Chekhov and one of Tolstoy are shorter than a window, so the windows come from 55 and 41 works.
 
-The p-values take the 1555 windows for independent (see the [warning](#statistics) below): 144 of the 190 features have a corrected p-value below 0.01, but only 27 show a large effect by Cliff's delta. The interval of the difference of the medians resamples whole works and is the safer guide: it excludes zero for 113 of those 144 features, and for the length of a sentence it spans −4.6 to −1.1 words, where the windows alone would give −3.7 to −2.4.
+The p-values take the 1555 windows for independent (see the [warning](#statistics) below): 143 of the 190 features have a corrected p-value below 0.01, but only 26 show a large effect by Cliff's delta. The interval of the difference of the medians resamples whole works and is the safer guide: it excludes zero for 110 of those 143 features, and for the length of a sentence it spans −4.6 to −1.1 words, where the windows alone would give −3.7 to −2.4.
 
 ## Parameters
 

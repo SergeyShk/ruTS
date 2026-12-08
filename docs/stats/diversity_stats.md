@@ -72,7 +72,7 @@ DiversityStats(source, *, words_extractor=None, mattr_window_len=50, mtld_thresh
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` | - | Источник данных |
 | `words_extractor` | `WordsExtractor` | `None` | Инструмент для извлечения слов, применяется к тексту вместо слов документа |
-| `window_len` | `int` | `50` | Размер окна для MATTR и сегмента для MSTTR (`MATTR_WINDOW_LEN`) |
+| `mattr_window_len` | `int` | `50` | Размер окна для MATTR и сегмента для MSTTR (`MATTR_WINDOW_LEN`) |
 | `mtld_threshold` | `float` | `0.72` | Порог TTR для MTLD, MA-MTLD и MTLD-W (`MTLD_TTR_THRESHOLD`) |
 | `mtld_min_len` | `int` | `10` | Минимальная длина фактора для MTLD, MA-MTLD и MTLD-W (`MTLD_MIN_LEN`) |
 | `hdd_sample_size` | `int` | `42` | Размер выборки для HD-D (`HDD_SAMPLE_SIZE`) |

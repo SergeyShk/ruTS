@@ -242,8 +242,8 @@ def punctuation_profile(text: str, *, n_words: int | None = None) -> dict[str, f
         n_words (int): Число слов; если не задано, слова извлекаются WordsExtractor
 
     Вывод:
-        dict[str, float]: Частоты типов на 1000 слов и yo_share; nan без слов
-            или без букв е и ё
+        dict[str, float]: Частоты типов на 1000 слов и yo_share; частоты - nan без слов,
+            yo_share - без букв е и ё
 
     Исключения:
         SourceTypeError: Если текст не строка

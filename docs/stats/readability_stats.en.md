@@ -57,7 +57,7 @@ The presets differ in the coefficients of the Flesch-Kincaid test and the Flesch
 
 | Preset | Source | Corpus | Flesch-Kincaid test | Flesch index |
 | :----- | :----- | :----- | :------------------ | :----------- |
-| `plainrussian` | [Plain Russian Language](https://github.com/infoculture/plainrussian) (Begtin) | 68 grade-labeled texts | `0.318·ASL + 14.2·ASW − 30.5` | `206.835 − 1.3·ASL − 60.1·ASW` (Oborneva, variant A) |
+| `plainrussian` | [Plain Russian Language](https://github.com/infoculture/plainrussian) (Begtin) | 55 grade-labeled texts | `0.318·ASL + 14.2·ASW − 30.5` | `206.835 − 1.3·ASL − 60.1·ASW` (Oborneva, variant A) |
 | `fiction` | Oborneva (2005/2006) | about 6 million words of fiction | `0.5·ASL + 8.4·ASW − 15.59` | `206.835 − 1.3·ASL − 60.1·ASW` (variant A) |
 | `academic` | Solovyev, Ivanov, Solnyshkina (2018); Solnyshkina and Kiselnikov (2015) | 14 social studies textbooks for grades 5-11 | `0.36·ASL + 5.76·ASW − 11.97` (FKG_SIS) | `206.836 − 1.52·ASL − 65.14·ASW` (Oborneva, variant B) |
 
@@ -355,7 +355,7 @@ The default coefficients are those of the general formula, the coefficients of t
 
 ### Solovyev, Ivanov and Solnyshkina formula with frequency { #calc_sis_grade_freq }
 
-`sis_grade_by_freq(mean_ipm, stage)` · [Solovyev, Ivanov, Solnyshkina, 2023](http://ftp.pdmi.ras.ru/pub/publicat/znsl/v529/p140.pdf)
+`sis_grade_by_freq(mean_ipm, *, stage=None)` · [Solovyev, Ivanov, Solnyshkina, 2023](http://ftp.pdmi.ras.ru/pub/publicat/znsl/v529/p140.pdf)
 { .metric-meta }
 
 ``` {.python .signature}
@@ -637,7 +637,7 @@ In ruTS the method returns the reading times at the upper and the lower bound of
 `sis_grade_by_stage(stage)` returns the value of the [Solovyev, Ivanov and Solnyshkina formula](#sis_grade) with the coefficients of the education stage `stage`: `2-4`, `5-7` or `8-11`; an unknown stage raises `ParameterError`.
 { #sis_grade_by_stage }
 
-`sis_grade_by_freq(mean_ipm, stage=None)` returns the value of the [formula with frequency](#calc_sis_grade_freq) at the mean frequency of content words `mean_ipm` - the [`mean_ipm_content`](lexical_stats.md#frequency) attribute of `LexicalStats` - with the coefficients of the stage `stage` or, without it, of the general formula. A negative, infinite or non-numeric frequency and an unknown stage raise `ParameterError`, and `nan` gives `nan`.
+`sis_grade_by_freq(mean_ipm, *, stage=None)` returns the value of the [formula with frequency](#calc_sis_grade_freq) at the mean frequency of content words `mean_ipm` - the [`mean_ipm_content`](lexical_stats.md#frequency) attribute of `LexicalStats` - with the coefficients of the stage `stage` or, without it, of the general formula. A negative, infinite or non-numeric frequency and an unknown stage raise `ParameterError`, and `nan` gives `nan`.
 { #sis_grade_by_freq }
 
 --8<-- "stats/readability_stats.md:ReadabilityStats-get_stats"

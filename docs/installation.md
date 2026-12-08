@@ -28,8 +28,6 @@ pip install "ruts[viz]"
 !!! warning "Graphviz"
     Только [дереву слов](visualizers/word_tree.md) и [сети коллокаций](visualizers/corpus.md#collocation_network) нужны исполняемые файлы [Graphviz](https://graphviz.org/download/) (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): пакет `graphviz` из extra `viz` - лишь обертка, без них `render()` и показ графа в Jupyter завершатся ошибкой `ExecutableNotFound`.
 
-`import ruts` не загружает pandas: он подключается при первом обращении к корпусным функциям.
-
 !!! note "Наборы данных"
     [Наборы данных](datasets/sovchlit.md) по умолчанию загружаются в директорию `ruts_data` рядом с пакетом (`DEFAULT_DATA_DIR` в `ruts.constants`), при установке из колеса - в `site-packages/ruts_data`, куда у системного Python запись может быть запрещена. Свою директорию задает аргумент `data_dir` набора данных или переменная окружения `RUTS_DATA_DIR` до импорта пакета:
 
@@ -50,7 +48,7 @@ pip install "ruts[viz]"
     git clone https://github.com/SergeyShk/ruTS.git
     ```
 
-2. Перейти в неё:
+2. Перейти в директорию репозитория:
 
     ``` bash
     cd ruTS

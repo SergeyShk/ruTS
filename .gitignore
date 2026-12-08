@@ -21,6 +21,7 @@ coverage.xml
 # Данные и документация
 ruts_data
 benchmark_data
+.cache
 site/
 docs/core/
 

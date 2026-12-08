@@ -117,7 +117,11 @@ ruts stats -f json text.txt
 ruts report text.txt -o report.html
 ```
 
-A walkthrough of one short story with every tool of the library is in the notebook [examples/01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) (opens in [Colab](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)), the other notebooks are on the [examples](https://sergeyshk.github.io/ruTS/en/examples/) page.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SergeyShk/ruTS/master/docs/img/cli.gif" alt="The ruts command in a terminal" width="760">
+</p>
+
+A walkthrough of one short story with the tools of the library is in the notebook [examples/01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) (opens in [Colab](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)), the other notebooks are on the [examples](https://sergeyshk.github.io/ruTS/en/examples/) page.
 
 ## Comparison with textstat and textacy
 
@@ -372,7 +376,7 @@ The part of speech and 15 features - case, aspect, tense, mood, transitivity and
 Прошедшее                     |    1
 ```
 
-Individual words can be analysed with decoded features via `ms.explain_text(filter_none=True)`.
+`ms.explain_text(filter_none=True)` gives the features of every word.
 
 More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/morph_stats/).
 
@@ -455,9 +459,9 @@ By letters, without devoicing or stress:
  'consonant_vowel_ratio': 1.48,
  'cv_entropy': 3.1395722619867223,
  'hardness': 0.5625,
+ 'hiatuses_per_word': 0.0,
  'mean_syllable_len': 2.48,
  'p_heavy_clusters': 0.034482758620689655,
- 'hiatuses_per_word': 0.0,
  'p_junction_clusters': 0.0,
  'p_junction_hiatus': 0.0,
  'p_open_syllables': 0.76,
@@ -579,10 +583,10 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/lexical_st
 
 Stresses, meter and rhyme for syllabo-tonic verse:
 
-*   Stresses by a stress mark in the text, by the letter ё and by Ilya Koziev's dictionary (1.68 million word forms, downloaded once: `StressDict().download()`)
+*   Stresses by a stress mark in the text, by the letter ё and by Ilya Koziev's dictionary (downloaded once: `StressDict().download()`)
 *   Meter by the Barakhnin algorithm - from iamb to anapest, `None` for dolnik, free verse and prose; number of feet, pyrrhics, stress profile
 *   Rhyme schemes (`ABAB`, `-A-A`), ending types, stanzas
-*   On the RIFMA dataset stresses agree with the manual annotation for 97% of words, rhymes are found with 94% precision and 90% recall
+*   On the RIFMA dataset stresses agree with the manual annotation for 97% of words, rhymes are found with 94% precision and 91% recall
 
 ```python
 >>> from ruts import VerseStats
@@ -615,7 +619,7 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/verse_stat
 
 <br>
 
-Functions of the `ruts.corpus` subpackage over word lists; results are lists of named tuples (`pd.DataFrame(result)` gives a table):
+Functions of the `ruts.corpus` subpackage over word lists; results are lists of named tuples (`pd.DataFrame(result)` gives a table) or tables right away:
 
 *   Keywords relative to a reference corpus or the Lyashevskaya-Sharoff frequency dictionary: G², Log Ratio, %DIFF and other measures
 *   Collocations within a window by logDice, MI, t-score and other association measures, collocates of a single word
@@ -801,6 +805,7 @@ Bug reports, ideas and pull requests are welcome - [issues](https://github.com/S
 *   **docs** - project documentation
 *   **ruts**:
     *   basic_stats.py - basic text statistics
+    *   cli.py - the `ruts` command
     *   cohesion_stats.py - cohesion statistics
     *   constants.py - main constants
     *   diversity_stats.py - lexical diversity metrics
@@ -810,6 +815,7 @@ Bug reports, ideas and pull requests are welcome - [issues](https://github.com/S
     *   morph_stats.py - morphological statistics
     *   phon_stats.py - phonostatistics
     *   readability_stats.py - readability metrics
+    *   report.py - HTML report
     *   style_stats.py - SEO style metrics
     *   syllables.py - syllables and stress
     *   syntax_stats.py - syntactic statistics
@@ -839,11 +845,12 @@ Bug reports, ideas and pull requests are welcome - [issues](https://github.com/S
         *   highlight.py - text highlighting
         *   sentences.py - sentence lengths
         *   stylometry.py - dendrogram, principal components, scaling, distances within and between authors, rolling Delta, Zeta markers, Mendenhall curves
-        *   vocabulary.py - Heaps's law and frequency spectrum
+        *   verse.py - rhythm of the lines
+        *   vocabulary.py - Heaps' law and frequency spectrum
         *   word_tree.py - Word Tree
         *   zipf.py - Zipf's law
 *   **tests** - tests mirroring the package structure
-*   **scripts** - scripts that fetch the anyTS documentation pages and draw the pipeline figure
+*   **scripts** - scripts that fetch the anyTS documentation pages, draw the pipeline figure and run the comparison with textstat and textacy
 *   **examples** - example notebooks
 *   **demo** - Gradio demo for Hugging Face Spaces
 

@@ -117,7 +117,11 @@ ruts stats -f json текст.txt
 ruts report текст.txt -o отчет.html
 ```
 
-Разбор одного рассказа всеми инструментами библиотеки - в ноутбуке [examples/01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) (открывается в [Colab](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)), остальные ноутбуки - на странице [примеров](https://sergeyshk.github.io/ruTS/examples/).
+<p align="center">
+  <img src="https://raw.githubusercontent.com/SergeyShk/ruTS/master/docs/img/cli.gif" alt="Команда ruts в терминале" width="760">
+</p>
+
+Разбор одного рассказа инструментами библиотеки - в ноутбуке [examples/01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) (открывается в [Colab](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)), остальные ноутбуки - на странице [примеров](https://sergeyshk.github.io/ruTS/examples/).
 
 ## Сравнение с textstat и textacy
 
@@ -372,7 +376,7 @@ WindowStats(mean=0.9333333333333332, std=0.11547005383792512, lower=0.6464898180
 Прошедшее                     |    1
 ```
 
-Отдельные слова можно разобрать с расшифровкой признаков через `ms.explain_text(filter_none=True)`.
+Признаки каждого слова даёт `ms.explain_text(filter_none=True)`.
 
 Подробнее - в [документации](https://sergeyshk.github.io/ruTS/stats/morph_stats/).
 
@@ -455,9 +459,9 @@ SEO-метрики по общепринятым определениям (фо�
  'consonant_vowel_ratio': 1.48,
  'cv_entropy': 3.1395722619867223,
  'hardness': 0.5625,
+ 'hiatuses_per_word': 0.0,
  'mean_syllable_len': 2.48,
  'p_heavy_clusters': 0.034482758620689655,
- 'hiatuses_per_word': 0.0,
  'p_junction_clusters': 0.0,
  'p_junction_hiatus': 0.0,
  'p_open_syllables': 0.76,
@@ -579,10 +583,10 @@ SEO-метрики по общепринятым определениям (фо�
 
 Ударения, метр и рифма для силлабо-тонического стиха:
 
-*   Ударения по знаку ударения в тексте, по букве ё и по словарю Ильи Козиева (1,68 млн словоформ, загружается один раз: `StressDict().download()`)
+*   Ударения по знаку ударения в тексте, по букве ё и по словарю Ильи Козиева (загружается один раз: `StressDict().download()`)
 *   Метр по алгоритму Барахнина - от ямба до анапеста, `None` для дольника, верлибра и прозы; число стоп, пиррихии, профиль ударности
 *   Схемы рифмовки (`ABAB`, `-A-A`), типы окончаний, строфы
-*   На наборе RIFMA ударения совпадают с ручной разметкой у 97% слов, рифмы находятся с точностью 94% и полнотой 90%
+*   На наборе RIFMA ударения совпадают с ручной разметкой у 97% слов, рифмы находятся с точностью 94% и полнотой 91%
 
 ```python
 >>> from ruts import VerseStats
@@ -615,7 +619,7 @@ SEO-метрики по общепринятым определениям (фо�
 
 <br>
 
-Функции подпакета `ruts.corpus` над списками слов; результаты - списки именованных кортежей (`pd.DataFrame(result)` даёт таблицу):
+Функции подпакета `ruts.corpus` над списками слов; результаты - списки именованных кортежей (`pd.DataFrame(result)` даёт таблицу) или сразу таблицы:
 
 *   Ключевые слова относительно эталонного корпуса или частотного словаря Ляшевской и Шарова: G², Log Ratio, %DIFF и другие меры
 *   Коллокации в окне по logDice, MI, t-score и другим мерам ассоциации, сочетаемость одного слова
@@ -801,6 +805,7 @@ uv run pre-commit install
 *   **docs** - документация по проекту
 *   **ruts**:
     *   basic_stats.py - базовые текстовые статистики
+    *   cli.py - команда `ruts`
     *   cohesion_stats.py - статистики связности текста
     *   constants.py - основные используемые константы
     *   diversity_stats.py - метрики лексического разнообразия текста
@@ -810,6 +815,7 @@ uv run pre-commit install
     *   morph_stats.py - морфологические статистики
     *   phon_stats.py - фоностатистики текста
     *   readability_stats.py - метрики удобочитаемости текста
+    *   report.py - HTML-отчет
     *   style_stats.py - SEO-метрики стиля текста
     *   syllables.py - слоги и ударение
     *   syntax_stats.py - синтаксические статистики текста
@@ -839,11 +845,12 @@ uv run pre-commit install
         *   highlight.py - Подсветка текста
         *   sentences.py - Длины предложений
         *   stylometry.py - Дендрограмма, главные компоненты, шкалирование, расстояния внутри и между авторами, скользящая дельта, маркеры Zeta, кривые Менденхолла
+        *   verse.py - Ритм строк
         *   vocabulary.py - Закон Хипса и спектр частот
         *   word_tree.py - Дерево слов
         *   zipf.py - Закон Ципфа
 *   **tests** - тесты, повторяющие структуру пакета
-*   **scripts** - скрипты загрузки страниц документации anyTS и картинки конвейера
+*   **scripts** - скрипты загрузки страниц документации anyTS, картинки конвейера и сравнения с textstat и textacy
 *   **examples** - ноутбуки с примерами
 *   **demo** - демонстрация на Gradio для Hugging Face Spaces
 
