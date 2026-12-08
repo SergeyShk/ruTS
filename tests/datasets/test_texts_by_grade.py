@@ -69,8 +69,8 @@ def test_download(dataset):
     if dataset.filepath:
         pytest.skip(f"Не нужно загружать набор данных при каждом запуске теста {dataset.filepath}")
     dataset.download()
-    assert Path(dataset._filepath).is_file()
-    assert Path(dataset.data_dir).is_dir()
+    assert not dataset._filepath.exists()
+    assert dataset.filepath is not None
 
 
 def test_oserror():
@@ -113,7 +113,7 @@ def test_get_texts_max_len(dataset, max_len):
 
 
 def test_get_records(dataset):
-    fields = ["grade", "subject", "source", "text", "file"]
+    fields = ["grade", "title", "source", "text", "file"]
     for record in dataset.get_records(limit=2):
         assert isinstance(record, dict)
         assert all(field in record for field in fields)
@@ -126,23 +126,23 @@ def test_get_records_grade(dataset, grade, expected):
     assert all(record["grade"] == grade for record in records)
 
 
-def test_get_records_subject(dataset):
-    records = list(dataset.get_records(subject="ряба"))
+def test_get_records_title(dataset):
+    records = list(dataset.get_records(title="ряба"))
     assert len(records) == 1
-    assert records[0]["subject"] == "Курочка Ряба"
+    assert records[0]["title"] == "Курочка Ряба"
     assert records[0]["source"] == "http://skazki.org.ru/tales/yaichko/"
     assert records[0]["text"].startswith("Жил себе дед да баба")
 
 
 def test_get_records_no_source(dataset):
-    records = list(dataset.get_records(subject="Буратино"))
+    records = list(dataset.get_records(title="Буратино"))
     assert len(records) == 1
     assert records[0]["source"] == ""
     assert sum(1 for record in dataset if not record["source"]) == 2
 
 
 def test_get_records_commented_source(dataset):
-    records = list(dataset.get_records(subject="Котлован"))
+    records = list(dataset.get_records(title="Котлован"))
     assert len(records) == 1
     assert records[0]["source"] == "http://ilibrary.ru/text/1010/p.1/index.html"
 
@@ -179,6 +179,7 @@ def test_download_extracts_existing_archive(tmp_path):
     shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
     dataset.download()
     assert dataset.check_data()
+    assert not dataset._filepath.exists()
 
 
 def test_download_replaces_broken_archive(tmp_path, monkeypatch):
@@ -213,9 +214,9 @@ def test_download_replaces_broken_archive(tmp_path, monkeypatch):
         other.download()
 
 
-@pytest.mark.parametrize("subject, expected", [(".", 46), ("(", 0)])
-def test_subject_escaped(dataset, subject, expected):
-    assert len(list(dataset.get_records(subject=subject))) == expected
+@pytest.mark.parametrize("title, expected", [(".", 46), ("(", 0)])
+def test_title_escaped(dataset, title, expected):
+    assert len(list(dataset.get_records(title=title))) == expected
 
 
 @pytest.fixture(scope="module")
@@ -343,7 +344,7 @@ def test_level_norms_follow_datasets(dataset, first_grade_reader):
     texts = [*dataset, *first_grade_reader]
     stages: dict[int, list[dict[str, float]]] = {}
     for record in texts:
-        if record.get("subject") in NON_FICTION or BasicStats(record["text"]).n_words < 100:
+        if record.get("title") in NON_FICTION or BasicStats(record["text"]).n_words < 100:
             continue
         for low, high, _, _ in GRADE_AGE_LEVELS:
             if low <= record["grade"] <= high <= 11:

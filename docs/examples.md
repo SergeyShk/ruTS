@@ -30,7 +30,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/05_poetry.ipynb)
 
-[05_poetry.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/05_poetry.ipynb) - стиховедческие статистики и фоностатистики на `PoetryCorpus` (16 694 стихотворения XVIII-XX веков): онегинская строфа через `VerseStats`, метры и число стоп по эпохам и авторам, профиль ударности четырёхстопного ямба против ручных подсчётов Тарановского, схемы рифмовки и окончания строк, ударные гласные и аллитерация, проверка ударений и рифм на наборе RIFMA.
+[05_poetry.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/05_poetry.ipynb) - стиховедческие статистики и фоностатистики на `PoetryCorpus` (16 405 стихотворений XVIII-XX веков): онегинская строфа через `VerseStats`, метры и число стоп по эпохам и авторам, профиль ударности четырёхстопного ямба против ручных подсчётов Тарановского, схемы рифмовки и окончания строк, ударные гласные и аллитерация, проверка ударений и рифм на наборе RIFMA.
 
 ## Запуск локально
 

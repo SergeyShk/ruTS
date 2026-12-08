@@ -79,13 +79,13 @@ class TextsByGrade(Dataset):
          'Наименование': 'texts_by_grade'}
 
     Итерация по набору данных:
-        >>> for record in tbg.get_records(grade=1, subject='Ряба'):
+        >>> for record in tbg.get_records(grade=1, title='Ряба'):
         ...     pprint(record)
         {'file': ...Path('.../texts/texts_by_grade_v1/grade_1/9'),
          'grade': 1,
          'source': 'http://skazki.org.ru/tales/yaichko/',
-         'subject': 'Курочка Ряба',
-         'text': 'Жил себе дед да баба, у них была курочка Ряба...'}
+         'text': 'Жил себе дед да баба, у них была курочка Ряба...',
+         'title': 'Курочка Ряба'}
 
     Аргументы:
         data_dir (str|Path): Путь к директории с набором данных
@@ -110,11 +110,9 @@ class TextsByGrade(Dataset):
     @property
     def filepath(self) -> str | None:
         """
-        Путь к архиву набора данных
+        Путь к каталогу текстов набора данных; None, пока набор не загружен
         """
-        if self._filepath.is_file():
-            return str(self._filepath)
-        return None
+        return str(self._dirpath) if is_complete(self._dirpath, FILE_COUNTS) else None
 
     def check_data(self) -> bool:
         """
@@ -142,7 +140,8 @@ class TextsByGrade(Dataset):
 
         Описание:
             Поврежденный архив загружается заново один раз; если архив уже есть,
-            а набор неполон, архив извлекается заново
+            а набор неполон, архив извлекается заново. Извлеченный архив удаляется;
+            без него недостающие файлы загружаются заново
 
         Аргументы:
             force (bool): Загрузить набор данных, даже если он уже загружен
@@ -166,7 +165,7 @@ class TextsByGrade(Dataset):
         self,
         *,
         grade: int | None = None,
-        subject: str | None = None,
+        title: str | None = None,
         min_len: int | None = None,
         max_len: int | None = None,
         limit: int | None = None,
@@ -176,7 +175,7 @@ class TextsByGrade(Dataset):
 
         Аргументы:
             grade (int): Уровень сложности текстов
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
             limit (int): Количество текстов
@@ -184,7 +183,7 @@ class TextsByGrade(Dataset):
         Вывод:
             generator[str]: Генератор текстов
         """
-        filters = self.__get_filters(grade, subject, min_len, max_len)
+        filters = self.__get_filters(grade, title, min_len, max_len)
         check_limit(limit)
         for record in islice(self.__filtered_iter(filters), limit):
             yield record["text"]
@@ -193,7 +192,7 @@ class TextsByGrade(Dataset):
         self,
         *,
         grade: int | None = None,
-        subject: str | None = None,
+        title: str | None = None,
         min_len: int | None = None,
         max_len: int | None = None,
         limit: int | None = None,
@@ -203,7 +202,7 @@ class TextsByGrade(Dataset):
 
         Аргументы:
             grade (int): Уровень сложности текстов
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
             limit (int): Количество текстов
@@ -211,7 +210,7 @@ class TextsByGrade(Dataset):
         Вывод:
             generator[dict[str, object]]: Генератор записей
         """
-        filters = self.__get_filters(grade, subject, min_len, max_len)
+        filters = self.__get_filters(grade, title, min_len, max_len)
         check_limit(limit)
         yield from islice(self.__filtered_iter(filters), limit)
 
@@ -263,7 +262,7 @@ class TextsByGrade(Dataset):
                 headers = tuple(header.split(": ", 1)[1] for header in header_block.split("\n"))
             return {
                 "grade": int(headers[0]),
-                "subject": headers[1],
+                "title": headers[1],
                 "source": headers[2],
                 "text": text,
                 "file": filepath,
@@ -274,7 +273,7 @@ class TextsByGrade(Dataset):
     @staticmethod
     def __get_filters(
         grade: int | None,
-        subject: str | None,
+        title: str | None,
         min_len: int | None,
         max_len: int | None,
     ) -> Filters:
@@ -283,7 +282,7 @@ class TextsByGrade(Dataset):
 
         Аргументы:
             grade (int): Уровень сложности текстов
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
 
@@ -301,7 +300,7 @@ class TextsByGrade(Dataset):
             if grade not in GRADES:
                 raise ParameterError(f"Некорректно выбран уровень текста {GRADES} - {grade}")
             filters.append(lambda record: record["grade"] == grade)
-        if subject is not None:
-            filters.append(substring_filter("subject", subject))
+        if title is not None:
+            filters.append(substring_filter("title", title))
         filters.extend(length_filters(min_len, max_len))
         return filters

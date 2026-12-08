@@ -57,7 +57,7 @@ Raises:
 
 ## Methods
 
-`download(force=False)` downloads the archive from the network with checksum verification and extracts the files.
+`download(force=False)` downloads the archive from the network with checksum verification, extracts the files and deletes the archive.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -67,19 +67,20 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 
 `check_data()` checks that the dataset is downloaded completely and returns `True`; a dataset that is not downloaded or incomplete raises `DatasetNotFoundError` with the commands to download it.
 
-`get_texts(genre=None, author=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
+`get_texts(genre=None, author=None, title=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `genre` | `str` | `None` | Genre: `prose`, `poems`, `publicism` or `drama` |
-| `author` | `str` | `None` | Author (substring of the Russian name, ignoring case and ё) |
+| `author` | `str` | `None` | Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
+| `title` | `str` | `None` | Title (substring, ignoring case and ё) |
 | `year_from` | `int` | `None` | Earliest year of writing |
 | `year_to` | `int` | `None` | Latest year of writing |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |
 
-Works without a year do not pass the year filters. An unknown genre, an `author` that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file that cannot be read `DataFileError`.
+Works without a year do not pass the year filters. An unknown genre, an `author` or a `title` that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a dataset that is not downloaded `DatasetNotFoundError`, a file that cannot be read `DataFileError`.
 
 === "Code"
 

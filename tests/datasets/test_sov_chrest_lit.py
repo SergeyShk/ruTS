@@ -26,7 +26,7 @@ def dataset(tmp_path_factory):
 def test_download(tmp_path):
     dataset = SovChLit(data_dir=tmp_path)
     dataset.download()
-    assert Path(dataset._filepath).is_file()
+    assert not dataset._filepath.exists()
     assert dataset.check_data()
 
 
@@ -35,6 +35,7 @@ def test_download_extracts_existing_archive(tmp_path):
     shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
     dataset.download()
     assert dataset.check_data()
+    assert not dataset._filepath.exists()
 
 
 def test_download_replaces_broken_archive(tmp_path, monkeypatch):
@@ -96,7 +97,7 @@ def test_get_texts_max_len(dataset, max_len):
 
 
 def test_get_records(dataset):
-    fields = ["grade", "book", "year", "category", "type", "subject", "author"]
+    fields = ["grade", "book", "year", "category", "type", "title", "author"]
     for record in dataset.get_records(limit=2):
         assert isinstance(record, dict)
         assert all(field in record for field in fields)
@@ -138,14 +139,22 @@ def test_get_records_text_type(dataset, text_type, expected):
     assert len(records) == expected
 
 
-@pytest.mark.parametrize("subject, expected", [("Лиса", 6), ("Погляди", 3), ("Ленин", 6)])
-def test_get_records_subject(dataset, subject, expected):
-    records = list(dataset.get_records(subject=subject))
+@pytest.mark.parametrize("title, expected", [("Лиса", 6), ("Погляди", 3), ("Ленин", 6)])
+def test_get_records_title(dataset, title, expected):
+    records = list(dataset.get_records(title=title))
     assert len(records) == expected
 
 
 @pytest.mark.parametrize(
-    "author, expected", [("Скребицкий", 10), ("Михалков", 4), ("Чуковский", 1)]
+    "author, expected",
+    [
+        ("Скребицкий", 10),
+        ("Михалков", 4),
+        ("Чуковский", 1),
+        ("Лев Толстой", 13),
+        ("Алексей Толстой", 0),
+        ("Зинаида Александрова", 3),
+    ],
 )
 def test_get_records_author(dataset, author, expected):
     records = list(dataset.get_records(author=author))
@@ -186,6 +195,6 @@ def test_empty_header_field(dataset):
     assert any(record["author"] == "" for record in dataset)
 
 
-@pytest.mark.parametrize("subject, expected", [("(", 0), (".", 1), ("лиса", 6)])
-def test_subject_escaped(dataset, subject, expected):
-    assert len(list(dataset.get_records(subject=subject))) == expected
+@pytest.mark.parametrize("title, expected", [("(", 0), (".", 1), ("лиса", 6)])
+def test_title_escaped(dataset, title, expected):
+    assert len(list(dataset.get_records(title=title))) == expected

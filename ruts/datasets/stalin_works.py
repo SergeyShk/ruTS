@@ -98,8 +98,8 @@ class StalinWorks(Dataset):
         {'file': ...Path('.../texts/stalin_works_v1/volume_14/59'),
          'is_translation': False,
          'source': 'Книга "Иосиф Сталин в объятиях семьи"',
-         'subject': 'Письмо матери 10 марта 1937 года',
          'text': 'Маме – моей привет!...',
+         'title': 'Письмо матери 10 марта 1937 года',
          'topic': '',
          'type': 'Письмо',
          'volume': 14,
@@ -128,11 +128,9 @@ class StalinWorks(Dataset):
     @property
     def filepath(self) -> str | None:
         """
-        Путь к архиву набора данных
+        Путь к каталогу текстов набора данных; None, пока набор не загружен
         """
-        if self._filepath.is_file():
-            return str(self._filepath)
-        return None
+        return str(self._dirpath) if is_complete(self._dirpath, FILE_COUNTS) else None
 
     def check_data(self) -> bool:
         """
@@ -160,7 +158,8 @@ class StalinWorks(Dataset):
 
         Описание:
             Поврежденный архив загружается заново один раз; если архив уже есть,
-            а набор неполон, архив извлекается заново
+            а набор неполон, архив извлекается заново. Извлеченный архив удаляется;
+            без него недостающие файлы загружаются заново
 
         Аргументы:
             force (bool): Загрузить набор данных, даже если он уже загружен
@@ -188,7 +187,7 @@ class StalinWorks(Dataset):
         text_type: str | None = None,
         is_translation: bool | None = None,
         source: str | None = None,
-        subject: str | None = None,
+        title: str | None = None,
         topic: str | None = None,
         min_len: int | None = None,
         max_len: int | None = None,
@@ -203,7 +202,7 @@ class StalinWorks(Dataset):
             text_type (str): Тип текстов из TEXT_TYPES
             is_translation (bool): Признак перевода
             source (str): Первоначальный источник текстов (подстрока без учета регистра и буквы ё)
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             topic (str): Наименование подраздела текстов (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
@@ -218,7 +217,7 @@ class StalinWorks(Dataset):
             text_type,
             is_translation,
             source,
-            subject,
+            title,
             topic,
             min_len,
             max_len,
@@ -235,7 +234,7 @@ class StalinWorks(Dataset):
         text_type: str | None = None,
         is_translation: bool | None = None,
         source: str | None = None,
-        subject: str | None = None,
+        title: str | None = None,
         topic: str | None = None,
         min_len: int | None = None,
         max_len: int | None = None,
@@ -250,7 +249,7 @@ class StalinWorks(Dataset):
             text_type (str): Тип текстов из TEXT_TYPES
             is_translation (bool): Признак перевода
             source (str): Первоначальный источник текстов (подстрока без учета регистра и буквы ё)
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             topic (str): Наименование подраздела текстов (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
@@ -265,7 +264,7 @@ class StalinWorks(Dataset):
             text_type,
             is_translation,
             source,
-            subject,
+            title,
             topic,
             min_len,
             max_len,
@@ -331,7 +330,7 @@ class StalinWorks(Dataset):
                 "type": headers[2],
                 "is_translation": bool(int(headers[3])),
                 "source": headers[4],
-                "subject": headers[5],
+                "title": headers[5],
                 "topic": headers[6],
                 "text": text,
                 "file": filepath,
@@ -346,7 +345,7 @@ class StalinWorks(Dataset):
         text_type: str | None,
         is_translation: bool | None,
         source: str | None,
-        subject: str | None,
+        title: str | None,
         topic: str | None,
         min_len: int | None,
         max_len: int | None,
@@ -360,7 +359,7 @@ class StalinWorks(Dataset):
             text_type (str): Тип текстов из TEXT_TYPES
             is_translation (bool): Признак перевода
             source (str): Первоначальный источник текстов (подстрока без учета регистра и буквы ё)
-            subject (str): Наименование текстов (подстрока без учета регистра и буквы ё)
+            title (str): Название текста (подстрока без учета регистра и буквы ё)
             topic (str): Наименование подраздела текстов (подстрока без учета регистра и буквы ё)
             min_len (int): Минимальная длина текста (в символах)
             max_len (int): Максимальная длина текста (в символах)
@@ -390,8 +389,8 @@ class StalinWorks(Dataset):
             filters.append(lambda record: record["is_translation"] == is_translation)
         if source is not None:
             filters.append(substring_filter("source", source))
-        if subject is not None:
-            filters.append(substring_filter("subject", subject))
+        if title is not None:
+            filters.append(substring_filter("title", title))
         if topic is not None:
             filters.append(substring_filter("topic", topic))
         filters.extend(length_filters(min_len, max_len))

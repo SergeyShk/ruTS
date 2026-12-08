@@ -657,7 +657,7 @@ SEO-метрики по общепринятым определениям (фо�
 *   [stalin_works](https://sergeyshk.github.io/ruTS/datasets/stalinworks/) - полное собрание сочинений И.В. Сталина
 *   [freq2011](https://sergeyshk.github.io/ruTS/datasets/freq2011/) - частотный словарь Ляшевской и Шарова: 52 138 лемм по НКРЯ
 *   [texts_by_grade](https://sergeyshk.github.io/ruTS/datasets/textsbygrade/) - тексты с метками класса проекта Plain Russian Language (CC0)
-*   [poetry_corpus](https://sergeyshk.github.io/ruTS/datasets/poetrycorpus/) - корпус русской поэзии PoetryCorpus Ильи Гусева: 16 694 стихотворения 195 авторов (Apache-2.0)
+*   [poetry_corpus](https://sergeyshk.github.io/ruTS/datasets/poetrycorpus/) - корпус русской поэзии PoetryCorpus Ильи Гусева: 16 405 стихотворений 194 авторов (Apache-2.0)
 *   [russian_literature](https://sergeyshk.github.io/ruTS/datasets/russianliterature/) - собрание русской классической литературы RusLit: 373 произведения 12 авторов (общественное достояние)
 *   [stress_dict](https://sergeyshk.github.io/ruTS/datasets/stressdict/) - словарь ударений Ильи Козиева: 1,68 млн словоформ (CC0)
 
@@ -681,9 +681,9 @@ SEO-метрики по общепринятым определениям (фо�
  'category': 'Весна',
  'file': PosixPath('.../ruts_data/texts/sov_chrest_lit_v1/grade_1/114'),
  'grade': 1,
- 'subject': 'Март',
  'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\n'
          'Зайчик бегает по парте и по карте на стене.',
+ 'title': 'Март',
  'type': 'Стихотворение',
  'year': 1963}
 ```

@@ -4,19 +4,19 @@
 PoetryCorpus(*, data_dir=DEFAULT_DATASET_DIR)
 ```
 
-The Russian poetry corpus [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus) collected by Ilya Gusev for the [rupo](https://github.com/IlyaGusev/rupo) library: 16,694 poems by 195 authors of the 18th-20th centuries, 13 million characters. Every poem has an author and a title (or its first line), 12,857 have years of writing (from 1725 to 1996), 3,904 have themes, 20 themes in total:
+The Russian poetry corpus [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus) collected by Ilya Gusev for the [rupo](https://github.com/IlyaGusev/rupo) library: 16,405 poems by 194 authors of the 18th-20th centuries, 13 million characters. Every poem has an author and a title (or its first line), 12,629 have years of writing (from 1725 to 1996), 3,889 have themes, 20 themes in total:
 
 | Theme | Poems | Theme | Poems |
 | :---- | :---- | :---- | :---- |
-| О любви (love) | 2,839 | О природе (nature) | 76 |
+| О любви (love) | 2,825 | О природе (nature) | 76 |
 | Военные (war) | 724 | Патриотические (patriotic) | 72 |
-| О дружбе (friendship) | 155 | Посвящения (dedications) | 38 |
+| О дружбе (friendship) | 154 | Посвящения (dedications) | 38 |
 | Детские (children's) | 106 | Спортивные (sports) | 36 |
 | О животных (animals) | 78 | the other 11 themes | up to 21 each |
 
-The most poems are by Vysotsky (539), Pushkin (401), Blok (286), Akhmatova (277) and Fet (251). License - [Apache-2.0](https://github.com/IlyaGusev/PoetryCorpus/blob/master/LICENSE). The corpus suits [stylometry](../corpus/stylometry.md), verse studies and model training.
+The most poems are by Vysotsky (539), Pushkin (365), Blok (279), Akhmatova (276), Tyutchev and Ehrenburg (237 each). License - [Apache-2.0](https://github.com/IlyaGusev/PoetryCorpus/blob/master/LICENSE). The corpus suits [stylometry](../corpus/stylometry.md), verse studies and model training.
 
-The corpus file (27 MB) is downloaded from the repository at a pinned commit and read as a stream.
+The corpus file (27 MB) is downloaded from the repository at a pinned commit and read as a stream. Repeated texts (289) are merged into one record, and the Latin look-alikes of Russian letters in Russian words are replaced with Cyrillic.
 
 Raises:
 
@@ -68,11 +68,12 @@ A file that cannot be downloaded or fails the checksum twice raises `DownloadErr
 
 `check_data()` checks that the corpus file is in place and returns `True`; a corpus that is not downloaded raises `DatasetNotFoundError` with the commands to download it.
 
-`get_texts(author=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
+`get_texts(author=None, title=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)` extracts texts (without headers) from the dataset.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `author` | `str` | `None` | Author (substring, ignoring case and ё) |
+| `author` | `str` | `None` | Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
+| `title` | `str` | `None` | Title or first line (substring, ignoring case and ё) |
 | `theme` | `str` | `None` | Theme (substring, ignoring case and ё) |
 | `year_from` | `int` | `None` | Earliest year of writing |
 | `year_to` | `int` | `None` | Latest year of writing |
@@ -80,7 +81,7 @@ A file that cannot be downloaded or fails the checksum twice raises `DownloadErr
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |
 
-Poems without a year do not pass the year filters. An `author` or a `theme` that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a corpus that is not downloaded `DatasetNotFoundError`, a file the records cannot be extracted from `DataFileError`.
+Poems without a year do not pass the year filters. An `author`, a `title` or a `theme` that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a `limit` that is not a non-negative integer raise `ParameterError`; a corpus that is not downloaded `DatasetNotFoundError`, a file the records cannot be extracted from `DataFileError`.
 
 === "Code"
 
@@ -131,8 +132,8 @@ Burrows's Delta between poets over all their poems:
 
     ```
                        Александр Пушкин  Михаил Лермонтов  Анна Ахматова  Владимир Высоцкий
-    Александр Пушкин               0.00              1.04           1.37               1.43
+    Александр Пушкин               0.00              1.04           1.36               1.43
     Михаил Лермонтов               1.04              0.00           1.38               1.51
-    Анна Ахматова                  1.37              1.38           0.00               1.25
+    Анна Ахматова                  1.36              1.38           0.00               1.25
     Владимир Высоцкий              1.43              1.51           1.25               0.00
     ```

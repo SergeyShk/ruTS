@@ -170,7 +170,8 @@ class StressDict(Dataset):
 
         Описание:
             Поврежденный архив удаляется, следующий вызов загружает его заново;
-            если архив уже есть, а файла словаря нет, архив извлекается заново
+            если архив уже есть, а файла словаря нет, архив извлекается заново.
+            Извлеченный архив удаляется; без него недостающий файл загружается заново
 
         Аргументы:
             force (bool): Загрузить словарь, даже если он уже загружен
@@ -180,18 +181,20 @@ class StressDict(Dataset):
             DataFileError: Если архив не удалось извлечь
         """
         archive = self.data_dir.joinpath(ARCHIVE)
-        filepath = download_file(
-            url=DOWNLOAD_URL,
-            dirpath=self.data_dir,
-            filename=ARCHIVE,
-            force=force,
-            user_agent=USER_AGENT,
-        )
-        if filepath or not self._filepath.is_file():
+        if force or not self._filepath.is_file():
+            download_file(
+                url=DOWNLOAD_URL,
+                dirpath=self.data_dir,
+                filename=ARCHIVE,
+                force=force,
+                user_agent=USER_AGENT,
+            )
             if sha256(archive) != ARCHIVE_SHA256:
                 archive.unlink(missing_ok=True)
                 raise DownloadError(CORE_MESSAGES["checksum"].format(path=archive))
             extract_archive(archive, extract_dir=self.data_dir)
+        # Словарь на месте: архив не нужен, в том числе оставшийся от прежней версии
+        archive.unlink(missing_ok=True)
         self.check_data()
         load_index.cache_clear()
 

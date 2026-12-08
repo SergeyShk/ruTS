@@ -333,6 +333,7 @@ RUSSIAN = {
         "extract_archive",
         "fetch_archive",
         "length_filters",
+        "name_filter",
         "substring_filter",
         "to_path",
     },
