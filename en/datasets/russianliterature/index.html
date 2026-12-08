@@ -2259,7 +2259,7 @@
 </tbody>
 </table>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> downloads the archive from the network with checksum verification and extracts the files.</p>
+<p><code>download(force=False)</code> downloads the archive from the network with checksum verification, extracts the files and deletes the archive.</p>
 <table>
 <thead>
 <tr>
@@ -2280,7 +2280,7 @@
 </table>
 <p>An archive that cannot be downloaded or fails the checksum twice raises <code>DownloadError</code>, an archive that cannot be extracted <code>DataFileError</code>.</p>
 <p><code>check_data()</code> checks that the dataset is downloaded completely and returns <code>True</code>; a dataset that is not downloaded or incomplete raises <code>DatasetNotFoundError</code> with the commands to download it.</p>
-<p><code>get_texts(genre=None, author=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
+<p><code>get_texts(genre=None, author=None, title=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
 <table>
 <thead>
 <tr>
@@ -2301,7 +2301,13 @@
 <td style="text-align: left;"><code>author</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Author (substring of the Russian name, ignoring case and ё)</td>
+<td style="text-align: left;">Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>title</code></td>
+<td style="text-align: left;"><code>str</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Title (substring, ignoring case and ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>year_from</code></td>
@@ -2335,7 +2341,7 @@
 </tr>
 </tbody>
 </table>
-<p>Works without a year do not pass the year filters. An unknown genre, an <code>author</code> that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a dataset that is not downloaded <code>DatasetNotFoundError</code>, a file that cannot be read <code>DataFileError</code>.</p>
+<p>Works without a year do not pass the year filters. An unknown genre, an <code>author</code> or a <code>title</code> that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a dataset that is not downloaded <code>DatasetNotFoundError</code>, a file that cannot be read <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Code</label><label for="__tabbed_2_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">

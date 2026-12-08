@@ -2259,7 +2259,7 @@
 </tbody>
 </table>
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> загружает архив из сети с проверкой контрольной суммы и извлекает файлы.</p>
+<p><code>download(force=False)</code> загружает архив из сети с проверкой контрольной суммы, извлекает файлы и удаляет архив.</p>
 <table>
 <thead>
 <tr>
@@ -2280,7 +2280,7 @@
 </table>
 <p>Архив, который не удалось загрузить или который дважды не прошел проверку контрольной суммы, дает <code>DownloadError</code>, архив, который не удалось извлечь, - <code>DataFileError</code>.</p>
 <p><code>check_data()</code> проверяет, что набор данных загружен полностью, и возвращает <code>True</code>; незагруженный или неполный набор дает <code>DatasetNotFoundError</code> с командами загрузки.</p>
-<p><code>get_texts(genre=None, author=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
+<p><code>get_texts(genre=None, author=None, title=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
 <table>
 <thead>
 <tr>
@@ -2301,7 +2301,13 @@
 <td style="text-align: left;"><code>author</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Автор (подстрока русского имени без учета регистра и буквы ё)</td>
+<td style="text-align: left;">Автор (подстрока или имя с инициалами: «Лев Толстой» находит «Л. Толстой»; без учета регистра и буквы ё)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>title</code></td>
+<td style="text-align: left;"><code>str</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Название (подстрока без учета регистра и буквы ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>year_from</code></td>
@@ -2335,7 +2341,7 @@
 </tr>
 </tbody>
 </table>
-<p>Произведения без года не проходят фильтры по годам. Неизвестный жанр, <code>author</code>, который не строка, наименьший год больше наибольшего, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный набор данных - <code>DatasetNotFoundError</code>, файл, который не удалось прочитать, - <code>DataFileError</code>.</p>
+<p>Произведения без года не проходят фильтры по годам. Неизвестный жанр, <code>author</code> или <code>title</code>, который не строка, наименьший год больше наибольшего, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный набор данных - <code>DatasetNotFoundError</code>, файл, который не удалось прочитать, - <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">

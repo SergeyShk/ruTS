@@ -2149,7 +2149,7 @@
 <h1 id="russian-poetry-corpus">Russian poetry corpus<a class="headerlink" href="#russian-poetry-corpus" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">PoetryCorpus</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="n">DEFAULT_DATASET_DIR</span><span class="p">)</span>
 </code></pre></div>
-<p>The Russian poetry corpus <a href="https://github.com/IlyaGusev/PoetryCorpus">PoetryCorpus</a> collected by Ilya Gusev for the <a href="https://github.com/IlyaGusev/rupo">rupo</a> library: 16,694 poems by 195 authors of the 18th-20th centuries, 13 million characters. Every poem has an author and a title (or its first line), 12,857 have years of writing (from 1725 to 1996), 3,904 have themes, 20 themes in total:</p>
+<p>The Russian poetry corpus <a href="https://github.com/IlyaGusev/PoetryCorpus">PoetryCorpus</a> collected by Ilya Gusev for the <a href="https://github.com/IlyaGusev/rupo">rupo</a> library: 16,405 poems by 194 authors of the 18th-20th centuries, 13 million characters. Every poem has an author and a title (or its first line), 12,629 have years of writing (from 1725 to 1996), 3,889 have themes, 20 themes in total:</p>
 <table>
 <thead>
 <tr>
@@ -2162,7 +2162,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">О любви (love)</td>
-<td style="text-align: left;">2,839</td>
+<td style="text-align: left;">2,825</td>
 <td style="text-align: left;">О природе (nature)</td>
 <td style="text-align: left;">76</td>
 </tr>
@@ -2174,7 +2174,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">О дружбе (friendship)</td>
-<td style="text-align: left;">155</td>
+<td style="text-align: left;">154</td>
 <td style="text-align: left;">Посвящения (dedications)</td>
 <td style="text-align: left;">38</td>
 </tr>
@@ -2192,8 +2192,8 @@
 </tr>
 </tbody>
 </table>
-<p>The most poems are by Vysotsky (539), Pushkin (401), Blok (286), Akhmatova (277) and Fet (251). License - <a href="https://github.com/IlyaGusev/PoetryCorpus/blob/master/LICENSE">Apache-2.0</a>. The corpus suits <a href="../../corpus/stylometry/">stylometry</a>, verse studies and model training.</p>
-<p>The corpus file (27 MB) is downloaded from the repository at a pinned commit and read as a stream.</p>
+<p>The most poems are by Vysotsky (539), Pushkin (365), Blok (279), Akhmatova (276), Tyutchev and Ehrenburg (237 each). License - <a href="https://github.com/IlyaGusev/PoetryCorpus/blob/master/LICENSE">Apache-2.0</a>. The corpus suits <a href="../../corpus/stylometry/">stylometry</a>, verse studies and model training.</p>
+<p>The corpus file (27 MB) is downloaded from the repository at a pinned commit and read as a stream. Repeated texts (289) are merged into one record, and the Latin look-alikes of Russian letters in Russian words are replaced with Cyrillic.</p>
 <p>Raises:</p>
 <ul>
 <li><code>SourceTypeError</code> - a <code>data_dir</code> that is neither a string nor a <code>Path</code>.</li>
@@ -2286,7 +2286,7 @@
 </table>
 <p>A file that cannot be downloaded or fails the checksum twice raises <code>DownloadError</code>.</p>
 <p><code>check_data()</code> checks that the corpus file is in place and returns <code>True</code>; a corpus that is not downloaded raises <code>DatasetNotFoundError</code> with the commands to download it.</p>
-<p><code>get_texts(author=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
+<p><code>get_texts(author=None, title=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
 <table>
 <thead>
 <tr>
@@ -2301,7 +2301,13 @@
 <td style="text-align: left;"><code>author</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Author (substring, ignoring case and ё)</td>
+<td style="text-align: left;">Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>title</code></td>
+<td style="text-align: left;"><code>str</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Title or first line (substring, ignoring case and ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>theme</code></td>
@@ -2341,7 +2347,7 @@
 </tr>
 </tbody>
 </table>
-<p>Poems without a year do not pass the year filters. An <code>author</code> or a <code>theme</code> that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a corpus that is not downloaded <code>DatasetNotFoundError</code>, a file the records cannot be extracted from <code>DataFileError</code>.</p>
+<p>Poems without a year do not pass the year filters. An <code>author</code>, a <code>title</code> or a <code>theme</code> that is not a string, an earliest year above the latest, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a corpus that is not downloaded <code>DatasetNotFoundError</code>, a file the records cannot be extracted from <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Code</label><label for="__tabbed_2_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2387,9 +2393,9 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>                   Александр Пушкин  Михаил Лермонтов  Анна Ахматова  Владимир Высоцкий
-Александр Пушкин               0.00              1.04           1.37               1.43
+Александр Пушкин               0.00              1.04           1.36               1.43
 Михаил Лермонтов               1.04              0.00           1.38               1.51
-Анна Ахматова                  1.37              1.38           0.00               1.25
+Анна Ахматова                  1.36              1.38           0.00               1.25
 Владимир Высоцкий              1.43              1.51           1.25               0.00
 </code></pre></div>
 </div>

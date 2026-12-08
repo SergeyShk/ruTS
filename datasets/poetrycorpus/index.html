@@ -2149,7 +2149,7 @@
 <h1 id="_1">Корпус русской поэзии<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">PoetryCorpus</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="n">DEFAULT_DATASET_DIR</span><span class="p">)</span>
 </code></pre></div>
-<p>Корпус русской поэзии <a href="https://github.com/IlyaGusev/PoetryCorpus">PoetryCorpus</a>, собранный Ильей Гусевым для библиотеки <a href="https://github.com/IlyaGusev/rupo">rupo</a>: 16 694 стихотворения 195 авторов XVIII-XX веков, 13 млн символов. У каждого стихотворения - автор, название (или первая строка), у 12 857 - годы написания (от 1725 до 1996), у 3 904 - темы, всего 20 тем:</p>
+<p>Корпус русской поэзии <a href="https://github.com/IlyaGusev/PoetryCorpus">PoetryCorpus</a>, собранный Ильей Гусевым для библиотеки <a href="https://github.com/IlyaGusev/rupo">rupo</a>: 16 405 стихотворений 194 авторов XVIII-XX веков, 13 млн символов. У каждого стихотворения - автор, название (или первая строка), у 12 629 - годы написания (от 1725 до 1996), у 3 889 - темы, всего 20 тем:</p>
 <table>
 <thead>
 <tr>
@@ -2162,7 +2162,7 @@
 <tbody>
 <tr>
 <td style="text-align: left;">О любви</td>
-<td style="text-align: left;">2 839</td>
+<td style="text-align: left;">2 825</td>
 <td style="text-align: left;">О природе</td>
 <td style="text-align: left;">76</td>
 </tr>
@@ -2174,7 +2174,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">О дружбе</td>
-<td style="text-align: left;">155</td>
+<td style="text-align: left;">154</td>
 <td style="text-align: left;">Посвящения</td>
 <td style="text-align: left;">38</td>
 </tr>
@@ -2192,8 +2192,8 @@
 </tr>
 </tbody>
 </table>
-<p>Больше всего стихотворений у Высоцкого (539), Пушкина (401), Блока (286), Ахматовой (277) и Фета (251). Лицензия - <a href="https://github.com/IlyaGusev/PoetryCorpus/blob/master/LICENSE">Apache-2.0</a>. Корпус подходит для <a href="../../corpus/stylometry/">стилометрии</a>, стиховедения и обучения моделей.</p>
-<p>Файл корпуса (27 МБ) загружается из репозитория по закрепленному коммиту и читается потоково.</p>
+<p>Больше всего стихотворений у Высоцкого (539), Пушкина (365), Блока (279), Ахматовой (276), Тютчева и Эренбурга (по 237). Лицензия - <a href="https://github.com/IlyaGusev/PoetryCorpus/blob/master/LICENSE">Apache-2.0</a>. Корпус подходит для <a href="../../corpus/stylometry/">стилометрии</a>, стиховедения и обучения моделей.</p>
+<p>Файл корпуса (27 МБ) загружается из репозитория по закрепленному коммиту и читается потоково. Повторы текста (289) сливаются в одну запись, латинские буквы-двойники в русских словах заменяются кириллицей.</p>
 <p>Исключения:</p>
 <ul>
 <li><code>SourceTypeError</code> - <code>data_dir</code>, который не строка и не <code>Path</code>.</li>
@@ -2286,7 +2286,7 @@
 </table>
 <p>Файл, который не удалось загрузить или который дважды не прошел проверку контрольной суммы, дает <code>DownloadError</code>.</p>
 <p><code>check_data()</code> проверяет, что файл корпуса на месте, и возвращает <code>True</code>; незагруженный корпус дает <code>DatasetNotFoundError</code> с командами загрузки.</p>
-<p><code>get_texts(author=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
+<p><code>get_texts(author=None, title=None, theme=None, year_from=None, year_to=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
 <table>
 <thead>
 <tr>
@@ -2301,7 +2301,13 @@
 <td style="text-align: left;"><code>author</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Автор (подстрока без учета регистра и буквы ё)</td>
+<td style="text-align: left;">Автор (подстрока или имя с инициалами: «Лев Толстой» находит «Л. Толстой»; без учета регистра и буквы ё)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>title</code></td>
+<td style="text-align: left;"><code>str</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Название или первая строка (подстрока без учета регистра и буквы ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>theme</code></td>
@@ -2341,7 +2347,7 @@
 </tr>
 </tbody>
 </table>
-<p>Стихотворения без года не проходят фильтры по годам. <code>author</code> или <code>theme</code>, который не строка, наименьший год больше наибольшего, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный корпус - <code>DatasetNotFoundError</code>, файл, из которого не удалось извлечь записи, - <code>DataFileError</code>.</p>
+<p>Стихотворения без года не проходят фильтры по годам. <code>author</code>, <code>title</code> или <code>theme</code>, который не строка, наименьший год больше наибольшего, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный корпус - <code>DatasetNotFoundError</code>, файл, из которого не удалось извлечь записи, - <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2387,9 +2393,9 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>                   Александр Пушкин  Михаил Лермонтов  Анна Ахматова  Владимир Высоцкий
-Александр Пушкин               0.00              1.04           1.37               1.43
+Александр Пушкин               0.00              1.04           1.36               1.43
 Михаил Лермонтов               1.04              0.00           1.38               1.51
-Анна Ахматова                  1.37              1.38           0.00               1.25
+Анна Ахматова                  1.36              1.38           0.00               1.25
 Владимир Высоцкий              1.43              1.51           1.25               0.00
 </code></pre></div>
 </div>

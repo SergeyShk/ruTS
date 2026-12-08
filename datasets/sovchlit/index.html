@@ -2218,7 +2218,7 @@
 </tbody>
 </table>
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> загружает архив <code>sov_chrest_lit_v1.tar.xz</code> из сети с проверкой контрольной суммы и извлекает файлы в директорию <code>sov_chrest_lit_v1</code>.</p>
+<p><code>download(force=False)</code> загружает архив <code>sov_chrest_lit_v1.tar.xz</code> из сети с проверкой контрольной суммы, извлекает файлы в директорию <code>sov_chrest_lit_v1</code> и удаляет архив.</p>
 <table>
 <thead>
 <tr>
@@ -2239,7 +2239,7 @@
 </table>
 <p>Архив, который не удалось загрузить или который дважды не прошел проверку контрольной суммы, дает <code>DownloadError</code>, архив, который не удалось извлечь, - <code>DataFileError</code>.</p>
 <p><code>check_data()</code> проверяет, что набор данных загружен полностью, и возвращает <code>True</code>; незагруженный или неполный набор дает <code>DatasetNotFoundError</code> с командами загрузки.</p>
-<p><code>get_texts(grade=None, book=None, year=None, category=None, text_type=None, subject=None, author=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
+<p><code>get_texts(grade=None, book=None, year=None, category=None, text_type=None, title=None, author=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
 <table>
 <thead>
 <tr>
@@ -2281,16 +2281,16 @@
 <td style="text-align: left;">Тип текстов: <code>Рассказ</code>, <code>Стихотворение</code>, <code>Сказка</code>, <code>Пословица</code>, <code>Загадка</code>, <code>Песня</code>, <code>Басня</code>, <code>Совет</code> или <code>Шутка</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>subject</code></td>
+<td style="text-align: left;"><code>title</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Наименование текстов (подстрока без учета регистра и буквы ё)</td>
+<td style="text-align: left;">Название текста (подстрока без учета регистра и буквы ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>author</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Автор текстов (подстрока без учета регистра и буквы ё)</td>
+<td style="text-align: left;">Автор (подстрока или имя с инициалами: «Лев Толстой» находит «Л. Толстой»; без учета регистра и буквы ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>min_len</code></td>
@@ -2312,7 +2312,7 @@
 </tr>
 </tbody>
 </table>
-<p>Неизвестный уровень сложности или тип текстов, <code>book</code>, <code>category</code>, <code>subject</code> или <code>author</code>, который не строка, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный набор данных - <code>DatasetNotFoundError</code>, файл, из которого не удалось извлечь запись, - <code>DataFileError</code>.</p>
+<p>Неизвестный уровень сложности или тип текстов, <code>book</code>, <code>category</code>, <code>title</code> или <code>author</code>, который не строка, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный набор данных - <code>DatasetNotFoundError</code>, файл, из которого не удалось извлечь запись, - <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2327,7 +2327,7 @@
 </div>
 </div>
 </div>
-<p><code>get_records</code> с теми же параметрами извлекает записи (с заголовками) из набора данных. Поля записи: <code>grade</code> - уровень сложности, <code>book</code> - книга, <code>year</code> - год издания, <code>category</code> - категория, <code>type</code> - тип текста, <code>subject</code> - наименование, <code>author</code> - автор, <code>text</code> - текст, <code>file</code> - путь к файлу.</p>
+<p><code>get_records</code> с теми же параметрами извлекает записи (с заголовками) из набора данных. Поля записи: <code>grade</code> - уровень сложности, <code>book</code> - книга, <code>year</code> - год издания, <code>category</code> - категория, <code>type</code> - тип текста, <code>title</code> - название, <code>author</code> - автор, <code>text</code> - текст, <code>file</code> - путь к файлу.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2342,7 +2342,7 @@
  'year': 1963,
  'category': 'Весна',
  'type': 'Стихотворение',
- 'subject': 'Март',
+ 'title': 'Март',
  'author': 'С. Маршак',
  'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\n'
          'Зайчик бегает по парте и по карте на стене.'}

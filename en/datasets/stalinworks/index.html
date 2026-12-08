@@ -2233,7 +2233,7 @@
 </tbody>
 </table>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> downloads the archive <code>stalin_works_v1.tar.xz</code> from the network with checksum verification and extracts the files into the <code>stalin_works_v1</code> directory.</p>
+<p><code>download(force=False)</code> downloads the archive <code>stalin_works_v1.tar.xz</code> from the network with checksum verification, extracts the files into the <code>stalin_works_v1</code> directory and deletes the archive.</p>
 <table>
 <thead>
 <tr>
@@ -2254,7 +2254,7 @@
 </table>
 <p>An archive that cannot be downloaded or fails the checksum twice raises <code>DownloadError</code>, an archive that cannot be extracted <code>DataFileError</code>.</p>
 <p><code>check_data()</code> checks that the dataset is downloaded completely and returns <code>True</code>; a dataset that is not downloaded or incomplete raises <code>DatasetNotFoundError</code> with the commands to download it.</p>
-<p><code>get_texts(volume=None, year=None, text_type=None, is_translation=None, source=None, subject=None, topic=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
+<p><code>get_texts(volume=None, year=None, text_type=None, is_translation=None, source=None, title=None, topic=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
 <table>
 <thead>
 <tr>
@@ -2296,7 +2296,7 @@
 <td style="text-align: left;">Original source of the texts (substring, ignoring case and ё)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>subject</code></td>
+<td style="text-align: left;"><code>title</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Text title (substring, ignoring case and ё)</td>
@@ -2327,7 +2327,7 @@
 </tr>
 </tbody>
 </table>
-<p>A volume number outside 1-16, an unknown text type, a <code>source</code>, <code>subject</code> or <code>topic</code> that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a dataset that is not downloaded <code>DatasetNotFoundError</code>, a file a record cannot be extracted from <code>DataFileError</code>.</p>
+<p>A volume number outside 1-16, an unknown text type, a <code>source</code>, <code>title</code> or <code>topic</code> that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a dataset that is not downloaded <code>DatasetNotFoundError</code>, a file a record cannot be extracted from <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Code</label><label for="__tabbed_2_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2347,7 +2347,7 @@
 </div>
 </div>
 </div>
-<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>volume</code> - volume number, <code>year</code> - year of writing, <code>type</code> - text type, <code>is_translation</code> - translation flag, <code>source</code> - original source, <code>subject</code> - title, <code>topic</code> - subsection, <code>text</code> - text, <code>file</code> - path to the file.</p>
+<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>volume</code> - volume number, <code>year</code> - year of writing, <code>type</code> - text type, <code>is_translation</code> - translation flag, <code>source</code> - original source, <code>title</code> - title, <code>topic</code> - subsection, <code>text</code> - text, <code>file</code> - path to the file.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2362,7 +2362,7 @@
  'type': 'Письмо',
  'is_translation': False,
  'source': 'Книга "Иосиф Сталин в объятиях семьи"',
- 'subject': 'Письмо матери 10 марта 1937 года',
+ 'title': 'Письмо матери 10 марта 1937 года',
  'topic': '',
  'text': 'Маме – моей привет!\n'
          'Как живет, как чувствует себя мама – моя? Передают, что ты здорова и бодра. '

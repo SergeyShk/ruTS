@@ -2285,7 +2285,7 @@
 </tbody>
 </table>
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> загружает архив <code>texts_by_grade_v1.tar.xz</code> из сети с проверкой контрольной суммы и извлекает файлы в директорию <code>texts_by_grade_v1</code>.</p>
+<p><code>download(force=False)</code> загружает архив <code>texts_by_grade_v1.tar.xz</code> из сети с проверкой контрольной суммы, извлекает файлы в директорию <code>texts_by_grade_v1</code> и удаляет архив.</p>
 <table>
 <thead>
 <tr>
@@ -2306,7 +2306,7 @@
 </table>
 <p>Архив, который не удалось загрузить или который дважды не прошел проверку контрольной суммы, дает <code>DownloadError</code>, архив, который не удалось извлечь, - <code>DataFileError</code>.</p>
 <p><code>check_data()</code> проверяет, что набор данных загружен полностью, и возвращает <code>True</code>; незагруженный или неполный набор дает <code>DatasetNotFoundError</code> с командами загрузки.</p>
-<p><code>get_texts(grade=None, subject=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
+<p><code>get_texts(grade=None, title=None, min_len=None, max_len=None, limit=None)</code> извлекает тексты (без заголовков) из набора данных.</p>
 <table>
 <thead>
 <tr>
@@ -2324,10 +2324,10 @@
 <td style="text-align: left;">Уровень сложности текстов (1, 3-12, 15, 17)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>subject</code></td>
+<td style="text-align: left;"><code>title</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Наименование текстов (подстрока без учета регистра и буквы ё)</td>
+<td style="text-align: left;">Название текста (подстрока без учета регистра и буквы ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>min_len</code></td>
@@ -2349,11 +2349,11 @@
 </tr>
 </tbody>
 </table>
-<p>Неизвестный уровень сложности, <code>subject</code>, который не строка, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный набор данных - <code>DatasetNotFoundError</code>, файл, из которого не удалось извлечь запись, - <code>DataFileError</code>.</p>
+<p>Неизвестный уровень сложности, <code>title</code>, который не строка, граница длины, которая не целое положительное число, минимум больше максимума и <code>limit</code>, который не целое неотрицательное число, дают <code>ParameterError</code>; незагруженный набор данных - <code>DatasetNotFoundError</code>, файл, из которого не удалось извлечь запись, - <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Код</label><label for="__tabbed_2_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">tbg</span><span class="o">.</span><span class="n">get_texts</span><span class="p">(</span><span class="n">grade</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">subject</span><span class="o">=</span><span class="s2">"Ряба"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">tbg</span><span class="o">.</span><span class="n">get_texts</span><span class="p">(</span><span class="n">grade</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Ряба"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">text</span><span class="p">[:</span><span class="mi">105</span><span class="p">])</span>
 </code></pre></div>
 </div>
@@ -2363,14 +2363,14 @@
 </div>
 </div>
 </div>
-<p><code>get_records</code> с теми же параметрами извлекает записи (с заголовками) из набора данных. Поля записи: <code>grade</code> - уровень сложности, <code>subject</code> - наименование текста, <code>source</code> - адрес источника (пустая строка у «Золотого ключика» и доклада Госсовета, адреса которых не опубликованы), <code>text</code> - текст, <code>file</code> - путь к файлу.</p>
+<p><code>get_records</code> с теми же параметрами извлекает записи (с заголовками) из набора данных. Поля записи: <code>grade</code> - уровень сложности, <code>title</code> - название, <code>source</code> - адрес источника (пустая строка у «Золотого ключика» и доклада Госсовета, адреса которых не опубликованы), <code>text</code> - текст, <code>file</code> - путь к файлу.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReadabilityStats</span>
 
 <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">tbg</span><span class="o">.</span><span class="n">get_records</span><span class="p">(</span><span class="n">grade</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">][:</span><span class="mi">40</span><span class="p">],</span> <span class="nb">round</span><span class="p">(</span><span class="n">ReadabilityStats</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"text"</span><span class="p">])</span><span class="o">.</span><span class="n">consensus_grade</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"title"</span><span class="p">][:</span><span class="mi">40</span><span class="p">],</span> <span class="nb">round</span><span class="p">(</span><span class="n">ReadabilityStats</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"text"</span><span class="p">])</span><span class="o">.</span><span class="n">consensus_grade</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">

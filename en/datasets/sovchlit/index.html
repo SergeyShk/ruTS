@@ -2218,7 +2218,7 @@
 </tbody>
 </table>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> downloads the archive <code>sov_chrest_lit_v1.tar.xz</code> from the network with checksum verification and extracts the files into the <code>sov_chrest_lit_v1</code> directory.</p>
+<p><code>download(force=False)</code> downloads the archive <code>sov_chrest_lit_v1.tar.xz</code> from the network with checksum verification, extracts the files into the <code>sov_chrest_lit_v1</code> directory and deletes the archive.</p>
 <table>
 <thead>
 <tr>
@@ -2239,7 +2239,7 @@
 </table>
 <p>An archive that cannot be downloaded or fails the checksum twice raises <code>DownloadError</code>, an archive that cannot be extracted <code>DataFileError</code>.</p>
 <p><code>check_data()</code> checks that the dataset is downloaded completely and returns <code>True</code>; a dataset that is not downloaded or incomplete raises <code>DatasetNotFoundError</code> with the commands to download it.</p>
-<p><code>get_texts(grade=None, book=None, year=None, category=None, text_type=None, subject=None, author=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
+<p><code>get_texts(grade=None, book=None, year=None, category=None, text_type=None, title=None, author=None, min_len=None, max_len=None, limit=None)</code> extracts texts (without headers) from the dataset.</p>
 <table>
 <thead>
 <tr>
@@ -2281,7 +2281,7 @@
 <td style="text-align: left;">Text type: <code>Рассказ</code>, <code>Стихотворение</code>, <code>Сказка</code>, <code>Пословица</code>, <code>Загадка</code>, <code>Песня</code>, <code>Басня</code>, <code>Совет</code> or <code>Шутка</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>subject</code></td>
+<td style="text-align: left;"><code>title</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Text title (substring, ignoring case and ё)</td>
@@ -2290,7 +2290,7 @@
 <td style="text-align: left;"><code>author</code></td>
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Text author (substring, ignoring case and ё)</td>
+<td style="text-align: left;">Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>min_len</code></td>
@@ -2312,7 +2312,7 @@
 </tr>
 </tbody>
 </table>
-<p>An unknown grade level or text type, a <code>book</code>, <code>category</code>, <code>subject</code> or <code>author</code> that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a dataset that is not downloaded <code>DatasetNotFoundError</code>, a file a record cannot be extracted from <code>DataFileError</code>.</p>
+<p>An unknown grade level or text type, a <code>book</code>, <code>category</code>, <code>title</code> or <code>author</code> that is not a string, a length bound that is not a positive integer, a minimum above the maximum and a <code>limit</code> that is not a non-negative integer raise <code>ParameterError</code>; a dataset that is not downloaded <code>DatasetNotFoundError</code>, a file a record cannot be extracted from <code>DataFileError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Code</label><label for="__tabbed_2_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2327,7 +2327,7 @@
 </div>
 </div>
 </div>
-<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>grade</code> - grade level, <code>book</code> - book, <code>year</code> - year of publication, <code>category</code> - category, <code>type</code> - text type, <code>subject</code> - title, <code>author</code> - author, <code>text</code> - text, <code>file</code> - path to the file.</p>
+<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>grade</code> - grade level, <code>book</code> - book, <code>year</code> - year of publication, <code>category</code> - category, <code>type</code> - text type, <code>title</code> - title, <code>author</code> - author, <code>text</code> - text, <code>file</code> - path to the file.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2342,7 +2342,7 @@
  'year': 1963,
  'category': 'Весна',
  'type': 'Стихотворение',
- 'subject': 'Март',
+ 'title': 'Март',
  'author': 'С. Маршак',
  'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\n'
          'Зайчик бегает по парте и по карте на стене.'}
