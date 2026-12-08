@@ -2,7 +2,7 @@
 
 --8<-- "visualizers/verse.md:rhythm_plot"
 
-It is the function of the [anyTS](https://sergeyshk.github.io/anyTS/visualizers/verse/) core with the Russian labels of `ruts.constants.VISUALIZER_LABELS` by default; `labels` sets labels over them. The patterns of the lines are the `patterns` of [`VerseStats`](../stats/verse_stats.md), the character of a stressed syllable is `PATTERN_STRESSED` of `ruts.verse_stats`.
+The function is that of the [anyTS](https://sergeyshk.github.io/anyTS/visualizers/verse/) core with the Russian labels of `ruts.constants.VISUALIZER_LABELS` by default; `labels` puts the given labels over them. The patterns of the lines are the `patterns` of [`VerseStats`](../stats/verse_stats.md), the character of a stressed syllable is `PATTERN_STRESSED` of `ruts.verse_stats`.
 
 Two stanzas of Pushkin's «Winter Morning» - iambic tetrameter with the stress skipped on the sixth syllable:
 

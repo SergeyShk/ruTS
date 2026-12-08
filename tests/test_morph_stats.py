@@ -500,12 +500,12 @@ def test_word_to_ud_copy():
 
 
 def test_short_form_of_ud_annotation():
-    """Краткая форма разметки русского UD (Variant=Short) - тег StyleVariant=Short"""
+    """Краткая форма разметки русского UD (Variant=Short) - тот же тег UD"""
     document = get_document("Он рад")
     document.set_columns(upos=["PRON", "ADJ"], feats=[None, "Variant=Short"])
     ms = MorphStats(document)
     assert ms.style_variant == (None, "Short")
-    assert ms.tags[1] == "StyleVariant=Short"
+    assert ms.tags[1] == "Variant=Short"
 
 
 def test_parse_verb():

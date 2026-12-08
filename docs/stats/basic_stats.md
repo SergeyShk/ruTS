@@ -252,7 +252,7 @@ dash_pattern(*, conjunctions=(), hanging_before_comma=False)
 
 Союзы, которые не набор строк, дают `SourceTypeError`, а пустой союз - `ParameterError`.
 
-Без параметров получается `DASH_PATTERN` ядра (`anyts.basic_stats`), а `DASH_PATTERN` модуля `ruts.basic_stats` - `dash_pattern(("и", "или", "либо"), hanging_before_comma=True)`.
+Без параметров получается `DASH_PATTERN` ядра (`anyts.basic_stats`), а `DASH_PATTERN` модуля `ruts.basic_stats` - `dash_pattern(conjunctions=("и", "или", "либо"), hanging_before_comma=True)`.
 
 === "Код"
 
@@ -279,7 +279,7 @@ dash_pattern(*, conjunctions=(), hanging_before_comma=False)
 punctuation_profile(text, *, n_words=None)
 ```
 
-Частоты знаков препинания по типам (`count_punctuations`) на 1000 слов и `yo_share` - доля буквы ё среди букв е и ё, то есть пишет ли автор ё. Без слов или без букв е и ё значения - `nan`. Текст, который не строка, дает `SourceTypeError`, количество слов, которое не целое неотрицательное число, - `ParameterError`.
+Частоты знаков препинания по типам (`count_punctuations`) на 1000 слов и `yo_share` - доля буквы ё среди букв е и ё, то есть пишет ли автор ё. Без слов частоты равны `nan`, а без букв е и ё - `yo_share`. Текст, который не строка, дает `SourceTypeError`, количество слов, которое не целое неотрицательное число, - `ParameterError`.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |

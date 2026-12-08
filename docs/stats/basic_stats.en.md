@@ -178,7 +178,7 @@ In ruTS the `PUNCTUATION_MARKS` and `DASH_PATTERN` of `ruts.basic_stats` are the
 
 --8<-- "stats/basic_stats.md:dash_pattern"
 
-Without the parameters the pattern is the `DASH_PATTERN` of the core (`anyts.basic_stats`), while the `DASH_PATTERN` of `ruts.basic_stats` is `dash_pattern(("и", "или", "либо"), hanging_before_comma=True)`.
+Without the parameters the pattern is the `DASH_PATTERN` of the core (`anyts.basic_stats`), while the `DASH_PATTERN` of `ruts.basic_stats` is `dash_pattern(conjunctions=("и", "или", "либо"), hanging_before_comma=True)`.
 
 === "Code"
 
@@ -205,7 +205,7 @@ Without the parameters the pattern is the `DASH_PATTERN` of the core (`anyts.bas
 punctuation_profile(text, *, n_words=None)
 ```
 
-The frequencies of the punctuation marks by type (`count_punctuations`) per 1000 words and `yo_share` - the share of the letter ё among the letters е and ё, that is, whether the author writes ё. Without words or without the letters е and ё the values are `nan`. A text that is not a string raises `SourceTypeError`, a number of words that is not a non-negative integer `ParameterError`.
+The frequencies of the punctuation marks by type (`count_punctuations`) per 1000 words and `yo_share` - the share of the letter ё among the letters е and ё, that is, whether the author writes ё. Without words the frequencies are `nan`, and without the letters е and ё so is `yo_share`. A text that is not a string raises `SourceTypeError`, a number of words that is not a non-negative integer `ParameterError`.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

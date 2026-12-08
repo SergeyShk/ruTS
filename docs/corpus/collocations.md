@@ -11,7 +11,7 @@ collocations(words, *, window=5, measure='logdice', min_freq=2, node=None, top_n
 
 Слова сравниваются как есть: регистр, лемматизация и стоп-слова - на стороне экстрактора слов; для устойчивых сочетаний подходят леммы, для грамматических конструкций - словоформы. Корпус из нескольких текстов задается списком их списков слов, чтобы пара не проходила через границу двух текстов.
 
-Функция оборачивает `collocations` ядра [anyTS](https://sergeyshk.github.io/anyTS/corpus/collocations/) и снимает знаки ударения со слов и с `node`. Слова извлекает [`WordsExtractor`](../extractors/words.md); для русских устойчивых сочетаний вроде «точка зрения» или «рабочий класс» берут его леммы (`use_lexemes=True`).
+Функция оборачивает `collocations` ядра [anyTS](https://sergeyshk.github.io/anyTS/corpus/collocations/) и снимает знаки ударения со слов и с `node`. Слова извлекает [`WordsExtractor`](../extractors/words.md), леммы - с `use_lexemes=True`.
 
 === "Код"
 

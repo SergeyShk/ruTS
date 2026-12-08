@@ -6,13 +6,13 @@ Jupyter notebooks in the [examples/](https://github.com/SergeyShk/ruTS/tree/mast
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb)
 
-[01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) - Chekhov's short story "The Death of a Government Clerk" through every tool of the library in turn: extractors, every group of statistics, highlighting and plots. At the end the statistics of every text of the `TextsByGrade` dataset are gathered into a table by text grade.
+[01_text_walkthrough.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb) - Chekhov's short story "The Death of a Government Clerk" through the tools of the library in turn: extractors, statistics classes, highlighting and plots. At the end the statistics of every text of the `TextsByGrade` dataset are gathered into a table by text grade.
 
 ## Text complexity by school grade
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb)
 
-[02_text_complexity_by_grade.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb) - the 68 `TextsByGrade` texts labelled with grades 1 to 17 as a complexity axis onto which every group of statistics is laid in turn: readability formulas and coefficient presets, lexis, syntax and morphology, cohesion. At the end - a check on the independent first-grade reader `SovChLit`.
+[02_text_complexity_by_grade.ipynb](https://github.com/SergeyShk/ruTS/blob/master/examples/02_text_complexity_by_grade.ipynb) - the 68 `TextsByGrade` texts labelled with grades 1 to 17 as a complexity axis onto which the groups of statistics are laid in turn: readability formulas and coefficient presets, lexis, syntax and morphology, cohesion. At the end - a check on the independent first-grade reader `SovChLit`.
 
 ## Pairwise comparison of prose writers
 

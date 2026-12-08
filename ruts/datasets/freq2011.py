@@ -14,7 +14,7 @@ from .dataset import Dataset, check_limit, download_file, extract_archive, to_pa
 
 NAME = "freq2011"
 META = {
-    "url": "http://dict.ruslang.ru/freq.php",
+    "url": "https://dict.ruslang.ru/freq.php",
     "description": "Частотный словарь современного русского языка (на материалах НКРЯ)",
     "author": "Ляшевская О. Н., Шаров С. А.",
     "license": "Лицензия не указана, при использовании просьба ссылаться на первоисточник",
@@ -23,7 +23,7 @@ META = {
         "(на материалах Национального корпуса русского языка). М.: Азбуковник, 2009."
     ),
 }
-DOWNLOAD_URL = "http://dict.ruslang.ru/Freq2011.zip"
+DOWNLOAD_URL = "https://dict.ruslang.ru/Freq2011.zip"
 ARCHIVE = "Freq2011.zip"
 ARCHIVE_SHA256 = "1ae2950966c34c52355e4d5cb91f1cc715f1d50774af71cdf4319223130c7c6e"
 FILENAME = "freqrnc2011.csv"
@@ -76,15 +76,15 @@ class FreqDict(Dataset):
     Описание:
         52 138 лемм современного подкорпуса НКРЯ (1950-2007, 92 млн словоупотреблений)
         с частотой ipm, диапазоном R, коэффициентом Жуйана D и числом текстов. Словарь
-        загружается с сайта dict.ruslang.ru (только HTTP), лицензия не указана, авторы
-        просят ссылаться на первоисточник
+        загружается с сайта dict.ruslang.ru, лицензия не указана, авторы просят ссылаться
+        на первоисточник
         В статьях Entry (их 51 682) лемма нормализована (нижний регистр, ё заменена на е),
         а части речи одной леммы (а - союз, частица, междометие) склеены: ipm суммируется,
         R, D и число текстов берутся максимальные
 
     Ссылки:
-        http://dict.ruslang.ru/freq.php
-        http://dict.ruslang.ru/freq.pdf
+        https://dict.ruslang.ru/freq.php
+        https://dict.ruslang.ru/freq.pdf
 
     Примеры использования:
     Загрузка и информация о словаре:

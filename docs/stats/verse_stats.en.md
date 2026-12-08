@@ -6,7 +6,7 @@ VerseStats(source, *, stress_dict=None)
 
 The verse statistics of a text: stresses, the meter and feet, rhyme, line endings and stanzas. The data source is a text with line breaks or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg).
 
-Stanzas are separated by blank lines. The stresses are placed by the [`StressDict`](../datasets/stressdict.md) dictionary and fitted to the meter ([algorithm](#algorithm)). A stress mark in the text overrides the dictionary and is not moved to an ictus, so a text after the [`accentuate`](#accentuate) function, where the stresses are placed without a meter, gives other values than the same text without marks; a proclitic stressed by a mark takes away the stress of the word after it separated by a space (на́ сердце). The marks and soft hyphens themselves do not get into the lines.
+Stanzas are separated by blank lines. The stresses are placed by the [`StressDict`](../datasets/stressdict.md) dictionary and fitted to the meter ([algorithm](#algorithm)). A stress mark in the text overrides the dictionary and is not moved to an ictus, so a text after the [`accentuate`](#accentuate) function, where the stresses are placed without a meter, gives other values than the same text without marks. The marks and soft hyphens themselves do not get into the lines.
 
 The stress dictionary is downloaded once: `StressDict().download()` (10 MB). A text with letters but without Russian words (Latin script) gives empty statistics - `n_lines` 0, meter `None`, shares `nan`.
 
@@ -257,7 +257,7 @@ The type of the ending (clausula) of a line by the number of syllables after the
     И лу́чше вы́думать не мо́г.
     ```
 
-The other methods - `get_stats`, `to_dataframe`, [`by_parts`](basic_stats.md#by_parts) (by stanzas only - the blocks between blank lines), `print_stats` and `describe` - are those of the [statistics interface](https://sergeyshk.github.io/anyTS/stats/stats/) of the anyTS core; the verse statistics have no scales, and `describe` gives `None` for them.
+The other methods - `get_stats`, `to_dataframe`, [`by_parts`](basic_stats.md#by_parts) (by stanzas only), `print_stats` and `describe` - are those of the [statistics interface](https://sergeyshk.github.io/anyTS/stats/stats/) of the anyTS core; the verse statistics have no scales, and `describe` gives `None` for them.
 
 === "Code"
 

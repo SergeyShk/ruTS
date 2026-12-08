@@ -314,7 +314,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         return _is_infinitive_periphrasis(token)
 
     def is_subordinating_mark(self, token: TreeWord) -> bool:
-        """Подчинительный союз при однородном или вставной конструкции (is_subordinating_mark)"""
+        """Подчинительный союз при однородном члене или вставной конструкции (is_subordinating_mark)"""
         return _is_subordinating_mark(token)
 
     def is_negation(self, token: TreeWord) -> bool:

@@ -75,10 +75,10 @@ The metrics rely on two resources; always read the means by the dictionary next 
 
 ### Dictionary frequency { #frequency }
 
-`coverage` · `mean_ipm` · `mean_ipm_content` · `mean_log_ipm` · `mean_log_ipm_content` · `mean_range` · `mean_dispersion` · [Lyashevskaya, Sharoff](http://dict.ruslang.ru/freq.php)
+`coverage` · `mean_ipm` · `mean_ipm_content` · `mean_log_ipm` · `mean_log_ipm_content` · `mean_range` · `mean_dispersion` · [Lyashevskaya, Sharoff](https://dict.ruslang.ru/freq.php)
 { .metric-meta }
 
-The metrics are computed from the `FreqDict` entries for the keys of the words (`keys`, `entries`). The mean frequency in ipm is sensitive to function words (и - 35,000 ipm, в - 31,000), so for comparing texts the log frequency or the mean over the content words is more convenient. `mean_ipm_content` is the FREQ2 feature of the Solovyev, Ivanov and Solnyshkina formula ([`sis_grade_by_freq`](readability_stats.md#sis_grade_by_freq)).
+The metrics are computed from the `FreqDict` entries for the keys of the words (`keys`, `entries`). The mean frequency in ipm is sensitive to function words (и - 36,000 ipm, в - 31,000), so for comparing texts the log frequency or the mean over the content words is more convenient. `mean_ipm_content` is the FREQ2 feature of the Solovyev, Ivanov and Solnyshkina formula ([`sis_grade_by_freq`](readability_stats.md#sis_grade_by_freq)).
 
 Rare words lower the coverage and the log frequency and raise the surprisal and the share beyond the top 10000:
 

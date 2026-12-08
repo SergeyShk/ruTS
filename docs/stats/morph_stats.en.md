@@ -86,7 +86,7 @@ For a document of `ruts.parse_document` the values are those of the string: ruMo
 `pos` · [UD](https://universaldependencies.org/u/pos/)
 { .metric-meta }
 
-The parts of speech of a string: predicatives (надо, the existential нет) - `VERB` without a verb form, который - `DET`, parenthetical words (конечно) - `ADV`, the auxiliary быть - `AUX`, proper nouns - `PROPN` with regard to case (Вера, but вера). A homonym is analyzed by its neighbours: стали in Мы стали ждать is a verb, in Нож сделан из стали a noun.
+The parts of speech of a string: predicatives (надо, the existential нет) - `VERB` without a verb form, который - `DET`, parenthetical words (конечно) - `ADV`, the auxiliary быть - `AUX`, proper nouns - `PROPN` with regard to capitalization (Вера, but вера). A homonym is analyzed by its neighbours: стали in Мы стали ждать is a verb, in Нож сделан из стали a noun.
 
 </div>
 
@@ -159,7 +159,7 @@ OpenCorpora features absent from Russian UD: transitivity (`Tran`, `Intr`) and c
 `get_markers()` · `print_markers()`
 { .metric-meta }
 
-The shares of the grammatical forms of the verb (the words with the part of speech `VERB` and `AUX`), each of its own base; a share with an empty base is `nan`.
+The shares of the grammatical forms of the verb (the words `VERB` and `AUX` with a verb form), each of its own base; a share with an empty base is `nan`.
 
 | Marker | Share | Base |
 | :----- | :---- | :--- |

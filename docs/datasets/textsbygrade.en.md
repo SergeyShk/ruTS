@@ -10,7 +10,7 @@ TextsByGrade(*, data_dir=DEFAULT_DATASET_DIR)
 | :---- | :---- | :---- |
 | 1 | fairy tales, Bianki, Gaidar, Tolstoy | 11 |
 | 3-4 | Troepolsky, Paustovsky, Rybakov, Korolenko, Grigorovich | 10 |
-| 5-9 | Carroll, Shukshin, Kaverin, Tolstoy, Astafyev, Solzhenitsyn | 12 |
+| 5-9 | Bulychev, Shukshin, Kaverin, Tolstoy, Astafyev, Solzhenitsyn | 12 |
 | 10-11 | Korolenko, Bunin, Kuprin, Platonov, Gorky, Rasputin, Dovlatov | 18 |
 | 12 | Wikipedia article | 1 |
 | 15 | newspaper article | 1 |

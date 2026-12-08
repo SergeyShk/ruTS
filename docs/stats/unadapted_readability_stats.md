@@ -14,7 +14,7 @@ UnadaptedReadabilityStats(source, *, sents_extractor=None, words_extractor=None,
 
 Класс расширяет `UnadaptedReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) [базовыми статистиками](basic_stats.md) ruTS, которые считают слоги и буквы русских слов. Таблица `print_stats` и сообщения об ошибках - по-русски.
 
-Класса российской школы формулы не дают (на текстах 1-го класса набора [`TextsByGrade`](../datasets/textsbygrade.md) медиана FORCAST - 14.9, класса Пауэрса-Самнера-Керла - 8.1, Венской формулы 1 - 9.2) и в [сводный класс](readability_stats.md#consensus_grade) не входят. Формулы с коэффициентами для русского языка - в [`ReadabilityStats`](readability_stats.md).
+Эти формулы не входят в [сводный класс](readability_stats.md#consensus_grade); формулы с коэффициентами для русского языка - в [`ReadabilityStats`](readability_stats.md).
 
 === "Код"
 

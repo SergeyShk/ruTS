@@ -11,6 +11,8 @@ cat текст.txt | ruts stats -f json
 ruts report текст.txt -t "Мой текст" -o отчет.html
 ```
 
+![The ruts command in a terminal](img/cli.gif)
+
 ## Command { #Command }
 
 --8<-- "cli.md:Command"

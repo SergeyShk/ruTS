@@ -28,8 +28,6 @@ Without `viz` the statistics, the corpus functions, the highlighting and the `ru
 !!! warning "Graphviz"
     Only the [word tree](visualizers/word_tree.md) and the [collocation network](visualizers/corpus.md#collocation_network) need the [Graphviz](https://graphviz.org/download/) executables (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): the `graphviz` package of the extra `viz` is just a wrapper, and without them `render()` and displaying the graph in Jupyter fail with `ExecutableNotFound`.
 
-`import ruts` does not load pandas: it comes on first use of corpus functions.
-
 !!! note "Datasets"
     The [datasets](datasets/sovchlit.md) are downloaded by default into the `ruts_data` directory next to the package (`DEFAULT_DATA_DIR` in `ruts.constants`), for an installation from a wheel into `site-packages/ruts_data`, where writing may be forbidden for a system Python. Your own directory is set by the `data_dir` argument of a dataset or by the `RUTS_DATA_DIR` environment variable before the package is imported:
 
