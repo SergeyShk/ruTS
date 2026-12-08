@@ -4237,7 +4237,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 </div>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
 <p><code>describe_grade(stat)</code> returns the school stage and reader age for the consensus grade or the grade formula <code>stat</code>, <code>consensus_grade</code> by default; a name that is no statistic of the class raises <code>UnknownStatError</code>, another metric <code>ParameterError</code>.</p>
-<p>The consensus grade understates the grade of senior texts, see the <a href="#level_norms">stage norms</a>.</p>
+<p>The consensus grade is below the grade of the reader for the literary texts of senior grades and above it for the educational ones, see the <a href="#level_norms">stage norms</a>.</p>
 <p><code>describe_level(stat)</code> returns the band of the interpretation scale (<code>level_scale</code>) of the metric <code>stat</code>, <code>flesch_reading_ease</code> by default; a name that is no statistic of the class raises <code>UnknownStatError</code>, a metric without a scale of bands and an undefined value (nan) <code>ParameterError</code>.</p>
 <p><code>describe(stat)</code> returns the reading of any metric by its scale: for the consensus grade and a grade formula the school stage and reader age (<code>describe_grade</code>), for a metric with a scale of bands (<code>level_scale</code>) its band, for another metric of <code>grade_scales</code> the stage and age of the years of schooling its scale gives, and <code>None</code> for a metric without a scale or with an undefined value (nan). A name that is neither in <code>stats_desc</code> nor a public property of the class raises <code>UnknownStatError</code>.</p>
 <p><code>reading_time_by_speed(wpm)</code> returns the reading time of the text in minutes at the speed <code>wpm</code>, words per minute; a speed that is not a positive number raises <code>ParameterError</code>.</p>
@@ -4414,7 +4414,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 </div>
 </div>
 <h2 id="level_norms">Stage norms<a class="headerlink" href="#level_norms" title="Permanent link">&para;</a></h2>
-<p>The <code>ruts.constants.LEVEL_NORMS</code> table holds the norms of the features of the education stages - the usual ranges (quartiles: half of the usual texts of a stage lie outside the band) of the sentence length in words, the word length in letters, the share of words of five or more syllables and the lexical diversity MTLD of literary (<code>fiction</code>) and educational (<code>textbook</code>) texts. The literary norms come from texts of at least 100 words labeled with the stage in the <a href="../../datasets/sovchlit/"><code>SovChLit</code></a> (except articles, popular science essays and memoirs) and <a href="../../datasets/textsbygrade/"><code>TextsByGrade</code></a> datasets; school stages with at least 10 such texts have them:</p>
+<p>The <code>ruts.constants.LEVEL_NORMS</code> table holds the norms of the features of the education stages - the usual ranges (quartiles: half of the usual texts of a stage lie outside the band) of the sentence length in words, the word length in letters, the share of words of five or more syllables, the lexical diversity MTLD and the consensus grade of literary (<code>fiction</code>) and educational (<code>textbook</code>) texts. The literary norms come from texts of at least 100 words labeled with the stage in the <a href="../../datasets/sovchlit/"><code>SovChLit</code></a> (except articles, popular science essays and memoirs) and <a href="../../datasets/textsbygrade/"><code>TextsByGrade</code></a> datasets; school stages with at least 10 such texts have them:</p>
 <table>
 <thead>
 <tr>
@@ -4424,6 +4424,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <th style="text-align: left;">Letters per word</th>
 <th style="text-align: left;">Share of words of 5+ syllables</th>
 <th style="text-align: left;">MTLD</th>
+<th style="text-align: left;">Consensus grade</th>
 </tr>
 </thead>
 <tbody>
@@ -4431,9 +4432,10 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <td style="text-align: left;">grades 1-3</td>
 <td style="text-align: left;">64</td>
 <td style="text-align: left;">7.4-10.3</td>
-<td style="text-align: left;">4.54-4.96</td>
+<td style="text-align: left;">4.55-4.96</td>
 <td style="text-align: left;">0.0-0.019</td>
 <td style="text-align: left;">103-169</td>
+<td style="text-align: left;">0.9-3.1</td>
 </tr>
 <tr>
 <td style="text-align: left;">grades 4-6</td>
@@ -4441,7 +4443,8 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <td style="text-align: left;">10.1-14.6</td>
 <td style="text-align: left;">5.15-5.33</td>
 <td style="text-align: left;">0.039-0.052</td>
-<td style="text-align: left;">220-369</td>
+<td style="text-align: left;">219-369</td>
+<td style="text-align: left;">4.8-6.4</td>
 </tr>
 <tr>
 <td style="text-align: left;">grades 10-11</td>
@@ -4450,6 +4453,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <td style="text-align: left;">5.11-5.57</td>
 <td style="text-align: left;">0.035-0.065</td>
 <td style="text-align: left;">276-513</td>
+<td style="text-align: left;">5.6-9.0</td>
 </tr>
 </tbody>
 </table>
@@ -4463,6 +4467,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <th style="text-align: left;">Letters per word</th>
 <th style="text-align: left;">Share of words of 5+ syllables</th>
 <th style="text-align: left;">MTLD</th>
+<th style="text-align: left;">Consensus grade</th>
 </tr>
 </thead>
 <tbody>
@@ -4470,41 +4475,45 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <td style="text-align: left;">grades 1-3</td>
 <td style="text-align: left;">13</td>
 <td style="text-align: left;">7.4-9.6</td>
-<td style="text-align: left;">5.34-5.77</td>
+<td style="text-align: left;">5.35-5.77</td>
 <td style="text-align: left;">0.046-0.078</td>
-<td style="text-align: left;">171-290</td>
+<td style="text-align: left;">170-288</td>
+<td style="text-align: left;">5.0-7.0</td>
 </tr>
 <tr>
 <td style="text-align: left;">grades 4-6</td>
 <td style="text-align: left;">7</td>
-<td style="text-align: left;">8.6-11.4</td>
-<td style="text-align: left;">5.49-6.04</td>
-<td style="text-align: left;">0.063-0.108</td>
-<td style="text-align: left;">197-349</td>
+<td style="text-align: left;">8.5-11.3</td>
+<td style="text-align: left;">5.52-6.08</td>
+<td style="text-align: left;">0.064-0.108</td>
+<td style="text-align: left;">195-342</td>
+<td style="text-align: left;">6.5-9.0</td>
 </tr>
 <tr>
 <td style="text-align: left;">grades 7-9</td>
 <td style="text-align: left;">6</td>
-<td style="text-align: left;">11.1-14.7</td>
-<td style="text-align: left;">6.03-6.72</td>
-<td style="text-align: left;">0.116-0.178</td>
-<td style="text-align: left;">259-500</td>
+<td style="text-align: left;">11.1-14.4</td>
+<td style="text-align: left;">6.09-6.77</td>
+<td style="text-align: left;">0.116-0.179</td>
+<td style="text-align: left;">253-492</td>
+<td style="text-align: left;">10.0-14.0</td>
 </tr>
 <tr>
 <td style="text-align: left;">grades 10-11</td>
 <td style="text-align: left;">12</td>
-<td style="text-align: left;">13.9-16.1</td>
-<td style="text-align: left;">6.31-6.82</td>
-<td style="text-align: left;">0.138-0.19</td>
-<td style="text-align: left;">301-556</td>
+<td style="text-align: left;">13.5-16.0</td>
+<td style="text-align: left;">6.44-6.92</td>
+<td style="text-align: left;">0.144-0.193</td>
+<td style="text-align: left;">294-538</td>
+<td style="text-align: left;">12.5-15.5</td>
 </tr>
 </tbody>
 </table>
-<p>The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 of 64), so a text for grades 2-3 can come out above the norm, the sentence length above all. The consensus grade of the texts of the norms of grades 10-11 has a median of 7.5 and puts 2 of 18 at grades 10-11, so a text the consensus grade puts at grades 10-11 usually comes out above these norms in sentence or word length. The consensus grade overstates educational texts instead, so the grade for the educational norms is the one the text is meant for, not the consensus grade. The literary norms of grades 4-6 and 10-11 come from excerpts of 20th-century prose, and the classics of the school curriculum («Муму», «Ионыч», «Отцы и дети») come out below them more often. The features of a text shorter than 100 words, MTLD above all, should not be compared with the norms.</p>
+<p>The literary norms of grades 1-3 come almost entirely from texts of grade 1 (61 of 64), so a text for grades 2-3 can come out above the norm, the sentence length above all. The grade of the norms is that of the reader, and the level of a text for the reader's stage is read by the feature <code>consensus_grade</code> of the norms of its genre. The literary norms of grades 4-6 and 10-11 come from excerpts of 20th-century prose, and the classics of the school curriculum («Муму», «Ионыч», «Отцы и дети») come out below them more often. The features of a text shorter than 100 words, MTLD above all, should not be compared with the norms.</p>
 <h3 id="level_features">Features of a text<a class="headerlink" href="#level_features" title="Permanent link">&para;</a></h3>
 <div class="signature highlight"><pre><span></span><code><span class="n">level_features</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
-<p>The features of a text that the stage norms cover - words per sentence, letters per word, the share of words of five or more syllables and MTLD - computed the same way as the norms. The features of a <code>Document</code> are computed from its text, not from its sentences. A source that is neither a string nor a <code>Document</code> raises <code>SourceTypeError</code>, a source without words or sentences <code>SourceError</code>.</p>
+<p>The features of a text that the stage norms cover - words per sentence, letters per word, the share of words of five or more syllables, MTLD and the consensus grade - without the numbers, as for the readability formulas and the norms. The features of a <code>Document</code> are computed from its text, not from its sentences. A source that is neither a string nor a <code>Document</code> raises <code>SourceTypeError</code>, a source without words or sentences <code>SourceError</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4541,7 +4550,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <td style="text-align: left;"><code>grade</code></td>
 <td style="text-align: left;"><code>float</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Grade of the reader or consensus grade of a text</td>
+<td style="text-align: left;">Grade of the reader</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>genre</code></td>
@@ -4580,7 +4589,7 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 <td style="text-align: left;"><code>grade</code></td>
 <td style="text-align: left;"><code>float</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Grade of the reader or consensus grade of a text</td>
+<td style="text-align: left;">Grade of the reader</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>genre</code></td>
@@ -4605,11 +4614,12 @@ a \cdot \left(\frac{\textrm{Number of words}}{\textrm{Number of sentences}} + \f
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>((7.4, 10.3), None)
-(11.1, 14.7)
+(11.1, 14.4)
 {'words_per_sent': 'выше нормы ступени',
  'letters_per_word': 'в норме ступени',
  'p_smog_complex_words': 'в норме ступени',
- 'mtld': 'выше нормы ступени'}
+ 'mtld': 'выше нормы ступени',
+ 'consensus_grade': 'выше нормы ступени'}
 </code></pre></div>
 </div>
 </div>

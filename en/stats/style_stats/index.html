@@ -2843,7 +2843,7 @@
 <p class="metric-meta"><code>verbal_nouns</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
-<p>The share of the verbal nouns among the nouns, in percent; <code>nan</code> for a text without nouns. A noun is verbal when its lemma ends with a suffix of <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) or belongs to <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). The heuristic also catches non-verbal words with the same suffixes (здание). <code>find_verbal_nouns(text)</code> returns the bounds of the words found as slices of the list.</p>
+<p>The share of the verbal nouns among the nouns, in percent; <code>nan</code> for a text without nouns. A noun is verbal when its lemma ends with a suffix of <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) or belongs to <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). Frequent words with the same suffixes that do not denote an action (здание, станция), listed in <code>NON_VERBAL_NOUN_LEMMAS</code>, are not counted. <code>find_verbal_nouns(text)</code> returns the bounds of the words found as slices of the list.</p>
 <table>
 <thead>
 <tr>

@@ -2849,7 +2849,7 @@
 <p class="metric-meta"><code>verbal_nouns</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
 </code></pre></div>
-<p>Доля отглагольных существительных среди существительных в процентах; <code>nan</code> для текста без существительных. Существительное отглагольное, если его лемма оканчивается на суффикс из <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) или входит в <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). Эвристика захватывает и неотглагольные слова с теми же суффиксами (здание). <code>find_verbal_nouns(text)</code> возвращает границы найденных слов как срезы списка.</p>
+<p>Доля отглагольных существительных среди существительных в процентах; <code>nan</code> для текста без существительных. Существительное отглагольное, если его лемма оканчивается на суффикс из <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) или входит в <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). Частые слова с теми же суффиксами не о действии (здание, станция) из <code>NON_VERBAL_NOUN_LEMMAS</code> не считаются. <code>find_verbal_nouns(text)</code> возвращает границы найденных слов как срезы списка.</p>
 <table>
 <thead>
 <tr>

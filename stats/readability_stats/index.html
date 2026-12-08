@@ -4251,7 +4251,7 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <!-- core: stats/readability_stats.md:ReadabilityStats-describe_grade a9e32a9 -->
 <p><code>describe_grade(stat)</code> возвращает ступень обучения и возраст читателя для сводного класса или формулы класса <code>stat</code>, по умолчанию <code>consensus_grade</code>; имя, которое не статистика класса, дает <code>UnknownStatError</code>, другая метрика - <code>ParameterError</code>.</p>
-<p>Класс текстов старших классов сводный класс занижает - см. <a href="#level_norms">нормы ступеней</a>.</p>
+<p>Сводный класс ниже класса читателя у художественных текстов старших классов и выше - у учебных: см. <a href="#level_norms">нормы ступеней</a>.</p>
 <!-- core: stats/readability_stats.md:ReadabilityStats-describe_level 58204fe -->
 <p><code>describe_level(stat)</code> возвращает полосу шкалы интерпретации (<code>level_scale</code>) метрики <code>stat</code>, по умолчанию <code>flesch_reading_ease</code>; имя, которое не статистика класса, дает <code>UnknownStatError</code>, метрика без шкалы полос и неопределенное значение (nan) - <code>ParameterError</code>.</p>
 <!-- core: stats/readability_stats.md:ReadabilityStats-describe 3fed408 -->
@@ -4436,7 +4436,7 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 </div>
 </div>
 <h2 id="level_norms">Нормы ступеней<a class="headerlink" href="#level_norms" title="Permanent link">&para;</a></h2>
-<p>Справочник <code>ruts.constants.LEVEL_NORMS</code> хранит нормы признаков ступеней обучения - обычные диапазоны (квартили: половина обычных текстов ступени лежит вне полосы) длины предложения в словах, длины слова в буквах, доли слов от пяти слогов и лексического разнообразия MTLD у художественных (<code>fiction</code>) и учебных (<code>textbook</code>) текстов. Художественные нормы сняты с текстов от 100 слов с меткой ступени из наборов <a href="../../datasets/sovchlit/"><code>SovChLit</code></a> (кроме статей, научно-популярных очерков и воспоминаний) и <a href="../../datasets/textsbygrade/"><code>TextsByGrade</code></a>; они есть у школьных ступеней, где таких текстов не меньше 10:</p>
+<p>Справочник <code>ruts.constants.LEVEL_NORMS</code> хранит нормы признаков ступеней обучения - обычные диапазоны (квартили: половина обычных текстов ступени лежит вне полосы) длины предложения в словах, длины слова в буквах, доли слов от пяти слогов, лексического разнообразия MTLD и сводного класса у художественных (<code>fiction</code>) и учебных (<code>textbook</code>) текстов. Художественные нормы сняты с текстов от 100 слов с меткой ступени из наборов <a href="../../datasets/sovchlit/"><code>SovChLit</code></a> (кроме статей, научно-популярных очерков и воспоминаний) и <a href="../../datasets/textsbygrade/"><code>TextsByGrade</code></a>; они есть у школьных ступеней, где таких текстов не меньше 10:</p>
 <table>
 <thead>
 <tr>
@@ -4446,6 +4446,7 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <th style="text-align: left;">Букв в слове</th>
 <th style="text-align: left;">Доля слов от пяти слогов</th>
 <th style="text-align: left;">MTLD</th>
+<th style="text-align: left;">Сводный класс</th>
 </tr>
 </thead>
 <tbody>
@@ -4453,9 +4454,10 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;">1-3-й класс</td>
 <td style="text-align: left;">64</td>
 <td style="text-align: left;">7.4-10.3</td>
-<td style="text-align: left;">4.54-4.96</td>
+<td style="text-align: left;">4.55-4.96</td>
 <td style="text-align: left;">0.0-0.019</td>
 <td style="text-align: left;">103-169</td>
+<td style="text-align: left;">0.9-3.1</td>
 </tr>
 <tr>
 <td style="text-align: left;">4-6-й класс</td>
@@ -4463,7 +4465,8 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;">10.1-14.6</td>
 <td style="text-align: left;">5.15-5.33</td>
 <td style="text-align: left;">0.039-0.052</td>
-<td style="text-align: left;">220-369</td>
+<td style="text-align: left;">219-369</td>
+<td style="text-align: left;">4.8-6.4</td>
 </tr>
 <tr>
 <td style="text-align: left;">10-11-й класс</td>
@@ -4472,6 +4475,7 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;">5.11-5.57</td>
 <td style="text-align: left;">0.035-0.065</td>
 <td style="text-align: left;">276-513</td>
+<td style="text-align: left;">5.6-9.0</td>
 </tr>
 </tbody>
 </table>
@@ -4485,6 +4489,7 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <th style="text-align: left;">Букв в слове</th>
 <th style="text-align: left;">Доля слов от пяти слогов</th>
 <th style="text-align: left;">MTLD</th>
+<th style="text-align: left;">Сводный класс</th>
 </tr>
 </thead>
 <tbody>
@@ -4492,41 +4497,45 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;">1-3-й класс</td>
 <td style="text-align: left;">13</td>
 <td style="text-align: left;">7.4-9.6</td>
-<td style="text-align: left;">5.34-5.77</td>
+<td style="text-align: left;">5.35-5.77</td>
 <td style="text-align: left;">0.046-0.078</td>
-<td style="text-align: left;">171-290</td>
+<td style="text-align: left;">170-288</td>
+<td style="text-align: left;">5.0-7.0</td>
 </tr>
 <tr>
 <td style="text-align: left;">4-6-й класс</td>
 <td style="text-align: left;">7</td>
-<td style="text-align: left;">8.6-11.4</td>
-<td style="text-align: left;">5.49-6.04</td>
-<td style="text-align: left;">0.063-0.108</td>
-<td style="text-align: left;">197-349</td>
+<td style="text-align: left;">8.5-11.3</td>
+<td style="text-align: left;">5.52-6.08</td>
+<td style="text-align: left;">0.064-0.108</td>
+<td style="text-align: left;">195-342</td>
+<td style="text-align: left;">6.5-9.0</td>
 </tr>
 <tr>
 <td style="text-align: left;">7-9-й класс</td>
 <td style="text-align: left;">6</td>
-<td style="text-align: left;">11.1-14.7</td>
-<td style="text-align: left;">6.03-6.72</td>
-<td style="text-align: left;">0.116-0.178</td>
-<td style="text-align: left;">259-500</td>
+<td style="text-align: left;">11.1-14.4</td>
+<td style="text-align: left;">6.09-6.77</td>
+<td style="text-align: left;">0.116-0.179</td>
+<td style="text-align: left;">253-492</td>
+<td style="text-align: left;">10.0-14.0</td>
 </tr>
 <tr>
 <td style="text-align: left;">10-11-й класс</td>
 <td style="text-align: left;">12</td>
-<td style="text-align: left;">13.9-16.1</td>
-<td style="text-align: left;">6.31-6.82</td>
-<td style="text-align: left;">0.138-0.19</td>
-<td style="text-align: left;">301-556</td>
+<td style="text-align: left;">13.5-16.0</td>
+<td style="text-align: left;">6.44-6.92</td>
+<td style="text-align: left;">0.144-0.193</td>
+<td style="text-align: left;">294-538</td>
+<td style="text-align: left;">12.5-15.5</td>
 </tr>
 </tbody>
 </table>
-<p>Нормы 1-3-го класса художественных текстов сняты почти целиком с текстов 1-го класса (61 из 64), так что текст для 2-3-го класса может выйти выше нормы, особенно по длине предложения. Сводный класс текстов норм 10-11-го класса - медиана 7.5, к 10-11-му он относит 2 из 18, поэтому текст, который сводный класс относит к 10-11-му, обычно выходит выше этих норм по длине предложения или слова. Учебные тексты сводный класс, наоборот, завышает, поэтому класс для учебных норм берут по назначению текста, а не сводный. Художественные нормы 4-6 и 10-11-го класса сняты с отрывков прозы XX века, и классика школьной программы («Муму», «Ионыч», «Отцы и дети») по ним чаще выходит ниже нормы. Признаки текста короче 100 слов, особенно MTLD, с нормами сравнивать не стоит.</p>
+<p>Нормы 1-3-го класса художественных текстов сняты почти целиком с текстов 1-го класса (61 из 64), так что текст для 2-3-го класса может выйти выше нормы, особенно по длине предложения. Класс норм - класс читателя, а уровень текста для его ступени читают по признаку <code>consensus_grade</code> норм жанра. Художественные нормы 4-6 и 10-11-го класса сняты с отрывков прозы XX века, и классика школьной программы («Муму», «Ионыч», «Отцы и дети») по ним чаще выходит ниже нормы. Признаки текста короче 100 слов, особенно MTLD, с нормами сравнивать не стоит.</p>
 <h3 id="level_features">Признаки текста<a class="headerlink" href="#level_features" title="Permanent link">&para;</a></h3>
 <div class="signature highlight"><pre><span></span><code><span class="n">level_features</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
-<p>Признаки текста, для которых есть нормы ступеней, - слов в предложении, букв в слове, доля слов от пяти слогов и MTLD; они считаются так же, как нормы. Признаки <code>Document</code> считаются по его тексту, а не по его предложениям. Источник, который не строка и не <code>Document</code>, дает <code>SourceTypeError</code>, источник без слов или предложений - <code>SourceError</code>.</p>
+<p>Признаки текста, для которых есть нормы ступеней, - слов в предложении, букв в слове, доля слов от пяти слогов, MTLD и сводный класс - без чисел, как у формул удобочитаемости и норм. Признаки <code>Document</code> считаются по его тексту, а не по его предложениям. Источник, который не строка и не <code>Document</code>, дает <code>SourceTypeError</code>, источник без слов или предложений - <code>SourceError</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4563,7 +4572,7 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;"><code>grade</code></td>
 <td style="text-align: left;"><code>float</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Класс читателя или сводный класс текста</td>
+<td style="text-align: left;">Класс читателя</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>genre</code></td>
@@ -4602,7 +4611,7 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;"><code>grade</code></td>
 <td style="text-align: left;"><code>float</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Класс читателя или сводный класс текста</td>
+<td style="text-align: left;">Класс читателя</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>genre</code></td>
@@ -4627,11 +4636,12 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>((7.4, 10.3), None)
-(11.1, 14.7)
+(11.1, 14.4)
 {'words_per_sent': 'выше нормы ступени',
  'letters_per_word': 'в норме ступени',
  'p_smog_complex_words': 'в норме ступени',
- 'mtld': 'выше нормы ступени'}
+ 'mtld': 'выше нормы ступени',
+ 'consensus_grade': 'выше нормы ступени'}
 </code></pre></div>
 </div>
 </div>
