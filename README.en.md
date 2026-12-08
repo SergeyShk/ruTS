@@ -121,7 +121,7 @@ A walkthrough of one short story with every tool of the library is in the notebo
 
 ## Comparison with textstat and textacy
 
-On 915 windows of the textbooks of grades 1-11 ([Ivanov, 2022](https://doi.org/10.3389/frai.2022.1008411)) the libraries order the texts by difficulty alike, but textstat and textacy compute the grade with the English coefficients and overstate it by 9-11 grades:
+On 915 windows of the textbooks of grades 1-11 ([Ivanov, 2022](https://doi.org/10.3389/frai.2022.1008411)) textstat and textacy compute the grade with the English coefficients and overstate it by 9-11 grades:
 
 | Library | Spearman's ρ | Error, grades | Thousand characters per second |
 | :------ | :----------- | :------------ | :----------------------------- |

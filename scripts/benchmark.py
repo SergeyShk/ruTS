@@ -4,8 +4,8 @@
 Точность класса - корреляция Спирмена оценки с классом, средняя абсолютная ошибка и медиана
 отклонения от класса на окнах по 500 слов учебников корпуса Иванова (2022) и на школьных
 текстах TextsByGrade; скорость - время каждой библиотеки на окнах учебников. Корпус
-учебников загружается в DIRECTORY при первом запуске. textstat, textacy и модель spaCy
-не входят в зависимости ruTS - их ставит uv run --with.
+учебников и TextsByGrade загружаются в DIRECTORY при первом запуске. textstat, textacy и
+модель spaCy не входят в зависимости ruTS - их ставит uv run --with.
 
 Использование:
     uv run --with textstat==0.7.13 --with textacy==0.13.0 \\
@@ -134,11 +134,13 @@ def accuracy(
 def main() -> None:
     directory = Path(sys.argv[1])
     directory.mkdir(parents=True, exist_ok=True)
-    scorers = tools()
+    texts_by_grade = TextsByGrade(data_dir=directory)
+    texts_by_grade.download()
     windows = textbook_windows(directory)
+    scorers = tools()
     seconds = accuracy("Учебники Иванова (2022)", windows, scorers)
     school = [
-        (record["text"], record["grade"]) for record in TextsByGrade() if record["grade"] <= 11
+        (record["text"], record["grade"]) for record in texts_by_grade if record["grade"] <= 11
     ]
     accuracy("TextsByGrade, классы 1-11", school, scorers)
     chars = sum(len(text) for text, _ in windows)

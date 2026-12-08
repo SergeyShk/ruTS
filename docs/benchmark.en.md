@@ -1,6 +1,6 @@
 # Comparison with textstat and textacy
 
-The grade estimates of ruTS, [textstat](https://github.com/textstat/textstat) 0.7.13 (`set_lang("ru")`) and [textacy](https://textacy.readthedocs.io/) 0.13 (spaCy model `ru_core_news_sm` 3.8) on texts of a known grade: the Flesch-Kincaid test, the Flesch reading ease and the consensus grade - `consensus_grade` of ruTS, `text_standard` of textstat; textacy has none. textstat and textacy compute the Flesch index with the coefficients of Oborneva and the other formulas with the English ones; ruTS uses the preset `plainrussian`.
+The grade estimates of ruTS, [textstat](https://github.com/textstat/textstat) 0.7.13 (`set_lang("ru")`) and [textacy](https://textacy.readthedocs.io/) 0.13 (spaCy model `ru_core_news_sm` 3.8) on texts of a known grade: the Flesch-Kincaid test, the Flesch reading ease and the consensus grade - `consensus_grade` of ruTS, `text_standard` of textstat; textacy has none. All three compute the Flesch index with the coefficients of Oborneva, so its rows compare only the counts of sentences, words and syllables; textstat and textacy compute the other formulas with the English coefficients, ruTS with the preset `plainrussian`.
 
 ## Grade accuracy
 
@@ -32,7 +32,7 @@ The school texts of [`TextsByGrade`](datasets/textsbygrade.md), 51 texts of grad
 | textacy: Flesch-Kincaid test | 0.51 | 8.1 | +8.6 |
 | textacy: Flesch index | -0.50 | - | - |
 
-In the order of the texts the libraries hardly differ: the Flesch formulas of all of them rest on the sentence length and the syllables per word. The scale differs: with the English coefficients the grade of a Russian text comes out 7-11 grades above the real one. The error of ruTS on the textbooks is almost entirely a shift of 3.5 grades up (the formulas rate the educational texts above their grade); on `TextsByGrade` there is almost no shift.
+The Flesch test and index order the texts closely in all three libraries: the formulas rest on the sentence length and the syllables per word. The consensus grade of ruTS orders the textbooks better than that of textstat (0.81 against 0.74), on `TextsByGrade` textstat is a little higher (0.61 against 0.56). The main difference is the scale: with the English coefficients the grade of a Russian text comes out 7-11 grades above the real one. The error of ruTS on the textbooks is almost entirely a shift of 3.5 grades up (the formulas rate the educational texts above their grade); on `TextsByGrade` there is almost no shift.
 
 ## Speed
 
@@ -46,7 +46,7 @@ One pass over the 915 windows of the textbooks (3.4 million characters) on an Ap
 
 ## Reproduction
 
-The script [`scripts/benchmark.py`](https://github.com/SergeyShk/ruTS/blob/master/scripts/benchmark.py) runs in a clone of the repository and on the first run downloads the corpus of textbooks (19 MB) into the given folder:
+The script [`scripts/benchmark.py`](https://github.com/SergeyShk/ruTS/blob/master/scripts/benchmark.py) runs in a clone of the repository and on the first run downloads the corpus of textbooks (19 MB) and the dataset `TextsByGrade` into the given folder:
 
 ``` bash
 uv run --with textstat==0.7.13 --with textacy==0.13.0 \
