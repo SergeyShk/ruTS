@@ -31,7 +31,7 @@
     
     
       
-        <title>Collocations - RuTS</title>
+        <title>Collocations - ruTS</title>
       
     
     
@@ -65,7 +65,20 @@
 
     
     
-  </head>
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Collocations - ruTS" />
+<meta property="og:description" content="A library for extracting statistics from Russian texts" />
+<meta property="og:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/en/corpus/collocations.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://sergeyshk.github.io/ruTS/en/corpus/collocations/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Collocations - ruTS" />
+<meta property="twitter:description" content="A library for extracting statistics from Russian texts" />
+<meta property="twitter:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/en/corpus/collocations.png" />
+</head>
   
   
     
@@ -98,7 +111,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../" title="RuTS" class="md-header__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../../" title="ruTS" class="md-header__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -112,7 +125,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            RuTS
+            ruTS
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -414,13 +427,13 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../" title="RuTS" class="md-nav__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../../" title="ruTS" class="md-nav__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    RuTS
+    ruTS
   </label>
   
     <div class="md-nav__source">
@@ -2368,7 +2381,7 @@
 <p>Collocation extraction - pairs of words that occur together more often than independence would give: fixed expressions, terminology, the combinatorics of a word. The measures of association are those of <a href="https://www.sketchengine.eu/wp-content/uploads/ske-statistics.pdf">Sketch Engine</a> and of <a href="https://www.nltk.org/api/nltk.metrics.association.html"><code>nltk.metrics.association</code></a>.</p>
 <p>Pairs are ordered, as in NLTK: the right word occurs at most <code>window</code> words after the left one, each pair of positions counted once; <code>window=1</code> gives bigrams. The measures take the pair frequency divided by the window (Church and Hanks 1990, as in NLTK), which keeps the expected frequency independent of the window and Dice and the minimum sensitivity at most one; <code>freq_pair</code> stays undivided. So with <code>window &gt; 1</code> an always adjacent pair gets a logDice of <span class="arithmatex">\(14 - \log_2 window\)</span> (13 at a window of 2), not 14 as in Sketch Engine with its raw co-occurrence; 14 needs a pair at every distance within the window. <code>node</code> keeps the pairs with the given word on either side, and <code>side</code> on one of them: <code>"left"</code> the collocates before the node, <code>"right"</code> those after it.</p>
 <p>Words are compared as they are: case, lemmatization and stop words belong to the word extractor; lemmas suit fixed expressions, word forms suit grammatical constructions. A corpus of several texts is given as a list of their lists of words, so that a pair never runs across two texts.</p>
-<p>The function wraps <code>collocations</code> of the <a href="https://sergeyshk.github.io/anyTS/corpus/collocations/">anyTS</a> core and strips stress marks from the words and from <code>node</code>. Words are extracted with <a href="../../extractors/words/"><code>WordsExtractor</code></a>; for Russian fixed expressions such as «точка зрения» or «рабочий класс» take its lemmas (<code>use_lexemes=True</code>).</p>
+<p>The function wraps <code>collocations</code> of the <a href="https://sergeyshk.github.io/anyTS/corpus/collocations/">anyTS</a> core and strips stress marks from the words and from <code>node</code>. Words are extracted with <a href="../../extractors/words/"><code>WordsExtractor</code></a>, lemmas with <code>use_lexemes=True</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2756,7 +2769,7 @@ G^2 = 2 \sum O \ln \frac{O}{E}
       
       
     
-    <a href="https://www.linkedin.com/in/kouki91/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+    <a href="https://www.linkedin.com/in/sshkarin/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
     </a>
   

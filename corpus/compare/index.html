@@ -31,7 +31,7 @@
     
     
       
-        <title>Сравнение корпусов - RuTS</title>
+        <title>Сравнение корпусов - ruTS</title>
       
     
     
@@ -65,7 +65,20 @@
 
     
     
-  </head>
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Сравнение корпусов - ruTS" />
+<meta property="og:description" content="Библиотека для извлечения статистик из текстов на русском языке" />
+<meta property="og:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/corpus/compare.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://sergeyshk.github.io/ruTS/corpus/compare/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Сравнение корпусов - ruTS" />
+<meta property="twitter:description" content="Библиотека для извлечения статистик из текстов на русском языке" />
+<meta property="twitter:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/corpus/compare.png" />
+</head>
   
   
     
@@ -98,7 +111,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
-    <a href="../.." title="RuTS" class="md-header__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../.." title="ruTS" class="md-header__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -112,7 +125,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            RuTS
+            ruTS
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -414,13 +427,13 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Навигация" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="RuTS" class="md-nav__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../.." title="ruTS" class="md-nav__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    RuTS
+    ruTS
   </label>
   
     <div class="md-nav__source">
@@ -2295,23 +2308,23 @@
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code>                                        median_Чехов  median_Толстой  ci_low  ci_high  cohen_d  cliff_delta    auc  p_holm
-cohesion_content_overlap_2_sent                0.067           0.111  -0.049   -0.035   -1.478       -0.835  0.083     0.0
-cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.200       -0.793  0.104     0.0
-cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.319       -0.754  0.123     0.0
-cohesion_content_overlap_adjacent              0.201           0.345  -0.171   -0.114   -1.223       -0.716  0.142     0.0
-cohesion_content_overlap_all                   0.096           0.181  -0.113   -0.061   -1.113       -0.712  0.144     0.0
+cohesion_content_overlap_2_sent                0.067           0.111  -0.049   -0.035   -1.473       -0.833  0.084     0.0
+cohesion_content_overlap_prop_all              0.015           0.027  -0.014   -0.009   -1.199       -0.793  0.104     0.0
+cohesion_noun_overlap_2_sent                   0.082           0.142  -0.071   -0.047   -1.315       -0.752  0.124     0.0
+cohesion_content_overlap_adjacent              0.200           0.343  -0.171   -0.114   -1.220       -0.715  0.142     0.0
+cohesion_content_overlap_all                   0.096           0.180  -0.113   -0.061   -1.112       -0.712  0.144     0.0
 punct_ellipsis                                12.000           2.000   4.000   20.012    2.037        0.703  0.852     0.0
-cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.030       -0.650  0.175     0.0
-cohesion_noun_overlap_all                      0.048           0.098  -0.068   -0.031   -0.908       -0.649  0.176     0.0
-cohesion_noun_overlap_adjacent                 0.114           0.218  -0.129   -0.081   -1.006       -0.646  0.177     0.0
-syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -0.092   -1.066       -0.639  0.181     0.0
+cohesion_content_overlap_prop_adjacent         0.039           0.061  -0.026   -0.017   -1.027       -0.649  0.176     0.0
+cohesion_noun_overlap_all                      0.048           0.097  -0.068   -0.031   -0.906       -0.648  0.176     0.0
+cohesion_noun_overlap_adjacent                 0.113           0.217  -0.130   -0.081   -1.005       -0.645  0.177     0.0
+cohesion_p_given                               0.312           0.367  -0.064   -0.033   -1.164       -0.638  0.181     0.0
 {'n_Чехов': 220, 'n_Толстой': 1335, 'n_texts_Чехов': 55, 'n_texts_Толстой': 41}
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>Сильнее всего корпуса различает связность: Толстой чаще повторяет существительные и знаменательные слова в соседних и следующих предложениях, а у Чехова в разы больше многоточий и восклицаний на 1000 слов; деепричастных оборотов у Толстого вдвое больше на предложение. Повторы в соседних и всех парах предложений отчасти повторяют длину предложения (ρ Спирмена <code>cohesion_content_overlap_all</code> с <code>sents_mean</code> по окнам Чехова - 0.86, Толстого - 0.76), а доля повторенных лемм в двух следующих предложениях (<code>cohesion_content_overlap_2_sent</code>) связана с ней слабо (0.18 и 0.30). Двадцать произведений Чехова и одно Толстого короче окна, так что окна - из 55 и 41 произведения.</p>
-<p>p-значения считают 1555 окон независимыми (см. <a href="#statistics">предупреждение</a> ниже): у 144 из 190 признаков поправленное p-значение ниже 0.01, но большой эффект по дельте Клиффа только у 27. Интервал разности медиан пересэмплирует целые произведения и надежнее: он не включает нуль у 113 из этих 144 признаков, а для длины предложения охватывает от −4.6 до −1.1 слова, тогда как по одним окнам вышло бы от −3.7 до −2.4.</p>
+<p>Сильнее всего корпуса различает связность: Толстой чаще повторяет существительные и знаменательные слова в соседних и следующих предложениях, а у Чехова в разы больше многоточий и восклицаний на 1000 слов; деепричастных оборотов у Толстого вдвое больше на предложение. Повторы в соседних и всех парах предложений отчасти повторяют длину предложения (ρ Спирмена <code>cohesion_content_overlap_all</code> с <code>sents_mean</code> по окнам Чехова - 0.86, Толстого - 0.76), а доля повторенных лемм в двух следующих предложениях (<code>cohesion_content_overlap_2_sent</code>) связана с ней слабо (0.18 и 0.31). Двадцать произведений Чехова и одно Толстого короче окна, так что окна - из 55 и 41 произведения.</p>
+<p>p-значения считают 1555 окон независимыми (см. <a href="#statistics">предупреждение</a> ниже): у 143 из 190 признаков поправленное p-значение ниже 0.01, но большой эффект по дельте Клиффа только у 26. Интервал разности медиан пересэмплирует целые произведения и надежнее: он не включает нуль у 110 из этих 143 признаков, а для длины предложения охватывает от −4.6 до −1.1 слова, тогда как по одним окнам вышло бы от −3.7 до −2.4.</p>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2962,7 +2975,7 @@ syntax_converb_clauses_per_sent                0.111           0.218  -0.127   -
       
       
     
-    <a href="https://www.linkedin.com/in/kouki91/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+    <a href="https://www.linkedin.com/in/sshkarin/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
     </a>
   

@@ -31,7 +31,7 @@
     
     
       
-        <title>Text highlighting - RuTS</title>
+        <title>Text highlighting - ruTS</title>
       
     
     
@@ -65,7 +65,20 @@
 
     
     
-  </head>
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Text highlighting - ruTS" />
+<meta property="og:description" content="A library for extracting statistics from Russian texts" />
+<meta property="og:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/en/visualizers/highlight.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://sergeyshk.github.io/ruTS/en/visualizers/highlight/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Text highlighting - ruTS" />
+<meta property="twitter:description" content="A library for extracting statistics from Russian texts" />
+<meta property="twitter:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/en/visualizers/highlight.png" />
+</head>
   
   
     
@@ -98,7 +111,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../" title="RuTS" class="md-header__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../../" title="ruTS" class="md-header__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -112,7 +125,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            RuTS
+            ruTS
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -414,13 +427,13 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../" title="RuTS" class="md-nav__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../../" title="ruTS" class="md-nav__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    RuTS
+    ruTS
   </label>
   
     <div class="md-nav__source">
@@ -2292,7 +2305,7 @@
 <p>The groups are defined in <code>ruts.constants.HIGHLIGHT_LAYER_GROUPS</code>. For the layers of the "Syntax" group a string and a <code>Document</code> without a dependency parse are parsed by ruMorph and <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a> (<code>parse_document</code> of <code>ruts</code>). The default layers are those of <code>HIGHLIGHT_DEFAULT_LAYERS</code>: long sentences, complex words, passive voice, genitive chains, split predicates, clichés. All fifteen layers at once overlap each other (a compound preposition consists of stop words), so pick the ones you need.</p>
 <div class="admonition note">
 <p class="admonition-title">Alliteration</p>
-<p>Alliteration is searched within a sentence as a chain of two or more adjacent words each of whose stems contains the same consonant letter. The stem is the common initial part of the word form and its ruMorph lemma (<em>крупных</em> → <em>крупны</em>, <em>руках</em> → <em>рука</em>), so the endings, which repeat consonants by grammar (<em>своим целям и нуждам</em>), do not count. The probability of a chain under an independent letter distribution is the product over the words of the probabilities of meeting the consonant among the stem letters, <span class="arithmatex">\(1 - (1 - f)^n\)</span>, where <span class="arithmatex">\(f\)</span> is the <a href="https://ru.wikipedia.org/wiki/Частотность">frequency of the consonant</a> in Russian texts and <span class="arithmatex">\(n\)</span> the number of stem letters; a chain is highlighted if the probability is below the <code>alliteration_threshold</code>. The threshold is strict, since about twenty consonants are checked at every position: in prose about 5% of words are highlighted at 0.001, about 20% at 0.01, mostly random coincidences of frequent letters. Words shorter than three letters, stop words and words without vowels neither break nor continue a chain, and the letter <em>й</em> is not counted. The alliteration index of <a href="../../stats/phon_stats/">PhonStats</a> measures how clustered the repeats are across the whole text; the highlighting shows where they are.</p>
+<p>Alliteration is searched within a sentence as a chain of two or more adjacent words each of whose stems contains the same consonant letter. The stem is the common initial part of the word form and its ruMorph lemma (<em>крупных</em> → <em>крупны</em>, <em>руках</em> → <em>рука</em>), so the endings, which repeat consonants by grammar (<em>своим целям и нуждам</em>), do not count. The probability of a chain under an independent letter distribution is the product over the words of the probabilities of meeting the consonant among the stem letters, <span class="arithmatex">\(1 - (1 - f)^n\)</span>, where <span class="arithmatex">\(f\)</span> is the <a href="https://ru.wikipedia.org/wiki/Частотность">frequency of the consonant</a> in Russian texts and <span class="arithmatex">\(n\)</span> the number of stem letters; a chain is highlighted if the probability is below the <code>alliteration_threshold</code>. The alliteration index of <a href="../../stats/phon_stats/">PhonStats</a> measures how clustered the repeats are across the whole text; the highlighting shows where they are.</p>
 </div>
 <p>The class extends the <code>HighlightedText</code> of the <a href="https://sergeyshk.github.io/anyTS/visualizers/highlight/">anyTS</a> core; the prefix of the CSS classes is <code>ruts</code>. The words of a string are those of <a href="../../extractors/words/"><code>WordsExtractor</code></a>, and its sentences come from anySeg.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
@@ -2640,7 +2653,7 @@
       
       
     
-    <a href="https://www.linkedin.com/in/kouki91/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+    <a href="https://www.linkedin.com/in/sshkarin/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
     </a>
   

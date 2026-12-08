@@ -31,7 +31,7 @@
     
     
       
-        <title>Синтаксические статистики - RuTS</title>
+        <title>Синтаксические статистики - ruTS</title>
       
     
     
@@ -65,7 +65,20 @@
 
     
     
-  </head>
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Синтаксические статистики - ruTS" />
+<meta property="og:description" content="Библиотека для извлечения статистик из текстов на русском языке" />
+<meta property="og:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/stats/syntax_stats.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://sergeyshk.github.io/ruTS/stats/syntax_stats/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Синтаксические статистики - ruTS" />
+<meta property="twitter:description" content="Библиотека для извлечения статистик из текстов на русском языке" />
+<meta property="twitter:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/stats/syntax_stats.png" />
+</head>
   
   
     
@@ -98,7 +111,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
-    <a href="../.." title="RuTS" class="md-header__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../.." title="ruTS" class="md-header__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -112,7 +125,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            RuTS
+            ruTS
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -414,13 +427,13 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Навигация" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="RuTS" class="md-nav__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../.." title="ruTS" class="md-nav__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    RuTS
+    ruTS
   </label>
   
     <div class="md-nav__source">
@@ -3660,7 +3673,7 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью <code>xcomp</code> клаузу возглавляет личная форма, кроме перифразы («давай пойдём»), и инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>; краткая форма - сказуемое): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical_parataxis"><code>is_parenthetical_parataxis</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
+<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью <code>xcomp</code> клаузу возглавляет личная форма, кроме перифразы («давай пойдём»), и инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical_parataxis"><code>is_parenthetical_parataxis</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли инфинитив со связью <code>xcomp</code> свою клаузу («хочет уйти»): не возглавляет, если образует одну предикацию со своей вершиной (<code>is_infinitive_periphrasis</code>) или стоит в обороте («решивший уйти», «желая уйти»).</p>
@@ -3712,7 +3725,7 @@ T-единиц на предложение                                  |   
 </table>
 <div class="signature highlight"><pre><span></span><code><span class="n">is_subordinating_mark</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, подчинительный ли союз (связь <code>mark</code>) при однородном или вставной конструкции: союз из <code>SUBORDINATING_MARKS</code> со словами составного союза («потому что») или «как» в «после того как», «с тех пор как». Не подчинительные - союз после «не то» и «всё равно» («не то что»), союз при сказуемом, у которого после него есть соотносительное «то» не из вложенного «если..., то» («когда пришел, то...»), и «что», «чем» в роли местоимения или частицы: «что ж», «что за» и в начале реплики, которая кончается вопросом или восклицанием («А что вы сделаете?»).</p>
+<p>Проверяет, подчинительный ли союз (связь <code>mark</code>) при однородном члене или вставной конструкции: союз из <code>SUBORDINATING_MARKS</code> со словами составного союза («потому что») или «как» в «после того как», «с тех пор как». Не подчинительные - союз после «не то» и «всё равно» («не то что»), союз при сказуемом, у которого после него есть соотносительное «то» не из вложенного «если..., то» («когда пришел, то...»), и «что», «чем» в роли местоимения или частицы: «что ж», «что за» и в начале реплики, которая кончается вопросом или восклицанием («А что вы сделаете?»).</p>
 <table>
 <thead>
 <tr>
@@ -4186,7 +4199,7 @@ T-единиц на предложение                                  |   
 <h2 id="parse_document">Разбор документа<a class="headerlink" href="#parse_document" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">parse_document</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
-<p>Разбор, по которому считают <code>SyntaxStats</code> и синтаксические слои <a href="../../visualizers/highlight/">подсветки</a>: документ anySeg с частями речи, признаками, леммами и деревом зависимостей. <code>Document</code> с разбором зависимостей возвращается как есть, <code>Document</code> без разбора разбирается копией с теми же токенами и предложениями; свой разбор - документ anySeg из CoNLL-U (<code>anyseg.read_conllu</code>) с разметкой Universal Dependencies. Источник не строка и не <code>Document</code> дает <code>SourceTypeError</code>.</p>
+<p>Разбор, по которому считают <code>SyntaxStats</code> и синтаксические слои <a href="../../visualizers/highlight/">подсветки</a>: документ anySeg с частями речи, признаками, леммами и деревом зависимостей. <code>Document</code> с разбором зависимостей возвращается как есть, <code>Document</code> без разбора разбирается копией с теми же токенами и предложениями; свой разбор - документ anySeg из CoNLL-U (<code>anyseg.read_conllu</code>) с разметкой Universal Dependencies. Источник, который не строка и не <code>Document</code>, дает <code>SourceTypeError</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4702,7 +4715,7 @@ T-единиц на предложение                                  |   
       
       
     
-    <a href="https://www.linkedin.com/in/kouki91/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+    <a href="https://www.linkedin.com/in/sshkarin/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
     </a>
   

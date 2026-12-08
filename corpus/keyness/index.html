@@ -31,7 +31,7 @@
     
     
       
-        <title>Ключевые слова - RuTS</title>
+        <title>Ключевые слова - ruTS</title>
       
     
     
@@ -65,7 +65,20 @@
 
     
     
-  </head>
+  
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Ключевые слова - ruTS" />
+<meta property="og:description" content="Библиотека для извлечения статистик из текстов на русском языке" />
+<meta property="og:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/corpus/keyness.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:url" content="https://sergeyshk.github.io/ruTS/corpus/keyness/" />
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:title" content="Ключевые слова - ruTS" />
+<meta property="twitter:description" content="Библиотека для извлечения статистик из текстов на русском языке" />
+<meta property="twitter:image" content="https://sergeyshk.github.io/ruTS/assets/images/social/corpus/keyness.png" />
+</head>
   
   
     
@@ -98,7 +111,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
-    <a href="../.." title="RuTS" class="md-header__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../.." title="ruTS" class="md-header__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -112,7 +125,7 @@
       <div class="md-header__ellipsis">
         <div class="md-header__topic">
           <span class="md-ellipsis">
-            RuTS
+            ruTS
           </span>
         </div>
         <div class="md-header__topic" data-md-component="header-topic">
@@ -414,13 +427,13 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Навигация" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="RuTS" class="md-nav__button md-logo" aria-label="RuTS" data-md-component="logo">
+    <a href="../.." title="ruTS" class="md-nav__button md-logo" aria-label="ruTS" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
 
     </a>
-    RuTS
+    ruTS
   </label>
   
     <div class="md-nav__source">
@@ -2367,7 +2380,7 @@
 </code></pre></div>
 <!-- core: corpus/keyness.md:keyness 4394918 -->
 <p>Поиск ключевых слов (keyness) целевого корпуса относительно эталонного: слова, которые в целевом корпусе встречаются значимо чаще, чем в эталонном.</p>
-<p>Для каждого слова считаются две величины, которые <a href="http://eprints.lancs.ac.uk/51449/4/Gabrielatos_Marchi_Keyness.pdf">Gabrielatos и Marchi</a> и <a href="http://cass.lancs.ac.uk/log-ratio-an-informal-introduction/">Hardie</a> рекомендуют смотреть вместе: логарифм правдоподобия <span class="arithmatex">\(G^2\)</span> с p-значением (есть ли различие) и Log Ratio (насколько оно велико), а также выбранная мера <code>score</code>, по которой список сортируется. Меры значимости (<span class="arithmatex">\(G^2\)</span>, хи-квадрат, BIC) и ELL, размер эффекта <span class="arithmatex">\(G^2\)</span>, отрицательны, если слово чаще в эталоне; %DIFF, Log Ratio и отношение шансов направленные по построению.</p>
+<p>Для каждого слова считаются две величины, которые <a href="http://eprints.lancs.ac.uk/51449/4/Gabrielatos_Marchi_Keyness.pdf">Gabrielatos и Marchi</a> и <a href="http://cass.lancs.ac.uk/log-ratio-an-informal-introduction/">Hardie</a> рекомендуют смотреть вместе: логарифм правдоподобия <span class="arithmatex">\(G^2\)</span> с p-значением (есть ли различие) и Log Ratio (насколько оно велико), а также выбранная мера <code>score</code>, по которой список сортируется. Меры значимости (<span class="arithmatex">\(G^2\)</span>, хи-квадрат, BIC) и ELL, размер эффекта <span class="arithmatex">\(G^2\)</span>, отрицательны, если слово чаще в эталоне; %DIFF, Log Ratio и отношение шансов направлены по построению.</p>
 <p>Эталоном может быть список слов, справочник частот (его объем - сумма частот) или <code>FrequencyReference</code>. Слова сравниваются как есть: регистр, лемматизация и стоп-слова - на стороне экстрактора слов, и оба корпуса должны быть извлечены одинаково. Корпус из нескольких текстов передается списком их списков слов. При <code>n</code> больше 1 ключевыми становятся N-граммы слов каждого текста, соединенные подчеркиванием, как N-граммы <code>WordsExtractor</code> (<em>черный_кот</em>), так что N-грамма никогда не переходит через границу текстов; частоты и объемы - это частоты и объемы N-грамм, а частоты на миллион - на миллион N-грамм. Частоты N-грамм - сумма <code>Counter</code> N-грамм каждого текста или частотный словарь N-грамм - передаются с <code>n=1</code>: справочник частот и <code>FrequencyReference</code> при <code>n</code> больше 1 не принимаются.</p>
 <p>Функция оборачивает <code>keyness</code> ядра <a href="https://sergeyshk.github.io/anyTS/corpus/keyness/">anyTS</a> и принимает эталоном также <a href="../../datasets/freq2011/">частотный словарь Ляшевской и Шарова</a> <code>FreqDict</code>; <code>FrequencyReference</code> лежит рядом с ней в <code>ruts.corpus</code>. Слова извлекает <a href="../../extractors/words/"><code>WordsExtractor</code></a>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
@@ -2906,7 +2919,7 @@ G^2 = 2 \left(a \ln \frac{a}{E_1} + b \ln \frac{b}{E_2}\right), \quad E_1 = \fra
       
       
     
-    <a href="https://www.linkedin.com/in/kouki91/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+    <a href="https://www.linkedin.com/in/sshkarin/" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
     </a>
   
