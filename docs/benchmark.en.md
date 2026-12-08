@@ -32,7 +32,7 @@ The school texts of [`TextsByGrade`](datasets/textsbygrade.md), 51 texts of grad
 | textacy: Flesch-Kincaid test | 0.51 | 8.1 | +8.6 |
 | textacy: Flesch index | -0.50 | - | - |
 
-The Flesch test and index order the texts closely in all three libraries: the formulas rest on the sentence length and the syllables per word. The consensus grade of ruTS orders the textbooks better than that of textstat (0.81 against 0.74), on `TextsByGrade` textstat is a little higher (0.61 against 0.56). The main difference is the scale: with the English coefficients the grade of a Russian text comes out 7-11 grades above the real one. The error of ruTS on the textbooks is almost entirely a shift of 3.5 grades up (the formulas rate the educational texts above their grade); on `TextsByGrade` there is almost no shift.
+The Flesch-Kincaid test and the Flesch index order the texts closely in all three libraries: the formulas rest on the sentence length and the syllables per word. The consensus grade of ruTS orders the textbooks better than that of textstat (0.81 against 0.74), on `TextsByGrade` textstat is a little higher (0.61 against 0.56). The main difference is the scale: with the English coefficients the grade of a Russian text comes out 7-11 grades above the real one. The error of ruTS on the textbooks is almost entirely a shift of 3.5 grades up (the formulas rate the educational texts above their grade); on `TextsByGrade` there is almost no shift.
 
 ## Speed
 
