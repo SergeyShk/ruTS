@@ -914,27 +914,9 @@ _last_parse: tuple[Document, Document] | None = None
 
 
 def _annotated(document: Document) -> Document:
-    """Документ с разметкой ruMorph и ruSyntax (на месте); ruSyntax получает слова без знаков
-    ударения (strip_marks), которые ruMorph снимает сам"""
+    """Документ с разметкой ruMorph и ruSyntax (на месте)"""
     get_morph_analyzer().annotate(document)
-    forms = document.column("form")
-    if not any(MARKED.search(form) for form in forms):
-        get_syntax_parser().annotate(document)
-        return document
-    upos, feats = document.column("upos"), document.column("feats")
-    sentences = [[word.index for word in sentence.words] for sentence in document.sentences]
-    parsed = get_syntax_parser().parse_many(
-        (
-            [strip_marks(forms[index]) for index in words],
-            [upos[index] or "" for index in words],
-            [feats[index] for index in words],
-        )
-        for words in sentences
-    )
-    document.set_columns(
-        head=[head for sentence in parsed for head, _ in sentence],
-        deprel=[deprel for sentence in parsed for _, deprel in sentence],
-    )
+    get_syntax_parser().annotate(document)
     return document
 
 

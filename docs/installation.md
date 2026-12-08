@@ -5,10 +5,10 @@
 ## Зависимости
 
 *   `python` - 3.11 и выше
-*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev14 и выше в пределах 1.0, независимое от языка ядро, на котором построен ruTS
-*   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.7 и выше в пределах 0.7, морфологический анализатор
-*   [`rusyntax`](https://github.com/SergeyShk/ruSyntax) - 0.2 и выше в пределах 0.2, синтаксический анализатор
-*   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.5 и выше в пределах 0.5, сегментатор на токены и предложения
+*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev15 и выше в пределах 1.0, независимое от языка ядро, на котором построен ruTS
+*   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.8 и выше в пределах 0.8, морфологический анализатор
+*   [`rusyntax`](https://github.com/SergeyShk/ruSyntax) - 0.3.0.dev6 и выше в пределах 0.3, синтаксический анализатор
+*   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.6.0.dev7 и выше в пределах 0.6, сегментатор на токены и предложения
 *   `scipy`
 *   `numpy`
 *   `pandas`
