@@ -76,7 +76,7 @@ The class extends the `HighlightedText` of the [anyTS](https://sergeyshk.github.
      'converb_clauses': 1,
      'genitive_chains': 2,
      'split_predicates': 0,
-     'verbal_nouns': 10,
+     'verbal_nouns': 9,
      'compound_prepositions': 0,
      'cliches': 1,
      'stopwords': 7,

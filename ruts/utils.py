@@ -18,6 +18,7 @@ from anyts.utils import check_sequence, check_tree_word, is_punctuation, uncheck
 
 from .constants import (
     CORE_MESSAGES,
+    NON_VERBAL_NOUN_LEMMAS,
     PARENTHETICAL_WORDS,
     PRONOMINAL_TYPES,
     VERBAL_NOUN_LEMMAS,
@@ -662,9 +663,9 @@ def is_verbal_noun(lemma: str) -> bool:
 
     Описание:
         Суффикс из VERBAL_NOUN_SUFFIXES: -ние, -нье, -тие, -тье, -ствие, -ция
-        (повышение, реализация), а на -ство - только лемма из VERBAL_NOUN_LEMMAS
-        (производство). Эвристика захватывает и неотглагольные слова с теми же
-        суффиксами (здание)
+        (повышение, реализация), кроме частых слов не о действии из
+        NON_VERBAL_NOUN_LEMMAS (платье, здание, станция), а на -ство - только лемма
+        из VERBAL_NOUN_LEMMAS (производство)
 
     Аргументы:
         lemma (str): Лемма существительного
@@ -673,7 +674,9 @@ def is_verbal_noun(lemma: str) -> bool:
         bool: Результат проверки
     """
     lemma = normalize_yo(lemma)
-    return lemma.endswith(VERBAL_NOUN_SUFFIXES) or lemma in VERBAL_NOUN_LEMMAS
+    return (
+        lemma.endswith(VERBAL_NOUN_SUFFIXES) and lemma not in NON_VERBAL_NOUN_LEMMAS
+    ) or lemma in VERBAL_NOUN_LEMMAS
 
 
 @_word_cache(maxsize=131072)

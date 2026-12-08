@@ -671,8 +671,8 @@ def test_verbal_nouns():
     assert fragments(officialese_text, "verbal_nouns") == [
         ("повышения", "отглагольное существительное")
     ]
-    assert find_verbal_nouns(get_text_words("здание")) == [
-        Highlight(0, 6, "verbal_nouns", "отглагольное существительное")
+    assert find_verbal_nouns(get_text_words("решение")) == [
+        Highlight(0, 7, "verbal_nouns", "отглагольное существительное")
     ]
     assert find_verbal_nouns(get_text_words("качество кот")) == []
 
