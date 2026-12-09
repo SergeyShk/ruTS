@@ -94,9 +94,9 @@ SEO-метрики считаются по словам [документа](htt
 `classic_nausea` · [Advego](https://advego.com/text/seo/)
 { .metric-meta }
 
-<!-- core: stats/style_stats.md:calc_classic_nausea 3829e0a -->
+<!-- core: stats/style_stats.md:calc_classic_nausea 4963f86 -->
 ``` {.python .signature}
-calc_classic_nausea(text)
+calc_classic_nausea(text, *, messages=None)
 ```
 
 Насколько навязчиво повторяется одно слово: квадратный корень из числа вхождений $f_1$ самого частого слова. Значение не поправлено на длину текста, поэтому растет вместе с текстом; без слов - 0.
@@ -114,6 +114,7 @@ $$
 | `[0; 5]` | норма Advego |
 | `(5; 7]` | у верхней границы нормы Advego |
 | `(7; ∞)` | выше нормы Advego |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -219,9 +220,9 @@ is_water_word(word)
 `spam`
 { .metric-meta }
 
-<!-- core: stats/style_stats.md:calc_spam 66512af -->
+<!-- core: stats/style_stats.md:calc_spam cfc2bb5 -->
 ``` {.python .signature}
-calc_spam(text)
+calc_spam(text, *, messages=None)
 ```
 
 Доля повторов слов в процентах: каждого вхождения слова после первого.
@@ -233,6 +234,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -310,7 +312,7 @@ calc_phrase_density(text, phrases)
 calc_parentheticals(text)
 ```
 
-Число вводных слов на 100 слов: словосочетания из `PARENTHETICALS` (таким образом, как правило) и вне их одиночные вводные слова `is_parenthetical(word)` - с пометой `Prnt` (конечно, кстати) или с леммой из `PARENTHETICAL_WORDS` (небось). `find_parentheticals(text)` возвращает границы найденных слов и словосочетаний как срезы списка.
+Число вводных слов на 100 слов: словосочетания из `PARENTHETICALS` (таким образом, как правило) и вне их одиночные вводные слова `is_parenthetical(word)` - с пометой `Prnt` (конечно, кстати) или с леммой из `PARENTHETICAL_WORDS` (небось). Словосочетание `StyleStats` считает, только если оно начинает предложение или рядом с ним стоит знак препинания («может быть, он прав», но не «не может быть сомнения»). `find_parentheticals(text)` возвращает границы найденных слов и словосочетаний как срезы списка.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |

@@ -197,9 +197,9 @@ BasicStats(source, *, sents_extractor=None, words_extractor=None, normalize=Fals
 
 ## Знаки препинания { #count_punctuations }
 
-<!-- core: stats/basic_stats.md:count_punctuations 4816f27 -->
+<!-- core: stats/basic_stats.md:count_punctuations 906eb2b -->
 ``` {.python .signature}
-count_punctuations(text, *, marks=PUNCTUATION_MARKS, dash_pattern=DASH_PATTERN)
+count_punctuations(text, *, marks=PUNCTUATION_MARKS, dash_pattern=DASH_PATTERN, messages=None)
 ```
 
 Считает знаки препинания по типам - распределение `c_punctuations`: запятые, точки, вопросительные и восклицательные знаки, многоточия, двоеточия, точки с запятой, тире, дефисы, кавычки-елочки, кавычки, скобки и прочие знаки. Сначала считаются тире, набранные дефисами (`dash_pattern`), затем многоточия - `…`, три и более точек или две после `?` и `!`, один знак, точки которого в точки не входят (`Кто там?..` - вопрос и многоточие), - затем каждый знак по его типу в `marks`; любой другой символ категорий Unicode P и S - прочий знак (`§`, `€`, `°`).
@@ -209,6 +209,7 @@ count_punctuations(text, *, marks=PUNCTUATION_MARKS, dash_pattern=DASH_PATTERN)
 | `text` | `str` | - | Строка текста |
 | `marks` | `dict[str, str]` | `PUNCTUATION_MARKS` | Тип каждого знака из `PUNCTUATION_TYPES` |
 | `dash_pattern` | `Pattern` | `DASH_PATTERN` | Тире, набранные дефисами |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Знак `marks`, который не один символ или имеет неизвестный тип, дает `ParameterError`; текст, который не строка, `marks`, которые не словарь, и `dash_pattern`, который не скомпилированное регулярное выражение, дают `SourceTypeError`.
 
@@ -238,9 +239,9 @@ count_punctuations(text, *, marks=PUNCTUATION_MARKS, dash_pattern=DASH_PATTERN)
 
 ## Тире, набранные дефисами { #dash_pattern }
 
-<!-- core: stats/basic_stats.md:dash_pattern 1c9550e -->
+<!-- core: stats/basic_stats.md:dash_pattern 14ca4d4 -->
 ``` {.python .signature}
-dash_pattern(*, conjunctions=(), hanging_before_comma=False)
+dash_pattern(*, conjunctions=(), hanging_before_comma=False, messages=None)
 ```
 
 Строит `dash_pattern` для `count_punctuations`. Висячий дефис, приклеенный к букве или цифре и отнесенный к следующему слову (`до- и послевоенный`, `5- и 10-летний`), остается дефисом перед пробелами строки и одним из союзов `conjunctions` без учета регистра, а с `hanging_before_comma` - и перед запятой (`двух-, трех- и четырехлетний`). Язык, в диалоге которого строку закрывает дефис перед запятой (`-Come -he said-, and left`), оставляет `hanging_before_comma` выключенным. Без параметров шаблон - `DASH_PATTERN`.
@@ -249,6 +250,7 @@ dash_pattern(*, conjunctions=(), hanging_before_comma=False)
 | :------- | :-- | :----------- | :------- |
 | `conjunctions` | `Collection[str]` | `()` | Союзы после висячего дефиса |
 | `hanging_before_comma` | `bool` | `False` | Считать дефис между буквой и запятой висячим |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Союзы, которые не набор строк, дают `SourceTypeError`, а пустой союз - `ParameterError`.
 

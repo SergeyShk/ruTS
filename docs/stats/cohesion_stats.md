@@ -161,9 +161,9 @@ CohesionStats(source, *, sents_extractor=None, connectors=None, blank_lines=Fals
 `noun_overlap_adjacent` · `noun_overlap_all` · `argument_overlap_adjacent` · `argument_overlap_all` · `content_overlap_adjacent` · `content_overlap_all` · [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664)
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:calc_overlap 187d9b5 -->
+<!-- core: stats/cohesion_stats.md:calc_overlap b2d6e42 -->
 ``` {.python .signature}
-calc_overlap(sets, *, adjacent=True)
+calc_overlap(sets, *, adjacent=True, messages=None)
 ```
 
 Бинарный повтор Coh-Metrix (CRFNO1, CRFAO1, CRFSO1 по соседним парам, CRFNOa, CRFAOa, CRFSOa по всем): доля пар предложений хотя бы с одним общим элементом; для текста короче двух предложений - `nan`.
@@ -176,6 +176,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `sets` | `list[set[str]]` | - | Элементы каждого предложения |
 | `adjacent` | `bool` | `True` | Считать только соседние пары, иначе все пары |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -186,9 +187,9 @@ $$
 `content_overlap_prop_adjacent` · `content_overlap_prop_all` · [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664)
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:calc_proportional_overlap f229218 -->
+<!-- core: stats/cohesion_stats.md:calc_proportional_overlap 9a2729d -->
 ``` {.python .signature}
-calc_proportional_overlap(sets, *, adjacent=True)
+calc_proportional_overlap(sets, *, adjacent=True, messages=None)
 ```
 
 Пропорциональный повтор Coh-Metrix (CRFCWO1, CRFCWOa): коэффициент Дайса пары предложений (`dice`), усредненный по парам; для текста короче двух предложений - `nan`.
@@ -201,6 +202,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `sets` | `list[set[str]]` | - | Элементы каждого предложения |
 | `adjacent` | `bool` | `True` | Считать только соседние пары, иначе все пары |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 <!-- core: stats/cohesion_stats.md:dice 990af72 -->
 ``` {.python .signature}
@@ -230,9 +232,9 @@ $$
 <!-- core: stats/cohesion_stats.md:CohesionStats-forward_overlap 7779dcb -->
 Соседний повтор TAACO по леммам существительных, аргументов и знаменательных слов: доля разных лемм предложения, повторенных в одном из двух следующих предложений (`adjacent_overlap_2_*_sent`), и лемм абзаца, повторенных в следующем абзаце (`adjacent_overlap_*_para`), по всем предложениям или абзацам, у которых они есть (`calc_forward_overlap`). В отличие от бинарного повтора, пара сегментов учитывается по доле их общих лемм. Абзац - строка текста, как в TAACO, или часть между пустыми строками с `blank_lines` - для текста, строки которого переносятся внутри абзаца; его открывает слово с `paragraph_start`, в том числе внутри предложения, например когда парсер присоединяет заголовок к следующему предложению. Абзац без знаменательных слов, например номер главы, присоединяется к следующему, а последний такой - к предыдущему.
 
-<!-- core: stats/cohesion_stats.md:calc_forward_overlap 51a7fa7 -->
+<!-- core: stats/cohesion_stats.md:calc_forward_overlap d49ede9 -->
 ``` {.python .signature}
-calc_forward_overlap(sets, *, span=1)
+calc_forward_overlap(sets, *, span=1, messages=None)
 ```
 
 Доля элементов сегмента, повторенных в следующих: разные элементы каждого сегмента, за которым идут еще `span` сегментов, встречающиеся в одном из этих сегментов, деленные на разные элементы таких сегментов; если сегментов не больше `span` или в них нет элементов, значение - `nan`.
@@ -245,6 +247,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `sets` | `list[set[str]]` | - | Элементы каждого сегмента |
 | `span` | `int` | `1` | Число $k$ следующих сегментов, с которыми сравнивается сегмент |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Сегменты, которые являются строкой или итератором, и сегмент, который не список строк, дают `SourceTypeError`, а `span`, который не целое число больше 0, - `ParameterError`.
 
@@ -297,9 +300,9 @@ $$
 `p_given`
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:count_given f16b437 -->
+<!-- core: stats/cohesion_stats.md:count_given cd1a116 -->
 ``` {.python .signature}
-count_given(sents)
+count_given(sents, *, messages=None)
 ```
 
 Количество данных элементов: элемент дан, если та же лемма уже встречалась раньше в любом предложении, включая текущее; первое вхождение - новое.
@@ -307,6 +310,7 @@ count_given(sents)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `sents` | `list[list[str]]` | - | Леммы каждого предложения в порядке текста |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -317,9 +321,9 @@ count_given(sents)
 `tense_repetition` · `mood_repetition` · `aspect_repetition` · `temporal_cohesion` · [Coh-Metrix](https://doi.org/10.1017/CBO9780511894664)
 { .metric-meta }
 
-<!-- core: stats/cohesion_stats.md:calc_repetition 011658f -->
+<!-- core: stats/cohesion_stats.md:calc_repetition e63c18b -->
 ``` {.python .signature}
-calc_repetition(sents)
+calc_repetition(sents, *, messages=None)
 ```
 
 Повтор времени и вида Coh-Metrix (SMTEMP): доля пар соседних предложений, у глаголов которых одинаковое преобладающее значение признака; пара, в которой у одного из предложений нет глагола с признаком, пропускается, а если ни одной такой пары нет, значение - `nan`.
@@ -331,10 +335,11 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `sents` | `list[list[str]]` | - | Значения признака глаголов каждого предложения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-<!-- core: stats/cohesion_stats.md:dominant 3232087 -->
+<!-- core: stats/cohesion_stats.md:dominant 6aeb9e1 -->
 ``` {.python .signature}
-dominant(values)
+dominant(values, *, messages=None)
 ```
 
 Преобладающее значение: самое частое, из равно частых - первое; для пустого списка - `None`.
@@ -342,6 +347,7 @@ dominant(values)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `values` | `list[str]` | - | Значения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Наклонение ruTS не сравнивает: `mood_repetition` всегда `nan`, а `temporal_cohesion` - среднее `tense_repetition` и `aspect_repetition`.
 
@@ -453,9 +459,9 @@ load_connectors()
 
 ## Все повторы за один расчет { #calc_overlaps }
 
-<!-- core: stats/cohesion_stats.md:calc_overlaps 4ecd9a3 -->
+<!-- core: stats/cohesion_stats.md:calc_overlaps 73c3d09 -->
 ``` {.python .signature}
-calc_overlaps(sets, *, proportional=True)
+calc_overlaps(sets, *, proportional=True, messages=None)
 ```
 
 Значения `calc_overlap` и `calc_proportional_overlap` по соседним и по всем парам сразу - именованный кортеж `Overlap` с полями `adjacent`, `all`, `prop_adjacent` и `prop_all`; без `proportional` последние два равны `nan`. Значения по всем парам получаются без перебора каждой пары, и ни одно из них не зависит от порядка элементов в множествах.
@@ -464,6 +470,7 @@ calc_overlaps(sets, *, proportional=True)
 | :------- | :-- | :----------- | :------- |
 | `sets` | `list[set[str]]` | - | Элементы каждого предложения |
 | `proportional` | `bool` | `True` | Вычислять и пропорциональный повтор |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 === "Код"
 
@@ -580,7 +587,7 @@ ud_info(word, pos, tense, aspect, *, feats=None)
 word_text(word)
 ```
 
-Признаки слова для статистик связности - именованный кортеж `WordInfo`: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` и `aspect` по таблице классов слов, `proper` (имя собственное) и `abbreviation` (сокращение). `word_info` берет их из первого разбора ruMorph, `analysis_info` - из заданного разбора, например выбранного по контексту, `words_info` - для слов предложений текста: по разбору из `analyses`, если он задан, иначе по первому. `token_info` берет их у слова дерева документа (`TreeWord`, например из `get_tree(parse_document(text)).words`, где `get_tree` - из `anyts.document`, а `parse_document` - из `ruts`): из разбора ruMorph, которым размечено слово (`parse_document`), а без него - из его части речи и признаков UD, `ud_info` - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. `word_text` дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.
+Признаки слова для статистик связности - именованный кортеж `WordInfo`: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` и `aspect` по таблице классов слов, `proper` (имя собственное) и `abbreviation` (сокращение). `word_info` берет их из первого разбора ruMorph, `analysis_info` - из заданного разбора, например выбранного по контексту, `words_info` - для слов предложений текста: по разбору из `analyses`, если он задан, иначе по первому. `token_info` берет их у слова дерева документа (`TreeWord`, например из `get_tree(parse_document(text)).words`, где `get_tree` и `parse_document` - из `ruts.utils`): из разбора ruMorph, которым размечено слово (`parse_document`), а без него - из его части речи и признаков UD, `ud_info` - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. `word_text` дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
@@ -596,10 +603,9 @@ word_text(word)
 === "Код"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.cohesion_stats import token_info, word_info, word_text
+    from ruts.utils import get_tree
 
     word_info("смотрел")
     words = get_tree(parse_document("Он заплатил 5 руб.")).words

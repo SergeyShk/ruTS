@@ -8,7 +8,7 @@ SyntaxStats(source)
 
 The class extends the `SyntaxStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) core with the Russian layer. A string and a `Document` without a dependency parse are parsed by [`parse_document`](#parse_document): the parts of speech, features and lemmas come from the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence, the [Universal Dependencies](https://universaldependencies.org/u/dep/) relations from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) syntactic parser. The quality of the statistics is bounded by the quality of the parse: on the gold trees of SynTagRus test (UD 2.19) with the gold tokens the statistics over the corpus are off by no more than ±5 %, except the passive (−14 %: ruMorph tags the reflexive passive of scientific and news texts as the middle voice), the share of objects before the verb (−11 %), the prepositional chains per sentence (+9 %), the longest prepositional chain and the length of a participial clause (+6 %). The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The `print_stats` table and the error messages are in Russian (`SYNTAX_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
-The cards of the metrics name the original features of the paper of Ivanov, Solnyshkina and Solovyev and their correlation with the grade of a school textbook. The functions of the tree and of the Russian constructions take the words of the tree of a document (`TreeWord`), such as `get_tree(parse_document(text)).words`, with `get_tree` of `anyts.document` and `parse_document` of `ruts`. A value that is no `TreeWord` raises `SourceTypeError`.
+The cards of the metrics name the original features of the paper of Ivanov, Solnyshkina and Solovyev and their correlation with the grade of a school textbook. The functions of the tree and of the Russian constructions take the words of the tree of a document (`TreeWord`), such as `get_tree(parse_document(text)).words`, with `get_tree` and `parse_document` of `ruts.utils`. A value that is no `TreeWord` raises `SourceTypeError`.
 
 === "Code"
 
@@ -146,10 +146,9 @@ The mean dependency distance grows with sentence length, and the longest one is 
 === "Code"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import calc_dependency_distances
+    from ruts.utils import get_tree
 
     document = parse_document(
         "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
@@ -239,7 +238,7 @@ The features of the paper: `SOCHIN_NUMBER` (r = 0.93), the number of chains per 
 is_clause_head(word)
 ```
 
-Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under `xcomp` a finite form heads a clause, a periphrasis aside («давай пойдём»), and so does an infinitive of `is_infinitive_clause`. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; [`is_parenthetical_parataxis`](#is_parenthetical_parataxis)), which the parser also attaches as `parataxis`, are not.
+Checks whether a word heads a clause: the head of the sentence or a word with `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` and their subtypes (`anyts.constants.CLAUSE_DEPS`), except full participles and adverbial participles, whose clauses are counted apart, infinitives under a noun without a relative word («желание уйти»), a detached attribute and a comparison without a subject or a copula of their own («событий, достойных революции», «рассыпались, как горох»). Under `xcomp` a finite form heads a clause, a periphrasis aside (`is_infinitive_periphrasis`: «давай пойдём», «пойду посмотрю»), and so does an infinitive of `is_infinitive_clause`. An infinitive subject (`csubj`) of a modal word («нужно уйти») heads no clause of its own. A parenthetical construction (`parataxis`) and a coordinated predicate (a `conj` relation from the clause head) form their own clause only if they can be a predicate ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» is a clause, while parenthetical words («например», «кажется»; [`is_parenthetical_parataxis`](#is_parenthetical_parataxis)), which the parser also attaches as `parataxis`, are not.
 
 ``` {.python .signature}
 is_infinitive_clause(word)
@@ -251,7 +250,7 @@ Checks whether an infinitive under `xcomp` heads a clause of its own («хоче
 is_infinitive_periphrasis(word)
 ```
 
-Checks whether an infinitive or a finite form under `xcomp` makes one predicate with its head: a modal or phasal verb or a modal word of `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of `MODAL_SHORT_ADJECTIVES` («готов уйти») or the hortative «давай», «давайте» of `HORTATIVE_WORDS` without a negation («давайте играть», «давай пойдём», but not «не давайте детям играть»).
+Checks whether an infinitive or a finite form under `xcomp` makes one predicate with its head. A finite form without a subject of its own always does («пойду посмотрю», «сидит завтракает»), the others with a modal or phasal verb or a modal word of `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), the short form of a modal adjective of `MODAL_SHORT_ADJECTIVES` («готов уйти») or the hortative «давай», «давайте» of `HORTATIVE_WORDS` without a negation («давайте играть», «давай пойдём», but not «не давайте детям играть»).
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -310,10 +309,9 @@ Checks whether a word heads an infinitive clause: an infinitive under `xcomp` th
 === "Code"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import is_clause_head, is_infinitive_clause_head, is_subordinate_clause_head
+    from ruts.utils import get_tree
 
     words = get_tree(parse_document("Он хочет уйти, но может остаться, если его попросят.")).words
     [word.form for word in words if is_clause_head(word)]
@@ -395,10 +393,9 @@ Checks whether a word is a prepositionless genitive modifier: a word with the `n
 === "Code"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import calc_genitive_chains
+    from ruts.utils import get_tree
 
     document = parse_document(
         "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
@@ -441,10 +438,9 @@ Checks whether a word is a link of a nominal chain: a prepositionless genitive m
 === "Code"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import calc_nominal_chains
+    from ruts.utils import get_tree
 
     document = parse_document(
         "Запрет на ввоз товаров отменили, и о повышении эффективности работы отдела больше не говорили."
@@ -559,10 +555,9 @@ The split predicates are pairs of a verb and a noun in the order of the words: a
 === "Code"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import find_split_predicates, is_negation
+    from ruts.utils import get_tree
 
     words = get_tree(parse_document("Проверка проводится ежегодно, но решение не было принято.")).words
     [(verb.form, noun.form) for verb, noun in find_split_predicates(words)]

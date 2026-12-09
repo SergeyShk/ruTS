@@ -411,7 +411,7 @@ ud_info(word, pos, tense, aspect, *, feats=None)
 word_text(word)
 ```
 
-The features of a word for the cohesion statistics, a `WordInfo` named tuple: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` and `aspect` after the table of the classes of words, `proper` (a proper noun) and `abbreviation` (an abbreviation). `word_info` takes them from the first ruMorph analysis, `analysis_info` from a given analysis, for example one chosen by context, `words_info` for the words of the sentences of a text: by the analysis of `analyses` when it is given, otherwise by the first one. `token_info` takes them from a word of the tree of a document (`TreeWord`, for example of `get_tree(parse_document(text)).words`, where `get_tree` comes from `anyts.document` and `parse_document` from `ruts`): from the ruMorph analysis the word is annotated with (`parse_document`), and without it from its part of speech and features of UD, `ud_info` from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. `word_text` gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.
+The features of a word for the cohesion statistics, a `WordInfo` named tuple: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` and `aspect` after the table of the classes of words, `proper` (a proper noun) and `abbreviation` (an abbreviation). `word_info` takes them from the first ruMorph analysis, `analysis_info` from a given analysis, for example one chosen by context, `words_info` for the words of the sentences of a text: by the analysis of `analyses` when it is given, otherwise by the first one. `token_info` takes them from a word of the tree of a document (`TreeWord`, for example of `get_tree(parse_document(text)).words`, where `get_tree` and `parse_document` come from `ruts.utils`): from the ruMorph analysis the word is annotated with (`parse_document`), and without it from its part of speech and features of UD, `ud_info` from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. `word_text` gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
@@ -427,10 +427,9 @@ The features of a word for the cohesion statistics, a `WordInfo` named tuple: `l
 === "Code"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.cohesion_stats import token_info, word_info, word_text
+    from ruts.utils import get_tree
 
     word_info("смотрел")
     words = get_tree(parse_document("Он заплатил 5 руб.")).words

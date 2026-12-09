@@ -14,14 +14,7 @@ from anyts.cohesion_stats import (
     Connector as Connector,
     ConnectorMatcher,
     Overlap as Overlap,
-    calc_forward_overlap as calc_forward_overlap,
-    calc_overlap as calc_overlap,
-    calc_overlaps as calc_overlaps,
-    calc_proportional_overlap as calc_proportional_overlap,
-    calc_repetition as calc_repetition,
-    count_given as count_given,
     dice as dice,
-    dominant as dominant,
 )
 from anyts.constants import CONNECTOR_POS, CONTENT_UD_POS
 from anyts.document import get_tree
@@ -72,12 +65,21 @@ from .utils import (
     parse_all,
     parse_word,
     strip_marks,
+    with_core_messages,
     word_form,
 )
 
 if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
+
+calc_forward_overlap = with_core_messages(anyts.cohesion_stats.calc_forward_overlap)
+calc_overlap = with_core_messages(anyts.cohesion_stats.calc_overlap)
+calc_overlaps = with_core_messages(anyts.cohesion_stats.calc_overlaps)
+calc_proportional_overlap = with_core_messages(anyts.cohesion_stats.calc_proportional_overlap)
+calc_repetition = with_core_messages(anyts.cohesion_stats.calc_repetition)
+count_given = with_core_messages(anyts.cohesion_stats.count_given)
+dominant = with_core_messages(anyts.cohesion_stats.dominant)
 
 # Римское число - номер главы, который разметка может отнести к прилагательным или существительным
 ROMAN_NUMERAL = re.compile(r"(?=[MDCLXVI])M{0,3}(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3})")

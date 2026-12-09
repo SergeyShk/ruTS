@@ -461,6 +461,21 @@ def test_markers():
         assert getattr(ss, name) == pytest.approx(100 * len(markers[name]) / len(ss.forms))
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Не может быть сомнения, что это так.", ()),
+        ("Партия в целом поддержала решение.", ()),
+        ("Это, может быть, так.", ("может быть",)),
+        ("В целом решение верное.", ("в целом",)),
+    ],
+)
+def test_parenthetical_phrases_set_off(text, expected):
+    """Вводное словосочетание считается, только если оно обособлено знаком или начинает
+    предложение"""
+    assert StyleStats(text).markers()["parentheticals"] == expected
+
+
 def test_markers_custom_cliches():
     ss = StyleStats("Мы довели дело до конца и довели до сведения", cliches=["довести дело"])
     assert ss.markers()["cliches"] == ("довели дело",)

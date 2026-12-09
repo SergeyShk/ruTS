@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 
 import anyts
 import anyts.basic_stats
-from anyts.basic_stats import dash_pattern
 from anyts.utils import check_integer, is_document
 
 from .constants import (
@@ -18,10 +17,19 @@ from .constants import (
 from .exceptions import ParameterError
 from .extractors import NUMBER_PATTERN, WordsExtractor
 from .syllables import count_syllables
-from .utils import document_words, get_document, strip_document_marks, strip_marks
+from .utils import (
+    core_messages,
+    document_words,
+    get_document,
+    strip_document_marks,
+    strip_marks,
+    with_core_messages,
+)
 
 if TYPE_CHECKING:
     from anyseg import Document
+
+dash_pattern = with_core_messages(anyts.basic_stats.dash_pattern)
 
 PUNCTUATION_MARKS = {**anyts.basic_stats.PUNCTUATION_MARKS, "„": "quotes"}
 DASH_PATTERN = dash_pattern(conjunctions=("и", "или", "либо"), hanging_before_comma=True)
@@ -194,6 +202,7 @@ def count_punctuations(
     *,
     marks: Mapping[str, str] = PUNCTUATION_MARKS,
     dash_pattern: Pattern[str] = DASH_PATTERN,
+    messages: Mapping[str, str] | None = None,
 ) -> dict[str, int]:
     """
     Подсчет знаков препинания по типам
@@ -209,6 +218,7 @@ def count_punctuations(
         text (str): Строка текста
         marks (dict[str, str]): Тип каждого знака
         dash_pattern (Pattern): Тире, набранные дефисами
+        messages (dict[str, str]): Сообщения об ошибках по ключам; None - CORE_MESSAGES
 
     Вывод:
         dict[str, int]: Число знаков каждого типа в порядке PUNCTUATION_TYPES
@@ -224,7 +234,9 @@ def count_punctuations(
         >>> {kind: count for kind, count in counts.items() if count}
         {'period': 1, 'question': 1, 'ellipsis': 1, 'dash': 2, 'quotes': 2}
     """
-    return anyts.basic_stats.count_punctuations(text, marks=marks, dash_pattern=dash_pattern)
+    return anyts.basic_stats.count_punctuations(
+        text, marks=marks, dash_pattern=dash_pattern, messages=core_messages(messages)
+    )
 
 
 def punctuation_profile(text: str, *, n_words: int | None = None) -> dict[str, float]:

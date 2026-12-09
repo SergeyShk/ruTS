@@ -24,10 +24,10 @@ from .constants import (
     VERBAL_NOUN_LEMMAS,
     VERBAL_NOUN_SUFFIXES,
 )
-from .exceptions import SourceTypeError
+from .exceptions import SourceError, SourceTypeError
 
 if TYPE_CHECKING:
-    from anyts.document import TreeWord
+    from anyts.document import Tree, TreeWord
 
 F = TypeVar("F", bound=Callable[..., Any])
 BYTE_ORDER_MARK = "\ufeff"
@@ -58,7 +58,7 @@ SEGMENTER = Segmenter("ru")
 
 
 # Сообщение функций ruTS о значении, которое не слово дерева документа
-TREE_WORD_MESSAGE = "Ожидается слово дерева TreeWord, а не {type}"
+TREE_WORD_MESSAGE = CORE_MESSAGES["tree_word_type"]
 
 
 def _takes_word(function: F) -> F:
@@ -713,7 +713,7 @@ def find_phrases(words: Sequence[str], phrases: Collection[str]) -> list[tuple[i
         list[tuple[int, int]]: Границы найденных словосочетаний как срезы words;
             пустые словосочетания пропускаются
     """
-    return anyts.utils.find_phrases(words, phrases, normalize=normalize_yo)
+    return anyts.utils.find_phrases(words, phrases, normalize=normalize_yo, messages=CORE_MESSAGES)
 
 
 def iter_tokens(text: str) -> Iterator[tuple[int, int, str]]:
@@ -940,6 +940,35 @@ def _copy_tokens(document: Document) -> Document:
     )
 
 
+def get_tree(document: Document) -> Tree:
+    """
+    Получение дерева зависимостей документа
+
+    Описание:
+        Дерево документа ядра anyTS (anyts.document.get_tree), если у документа есть
+        разбор зависимостей
+
+    Аргументы:
+        document (Document): Документ anySeg с разбором зависимостей (parse_document)
+
+    Вывод:
+        Tree: Дерево документа
+
+    Исключения:
+        SourceTypeError: Если документ не Document
+        SourceError: Если в документе нет разбора зависимостей
+
+    Пример использования:
+        >>> from ruts.utils import get_tree, parse_document
+        >>> [(word.form, word.deprel) for word in get_tree(parse_document("Кот спит.")).words]
+        [('Кот', 'nsubj'), ('спит', 'root'), ('.', 'punct')]
+    """
+    tree = anyts.document.get_tree(document, messages=CORE_MESSAGES)
+    if not any(document.column("deprel")):
+        raise SourceError(f"{CORE_MESSAGES['no_parse']}, например из parse_document")
+    return tree
+
+
 def document_words(document: Document) -> tuple[str, ...]:
     """
     Слова документа anySeg
@@ -964,7 +993,10 @@ def document_words(document: Document) -> tuple[str, ...]:
     """
     if not isinstance(document, Document):
         raise SourceTypeError(CORE_MESSAGES["source_type"].format(type=type(document).__name__))
-    return tuple(word_form(strip_marks(word)) for word in anyts.document.document_words(document))
+    return tuple(
+        word_form(strip_marks(word))
+        for word in anyts.document.document_words(document, messages=CORE_MESSAGES)
+    )
 
 
 def strip_document_marks(document: Document) -> Document:

@@ -14,7 +14,7 @@ SyntaxStats(source)
 
 Класс расширяет `SyntaxStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) русским слоем. Строку и `Document` без разбора зависимостей разбирает [`parse_document`](#parse_document): части речи, признаки и леммы дает морфологический анализатор [ruMorph](https://github.com/SergeyShk/ruMorph) в контексте предложения, отношения [Universal Dependencies](https://universaldependencies.org/u/dep/) - синтаксический парсер [ruSyntax](https://github.com/SergeyShk/ruSyntax). Качество статистик ограничено качеством разбора: на эталонных деревьях SynTagRus test (UD 2.19) с токенами эталона смещение статистик по корпусу - в пределах ±5 %, кроме пассива (−14 %: возвратный пассив научных и новостных текстов ruMorph размечает средним залогом), доли дополнений перед глаголом (−11 %), предложных цепочек на предложение (+9 %), наибольшей длины предложной цепочки и длины причастного оборота (+6 %). Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица `print_stats` и сообщения об ошибках - по-русски (`SYNTAX_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
-Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (`TreeWord`), например `get_tree(parse_document(text)).words`, где `get_tree` - из `anyts.document`, а `parse_document` - из `ruts`. Значение не `TreeWord` дает `SourceTypeError`.
+Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (`TreeWord`), например `get_tree(parse_document(text)).words`, где `get_tree` и `parse_document` - из `ruts.utils`. Значение не `TreeWord` дает `SourceTypeError`.
 
 === "Код"
 
@@ -209,9 +209,9 @@ SyntaxStats(source)
 `mean_dependency_distance` · `std_dependency_distance` · `max_dependency_distance` · `p_adjacent_dependencies`
 { .metric-meta }
 
-<!-- core: stats/syntax_stats.md:calc_dependency_distances a92a9c3 -->
+<!-- core: stats/syntax_stats.md:calc_dependency_distances 592dff4 -->
 ``` {.python .signature}
-calc_dependency_distances(words)
+calc_dependency_distances(words, *, messages=None)
 ```
 
 Длины зависимостей (Liu 2008): расстояние между словом и его вершиной в позициях слов (`get_words`) без учета знаков препинания, в порядке слов. Вершина предложения и слово, вершина которого лежит вне последовательности или является знаком препинания, пропускаются.
@@ -219,16 +219,16 @@ calc_dependency_distances(words)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `words` | `list[TreeWord]` | - | Слова дерева, например слова предложения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Средняя длина зависимости растет с длиной предложения, а наибольшая - лучший из древесных признаков на уровне отдельного предложения.
 
 === "Код"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import calc_dependency_distances
+    from ruts.utils import get_tree
 
     document = parse_document(
         "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
@@ -251,9 +251,9 @@ calc_dependency_distances(words)
 `tree_depth`
 { .metric-meta }
 
-<!-- core: stats/syntax_stats.md:calc_tree_depth d6f1ca1 -->
+<!-- core: stats/syntax_stats.md:calc_tree_depth e8778f2 -->
 ``` {.python .signature}
-calc_tree_depth(words)
+calc_tree_depth(words, *, messages=None)
 ```
 
 Глубина дерева зависимостей: самый длинный путь от вершины предложения до листа в связях между словами, через знаки препинания; для нескольких предложений - максимум, для предложения из одного слова - 0.
@@ -261,6 +261,7 @@ calc_tree_depth(words)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `words` | `list[TreeWord]` | - | Слова дерева, например слова предложения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Глубина - признак `LONGEST_PATH` работы Иванова и др. (r = 0.84).
 
@@ -303,9 +304,9 @@ $$
 `verb_valency`
 { .metric-meta }
 
-<!-- core: stats/syntax_stats.md:calc_valency ad471db -->
+<!-- core: stats/syntax_stats.md:calc_valency 662b8a4 -->
 ``` {.python .signature}
-calc_valency(word)
+calc_valency(word, *, messages=None)
 ```
 
 Валентность слова: число его зависимых слов (`get_children`), кроме связей `cc`, `conj`, `parataxis` и `punct` и их подтипов (`parataxis:discourse`) из `anyts.constants.VALENCY_IGNORED_DEPS`.
@@ -313,6 +314,7 @@ calc_valency(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Финитный глагол - [`is_finite_verb`](#is_finite_verb); валентность - признак `VERBS_DEP` работы (r = 0.43).
 
@@ -325,9 +327,9 @@ calc_valency(word)
 `coordination_chains_per_sent` · `mean_coordination_chain_len`
 { .metric-meta }
 
-<!-- core: stats/syntax_stats.md:calc_coordination_chains 64d509d -->
+<!-- core: stats/syntax_stats.md:calc_coordination_chains 3bd98b1 -->
 ``` {.python .signature}
-calc_coordination_chains(words)
+calc_coordination_chains(words, *, messages=None)
 ```
 
 Длины сочинительных цепочек в порядке их первых слов. Цепочка - группа слов, связанных `conj` или его подтипом, к какому бы слову ни присоединялся каждый однородный член: Universal Dependencies вешает каждый однородный член на первый (`груши → яблоки`, `сливы → яблоки`), ClearNLP - на предыдущий (`груши → яблоки`, `сливы → груши`); в обоих случаях `яблоки, груши и сливы` - одна цепочка из трех слов. Вложенное сочинение (`кошки и собаки, или птицы`) и перечисление, разбитое между несколькими вершинами, - тоже одна цепочка. Длина цепочки - число ее слов; однородный член, вершина которого лежит вне последовательности, с ней не связывается.
@@ -335,6 +337,7 @@ calc_coordination_chains(words)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `words` | `list[TreeWord]` | - | Слова дерева, например слова предложения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Признаки работы: `SOCHIN_NUMBER` (r = 0.93) - число цепочек на предложение, `AVERAGE_SOCHIN_LENGTH` (r = 0.87) - их средняя длина.
 
@@ -351,7 +354,7 @@ calc_coordination_chains(words)
 is_clause_head(word)
 ```
 
-Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` и их подтипами (`anyts.constants.CLAUSE_DEPS`), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью `xcomp` клаузу возглавляет личная форма, кроме перифразы («давай пойдём»), и инфинитив `is_infinitive_clause`. Инфинитив-подлежащее (`csubj`) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (`parataxis`) и однородное сказуемое (связь `conj` от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; [`is_parenthetical_parataxis`](#is_parenthetical_parataxis)), на которые парсер тоже вешает `parataxis`, - нет.
+Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью `ccomp`, `advcl`, `acl`, `csubj`, `parataxis` и их подтипами (`anyts.constants.CLAUSE_DEPS`), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном без относительного слова («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью `xcomp` клаузу возглавляет личная форма, кроме перифразы (`is_infinitive_periphrasis`: «давай пойдём», «пойду посмотрю»), и инфинитив `is_infinitive_clause`. Инфинитив-подлежащее (`csubj`) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (`parataxis`) и однородное сказуемое (связь `conj` от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым ([`is_predicate`](#is_predicate)): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; [`is_parenthetical_parataxis`](#is_parenthetical_parataxis)), на которые парсер тоже вешает `parataxis`, - нет.
 
 ``` {.python .signature}
 is_infinitive_clause(word)
@@ -363,7 +366,7 @@ is_infinitive_clause(word)
 is_infinitive_periphrasis(word)
 ```
 
-Проверяет, образует ли инфинитив или личная форма под `xcomp` одну предикацию со своей вершиной: модальным или фазовым глаголом или модальным словом из `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), краткой формой модального прилагательного из `MODAL_SHORT_ADJECTIVES` («готов уйти») или побудительным «давай», «давайте» из `HORTATIVE_WORDS` без отрицания («давайте играть», «давай пойдём», но не «не давайте детям играть»).
+Проверяет, образует ли инфинитив или личная форма под `xcomp` одну предикацию со своей вершиной. Личная форма без своего подлежащего образует ее всегда («пойду посмотрю», «сидит завтракает»), остальные - с модальным или фазовым глаголом или модальным словом из `INFINITIVE_PERIPHRASES` («может уйти», «начал читать», «нужно уйти»), краткой формой модального прилагательного из `MODAL_SHORT_ADJECTIVES` («готов уйти») или побудительным «давай», «давайте» из `HORTATIVE_WORDS` без отрицания («давайте играть», «давай пойдём», но не «не давайте детям играть»).
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
@@ -422,10 +425,9 @@ is_infinitive_clause_head(word)
 === "Код"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import is_clause_head, is_infinitive_clause_head, is_subordinate_clause_head
+    from ruts.utils import get_tree
 
     words = get_tree(parse_document("Он хочет уйти, но может остаться, если его попросят.")).words
     [word.form for word in words if is_clause_head(word)]
@@ -475,9 +477,9 @@ $$
 `modifiers_per_noun`
 { .metric-meta }
 
-<!-- core: stats/syntax_stats.md:count_noun_modifiers cf97360 -->
+<!-- core: stats/syntax_stats.md:count_noun_modifiers 37090e1 -->
 ``` {.python .signature}
-count_noun_modifiers(word)
+count_noun_modifiers(word, *, messages=None)
 ```
 
 Считает модификаторы именной группы: зависимые слова (`get_children`) со связями `amod`, `det`, `nmod`, `nummod`, `acl` и их подтипами (`anyts.constants.NOUN_MODIFIER_DEPS`); `conj` и `appos` модификаторами не являются.
@@ -485,6 +487,7 @@ count_noun_modifiers(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Число модификаторов - признак `NOUNS_DEP` работы (r = 0.88).
 
@@ -531,10 +534,9 @@ is_genitive_modifier(word)
 === "Код"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import calc_genitive_chains
+    from ruts.utils import get_tree
 
     document = parse_document(
         "Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."
@@ -577,10 +579,9 @@ is_nominal_chain_link(word)
 === "Код"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import calc_nominal_chains
+    from ruts.utils import get_tree
 
     document = parse_document(
         "Запрет на ввоз товаров отменили, и о повышении эффективности работы отдела больше не говорили."
@@ -644,9 +645,9 @@ is_converb_clause(word)
 `p_passive` · `p_agentless_passive`
 { .metric-meta }
 
-<!-- core: stats/syntax_stats.md:is_passive 1692221 -->
+<!-- core: stats/syntax_stats.md:is_passive 2feb16e -->
 ``` {.python .signature}
-is_passive(word)
+is_passive(word, *, messages=None)
 ```
 
 Проверяет, является ли слово пассивной глагольной формой: глаголом с `Voice=Pass` или с зависимым `nsubj:pass`, `csubj:pass`, `aux:pass` либо `nsubjpass`, `csubjpass`, `auxpass` ClearNLP (`PASSIVE_DEPS`).
@@ -654,20 +655,21 @@ is_passive(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-<!-- core: stats/syntax_stats.md:has_agent a130004 -->
+<!-- core: stats/syntax_stats.md:has_agent fb4076a -->
 ``` {.python .signature}
-has_agent(word)
+has_agent(word, *, messages=None)
 ```
 
-Проверяет, есть ли у слова агенс: зависимое `obl:agent` или `agent` ClearNLP (`AGENT_DEPS`). Аргумент и ошибка - те же, что у `is_passive`.
+Проверяет, есть ли у слова агенс: зависимое `obl:agent` или `agent` ClearNLP (`AGENT_DEPS`). Аргументы и ошибка - те же, что у `is_passive`.
 
-<!-- core: stats/syntax_stats.md:is_agentless 892f21e -->
+<!-- core: stats/syntax_stats.md:is_agentless 12778fe -->
 ``` {.python .signature}
-is_agentless(word)
+is_agentless(word, *, messages=None)
 ```
 
-Проверяет, является ли слово пассивной формой (`is_passive`) без агенса (`has_agent`), с тем же аргументом и ошибкой.
+Проверяет, является ли слово пассивной формой (`is_passive`) без агенса (`has_agent`), с теми же аргументами и ошибкой.
 
 В русском языке пассив - страдательные причастия и возвратный пассив («проводится»), форма без агенса - «дом построен», но не «дом построен рабочими».
 
@@ -716,10 +718,9 @@ is_split_predicate_noun(word, *, verb=None)
 === "Код"
 
     ``` python
-    from anyts.document import get_tree
-
     from ruts import parse_document
     from ruts.syntax_stats import find_split_predicates, is_negation
+    from ruts.utils import get_tree
 
     words = get_tree(parse_document("Проверка проводится ежегодно, но решение не было принято.")).words
     [(verb.form, noun.form) for verb, noun in find_split_predicates(words)]
@@ -877,9 +878,9 @@ parse_document(source)
 
 ## Слова последовательности { #get_words }
 
-<!-- core: stats/syntax_stats.md:get_words bf0ccab -->
+<!-- core: stats/syntax_stats.md:get_words 1b25a49 -->
 ``` {.python .signature}
-get_words(words)
+get_words(words, *, messages=None)
 ```
 
 Слова последовательности слов дерева в их порядке: слова с буквой или цифрой, поэтому знаки препинания и символы пропускаются.
@@ -887,12 +888,13 @@ get_words(words)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `words` | `list[TreeWord]` | - | Слова дерева, например слова предложения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 ## Вершина предложения { #is_root }
 
-<!-- core: stats/syntax_stats.md:is_root f100f85 -->
+<!-- core: stats/syntax_stats.md:is_root 7e6d7e4 -->
 ``` {.python .signature}
-is_root(word)
+is_root(word, *, messages=None)
 ```
 
 Проверяет, является ли слово вершиной своего предложения: у него нет вершины.
@@ -900,12 +902,13 @@ is_root(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 ## Базовое отношение { #base_dep }
 
-<!-- core: stats/syntax_stats.md:base_dep bce7c64 -->
+<!-- core: stats/syntax_stats.md:base_dep 9a89a2d -->
 ``` {.python .signature}
-base_dep(word)
+base_dep(word, *, messages=None)
 ```
 
 Отношение слова без подтипа, который Universal Dependencies отделяет двоеточием: `nsubj:pass` дает `nsubj`, `expl:pass` - `expl`; слово без отношения дает пустую строку.
@@ -913,12 +916,13 @@ base_dep(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 ## Зависимые слова { #get_children }
 
-<!-- core: stats/syntax_stats.md:get_children fb62782 -->
+<!-- core: stats/syntax_stats.md:get_children 33644c9 -->
 ``` {.python .signature}
-get_children(word)
+get_children(word, *, messages=None)
 ```
 
 Зависимые слова у слова, кроме знаков препинания и символов.
@@ -926,40 +930,41 @@ get_children(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-<!-- core: stats/syntax_stats.md:count_children ec49132 -->
+<!-- core: stats/syntax_stats.md:count_children e224817 -->
 ``` {.python .signature}
-count_children(word)
+count_children(word, *, messages=None)
 ```
 
-Количество зависимых слов у слова; аргумент - тот же, что у `get_children`.
+Количество зависимых слов у слова; аргументы - те же, что у `get_children`.
 
-<!-- core: stats/syntax_stats.md:subtree_len b6a3e96 -->
+<!-- core: stats/syntax_stats.md:subtree_len 0c1731c -->
 ``` {.python .signature}
-subtree_len(word)
+subtree_len(word, *, messages=None)
 ```
 
-Количество слов в поддереве слова: само слово и все его прямые и косвенные зависимые без знаков препинания; аргумент - тот же, что у `get_children`.
+Количество слов в поддереве слова: само слово и все его прямые и косвенные зависимые без знаков препинания; аргументы - те же, что у `get_children`.
 
-<!-- core: stats/syntax_stats.md:phrase_len 1eb9059 -->
+<!-- core: stats/syntax_stats.md:phrase_len 724384f -->
 ``` {.python .signature}
-phrase_len(word)
+phrase_len(word, *, messages=None)
 ```
 
-Количество слов во фразе слова (`get_phrase`) без знаков препинания; аргумент - тот же, что у `get_children`.
+Количество слов во фразе слова (`get_phrase`) без знаков препинания; аргументы - те же, что у `get_children`.
 
-<!-- core: stats/syntax_stats.md:get_phrase c7b1434 -->
+<!-- core: stats/syntax_stats.md:get_phrase 88cd1f5 -->
 ``` {.python .signature}
-get_phrase(word)
+get_phrase(word, *, messages=None)
 ```
 
-Слова фразы слова в порядке текста: его поддерево (`get_subtree`) без его однородных членов и сочинительных союзов (`conj`, `cc`, `anyts.constants.PHRASE_SKIPPED_DEPS`) с их поддеревьями, так что каждый из однородных оборотов («вынимая саблю и начиная махать ею») стоит отдельно; аргумент - тот же, что у `get_children`.
+Слова фразы слова в порядке текста: его поддерево (`get_subtree`) без его однородных членов и сочинительных союзов (`conj`, `cc`, `anyts.constants.PHRASE_SKIPPED_DEPS`) с их поддеревьями, так что каждый из однородных оборотов («вынимая саблю и начиная махать ею») стоит отдельно; аргументы - те же, что у `get_children`.
 
 ## Формы глагола { #is_finite_verb }
 
-<!-- core: utils/tree.md:is_finite_verb d8742ce -->
+<!-- core: utils/tree.md:is_finite_verb 7a7b9ea -->
 ``` {.python .signature}
-is_finite_verb(word)
+is_finite_verb(word, *, messages=None)
 ```
 
 Проверяет, является ли слово дерева документа финитным глаголом: часть речи `VERB` с `VerbForm=Fin`, поэтому финитный вспомогательный глагол (`AUX`) им не является.
@@ -967,10 +972,11 @@ is_finite_verb(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-<!-- core: utils/tree.md:is_infinitive ce1791d -->
+<!-- core: utils/tree.md:is_infinitive 181e1d3 -->
 ``` {.python .signature}
-is_infinitive(word)
+is_infinitive(word, *, messages=None)
 ```
 
 Проверяет, является ли слово дерева документа инфинитивом: `VerbForm=Inf` при любой части речи.
@@ -978,6 +984,7 @@ is_infinitive(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 ``` {.python .signature}
 is_participle(word)
@@ -1015,9 +1022,9 @@ verb_form(word)
 
 ## Вводная вставная конструкция { #is_parenthetical_parataxis }
 
-<!-- core: stats/syntax_stats.md:is_parenthetical_parataxis 4957a19 -->
+<!-- core: stats/syntax_stats.md:is_parenthetical_parataxis 9eb8a95 -->
 ``` {.python .signature}
-is_parenthetical_parataxis(word)
+is_parenthetical_parataxis(word, *, messages=None)
 ```
 
 Проверяет, является ли вставная конструкция вводным словом, а не вводным предложением: слово со связью `parataxis:discourse` без собственных `mark` и `nsubj` (`кажется`, `скажем`). Вводное предложение с ними (`как сказал министр`, `как выяснилось`) - клауза.
@@ -1025,12 +1032,13 @@ is_parenthetical_parataxis(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 ## Цепочки модификаторов { #calc_modifier_chains }
 
-<!-- core: stats/syntax_stats.md:calc_modifier_chains a9096ac -->
+<!-- core: stats/syntax_stats.md:calc_modifier_chains ed88753 -->
 ``` {.python .signature}
-calc_modifier_chains(words, is_modifier)
+calc_modifier_chains(words, is_modifier, *, messages=None)
 ```
 
 Длины цепочек вложенных модификаторов в порядке слов. Цепочка - два и более модификатора, каждый из которых висит на предыдущем, как дополнения в `повышение эффективности использования ресурсов` (длина 3); что считать модификатором (дополнение с предлогом, существительное в родительном падеже), решает проверка языка `is_modifier`. Цепочка начинается с модификатора, вершина которого модификатором не является, а ее длина - число модификаторов в самой длинной ветви. Связи - те же, что у `get_children`: знак препинания связью не является.
@@ -1039,14 +1047,15 @@ calc_modifier_chains(words, is_modifier)
 | :------- | :-- | :----------- | :------- |
 | `words` | `list[TreeWord]` | - | Слова дерева, например слова предложения |
 | `is_modifier` | `Callable[[TreeWord], bool]` | - | Является ли слово модификатором цепочки |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Проверка, которую нельзя вызвать, дает `SourceTypeError`.
 
 ## Дополнения с предлогом { #is_prep_complement }
 
-<!-- core: stats/syntax_stats.md:is_prep_complement dbd41f7 -->
+<!-- core: stats/syntax_stats.md:is_prep_complement fd8405c -->
 ``` {.python .signature}
-is_prep_complement(word)
+is_prep_complement(word, *, messages=None)
 ```
 
 Проверяет, является ли слово дополнением с предлогом: слово со связью `nmod` или `obl` либо их подтипом (`anyts.constants.PREP_COMPLEMENT_DEPS`) или сказуемое со связкой или собственным подлежащим вне определительной придаточной клаузы (`acl`), например именное сказуемое языка без связки в настоящем времени, у которого есть зависимое со связью `case` - предлог (`ADP`) или первое слово составного предлога (`fixed`: *в течение*). Существительное в падеже без предлога и притяжательный показатель дополнениями с предлогом не являются.
@@ -1054,12 +1063,13 @@ is_prep_complement(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 ## Тройки зависимостей { #dependency_triples }
 
-<!-- core: stats/syntax_stats.md:dependency_triples 2cc48fb -->
+<!-- core: stats/syntax_stats.md:dependency_triples 2ba493a -->
 ``` {.python .signature}
-dependency_triples(words)
+dependency_triples(words, *, messages=None)
 ```
 
 Тройки зависимостей слов предложения (`get_words`) в их порядке: часть речи вершины слова - ближайшего слова над ним через знаки препинания, - его отношение без подтипа (`base_dep`) и его собственная часть речи, например `("NOUN", "amod", "ADJ")` для *красный дом*. Вершина предложения и слово, над которым нет слова, дают пустую вершину и отношение `root`, какой бы ни была их метка.
@@ -1067,14 +1077,15 @@ dependency_triples(words)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `words` | `list[TreeWord]` | - | Слова дерева предложения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Слова, которые не список объектов `TreeWord`, дают `SourceTypeError`.
 
 ## Редакционное расстояние и схожесть мультимножеств { #calc_edit_distance }
 
-<!-- core: stats/syntax_stats.md:calc_edit_distance c75df9c -->
+<!-- core: stats/syntax_stats.md:calc_edit_distance f739872 -->
 ``` {.python .signature}
-calc_edit_distance(sents)
+calc_edit_distance(sents, *, messages=None)
 ```
 
 Среднее редакционное расстояние элементов соседних предложений: расстояние Левенштейна каждых двух - наименьшее число вставок, удалений и замен, которые превращают одно в другое, - деленное на число элементов более длинного, 0 для одинаковых последовательностей и 1 для последовательностей без общих элементов; `nan`, если предложений меньше двух.
@@ -1082,12 +1093,13 @@ calc_edit_distance(sents)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `sents` | `list[list]` | - | Элементы каждого предложения, например его части речи |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Предложения, которые не список списков, или элементы, которые нельзя хешировать, дают `SourceTypeError`.
 
-<!-- core: stats/syntax_stats.md:calc_multiset_similarity 3c6c790 -->
+<!-- core: stats/syntax_stats.md:calc_multiset_similarity c9fe64e -->
 ``` {.python .signature}
-calc_multiset_similarity(sents)
+calc_multiset_similarity(sents, *, messages=None)
 ```
 
 Средняя схожесть мультимножеств элементов соседних предложений: взвешенный коэффициент Жаккара каждых двух - общие элементы, каждый столько раз, сколько он встречается в предложении, где его меньше, деленные на элементы обоих, каждый столько раз, сколько он встречается в предложении, где его больше, - 1 для одинаковых мультимножеств и для двух пустых, 0 для непересекающихся; `nan`, если предложений меньше двух. Отображение читается по ключам, как множество.
@@ -1095,14 +1107,15 @@ calc_multiset_similarity(sents)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `sents` | `list[list]` | - | Элементы каждого предложения, например его тройки зависимостей |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Предложения, которые не список коллекций, или элементы, которые нельзя хешировать, дают `SourceTypeError`.
 
 ## Вспомогательные функции { #helpers }
 
-<!-- core: utils/tree.md:has_feature 962a76b -->
+<!-- core: utils/tree.md:has_feature 2a65bc8 -->
 ``` {.python .signature}
-has_feature(word, field, value)
+has_feature(word, field, value, *, messages=None)
 ```
 
 Проверяет, есть ли у слова дерева документа морфологический признак с заданным значением: `has_feature(word, "VerbForm", "Fin")`; признак с несколькими значениями (`PronType=Int,Rel`) несет каждое из них.
@@ -1122,3 +1135,4 @@ get_lemma(word)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `TreeWord` | - | Слово дерева |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |

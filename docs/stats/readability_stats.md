@@ -616,9 +616,9 @@ $$
 
 Формулы класса в ruTS (`ruts.constants.READABILITY_GRADE_STATS`) - тест Флеша-Кинкайда, индексы Колман-Лиау, SMOG, ARI, Дейла-Чейла и Ганнинга и формула Соловьёва, Иванова, Солнышкиной.
 
-<!-- core: stats/readability_stats.md:calc_consensus_grade 27e5998 -->
+<!-- core: stats/readability_stats.md:calc_consensus_grade c10005c -->
 ``` {.python .signature}
-calc_consensus_grade(grades, *, flesch_reading_ease=None, to_grade=flesch_reading_ease_to_grade)
+calc_consensus_grade(grades, *, flesch_reading_ease=None, to_grade=flesch_reading_ease_to_grade, messages=None)
 ```
 
 Медиана значений формул класса, округленных арифметически, вместе с индексом Флеша, переведенным в число лет обучения функцией `to_grade` без округления, - поэтому полоса с классом 8.5 голосует за 8.5.
@@ -632,6 +632,7 @@ $$
 | `grades` | `list[float]` | - | Значения формул класса |
 | `flesch_reading_ease` | `float` | `None` | Значение индекса удобочитаемости Флеша |
 | `to_grade` | `Callable` | `flesch_reading_ease_to_grade` | Перевод индекса Флеша в число лет обучения |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Отсутствие значений, класс или индекс Флеша, которые не конечное число, дают `ParameterError`; классы, которые не список, и `to_grade`, который нельзя вызвать, - `SourceTypeError`.
 
@@ -824,9 +825,9 @@ grade_to_age(grade, *, levels=((1, 3, '1-3-й класс', '6-8 лет'), (4, 6,
 
 ### Полоса шкалы { #scale_level }
 
-<!-- core: stats/readability_stats.md:scale_level ad443b9 -->
+<!-- core: stats/readability_stats.md:scale_level 17d8100 -->
 ``` {.python .signature}
-scale_level(value, scale)
+scale_level(value, scale, *, messages=None)
 ```
 
 Полоса шкалы для значения: шкала задается нижними границами полос по убыванию, значение попадает в первую полосу, границы которой достигает, а нижняя полоса открыта вниз.
@@ -835,6 +836,7 @@ scale_level(value, scale)
 | :------- | :-- | :----------- | :------- |
 | `value` | `float` | - | Значение метрики |
 | `scale` | `list[tuple[float, Any]]` | - | Нижние границы и их полосы по убыванию |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Значение, которое не конечное число, и шкала, которая пуста, не является списком пар из конечной нижней границы и полосы или с границами не по убыванию, дают `ParameterError`.
 

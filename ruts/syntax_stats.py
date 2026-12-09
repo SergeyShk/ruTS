@@ -7,11 +7,8 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 import anyts.syntax_stats
 import anyts.utils
-from anyts.syntax_stats import (
-    calc_edit_distance as calc_edit_distance,
-    calc_multiset_similarity as calc_multiset_similarity,
-    get_subtree,
-)
+from anyts.constants import SUBJECT_DEPS
+from anyts.syntax_stats import get_subtree
 from anyts.utils import check_tree_word, fold_form, is_punctuation, unchecked
 
 from .constants import (
@@ -42,11 +39,15 @@ from .utils import (
     parse_all,
     parse_document,
     strip_marks,
+    with_core_messages,
 )
 
 if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
+
+calc_edit_distance = with_core_messages(anyts.syntax_stats.calc_edit_distance)
+calc_multiset_similarity = with_core_messages(anyts.syntax_stats.calc_multiset_similarity)
 
 
 def _is_word(word: TreeWord) -> bool:
@@ -63,9 +64,9 @@ def _folded(word: TreeWord) -> str:
 F = TypeVar("F", bound=Callable[..., Any])
 
 
-def _checked(function: F, takes: Callable[[F], F] = _takes_word) -> F:
-    """Функция ядра с проверкой слова дерева по-русски, как функции ruTS, в этом модуле"""
-    wrapper = takes(unchecked(function))
+def _checked(function: F) -> F:
+    """Функция ядра с русскими сообщениями (with_core_messages) в этом модуле"""
+    wrapper = with_core_messages(function)
     wrapper.__module__ = __name__
     return wrapper
 
@@ -87,12 +88,12 @@ subtree_len = _checked(anyts.syntax_stats.subtree_len)
 has_feature = _checked(anyts.utils.has_feature)
 is_finite_verb = _checked(anyts.utils.is_finite_verb)
 is_infinitive = _checked(anyts.utils.is_infinitive)
-calc_coordination_chains = _checked(anyts.syntax_stats.calc_coordination_chains, _takes_words)
-calc_dependency_distances = _checked(anyts.syntax_stats.calc_dependency_distances, _takes_words)
-calc_modifier_chains = _checked(anyts.syntax_stats.calc_modifier_chains, _takes_words)
-calc_tree_depth = _checked(anyts.syntax_stats.calc_tree_depth, _takes_words)
-dependency_triples = _checked(anyts.syntax_stats.dependency_triples, _takes_words)
-get_words = _checked(anyts.syntax_stats.get_words, _takes_words)
+calc_coordination_chains = _checked(anyts.syntax_stats.calc_coordination_chains)
+calc_dependency_distances = _checked(anyts.syntax_stats.calc_dependency_distances)
+calc_modifier_chains = _checked(anyts.syntax_stats.calc_modifier_chains)
+calc_tree_depth = _checked(anyts.syntax_stats.calc_tree_depth)
+dependency_triples = _checked(anyts.syntax_stats.dependency_triples)
+get_words = _checked(anyts.syntax_stats.get_words)
 
 _base_dep = unchecked(base_dep)
 _get_children = unchecked(get_children)
@@ -310,7 +311,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         return _verb_form(word)
 
     def is_infinitive_periphrasis(self, word: TreeWord) -> bool:
-        """Инфинитив одной предикации с модальным или фазовым словом (is_infinitive_periphrasis)"""
+        """Инфинитив или личная форма одной предикации со своим глаголом (is_infinitive_periphrasis)"""
         return _is_infinitive_periphrasis(word)
 
     def is_subordinating_mark(self, word: TreeWord) -> bool:
@@ -396,10 +397,11 @@ def is_clause_head(word: TreeWord) -> bool:
     Описание:
         Клаузу возглавляет вершина предложения или слово со связью ccomp, advcl, acl,
         csubj и их подтипами, кроме полных причастий, деепричастий, инфинитивов
-        при существительном (желание уйти), инфинитива-подлежащего при модальном слове
-        одной предикации (нужно уйти), обособленного определения и сравнения без своих
-        подлежащего и связки (событий, достойных революции; рассыпались, как горох); со связью
-        xcomp - личная форма, кроме перифразы (давай пойдём), или инфинитив своей клаузы
+        при существительном без относительного слова (желание уйти), инфинитива-подлежащего
+        при модальном слове одной предикации (нужно уйти), обособленного определения и
+        сравнения без своих подлежащего и связки (событий, достойных революции; рассыпались,
+        как горох); со связью xcomp - личная форма, кроме перифразы (is_infinitive_periphrasis:
+        давай пойдём, пойду посмотрю), или инфинитив своей клаузы
         (is_infinitive_clause: хочет уйти, но не может уйти). Вставная конструкция (parataxis)
         и однородное сказуемое (conj от вершины клаузы) образуют свою клаузу, только если это
         сказуемое (is_predicate; краткая форма - сказуемое по verb_form), поэтому вводное
@@ -468,6 +470,7 @@ def is_predicate(word: TreeWord) -> bool:
 
 
 _core_is_predicate = unchecked(anyts.syntax_stats.is_predicate)
+_predicate_form = unchecked(anyts.syntax_stats.predicate_form)
 
 
 @_takes_word
@@ -505,11 +508,12 @@ def is_infinitive_periphrasis(word: TreeWord) -> bool:
     своим глаголом
 
     Описание:
-        Вершина - модальное или фазовое слово из INFINITIVE_PERIPHRASES (может уйти,
+        Личная форма без своего подлежащего - всегда (пойду посмотрю, сидит завтракает).
+        Иначе вершина - модальное или фазовое слово из INFINITIVE_PERIPHRASES (может уйти,
         начал читать, нужно уйти), краткая форма прилагательного из MODAL_SHORT_ADJECTIVES
         (готов уйти) или побудительная форма из HORTATIVE_WORDS без отрицания (давайте
-        играть, давай пойдём, но не давайте детям играть). Однородный инфинитив (conj)
-        не судится по первому однородному (хотел бросить все и бежать)
+        играть, давай пойдём, но не давайте детям играть). Однородный инфинитив (conj от
+        инфинитива) не судится по первому однородному (хотел бросить все и бежать)
 
     Аргументы:
         word (TreeWord): Слово дерева документа
@@ -517,9 +521,15 @@ def is_infinitive_periphrasis(word: TreeWord) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    if _base_dep(word) == "conj":
-        return False
     head = word.head or word
+    if _base_dep(word) == "conj" and _is_infinitive(head):
+        return False
+    if (
+        _base_dep(word) == "xcomp"
+        and _predicate_form(word, verb_form=_verb_form) == "Fin"
+        and not any(_base_dep(child) in SUBJECT_DEPS for child in word.children)
+    ):
+        return True
     lemmas = _pos_lemmas(head)
     if not lemmas.isdisjoint(INFINITIVE_PERIPHRASES):
         return True
