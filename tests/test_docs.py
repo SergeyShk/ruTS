@@ -11,6 +11,7 @@ import doctest
 import hashlib
 import importlib
 import inspect
+import math
 import pkgutil
 import re
 from pathlib import Path
@@ -180,15 +181,18 @@ def test_signatures_match_the_code():
 
 
 class FloatChecker(doctest.OutputChecker):
-    """Длинные дроби сравниваются до десяти знаков: последние цифры зависят от версии numpy"""
+    """Длинные дроби сравниваются с точностью 1e-9: последние цифры зависят от версий numpy и scipy"""
 
     FLOAT = re.compile(r"-?\d+\.\d{11,}")
 
     def check_output(self, want: str, got: str, optionflags: int) -> bool:
-        def short(text: str) -> str:
-            return self.FLOAT.sub(lambda match: f"{float(match[0]):.10f}", text)
+        wanted = iter(self.FLOAT.findall(want))
 
-        return super().check_output(short(want), short(got), optionflags)
+        def close(match: re.Match) -> str:
+            expected = next(wanted, match[0])
+            return expected if math.isclose(float(match[0]), float(expected)) else match[0]
+
+        return super().check_output(want, self.FLOAT.sub(close, got), optionflags)
 
 
 @pytest.mark.parametrize("readme", ["README.md", "README.en.md"])
