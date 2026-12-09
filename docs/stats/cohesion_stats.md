@@ -365,7 +365,7 @@ $$
 load_connectors()
 ```
 
-Словарь коннекторов ruTS: файл `ruts/resources/connectors.tsv` - 316 коннекторов с классом из `CONNECTOR_CLASSES` и типом из `CONNECTOR_TYPES` модуля `ruts.constants`, составленных по классификации Криони, Никина и Филипповой (2008) со сверкой по списку маркеров [Ru-RSTreebank](https://rstreebank.ru/markersFull), базе [Рускон](https://ruslinkers.github.io/) и списку причинных маркеров Тольдовой и др. (2018). Однословные «и», «а», «но» входят в словарь, а «что» и «как» коннекторами не считаются.
+Словарь коннекторов ruTS: файл `ruts/resources/connectors.tsv` - 316 коннекторов с классом из `CONNECTOR_CLASSES` и типом из `CONNECTOR_KINDS` модуля `ruts.constants`, составленных по классификации Криони, Никина и Филипповой (2008) со сверкой по списку маркеров [Ru-RSTreebank](https://rstreebank.ru/markersFull), базе [Рускон](https://ruslinkers.github.io/) и списку причинных маркеров Тольдовой и др. (2018). Однословные «и», «а», «но» входят в словарь, а «что» и «как» коннекторами не считаются.
 
 | Класс | Ключ | Примеры |
 | :---- | :--- | :------ |
@@ -569,7 +569,7 @@ analysis_info(analysis)
 ```
 
 ``` {.python .signature}
-token_info(token)
+token_info(word)
 ```
 
 ``` {.python .signature}
@@ -589,7 +589,7 @@ word_text(word)
 | `text` | `str` | - | Текст, из которого извлечены слова (`words_info`) |
 | `analyses` | `list[list[Analysis \| None]]` | `None` | Разборы слов предложений, `None` - разбор по слову (`words_info`) |
 | `analysis` | `Analysis` | - | Разбор ruMorph (`analysis_info`) |
-| `token`, `word` | `TreeWord` | - | Слово дерева документа (`token_info`, `word_text`) |
+| `word` | `TreeWord` | - | Слово дерева документа (`token_info`, `word_text`) |
 | `pos`, `tense`, `aspect` | `str` | - | Часть речи, время и вид UD (`ud_info`) |
 | `feats` | `dict[str, str]` | `None` | Признаки UD слова, `None` - неизвестны (`ud_info`) |
 

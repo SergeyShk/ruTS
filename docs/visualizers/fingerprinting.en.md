@@ -1,7 +1,7 @@
 # Literature fingerprinting
 
 ``` {.python .signature}
-fingerprinting(texts, *, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None)
+fingerprinting(texts, *, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None, messages=None)
 ```
 
 --8<-- "visualizers/fingerprinting.md:fingerprinting"
@@ -36,5 +36,6 @@ ax.figure.savefig("fingerprinting.png")
 | `cmap` | `str` | `'PuOr'` | Colour map |
 | `ax` | `Axes` | `None` | Axes of matplotlib for the plot; if not given, a 15×10 figure is created |
 | `labels` | `dict[str, str]` | `None` | Labels over the defaults: `title` |
+| `messages` | `dict[str, str]` | `None` | Messages of the errors by key in place of the Russian `CORE_MESSAGES` |
 
 The function returns the `Axes` with the visualization, set to an equal aspect so the squares stay square; the figure is `ax.figure`. Texts that are not a list of lists of strings and a `metric` that cannot be called raise `SourceTypeError`, a list without texts or a text without words `SourceError`. A `segment_len` or a `y_size` that is not an integer above zero, an `x_size` that is not an integer above 25, an unknown `cmap`, labels that `merge_labels` refuses and an `ax` that is not a matplotlib `Axes` raise `ParameterError`.

@@ -26,7 +26,13 @@ from ..exceptions import SourceError, SourceTypeError
 from ..morph_stats import MorphStats
 from ..readability_stats import ReadabilityStats
 from ..syntax_stats import SyntaxStats
-from ..utils import iter_text_sents, iter_text_words, parse_document, with_core_messages
+from ..utils import (
+    core_messages,
+    iter_text_sents,
+    iter_text_words,
+    parse_document,
+    with_core_messages,
+)
 
 Features = Callable[[str], Mapping[str, float]]
 
@@ -233,7 +239,9 @@ def text_features(text: str, *, syntax: bool = True) -> dict[str, float]:
     return {key: value for key, value in features.items() if key not in REDUNDANT_FEATURES}
 
 
-def sentence_rhythm(lengths: Sequence[int]) -> dict[str, float]:
+def sentence_rhythm(
+    lengths: Sequence[int], *, messages: Mapping[str, str] | None = None
+) -> dict[str, float]:
     """
     Вычисление признаков ритма предложений
 
@@ -244,15 +252,16 @@ def sentence_rhythm(lengths: Sequence[int]) -> dict[str, float]:
 
     Аргументы:
         lengths (list[int]): Длины предложений в словах
+        messages (dict[str, str]): Сообщения об ошибках по ключам; None - CORE_MESSAGES
 
     Вывод:
         dict[str, float]: Признаки sents_mean, sents_std, sents_cv, sents_autocorr
 
     Исключения:
         SourceTypeError: Если длины не список целых чисел
-        ParameterError: Если длина отрицательна
+        SourceError: Если длина отрицательна
     """
-    return anyts.corpus.compare.sentence_rhythm(lengths, messages=CORE_MESSAGES)
+    return anyts.corpus.compare.sentence_rhythm(lengths, messages=core_messages(messages))
 
 
 def corpus_features(

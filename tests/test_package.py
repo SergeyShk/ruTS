@@ -2,9 +2,13 @@ import importlib
 import re
 import subprocess
 import sys
+import tomllib
+from pathlib import Path
 from types import MappingProxyType, ModuleType
 
 import pytest
+from packaging.requirements import Requirement
+from packaging.version import Version
 
 import ruts
 from ruts.corpus import sentence_rhythm, split_windows
@@ -20,6 +24,8 @@ from ruts.readability_stats import calc_reading_time
 from ruts.style_stats import calc_verbal_nouns, expand_phrases, find_verbal_nouns
 from ruts.visualizers.highlight import HighlightedText, find_cliches
 
+ROOT = Path(__file__).parents[1]
+PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 # Публичные имена пакета: переезды не должны терять ни одного
 PACKAGE_NAMES = {
     "BasicStats",
@@ -592,3 +598,81 @@ def test_lazy_packages_export_their_names():
         assert set(package.__all__) <= set(dir(package))
         assert all(getattr(package, name) is not None for name in package.__all__)
     assert callable(ruts.visualizers.highlight) and callable(ruts.corpus.kwic)
+
+
+def test_citation_version():
+    """В CITATION.cff - версия пакета, а у dev-версии - последний релиз до нее"""
+    version = Version(PROJECT["version"])
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    cited = Version(re.search(r"^version: (\S+)$", citation, re.MULTILINE)[1])
+    if version.is_devrelease:
+        assert not cited.is_prerelease and cited < version
+    else:
+        assert cited == version
+
+
+@pytest.mark.parametrize("page", ["installation.md", "installation.en.md"])
+def test_installation_bounds(page):
+    """Страница установки называет нижние границы anyTS, anySeg, ruMorph и ruSyntax"""
+    text = (ROOT / "docs" / page).read_text(encoding="utf-8")
+    bounds = {
+        match[1]: match[2]
+        for requirement in PROJECT["dependencies"]
+        if (match := re.match(r"(anyts|anyseg|rumorph|rusyntax)>=([\w.]+)", requirement))
+    }
+    assert len(bounds) == 4
+    stated = dict(re.findall(r"\[`(\w+)`\]\([^)]+\) - ([\w.]+) ", text))
+    assert {name: stated.get(name) for name in bounds} == bounds
+
+
+def test_demo_gradio_version():
+    """Space ставит Gradio по sdk_version, и она удовлетворяет требованию demo/requirements.txt"""
+    readme = (ROOT / "demo" / "README.md").read_text(encoding="utf-8")
+    sdk_version = re.search(r"^sdk_version: (\S+)$", readme, re.MULTILINE)[1]
+    requirements = (ROOT / "demo" / "requirements.txt").read_text(encoding="utf-8").split("\n")
+    (gradio,) = (Requirement(line) for line in requirements if line.startswith("gradio"))
+    assert gradio.specifier.contains(sdk_version)
+
+
+def test_demo_computes_its_examples(monkeypatch, tmp_path):
+    """Демо считает все свои примеры и текст без русских слов, gradio подменен"""
+    import importlib.util
+    from unittest.mock import MagicMock
+
+    from ruts.datasets import FreqDict, StressDict
+    from ruts.datasets.stress_dict import FILENAME
+    from tests.datasets.test_freq2011 import write_dict
+    from tests.test_verse_stats import ROWS
+
+    write_dict(tmp_path)
+    tmp_path.joinpath(FILENAME).write_text(
+        "\n".join("\t".join(row) for row in sorted(ROWS)) + "\n", encoding="utf-8"
+    )
+    for cls in (FreqDict, StressDict):
+        monkeypatch.setattr(cls.__init__, "__kwdefaults__", {"data_dir": tmp_path})
+    monkeypatch.setitem(sys.modules, "gradio", MagicMock())
+    spec = importlib.util.spec_from_file_location("ruts_demo", ROOT / "demo" / "app.py")
+    assert spec and spec.loader
+    app = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(app)
+    for text in app.EXAMPLES.values():
+        result = app.compute(text, app.DEFAULT_LAYERS)
+        assert result["readable"] and not result["readability"].empty
+    result = app.compute("Hello, world! 2024.", app.DEFAULT_LAYERS)
+    assert not result["readable"] and result["summary"] == app.NO_WORDS_NOTE
+
+
+def test_version_of_the_notebooks():
+    """Ноутбуки и их страницы просят минорную версию пакета"""
+    major, minor = PROJECT["version"].split(".")[:2]
+    for notebook in sorted((ROOT / "examples").glob("*.ipynb")):
+        text = notebook.read_text(encoding="utf-8")
+        assert f"< ({major}, {minor}):" in text, notebook.name
+        assert f"ruts>={major}.{minor}" in text, notebook.name
+        assert f"ruTS {major}.{minor} или новее" in text, notebook.name
+    for page, phrase in (
+        ("examples/README.md", "или новее"),
+        ("docs/examples.md", "или новее"),
+        ("docs/examples.en.md", "or newer"),
+    ):
+        assert f"ruTS {major}.{minor} {phrase}" in (ROOT / page).read_text(encoding="utf-8")

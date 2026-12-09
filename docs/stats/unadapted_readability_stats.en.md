@@ -6,7 +6,7 @@ UnadaptedReadabilityStats(source, *, sents_extractor=None, words_extractor=None,
 
 --8<-- "stats/unadapted_readability_stats.md:UnadaptedReadabilityStats"
 
-The class extends the `UnadaptedReadabilityStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) core with the [basic statistics](basic_stats.md) of ruTS, which count the syllables and the letters of Russian words. The `print_stats` table and the error messages are in Russian.
+The class extends the `UnadaptedReadabilityStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) core with the [basic statistics](basic_stats.md) of ruTS, which count the syllables and the letters of Russian words. The `print_stats` table and the error messages are in Russian (`UNADAPTED_READABILITY_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
 These formulas do not enter the [consensus grade](readability_stats.md#consensus_grade); the formulas with coefficients for Russian are in [`ReadabilityStats`](readability_stats.md).
 

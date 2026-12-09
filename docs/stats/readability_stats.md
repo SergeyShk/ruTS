@@ -15,7 +15,7 @@ ReadabilityStats(source, *, sents_extractor=None, words_extractor=None, preset=N
 - `SourceError` - источник без слов или предложений;
 - `ParameterError` - неизвестный пресет или пресет, который не строка.
 
-Класс расширяет `ReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/readability_stats/) для русского языка: [базовые статистики](basic_stats.md) ruTS, [пресеты](#presets) коэффициентов, русские формулы, шкалы и скорости чтения. Таблица `print_stats` и сообщения об ошибках - по-русски.
+Класс расширяет `ReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/readability_stats/) для русского языка: [базовые статистики](basic_stats.md) ruTS, [пресеты](#presets) коэффициентов, русские формулы, шкалы и скорости чтения. Таблица `print_stats` и сообщения об ошибках - по-русски (`READABILITY_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 === "Код"
 

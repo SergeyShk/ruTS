@@ -209,7 +209,7 @@ Raises:
 ## Rhythm of the sentences { #sentence_rhythm }
 
 ``` {.python .signature}
-sentence_rhythm(lengths)
+sentence_rhythm(lengths, *, messages=None)
 ```
 
 Gives the rhythm of the sentences from their lengths in words: the mean `sents_mean`, the standard deviation `sents_std`, the coefficient of variation `sents_cv` and the lag-1 autocorrelation of neighbouring lengths `sents_autocorr` (Yule, 1939). The deviation needs two sentences, the autocorrelation three of unequal lengths, the coefficient of variation a mean above zero; otherwise, and without sentences, a feature is `nan`.
@@ -217,11 +217,12 @@ Gives the rhythm of the sentences from their lengths in words: the mean `sents_m
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `lengths` | `list[int]` | - | Lengths of the sentences in words |
+| `messages` | `dict[str, str]` | `None` | Messages of the errors by key in place of the Russian `CORE_MESSAGES` |
 
 Raises:
 
 - `SourceTypeError` - lengths that are not a list of integers;
-- `ParameterError` - a negative length.
+- `SourceError` - a negative length.
 
 === "Code"
 

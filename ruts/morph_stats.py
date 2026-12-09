@@ -480,7 +480,7 @@ def parse_verb(word: str, *, lemma: str = "", feats: str = "") -> rumorph.Analys
 
 
 @_takes_word
-def token_to_ud(token: TreeWord) -> dict[str, str | None]:
+def token_to_ud(word: TreeWord) -> dict[str, str | None]:
     """
     Получение признаков Universal Dependencies слова дерева документа
 
@@ -491,20 +491,20 @@ def token_to_ud(token: TreeWord) -> dict[str, str | None]:
         (VERB, AUX) - из помет разбора parse_verb с леммой и признаками слова
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         dict[str, str|None]: Признаки по ключам MORPHOLOGY_STATS_DESC
     """
-    features: dict[str, str | None] = {"pos": token.upos or None}
-    morph = token.feats
+    features: dict[str, str | None] = {"pos": word.upos or None}
+    morph = word.feats
     for stat, feature in MORPHOLOGY_FEATURES.items():
         value = morph.get(feature)
         features[stat] = value or None
     feats = "|".join(f"{name}={value}" for name, value in morph.items())
     verb = (
-        parse_verb(token.form, lemma=token.lemma or "", feats=feats)
-        if token.upos in VERBAL_POS
+        parse_verb(word.form, lemma=word.lemma or "", feats=feats)
+        if word.upos in VERBAL_POS
         else None
     )
     labels = verb.labels if verb else frozenset()

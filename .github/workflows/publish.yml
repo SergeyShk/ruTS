@@ -33,6 +33,13 @@ jobs:
         run: |
           uv tool run twine check dist/*
           ls -l dist
+      - name: Check that the release depends on no dev versions
+        if: github.event_name == 'release'
+        run: |
+          if unzip -p dist/*.whl '*.dist-info/METADATA' | grep '^Requires-Dist: .*\.dev'; then
+            echo "Релиз зависит от dev-версий: их нет на PyPI"
+            exit 1
+          fi
       # Зависимость в dev-версии есть только на TestPyPI: только она берется оттуда, без зависимостей
       - name: Fetch the dev versions of the dependencies
         run: |

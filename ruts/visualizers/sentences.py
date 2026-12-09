@@ -3,11 +3,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
+import anyts.visualizers
 from anyts.utils import is_document
-from anyts.visualizers.sentences import (
-    sentence_lengths as core_sentence_lengths,
-    sentence_lengths_plot as core_sentence_lengths_plot,
-)
 
 from ..constants import CORE_MESSAGES
 from ..extractors import SentsExtractor, WordsExtractor
@@ -58,7 +55,7 @@ def sentence_lengths_plot(
     source, sents_extractor, words_extractor = _lengths_args(
         source, sents_extractor, words_extractor
     )
-    return core_sentence_lengths_plot(
+    return anyts.visualizers.sentence_lengths_plot(
         source,
         window=window,
         inset=inset,
@@ -105,7 +102,7 @@ def sentence_lengths(
     source, sents_extractor, words_extractor = _lengths_args(
         source, sents_extractor, words_extractor
     )
-    return core_sentence_lengths(
+    return anyts.visualizers.sentence_lengths(
         source,
         sents_extractor=sents_extractor,
         words_extractor=words_extractor,

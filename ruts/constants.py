@@ -1582,7 +1582,7 @@ CONNECTOR_CLASSES = {
     "conditional": "условные",
     "reformulative": "переформулирующие",
 }
-CONNECTOR_TYPES = {"primary": "первичные", "secondary": "вторичные"}
+CONNECTOR_KINDS = {"primary": "первичные", "secondary": "вторичные"}
 CONNECTOR_POS_EXTRA = {
     **dict.fromkeys(
         ("допустим", "положим", "предположим", "подытоживая", "резюмируя", "обобщая"),

@@ -520,6 +520,13 @@ def test_infinitive_clauses(source, clauses, infinitive, periphrasis):
     assert ss.is_infinitive_periphrasis(xcomp) is is_infinitive_periphrasis(xcomp) is periphrasis
 
 
+@pytest.mark.parametrize("text", ["Он хочет уйти и спать.", "Он хотел бросить все и бежать."])
+def test_infinitive_conjuncts(text):
+    """Однородный инфинитив не судится по лемме первого однородного («бросить» - фазовый глагол)"""
+    ss = SyntaxStats(text)
+    assert (ss.n_clauses, ss.n_infinitive_clauses) == (3, 2)
+
+
 @pytest.mark.parametrize(
     "source",
     [unicodedata.normalize("NFD", "Давай пойдём."), "Дава\u0301й пойдём."],

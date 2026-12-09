@@ -6,7 +6,7 @@ ReadabilityStats(source, *, sents_extractor=None, words_extractor=None, preset=N
 
 --8<-- "stats/readability_stats.md:ReadabilityStats"
 
-The class extends the `ReadabilityStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/readability_stats/) core for Russian: the [basic statistics](basic_stats.md) of ruTS, the coefficient [presets](#presets), the Russian formulas, scales and reading speeds. The `print_stats` table and the error messages are in Russian.
+The class extends the `ReadabilityStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/readability_stats/) core for Russian: the [basic statistics](basic_stats.md) of ruTS, the coefficient [presets](#presets), the Russian formulas, scales and reading speeds. The `print_stats` table and the error messages are in Russian (`READABILITY_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
 === "Code"
 

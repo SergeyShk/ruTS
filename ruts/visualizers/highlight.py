@@ -27,7 +27,7 @@ from ..constants import (
     COMPLEX_SYL_FACTOR,
     COMPOUND_PREPOSITIONS,
     CONNECTOR_CLASSES,
-    CONNECTOR_TYPES,
+    CONNECTOR_KINDS,
     CONTEXT_BREAKS,
     CORE_MESSAGES,
     HIGHLIGHT_ANNOTATION_NAMES,
@@ -648,7 +648,7 @@ def find_connector_highlights(
         CohesionStats.connector_matcher(),
         note=lambda connector: (
             f"коннектор «{connector.text}»: {CONNECTOR_CLASSES[connector.cls]}, "
-            f"{CONNECTOR_TYPES[connector.kind]}"
+            f"{CONNECTOR_KINDS[connector.kind]}"
         ),
         pos=lambda word: word.pos or connector_pos(word.text),
         text=text,

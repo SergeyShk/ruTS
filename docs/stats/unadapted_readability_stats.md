@@ -12,7 +12,7 @@ UnadaptedReadabilityStats(source, *, sents_extractor=None, words_extractor=None,
 - `SourceTypeError` - источник, который не строка, не `Document` и не объект `BasicStats`, базовые статистики не того класса, экстрактор другого типа, источник, кроме базовых статистик, для класса без `basic_stats_class`;
 - `SourceError` - источник без слов или без предложений.
 
-Класс расширяет `UnadaptedReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) [базовыми статистиками](basic_stats.md) ruTS, которые считают слоги и буквы русских слов. Таблица `print_stats` и сообщения об ошибках - по-русски.
+Класс расширяет `UnadaptedReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) [базовыми статистиками](basic_stats.md) ruTS, которые считают слоги и буквы русских слов. Таблица `print_stats` и сообщения об ошибках - по-русски (`UNADAPTED_READABILITY_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 Эти формулы не входят в [сводный класс](readability_stats.md#consensus_grade); формулы с коэффициентами для русского языка - в [`ReadabilityStats`](readability_stats.md).
 

@@ -260,12 +260,12 @@ More in the [documentation](https://sergeyshk.github.io/ruTS/en/stats/diversity_
 >>> ms.pos
 ('VERB', 'VERB', 'PRON', 'PRON', 'VERB', 'ADV', 'VERB', 'VERB', 'PRON', 'PRON', 'VERB')
 
->>> ms.print_stats('mood', 'tense')
+>>> ms.print_stats('mood')
 ---------------Наклонение---------------
 Неизвестно                    |    7
 Изъявительное                 |    3
 Повелительное                 |    1
-
+>>> ms.print_stats('tense')
 -----------------Время------------------
 Неизвестно                    |    8
 Настоящее                     |    1
@@ -587,6 +587,7 @@ Matplotlib plots accept `ax` and return `Axes`. [Text highlighting](https://serg
 >>> highlight(text, layers=["verbal_nouns", "connectors", "rare_words"]).counts
 {'rare_words': 3, 'verbal_nouns': 9, 'connectors': 4}
 >>> ht  # rendered as highlighted text in Jupyter, the markup is available via ht.to_html()
+HighlightedText(counts={...})
 ```
 
 <p align="center">
@@ -604,7 +605,7 @@ Matplotlib plots accept `ax` and return `Axes`. [Text highlighting](https://serg
 >>> text = "\n".join(text for text in sc.get_texts(limit=100))
 >>> we = WordsExtractor(use_lexemes=True, filter_nums=True)
 >>> tokens_with_count = Counter(word for word in we.extract(text) if not is_stopword(word))
->>> zipf(tokens_with_count, top_n=100, n_labels=10, log=False, show_theory=True, alpha=1.1)
+>>> ax = zipf(tokens_with_count, top_n=100, n_labels=10, log=False, show_theory=True, alpha=1.1)
 ```
 
 <p align="center">

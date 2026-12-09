@@ -564,7 +564,7 @@ def calc_verbal_nouns(text: Sequence[str]) -> float:
     Вычисление доли отглагольных существительных
 
     Описание:
-        Доля существительных (по первому разбору ruMorph) с леммой is_verbal_noun
+        Доля существительных (NOUN по первому разбору ruMorph) с леммой is_verbal_noun
         в процентах от всех существительных
 
     Аргументы:
@@ -606,9 +606,9 @@ def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
 
 
 def _iter_nouns(text: Sequence[str]) -> Iterator[tuple[int, rumorph.Analysis]]:
-    """Позиции и первые разборы существительных, в том числе имен собственных"""
+    """Позиции и первые разборы нарицательных существительных (NOUN)"""
     for position, analysis in enumerate(map(parse_word, text)):
-        if analysis.pos in ("NOUN", "PROPN"):
+        if analysis.pos == "NOUN":
             yield position, analysis
 
 

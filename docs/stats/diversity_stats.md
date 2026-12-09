@@ -13,7 +13,7 @@ DiversityStats(source, *, words_extractor=None, mattr_window_len=50, mtld_thresh
 - `SourceError` - источник без слов;
 - `ParameterError` - параметр, который отвергает `check_params`.
 
-Класс расширяет `DiversityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/diversity_stats/): вместо списка слов он принимает текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg). Слова без экстрактора - слова документа источника, как у [базовых статистик](basic_stats.md), а заданный экстрактор, например русский [`WordsExtractor`](../extractors/words.md), применяется к тексту. Слова приводятся `fold_form`. Таблица `print_stats` и сообщения об ошибках - по-русски.
+Класс расширяет `DiversityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/diversity_stats/): вместо списка слов он принимает текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg). Слова без экстрактора - слова документа источника, как у [базовых статистик](basic_stats.md), а заданный экстрактор, например русский [`WordsExtractor`](../extractors/words.md), применяется к тексту. Слова приводятся `fold_form`. Таблица `print_stats` и сообщения об ошибках - по-русски (`DIVERSITY_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 === "Код"
 

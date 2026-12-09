@@ -22,4 +22,6 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --all-groups
       - name: Run notebooks
-        run: uv run --no-sync pytest --nbmake examples -p no:cacheprovider
+        run: uv run --no-sync pytest --nbmake --overwrite examples -p no:cacheprovider
+      - name: Compare the outputs with the committed ones
+        run: uv run --no-sync python scripts/check_notebooks.py

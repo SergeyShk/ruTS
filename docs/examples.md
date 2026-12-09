@@ -1,6 +1,6 @@
 # Примеры
 
-Ноутбуки Jupyter в директории [examples/](https://github.com/SergeyShk/ruTS/tree/master/examples) репозитория. Выводы ячеек сохранены, ноутбуки можно читать без запуска; кнопка открывает ноутбук в Google Colab, где он сам ставит все нужное.
+Ноутбуки Jupyter в директории [examples/](https://github.com/SergeyShk/ruTS/tree/master/examples) репозитория. Выводы ячеек сохранены, ноутбуки можно читать без запуска; кнопка открывает ноутбук в Google Colab, где он сам ставит ruTS 1.0 или новее.
 
 ## Сквозной разбор текста
 
@@ -38,5 +38,3 @@
 uv sync --group examples
 uv run jupyter lab examples/
 ```
-
-`make notebooks` выполняет все ноутбуки, записывает выводы в файлы и убирает метаданные выполнения; workflow `examples.yml` прогоняет ноутбуки по расписанию и вручную.

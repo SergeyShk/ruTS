@@ -516,7 +516,7 @@ def load_connectors() -> dict[str, tuple[str, str]]:
 
     Описание:
         Файл resources/connectors.tsv: коннектор, класс из CONNECTOR_CLASSES
-        и тип из CONNECTOR_TYPES; 316 коннекторов по классификации Криони, Никина
+        и тип из CONNECTOR_KINDS; 316 коннекторов по классификации Криони, Никина
         и Филипповой (2008) со сверкой по маркерам Ru-RSTreebank, базе Рускон
         и списку причинных маркеров Тольдовой и др. (2018)
 
@@ -717,7 +717,7 @@ def words_info(
 
 
 @_takes_word
-def token_info(token: TreeWord) -> WordInfo:
+def token_info(word: TreeWord) -> WordInfo:
     """
     Получение признаков слова дерева документа по разметке Universal Dependencies
 
@@ -728,18 +728,18 @@ def token_info(token: TreeWord) -> WordInfo:
         из разбора ruMorph с частью речи слова (lemmatize), а не из его леммы
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         WordInfo: Признаки слова
     """
-    analysis = _word_analysis(token)
+    analysis = _word_analysis(word)
     if analysis is not None:
         return analysis_info(analysis)
-    feats = token.feats
+    feats = word.feats
     return ud_info(
-        token.form,
-        token.upos or "",
+        word.form,
+        word.upos or "",
         _first_value(feats.get("Tense")),
         _first_value(feats.get("Aspect")),
         feats=dict(feats) or None,

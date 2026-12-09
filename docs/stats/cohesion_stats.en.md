@@ -225,7 +225,7 @@ ruTS does not compare the mood: `mood_repetition` is always `nan`, and `temporal
 load_connectors()
 ```
 
-The connector dictionary of ruTS: the file `ruts/resources/connectors.tsv`, 316 connectors with a class of `CONNECTOR_CLASSES` and a kind of `CONNECTOR_TYPES` of `ruts.constants`, compiled after the classification of Krioni, Nikin and Filippova (2008) and checked against the [Ru-RSTreebank](https://rstreebank.ru/markersFull) marker list, the [Ruscon](https://ruslinkers.github.io/) database and the causal marker list of Toldova et al. (2018). The one-word «и», «а», «но» are in the dictionary, while «что» and «как» are no connectors.
+The connector dictionary of ruTS: the file `ruts/resources/connectors.tsv`, 316 connectors with a class of `CONNECTOR_CLASSES` and a kind of `CONNECTOR_KINDS` of `ruts.constants`, compiled after the classification of Krioni, Nikin and Filippova (2008) and checked against the [Ru-RSTreebank](https://rstreebank.ru/markersFull) marker list, the [Ruscon](https://ruslinkers.github.io/) database and the causal marker list of Toldova et al. (2018). The one-word «и», «а», «но» are in the dictionary, while «что» and «как» are no connectors.
 
 | Class | Key | Examples |
 | :---- | :-- | :------- |
@@ -400,7 +400,7 @@ analysis_info(analysis)
 ```
 
 ``` {.python .signature}
-token_info(token)
+token_info(word)
 ```
 
 ``` {.python .signature}
@@ -420,7 +420,7 @@ The features of a word for the cohesion statistics, a `WordInfo` named tuple: `l
 | `text` | `str` | - | Text the words are extracted from (`words_info`) |
 | `analyses` | `list[list[Analysis \| None]]` | `None` | Analyses of the words of the sentences, `None` for the analysis by word (`words_info`) |
 | `analysis` | `Analysis` | - | ruMorph analysis (`analysis_info`) |
-| `token`, `word` | `TreeWord` | - | Word of the tree of a document (`token_info`, `word_text`) |
+| `word` | `TreeWord` | - | Word of the tree of a document (`token_info`, `word_text`) |
 | `pos`, `tense`, `aspect` | `str` | - | Part of speech, tense and aspect of UD (`ud_info`) |
 | `feats` | `dict[str, str]` | `None` | Features of UD of the word, `None` - unknown (`ud_info`) |
 

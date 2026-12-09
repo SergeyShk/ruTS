@@ -484,8 +484,16 @@ def test_markers_forms():
 
 def test_markers_verbal_nouns_share():
     ss = StyleStats(text)
-    nouns = sum(1 for word in ss.forms if parse_word(word).pos in ("NOUN", "PROPN"))
+    nouns = sum(1 for word in ss.forms if parse_word(word).pos == "NOUN")
     assert ss.verbal_nouns == pytest.approx(100 * len(ss.markers()["verbal_nouns"]) / nouns)
+
+
+def test_proper_nouns_are_not_verbal():
+    """Имена собственные на -ция не отглагольные и не входят в знаменатель, как в esTS"""
+    ss = StyleStats("Франция и Турция подписали договор о сотрудничестве.")
+    assert ss.markers()["verbal_nouns"] == ("сотрудничестве",)
+    assert ss.verbal_nouns == 50
+    assert calc_verbal_nouns(["Франция", "и", "решение", "вопроса"]) == 50
 
 
 @pytest.mark.parametrize(
