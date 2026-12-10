@@ -262,7 +262,7 @@ def punctuation_profile(text: str, *, n_words: int | None = None) -> dict[str, f
         ParameterError: Если число слов не целое или отрицательно
     """
     if n_words is not None:
-        check_integer(n_words, "number of words")
+        check_integer(n_words, "n_words", message=CORE_MESSAGES["integer_param"])
         if n_words < 0:
             raise ParameterError("Число слов не может быть отрицательным")
     if isinstance(text, str):

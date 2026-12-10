@@ -3,6 +3,7 @@ from __future__ import annotations
 import functools
 import inspect
 import re
+import sys
 from bisect import bisect_left
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from functools import lru_cache
@@ -213,7 +214,9 @@ def with_core_messages(func: F) -> F:
     def wrapper(*args: Any, messages: Mapping[str, str] | None = None, **kwargs: Any) -> Any:
         return func(*args, messages=core_messages(messages), **kwargs)
 
-    return cast(F, _in_ruts(wrapper))
+    # Модуль, где создана обертка, а не путь функции ядра: там ее найдет pickle
+    wrapper.__module__ = sys._getframe(1).f_globals["__name__"]
+    return cast(F, wrapper)
 
 
 def core_messages(messages: Mapping[str, str] | None) -> Mapping[str, str]:
@@ -946,7 +949,7 @@ def get_tree(document: Document) -> Tree:
 
     Описание:
         Дерево документа ядра anyTS (anyts.document.get_tree), если у документа есть
-        разбор зависимостей
+        разбор зависимостей; у пустого документа - пустое дерево
 
     Аргументы:
         document (Document): Документ anySeg с разбором зависимостей (parse_document)
@@ -964,7 +967,7 @@ def get_tree(document: Document) -> Tree:
         [('Кот', 'nsubj'), ('спит', 'root'), ('.', 'punct')]
     """
     tree = anyts.document.get_tree(document, messages=CORE_MESSAGES)
-    if not any(document.column("deprel")):
+    if tree.words and not any(document.column("deprel")):
         raise SourceError(f"{CORE_MESSAGES['no_parse']}, например из parse_document")
     return tree
 

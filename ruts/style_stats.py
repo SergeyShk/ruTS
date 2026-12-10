@@ -281,13 +281,12 @@ def _is_set_off(
     sentences: Sequence[int] | None,
     breaks: Sequence[bool],
 ) -> bool:
-    """Обособлено ли вхождение: знак из CONTEXT_BREAKS перед ним или после него, начало
-    предложения или конец текста"""
+    """Обособлено ли вхождение: начало предложения или знак из CONTEXT_BREAKS перед ним
+    или после него внутри предложения"""
     return (
         not _same_sentence(text, sentences, start - 1, start)
         or breaks[start]
-        or end == len(text)
-        or breaks[end]
+        or (_same_sentence(text, sentences, end - 1, end) and breaks[end])
     )
 
 

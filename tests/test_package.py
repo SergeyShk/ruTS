@@ -1,4 +1,6 @@
 import importlib
+import pickle
+import pkgutil
 import re
 import subprocess
 import sys
@@ -11,6 +13,7 @@ from packaging.requirements import Requirement
 from packaging.version import Version
 
 import ruts
+from ruts.basic_stats import punctuation_profile
 from ruts.corpus import sentence_rhythm, split_windows
 from ruts.diversity_stats import calc_ttr, calc_windowed, check_params
 from ruts.phon_stats import (
@@ -473,6 +476,16 @@ def test_core_names(library, core):
             assert own is value, name
 
 
+def test_core_wrappers_pickle():
+    """Обертки функций ядра в модулях ruTS сохраняются pickle"""
+    for info in pkgutil.walk_packages(ruts.__path__, "ruts."):
+        if info.name.endswith("__main__"):
+            continue
+        for name, value in vars(importlib.import_module(info.name)).items():
+            if not name.startswith("_") and hasattr(value, "__wrapped__"):
+                assert pickle.loads(pickle.dumps(value)) is value, f"{info.name}.{name}"
+
+
 TEXT_STATS = (
     "BasicStats",
     "ReadabilityStats",
@@ -594,6 +607,7 @@ def test_new_core_message_falls_back_to_english():
         ),
         (lambda: sentence_rhythm([3, -1]), r"^Длины предложений не могут быть отрицательными"),
         (lambda: scale_level(float("nan"), []), r"^Параметр value должен быть конечным числом"),
+        (lambda: punctuation_profile("Кот", n_words="5"), r"^Параметр n_words должен быть целым"),
     ],
 )
 def test_core_messages_in_russian(call, match):

@@ -246,7 +246,7 @@ The occurrences of the phrases of a list per 100 words. A phrase starting with a
 calc_parentheticals(text)
 ```
 
-The number of parenthetical words per 100 words: the phrases of `PARENTHETICALS` (таким образом, как правило) and, outside them, the single parenthetical words of `is_parenthetical(word)` - with the label `Prnt` (конечно, кстати) or with a lemma of `PARENTHETICAL_WORDS` (небось). `StyleStats` counts a phrase only when it starts the sentence or a punctuation mark stands next to it («может быть, он прав», but not «не может быть сомнения»). `find_parentheticals(text)` returns the bounds of the words and phrases found as slices of the list.
+The number of parenthetical words per 100 words: the phrases of `PARENTHETICALS` (таким образом, как правило) and, outside them, the single parenthetical words of `is_parenthetical(word)` - with the label `Prnt` (конечно, кстати) or with a lemma of `PARENTHETICAL_WORDS` (небось). `StyleStats` counts a phrase only when it starts the sentence or a punctuation mark sets it off from a neighbouring word of the same sentence («может быть, он прав», but neither «не может быть сомнения» nor «этого не может быть»). `find_parentheticals(text)` returns the bounds of the words and phrases found as slices of the list.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

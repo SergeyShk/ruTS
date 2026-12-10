@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 from math import nan
 from statistics import fmean
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING
 
 import anyts.syntax_stats
 import anyts.utils
@@ -60,40 +60,29 @@ def _folded(word: TreeWord) -> str:
     return fold_form(strip_marks(word.form))
 
 
-# Функции ядра без проверки слова - для слов, которые класс берет из своего дерева
-F = TypeVar("F", bound=Callable[..., Any])
-
-
-def _checked(function: F) -> F:
-    """Функция ядра с русскими сообщениями (with_core_messages) в этом модуле"""
-    wrapper = with_core_messages(function)
-    wrapper.__module__ = __name__
-    return wrapper
-
-
-base_dep = _checked(anyts.syntax_stats.base_dep)
-calc_valency = _checked(anyts.syntax_stats.calc_valency)
-count_children = _checked(anyts.syntax_stats.count_children)
-count_noun_modifiers = _checked(anyts.syntax_stats.count_noun_modifiers)
-get_children = _checked(anyts.syntax_stats.get_children)
-has_agent = _checked(anyts.syntax_stats.has_agent)
-is_agentless = _checked(anyts.syntax_stats.is_agentless)
-is_parenthetical_parataxis = _checked(anyts.syntax_stats.is_parenthetical_parataxis)
-is_passive = _checked(anyts.syntax_stats.is_passive)
-is_prep_complement = _checked(anyts.syntax_stats.is_prep_complement)
-is_root = _checked(anyts.syntax_stats.is_root)
-get_phrase = _checked(anyts.syntax_stats.get_phrase)
-phrase_len = _checked(anyts.syntax_stats.phrase_len)
-subtree_len = _checked(anyts.syntax_stats.subtree_len)
-has_feature = _checked(anyts.utils.has_feature)
-is_finite_verb = _checked(anyts.utils.is_finite_verb)
-is_infinitive = _checked(anyts.utils.is_infinitive)
-calc_coordination_chains = _checked(anyts.syntax_stats.calc_coordination_chains)
-calc_dependency_distances = _checked(anyts.syntax_stats.calc_dependency_distances)
-calc_modifier_chains = _checked(anyts.syntax_stats.calc_modifier_chains)
-calc_tree_depth = _checked(anyts.syntax_stats.calc_tree_depth)
-dependency_triples = _checked(anyts.syntax_stats.dependency_triples)
-get_words = _checked(anyts.syntax_stats.get_words)
+base_dep = with_core_messages(anyts.syntax_stats.base_dep)
+calc_valency = with_core_messages(anyts.syntax_stats.calc_valency)
+count_children = with_core_messages(anyts.syntax_stats.count_children)
+count_noun_modifiers = with_core_messages(anyts.syntax_stats.count_noun_modifiers)
+get_children = with_core_messages(anyts.syntax_stats.get_children)
+has_agent = with_core_messages(anyts.syntax_stats.has_agent)
+is_agentless = with_core_messages(anyts.syntax_stats.is_agentless)
+is_parenthetical_parataxis = with_core_messages(anyts.syntax_stats.is_parenthetical_parataxis)
+is_passive = with_core_messages(anyts.syntax_stats.is_passive)
+is_prep_complement = with_core_messages(anyts.syntax_stats.is_prep_complement)
+is_root = with_core_messages(anyts.syntax_stats.is_root)
+get_phrase = with_core_messages(anyts.syntax_stats.get_phrase)
+phrase_len = with_core_messages(anyts.syntax_stats.phrase_len)
+subtree_len = with_core_messages(anyts.syntax_stats.subtree_len)
+has_feature = with_core_messages(anyts.utils.has_feature)
+is_finite_verb = with_core_messages(anyts.utils.is_finite_verb)
+is_infinitive = with_core_messages(anyts.utils.is_infinitive)
+calc_coordination_chains = with_core_messages(anyts.syntax_stats.calc_coordination_chains)
+calc_dependency_distances = with_core_messages(anyts.syntax_stats.calc_dependency_distances)
+calc_modifier_chains = with_core_messages(anyts.syntax_stats.calc_modifier_chains)
+calc_tree_depth = with_core_messages(anyts.syntax_stats.calc_tree_depth)
+dependency_triples = with_core_messages(anyts.syntax_stats.dependency_triples)
+get_words = with_core_messages(anyts.syntax_stats.get_words)
 
 _base_dep = unchecked(base_dep)
 _get_children = unchecked(get_children)

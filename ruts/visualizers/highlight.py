@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import anyts.style_stats
 import anyts.visualizers.highlight
 from anyts.constants import ALLITERATION_MIN_WORD_LEN, ALLITERATION_THRESHOLD
-from anyts.document import get_tree
 from anyts.style_stats import WordFlags
 from anyts.syntax_stats import get_phrase
 from anyts.utils import check_words, has_words
@@ -64,6 +63,7 @@ from ..syntax_stats import (
 from ..utils import (
     BYTE_ORDER_MARK,
     get_document,
+    get_tree,
     normalize_yo,
     parse_document,
     parse_word,
