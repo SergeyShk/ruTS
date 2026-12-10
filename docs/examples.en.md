@@ -1,6 +1,6 @@
 # Examples
 
-Jupyter notebooks in the [examples/](https://github.com/SergeyShk/ruTS/tree/master/examples) directory of the repository, in Russian. The cell outputs are stored, so the notebooks can be read without running; the button opens a notebook in Google Colab, where it installs everything it needs itself.
+Jupyter notebooks in the [examples/](https://github.com/SergeyShk/ruTS/tree/master/examples) directory of the repository, in Russian. The cell outputs are stored, so the notebooks can be read without running; the button opens a notebook in Google Colab, where it installs ruTS 1.0 or newer itself.
 
 ## Text walkthrough
 
@@ -38,5 +38,3 @@ Jupyter notebooks in the [examples/](https://github.com/SergeyShk/ruTS/tree/mast
 uv sync --group examples
 uv run jupyter lab examples/
 ```
-
-`make notebooks` executes all notebooks, writes the outputs into the files and strips the execution metadata; the `examples.yml` workflow runs the notebooks on a schedule and on demand.

@@ -721,6 +721,8 @@ def test_parentheticals():
         "вводное слово",
         "вводный оборот: «таким образом»",
     ]
+    # Необособленный оборот - не вводный, как в StyleStats
+    assert fragments("Партия в целом поддержала решение.", "parentheticals") == []
 
 
 def test_connectors():

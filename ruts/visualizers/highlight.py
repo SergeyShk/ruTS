@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import anyts.style_stats
 import anyts.visualizers.highlight
 from anyts.constants import ALLITERATION_MIN_WORD_LEN, ALLITERATION_THRESHOLD
-from anyts.document import get_tree
 from anyts.style_stats import WordFlags
 from anyts.syntax_stats import get_phrase
 from anyts.utils import check_words, has_words
@@ -27,7 +26,7 @@ from ..constants import (
     COMPLEX_SYL_FACTOR,
     COMPOUND_PREPOSITIONS,
     CONNECTOR_CLASSES,
-    CONNECTOR_TYPES,
+    CONNECTOR_KINDS,
     CONTEXT_BREAKS,
     CORE_MESSAGES,
     HIGHLIGHT_ANNOTATION_NAMES,
@@ -64,6 +63,7 @@ from ..syntax_stats import (
 from ..utils import (
     BYTE_ORDER_MARK,
     get_document,
+    get_tree,
     normalize_yo,
     parse_document,
     parse_word,
@@ -250,7 +250,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
                 words, cliches=self._cliches, sents=sents, text=self.text
             ),
             "parentheticals": lambda: find_parentheticals(
-                words, flags=self._doc_flags(doc).parenthetical
+                words, flags=self._doc_flags(doc).parenthetical, sents=sents, text=self.text
             ),
             "connectors": lambda: find_connector_highlights(words, sents, text=self.text),
             "alliteration": lambda: find_alliteration(
@@ -570,6 +570,20 @@ def find_cliches(
     """
     phrases = OFFICIALESE_CLICHES if cliches is None else cliches
     expanded = expand_phrases([word.text for word in words], phrases)
+    sentences, breaks = _phrase_context(words, sents, text)
+
+    def in_context(forms: Sequence[str], phrase: str, start: int, end: int) -> bool:
+        return style_stats.is_cliche_in_context(
+            forms, phrase, start, end, sentences=sentences, breaks=breaks
+        )
+
+    return find_phrase_highlights(words, expanded, "cliches", "штамп", is_match=in_context)
+
+
+def _phrase_context(
+    words: Sequence[Word], sents: Sequence[Sent] | None, text: str | None
+) -> tuple[list[int] | None, list[bool] | None]:
+    """Номер предложения каждого слова и стоит ли перед ним знак из CONTEXT_BREAKS"""
     starts = [sent.start for sent in sents or ()]
     sentences = [bisect_right(starts, word.start) for word in words] if sents else None
     breaks = (
@@ -580,33 +594,44 @@ def find_cliches(
         if text is not None
         else None
     )
-
-    def in_context(forms: Sequence[str], phrase: str, start: int, end: int) -> bool:
-        return style_stats.is_cliche_in_context(
-            forms, phrase, start, end, sentences=sentences, breaks=breaks
-        )
-
-    return find_phrase_highlights(words, expanded, "cliches", "штамп", is_match=in_context)
+    return sentences, breaks
 
 
 def find_parentheticals(
-    words: Sequence[Word], *, flags: Sequence[bool] | None = None
+    words: Sequence[Word],
+    *,
+    flags: Sequence[bool] | None = None,
+    sents: Sequence[Sent] | None = None,
+    text: str | None = None,
 ) -> list[Highlight]:
     """
     Поиск вводных слов
 
     Описание:
-        Обороты из PARENTHETICALS и вводные слова, как в ruts.style_stats.find_parentheticals
+        Обороты из PARENTHETICALS и вводные слова, как в ruts.style_stats.find_parentheticals;
+        с текстом слов оборот - только обособленный, как в StyleStats
 
     Аргументы:
         words (list[Word]): Слова с позициями
         flags (list[bool]): Является ли вводным каждое слово words; если не заданы -
             is_parenthetical
+        sents (list[Sent]): Предложения с позициями; без них текст - одно предложение
+        text (str): Текст слов; без него обороты не проверяются
 
     Вывод:
         list[Highlight]: Фрагменты слоя parentheticals
     """
-    highlights = find_phrase_highlights(words, PARENTHETICALS, "parentheticals", "вводный оборот")
+    sentences, breaks = _phrase_context(words, sents, text)
+    is_match = None
+    if breaks is not None:
+        checked = breaks
+
+        def is_match(forms: Sequence[str], phrase: str, start: int, end: int) -> bool:
+            return style_stats._is_set_off(forms, start, end, sentences, checked)
+
+    highlights = find_phrase_highlights(
+        words, PARENTHETICALS, "parentheticals", "вводный оборот", is_match=is_match
+    )
     phrases = {highlight.start for highlight in highlights}
     for start, _ in anyts.style_stats.find_parentheticals(
         [word.text for word in words],
@@ -615,6 +640,8 @@ def find_parentheticals(
         flags=flags,
         expand=expand_phrases,
         normalize=normalize_yo,
+        is_match=is_match,
+        messages=CORE_MESSAGES,
     ):
         if words[start].start not in phrases:
             word = words[start]
@@ -648,7 +675,7 @@ def find_connector_highlights(
         CohesionStats.connector_matcher(),
         note=lambda connector: (
             f"коннектор «{connector.text}»: {CONNECTOR_CLASSES[connector.cls]}, "
-            f"{CONNECTOR_TYPES[connector.kind]}"
+            f"{CONNECTOR_KINDS[connector.kind]}"
         ),
         pos=lambda word: word.pos or connector_pos(word.text),
         text=text,

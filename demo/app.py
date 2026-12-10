@@ -65,6 +65,7 @@ VERSE_NOTE = (
     "слог, `C` ударный, буква - группа рифмы, дефис - строка без рифмы. Для стиха вставляйте текст "
     "построчно: на одной строке или короткой фразе метр не определяется."
 )
+NO_WORDS_NOTE = "*В тексте нет русских слов.*"
 KEYWORDS_NOTE = (
     "Ключевые слова - леммы, которые в тексте встречаются заметно чаще, чем в частотном "
     "словаре Ляшевской и Шарова (G² - значимость, Log Ratio - во сколько раз чаще в двоичном "
@@ -389,8 +390,9 @@ def compute(text: str, layers: list[str]) -> dict:
         "text": text,
         "highlight": highlight(doc, layers=layers).to_html(),
         # Без слогов (латиница, числа) формулы дают класс по пустым словам
-        "summary": readability_summary(rs) if bs.n_syllables else "*В тексте нет русских слов.*",
+        "summary": readability_summary(rs) if bs.n_syllables else NO_WORDS_NOTE,
         "readability": stats_table(rs.get_stats(), READABILITY_STATS_DESC, rs.describe),
+        "readable": bool(bs.n_syllables),
         "diversity": stats_table(ds.get_stats(), DIVERSITY_STATS_DESC),
         "pos": pos_table,
         "morph": morph_table,
@@ -422,7 +424,8 @@ def analyze(text: str, *groups: list[str]):
         result["text"],
         result["highlight"],
         result["summary"],
-        result["readability"],
+        gr.Dataframe(value=result["readability"], visible=result["readable"]),
+        gr.Markdown(visible=not result["readable"]),
         result["diversity"],
         result["pos"],
         result["morph"],
@@ -477,6 +480,7 @@ with gr.Blocks(title="ruTS") as demo:
         INITIAL["highlight"], label="Подсветка", container=True, padding=True, render=False
     )
     summary_output = gr.Markdown(INITIAL["summary"], render=False)
+    readability_note = gr.Markdown(NO_WORDS_NOTE, visible=not INITIAL["readable"], render=False)
     tables = {
         name: gr.Dataframe(INITIAL[name], interactive=False, elem_classes="stats", render=False)
         for name in (
@@ -531,6 +535,7 @@ with gr.Blocks(title="ruTS") as demo:
         highlight_output,
         summary_output,
         tables["readability"],
+        readability_note,
         tables["diversity"],
         pos_output,
         tables["morph"],
@@ -593,6 +598,7 @@ with gr.Blocks(title="ruTS") as demo:
             with gr.Tabs():
                 with gr.Tab("Читаемость"):
                     tables["readability"].render()
+                    readability_note.render()
                 with gr.Tab("Лексика"):
                     tables["diversity"].render()
                 with gr.Tab("Морфология"):

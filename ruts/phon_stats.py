@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import anyts
 import anyts.phon_stats
-from anyts.phon_stats import calc_repetition_index, consonant_clusters, count_hiatus
+from anyts.phon_stats import consonant_clusters, count_hiatus
 from anyts.utils import check_words, fold_form, shannon_entropy
 
 from .constants import (
@@ -18,10 +18,12 @@ from .constants import (
     RU_CONSONANTS_LOW,
 )
 from .syllables import CONSONANTS, MARKS, SONORANTS, VOWELS, _syllables, syllabify as syllabify
-from .utils import document_words, get_document
+from .utils import document_words, get_document, with_core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
+
+calc_repetition_index = with_core_messages(anyts.phon_stats.calc_repetition_index)
 
 VOICELESS = frozenset(letter.lower() for letter in RU_CONSONANTS_LOW)
 VOICED = frozenset(letter.lower() for letter in RU_CONSONANTS_HIGH)

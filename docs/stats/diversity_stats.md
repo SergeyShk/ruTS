@@ -13,7 +13,7 @@ DiversityStats(source, *, words_extractor=None, mattr_window_len=50, mtld_thresh
 - `SourceError` - источник без слов;
 - `ParameterError` - параметр, который отвергает `check_params`.
 
-Класс расширяет `DiversityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/diversity_stats/): вместо списка слов он принимает текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg). Слова без экстрактора - слова документа источника, как у [базовых статистик](basic_stats.md), а заданный экстрактор, например русский [`WordsExtractor`](../extractors/words.md), применяется к тексту. Слова приводятся `fold_form`. Таблица `print_stats` и сообщения об ошибках - по-русски.
+Класс расширяет `DiversityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/diversity_stats/): вместо списка слов он принимает текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg). Слова без экстрактора - слова документа источника, как у [базовых статистик](basic_stats.md), а заданный экстрактор, например русский [`WordsExtractor`](../extractors/words.md), применяется к тексту. Слова приводятся `fold_form`. Таблица `print_stats` и сообщения об ошибках - по-русски (`DIVERSITY_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 === "Код"
 
@@ -157,9 +157,9 @@ check_params(*, mattr_window_len=50, mtld_threshold=0.72, mtld_min_len=10, hdd_s
 `ttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_ttr 4982ca2 -->
+<!-- core: stats/diversity_stats.md:calc_ttr 3941b9b -->
 ``` {.python .signature}
-calc_ttr(text)
+calc_ttr(text, *, messages=None)
 ```
 
 Самая простая мера лексического разнообразия, без поправки на длину текста.
@@ -171,6 +171,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -181,9 +182,9 @@ $$
 `rttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_rttr 565f2bc -->
+<!-- core: stats/diversity_stats.md:calc_rttr 1cbcf24 -->
 ``` {.python .signature}
-calc_rttr(text)
+calc_rttr(text, *, messages=None)
 ```
 
 Модификация метрики TTR (Guiraud, 1960).
@@ -195,6 +196,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -205,9 +207,9 @@ $$
 `cttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_cttr 06c97ca -->
+<!-- core: stats/diversity_stats.md:calc_cttr 7eba155 -->
 ``` {.python .signature}
-calc_cttr(text)
+calc_cttr(text, *, messages=None)
 ```
 
 Модификация метрики TTR (Carroll, 1964).
@@ -219,6 +221,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -229,9 +232,9 @@ $$
 `httr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_httr 42487d4 -->
+<!-- core: stats/diversity_stats.md:calc_httr 87860f6 -->
 ``` {.python .signature}
-calc_httr(text)
+calc_httr(text, *, messages=None)
 ```
 
 Логарифмическая модификация метрики TTR (Herdan, 1960).
@@ -243,6 +246,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -253,9 +257,9 @@ $$
 `sttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_sttr 912ea4a -->
+<!-- core: stats/diversity_stats.md:calc_sttr ee79e45 -->
 ``` {.python .signature}
-calc_sttr(text, *, base=10)
+calc_sttr(text, *, base=10, messages=None)
 ```
 
 Логарифмическая модификация метрики TTR (Summer, 1966). Значение зависит от основания логарифма (см. [соглашения](#conventions)). Оно равно `nan` для текста из одной лексемы, где числитель не определен, и для текста не длиннее основания ($\log \log N \le 0$), в том числе для таких окон `calc_windowed`.
@@ -268,6 +272,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `base` | `float` | `10` | Основание логарифма (`DIVERSITY_LOG_BASE`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `base`, который не конечное число больше 1, дает `ParameterError`.
 
@@ -280,9 +285,9 @@ $$
 `mttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mttr 4dcd477 -->
+<!-- core: stats/diversity_stats.md:calc_mttr 9d24b28 -->
 ``` {.python .signature}
-calc_mttr(text, *, base=10)
+calc_mttr(text, *, base=10, messages=None)
 ```
 
 Логарифмическая модификация метрики TTR (Maas, 1972). Значение зависит от основания логарифма (см. [соглашения](#conventions)).
@@ -295,6 +300,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `base` | `float` | `10` | Основание логарифма (`DIVERSITY_LOG_BASE`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `base`, который не конечное число больше 1, дает `ParameterError`.
 
@@ -307,9 +313,9 @@ $$
 `dttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_dttr d9acff9 -->
+<!-- core: stats/diversity_stats.md:calc_dttr 9b57cc8 -->
 ``` {.python .signature}
-calc_dttr(text, *, base=10)
+calc_dttr(text, *, base=10, messages=None)
 ```
 
 Логарифмическая модификация метрики TTR (Dugast, 1978), обратная величина к метрике Maas. Значение зависит от основания логарифма (см. [соглашения](#conventions)). У текста без повторяющихся слов значение бесконечно.
@@ -322,6 +328,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `base` | `float` | `10` | Основание логарифма (`DIVERSITY_LOG_BASE`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `base`, который не конечное число больше 1, дает `ParameterError`.
 
@@ -334,9 +341,9 @@ $$
 `mattr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mattr 553f89e -->
+<!-- core: stats/diversity_stats.md:calc_mattr 57c1200 -->
 ``` {.python .signature}
-calc_mattr(text, *, window_len=50)
+calc_mattr(text, *, window_len=50, messages=None)
 ```
 
 Модификация метрики TTR со скользящей средней (Covington & McFall, 2010), не зависящая от длины текста: окно фиксированного размера скользит по тексту, и TTR всех окон усредняется. Для текстов короче окна возвращается TTR всего текста.
@@ -345,6 +352,7 @@ calc_mattr(text, *, window_len=50)
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `window_len` | `int` | `50` | Размер окна (`MATTR_WINDOW_LEN`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `window_len`, который не целое число не меньше единицы, дает `ParameterError`.
 
@@ -357,9 +365,9 @@ calc_mattr(text, *, window_len=50)
 `msttr`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_msttr 2493e73 -->
+<!-- core: stats/diversity_stats.md:calc_msttr a4d3d7c -->
 ``` {.python .signature}
-calc_msttr(text, *, segment_len=50)
+calc_msttr(text, *, segment_len=50, messages=None)
 ```
 
 Модификация метрики TTR с сегментированием (Johnson, 1944), не зависящая от длины текста: текст делится на сегменты фиксированного размера, и TTR всех сегментов усредняется; неполный последний сегмент отбрасывается. Для текстов короче сегмента возвращается TTR всего текста.
@@ -368,6 +376,7 @@ calc_msttr(text, *, segment_len=50)
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `segment_len` | `int` | `50` | Размер сегмента (`MATTR_WINDOW_LEN`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `segment_len`, который не целое число не меньше единицы, дает `ParameterError`.
 
@@ -380,9 +389,9 @@ calc_msttr(text, *, segment_len=50)
 `mtld`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mtld 7ba611d -->
+<!-- core: stats/diversity_stats.md:calc_mtld ac83be4 -->
 ``` {.python .signature}
-calc_mtld(text, *, min_len=10, threshold=0.72)
+calc_mtld(text, *, min_len=10, threshold=0.72, messages=None)
 ```
 
 Модификация метрики MSTTR (McCarthy, 2005), не зависящая от длины текста: количество слов, деленное на количество факторов - отрезков, на которых TTR опускается до порога (`TTR <= threshold`, см. [соглашения](#conventions)). Незавершенный последний фактор учитывается пропорционально тому, насколько его TTR приблизился к порогу. Значение - среднее двух проходов, в прямом и обратном порядке (McCarthy & Jarvis, 2010). Минимальная длина фактора нестандартна (lexical-diversity Кайла), а `min_len`, равный 0, ее отключает. Если ни один фактор не завершен и TTR не опускается ниже 1, значение равно бесконечности.
@@ -392,6 +401,7 @@ calc_mtld(text, *, min_len=10, threshold=0.72)
 | `text` | `list[str]` | - | Список слов |
 | `min_len` | `int` | `10` | Минимальная длина фактора (`MTLD_MIN_LEN`) |
 | `threshold` | `float` | `0.72` | Порог TTR для завершения фактора (`MTLD_TTR_THRESHOLD`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `min_len`, который не целое неотрицательное число, и `threshold`, который не число в интервале (0, 1), дают `ParameterError`.
 
@@ -404,9 +414,9 @@ calc_mtld(text, *, min_len=10, threshold=0.72)
 `mamtld`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mamtld 22fa442 -->
+<!-- core: stats/diversity_stats.md:calc_mamtld 488feb2 -->
 ``` {.python .signature}
-calc_mamtld(text, *, min_len=10, threshold=0.72, step=1)
+calc_mamtld(text, *, min_len=10, threshold=0.72, step=1, messages=None)
 ```
 
 Модификация метрики MTLD со скользящим окном по образцу MTLD-MA из koRpus: фактор начинается с каждой позиции текста, а значение - средняя длина завершенных факторов по двум проходам, в прямом и обратном порядке. koRpus делает только прямой проход, закрывает фактор при TTR строго ниже порога и отбрасывает факторы короче минимальной длины, а не продлевает их. С шагом `step`, равным k, фактор начинается с каждой k-й позиции от каждого из концов текста, как `MTLDMA.steps` в koRpus, и вычисляются только эти факторы: шаг 10 в несколько раз быстрее. Если ни один фактор не завершен, значение равно `nan`. Метрика нестабильна на коротких текстах.
@@ -417,6 +427,7 @@ calc_mamtld(text, *, min_len=10, threshold=0.72, step=1)
 | `min_len` | `int` | `10` | Минимальная длина фактора (`MTLD_MIN_LEN`) |
 | `threshold` | `float` | `0.72` | Порог TTR для завершения фактора (`MTLD_TTR_THRESHOLD`) |
 | `step` | `int` | `1` | Расстояние между началами факторов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `min_len`, который не целое неотрицательное число, `threshold`, который не число в интервале (0, 1), и `step`, который не целое число больше 0, дают `ParameterError`.
 
@@ -429,9 +440,9 @@ calc_mamtld(text, *, min_len=10, threshold=0.72, step=1)
 `mtldw`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_mtldw 6f4cb82 -->
+<!-- core: stats/diversity_stats.md:calc_mtldw 00eaf28 -->
 ``` {.python .signature}
-calc_mtldw(text, *, min_len=10, threshold=0.72)
+calc_mtldw(text, *, min_len=10, threshold=0.72, messages=None)
 ```
 
 Модификация метрики MA-MTLD по образцу `mtld_ma_wrap` из lexical-diversity и TAALED: факторы, не завершенные до конца текста, продолжаются с его начала, поэтому все позиции получают равный вес. Фактор не может быть длиннее текста. Если ни один фактор не завершен, потому что текст короче `min_len` или TTR не опускается до порога ни с одного начала, значение равно `nan`. Метрика нестабильна на текстах короче 100 слов.
@@ -441,6 +452,7 @@ calc_mtldw(text, *, min_len=10, threshold=0.72)
 | `text` | `list[str]` | - | Список слов |
 | `min_len` | `int` | `10` | Минимальная длина фактора (`MTLD_MIN_LEN`) |
 | `threshold` | `float` | `0.72` | Порог TTR для завершения фактора (`MTLD_TTR_THRESHOLD`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `min_len`, который не целое неотрицательное число, и `threshold`, который не число в интервале (0, 1), дают `ParameterError`.
 
@@ -453,9 +465,9 @@ calc_mtldw(text, *, min_len=10, threshold=0.72)
 `hdd`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_hdd 4d94a6b -->
+<!-- core: stats/diversity_stats.md:calc_hdd 59ebbfe -->
 ``` {.python .signature}
-calc_hdd(text, *, sample_size=42)
+calc_hdd(text, *, sample_size=42, messages=None)
 ```
 
 Альтернатива vocd-D (McCarthy & Jarvis, 2010): точный ожидаемый TTR случайной выборки из `sample_size` слов, без отбора выборок. Гипергеометрическое распределение дает вероятность того, что каждая лексема попадет в выборку хотя бы раз; HD-D - сумма этих вероятностей, деленная на размер выборки. Для текстов короче 50 слов или короче размера выборки метрика не определена, и значение равно `nan`.
@@ -464,6 +476,7 @@ calc_hdd(text, *, sample_size=42)
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `sample_size` | `int` | `42` | Размер выборки в словах (`HDD_SAMPLE_SIZE`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `sample_size`, который не целое число не меньше единицы, дает `ParameterError`.
 
@@ -476,9 +489,9 @@ calc_hdd(text, *, sample_size=42)
 `simpson_index` · [Википедия](https://en.wikipedia.org/wiki/Diversity_index#Simpson_index)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_simpson_index 5c0c871 -->
+<!-- core: stats/diversity_stats.md:calc_simpson_index 49c868c -->
 ``` {.python .signature}
-calc_simpson_index(text)
+calc_simpson_index(text, *, messages=None)
 ```
 
 Вероятность того, что два слова, случайно извлеченные из текста без возвращения, окажутся одной лексемой; $n$ - количество вхождений лексемы в текст. Для текстов короче двух слов индекс не определен, и значение равно `nan`; то же относится к обратному индексу Симпсона и индексу Джини-Симпсона.
@@ -490,6 +503,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -500,9 +514,9 @@ $$
 `inverse_simpson_index` · [Википедия](https://en.wikipedia.org/wiki/Diversity_index#Inverse_Simpson_index)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_inverse_simpson_index 370880d -->
+<!-- core: stats/diversity_stats.md:calc_inverse_simpson_index 5526e53 -->
 ``` {.python .signature}
-calc_inverse_simpson_index(text)
+calc_inverse_simpson_index(text, *, messages=None)
 ```
 
 Оценка числа Хилла второго порядка ($1/\sum_k p_k^2$) по парам слов, извлеченным без возвращения. Если все слова текста уникальны, индекс Симпсона равен 0, а обратный индекс - бесконечности.
@@ -514,6 +528,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -524,9 +539,9 @@ $$
 `gini_simpson_index` · [Википедия](https://en.wikipedia.org/wiki/Diversity_index#Gini–Simpson_index)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_gini_simpson_index 00e1184 -->
+<!-- core: stats/diversity_stats.md:calc_gini_simpson_index 865dbaf -->
 ``` {.python .signature}
-calc_gini_simpson_index(text)
+calc_gini_simpson_index(text, *, messages=None)
 ```
 
 Вероятность того, что два случайно выбранных слова текста окажутся разными.
@@ -538,6 +553,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -548,9 +564,9 @@ $$
 `hapax_index` · [Википедия](https://ru.wikipedia.org/wiki/Гапакс)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_hapax_index f101a8d -->
+<!-- core: stats/diversity_stats.md:calc_hapax_index 7a3a5aa -->
 ``` {.python .signature}
-calc_hapax_index(text)
+calc_hapax_index(text, *, messages=None)
 ```
 
 Гапакс (греч. ἅπαξ λεγόμενον - «только раз названное») - слово, встретившееся в корпусе только один раз: *baciyelmo*, словечко Санчо Пансы для цирюльничьего тазика, который Дон Кихот принимает за шлем, - гапакс Сервантеса (глава 44 первой части «Дон Кихота»). Индекс совпадает с мерой Оноре (1979) и использует натуральный логарифм. Если все слова текста - гапаксы, индекс равен бесконечности; для текстов короче двух слов он не определен, и значение равно `nan`.
@@ -562,6 +578,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Русский пример: боливар («шляпа определённого фасона») - гапакс языка Пушкина: слово встречается только в знаменитом месте из «Евгения Онегина».
 
@@ -574,9 +591,9 @@ $$
 `frequency_spectrum`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_frequency_spectrum 5ca9622 -->
+<!-- core: stats/diversity_stats.md:calc_frequency_spectrum 05e4965 -->
 ``` {.python .signature}
-calc_frequency_spectrum(text)
+calc_frequency_spectrum(text, *, messages=None)
 ```
 
 Количество лексем $V_i$, встретившихся в тексте ровно $i$ раз, справочником по частоте $i$ в порядке возрастания. Из него по формулам Tweedie и Baayen (1998) вычисляются гапакс-индекс, характеристики Юла K и I, меры Хердана Vm, Сишела S, Мишеа M и Баайена P, доля гапаксов и показатель α₂.
@@ -586,6 +603,7 @@ calc_frequency_spectrum(text)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -596,9 +614,9 @@ calc_frequency_spectrum(text)
 `yule_k`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_yule_k baaaa5a -->
+<!-- core: stats/diversity_stats.md:calc_yule_k e8b29f9 -->
 ``` {.python .signature}
-calc_yule_k(text)
+calc_yule_k(text, *, messages=None)
 ```
 
 Характеристика Юла (Yule, 1944) - одна из немногих мер, теоретически не зависящих от длины текста (Tweedie & Baayen, 1998); на практике она сходится с ростом текста. Пропорциональна индексу Симпсона: $K \approx 10^4 \cdot D$. Для текстов короче двух слов значение равно `nan`.
@@ -610,6 +628,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -620,9 +639,9 @@ $$
 `yule_i`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_yule_i e6ed7d8 -->
+<!-- core: stats/diversity_stats.md:calc_yule_i eb9e7e3 -->
 ``` {.python .signature}
-calc_yule_i(text)
+calc_yule_i(text, *, messages=None)
 ```
 
 Обратная характеристика Юла. Если все слова текста уникальны, значение равно бесконечности; для текстов короче двух слов - `nan`.
@@ -634,6 +653,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -644,9 +664,9 @@ $$
 `herdan_vm`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_herdan_vm a9088dd -->
+<!-- core: stats/diversity_stats.md:calc_herdan_vm 9e64318 -->
 ``` {.python .signature}
-calc_herdan_vm(text)
+calc_herdan_vm(text, *, messages=None)
 ```
 
 Мера Хердана (Herdan, 1955), теоретически не зависящая от длины текста. Для текстов короче двух слов значение равно `nan`.
@@ -658,6 +678,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -668,9 +689,9 @@ $$
 `sichel_s`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_sichel_s 5485001 -->
+<!-- core: stats/diversity_stats.md:calc_sichel_s ee4c66e -->
 ``` {.python .signature}
-calc_sichel_s(text)
+calc_sichel_s(text, *, messages=None)
 ```
 
 Мера Сишела (Sichel, 1975) - доля дислегоменов, лексем с частотой 2, среди всех лексем. Стабильна на текстах разной длины.
@@ -682,6 +703,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -692,9 +714,9 @@ $$
 `michea_m`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_michea_m 8e3f6f5 -->
+<!-- core: stats/diversity_stats.md:calc_michea_m 74bcdbd -->
 ``` {.python .signature}
-calc_michea_m(text)
+calc_michea_m(text, *, messages=None)
 ```
 
 Мера Мишеа (Michéa, 1969) - обратная величина к мере Сишела. Если в тексте нет дислегоменов, значение равно бесконечности.
@@ -706,6 +728,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -716,9 +739,9 @@ $$
 `brunet_w`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_brunet_w 0cdb4fb -->
+<!-- core: stats/diversity_stats.md:calc_brunet_w cafdc68 -->
 ``` {.python .signature}
-calc_brunet_w(text, *, a=0.172)
+calc_brunet_w(text, *, a=0.172, messages=None)
 ```
 
 Мера Брюне (Brunet, 1978). Значения для текстов обычно лежат в пределах 10-20.
@@ -731,6 +754,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `a` | `float` | `0.172` | Показатель степени (`BRUNET_W_EXPONENT`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `a`, который не конечное число, дает `ParameterError`.
 
@@ -743,9 +767,9 @@ $$
 `dugast_k`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_dugast_k b6abd42 -->
+<!-- core: stats/diversity_stats.md:calc_dugast_k 731fdbe -->
 ``` {.python .signature}
-calc_dugast_k(text, *, base=10)
+calc_dugast_k(text, *, base=10, messages=None)
 ```
 
 Мера Дюга (Dugast, 1979), не путать с Dugast's U - метрикой [DTTR](#dttr). Значение зависит от основания логарифма. Для текстов не длиннее основания ($\log N \le 1$) мера не определена, и значение равно `nan`.
@@ -758,6 +782,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `base` | `float` | `10` | Основание логарифма (`DIVERSITY_LOG_BASE`) |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `base`, который не конечное число больше 1, дает `ParameterError`.
 
@@ -770,9 +795,9 @@ $$
 `baayen_p`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_baayen_p 3754bfb -->
+<!-- core: stats/diversity_stats.md:calc_baayen_p 199e17c -->
 ``` {.python .signature}
-calc_baayen_p(text)
+calc_baayen_p(text, *, messages=None)
 ```
 
 Мера Баайена (Baayen, 1991) - доля гапаксов среди всех слов текста. Равна наклону кривой роста словаря в конце текста: вероятности того, что следующее слово окажется новым (Evert, 2004).
@@ -784,6 +809,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -794,9 +820,9 @@ $$
 `orlov_z` · [Tweedie и Baayen (1998)](https://doi.org/10.1023/A:1001749303137)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_orlov_z b613f6c -->
+<!-- core: stats/diversity_stats.md:calc_orlov_z 94db3f6 -->
 ``` {.python .signature}
-calc_orlov_z(text)
+calc_orlov_z(text, *, messages=None)
 ```
 
 Длина текста, при которой закон Ципфа лучше всего описывает словарь (Орлов, 1983): решение $Z$ для $N$ слов, $V$ лексем и доли $p$ самой частой лексемы. У правой части есть минимум по $Z$, и $Z$ - решение больше точки минимума; значение равно `nan`, если $V$ не больше этого минимума, если каждое слово - отдельная лексема или если $Z$, увеличенная в десять раз, прибавила бы меньше одной лексемы: словарь не определяет $Z$, как на коротком тексте почти из одних новых слов. Вместе с Yule's K мера Z лучше всех мер, которые сравнивали Tweedie и Baayen, различала авторов. На тексте короче примерно десяти тысяч слов Z неустойчива и растет с длиной, а ее значения различаются на порядки: сравнивают тексты одной длины или ее логарифм.
@@ -808,6 +834,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 === "Код"
 
@@ -833,9 +860,9 @@ $$
 `hapax_ratio`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_hapax_ratio d3c3e24 -->
+<!-- core: stats/diversity_stats.md:calc_hapax_ratio 4988a8e -->
 ``` {.python .signature}
-calc_hapax_ratio(text)
+calc_hapax_ratio(text, *, messages=None)
 ```
 
 Доля гапаксов среди всех лексем текста.
@@ -847,6 +874,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -857,9 +885,9 @@ $$
 `alpha2`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_alpha2 69486ad -->
+<!-- core: stats/diversity_stats.md:calc_alpha2 c4ed2fd -->
 ``` {.python .signature}
-calc_alpha2(text)
+calc_alpha2(text, *, messages=None)
 ```
 
 Оценка параметра Ципфа-Мандельброта по нижней части спектра частот (Evert, 2004). Если в тексте нет гапаксов, значение равно `nan`.
@@ -871,6 +899,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -881,9 +910,9 @@ $$
 `entropy` · [Википедия](https://en.wikipedia.org/wiki/Diversity_index#Shannon_index)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_entropy 507c0b8 -->
+<!-- core: stats/diversity_stats.md:calc_entropy 178c45d -->
 ``` {.python .signature}
-calc_entropy(text)
+calc_entropy(text, *, messages=None)
 ```
 
 Энтропия распределения лексем в битах. Число Хилла первого порядка равно $2^H$ ([перплексия](#perplexity)), нулевого - $V$; число второго порядка оценивает [обратный индекс Симпсона](#inverse_simpson_index).
@@ -895,6 +924,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -905,9 +935,9 @@ $$
 `evenness`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_evenness d6817c3 -->
+<!-- core: stats/diversity_stats.md:calc_evenness f08745d -->
 ``` {.python .signature}
-calc_evenness(text)
+calc_evenness(text, *, messages=None)
 ```
 
 Выравненность Пиелу - отношение энтропии Шеннона к ее максимуму при данном количестве лексем. Для текстов из одной лексемы она не определена, и значение равно `nan`.
@@ -919,6 +949,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -929,9 +960,9 @@ $$
 `perplexity`
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_perplexity b5c954f -->
+<!-- core: stats/diversity_stats.md:calc_perplexity 214a0b0 -->
 ``` {.python .signature}
-calc_perplexity(text)
+calc_perplexity(text, *, messages=None)
 ```
 
 Число Хилла первого порядка, эффективное количество лексем текста.
@@ -943,6 +974,7 @@ $$
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -953,9 +985,9 @@ $$
 `zipf_alpha` · [Википедия](https://en.wikipedia.org/wiki/Zipf's_law)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_zipf_alpha a63837a -->
+<!-- core: stats/diversity_stats.md:calc_zipf_alpha 373174b -->
 ``` {.python .signature}
-calc_zipf_alpha(text)
+calc_zipf_alpha(text, *, messages=None)
 ```
 
 Показатель $\alpha$ закона Ципфа $f(r) \propto r^{-\alpha}$, где $r$ - ранг лексемы по частоте, оцененный линейной регрессией логарифма частоты по логарифму ранга. Для естественных текстов $\alpha$ близка к 1. Оценка по рангам методом наименьших квадратов смещена, метод максимального правдоподобия точнее. Для текстов из одной лексемы значение равно `nan`.
@@ -963,6 +995,7 @@ calc_zipf_alpha(text)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 
@@ -973,9 +1006,9 @@ calc_zipf_alpha(text)
 [Википедия](https://en.wikipedia.org/wiki/Zipf–Mandelbrot_law)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:fit_zipf_mandelbrot 41b2359 -->
+<!-- core: stats/diversity_stats.md:fit_zipf_mandelbrot 91e8853 -->
 ``` {.python .signature}
-fit_zipf_mandelbrot(text)
+fit_zipf_mandelbrot(text, *, messages=None)
 ```
 
 Подгонка закона Ципфа-Мандельброта $f(r) = C / (r + q)^s$ к распределению частот по рангам. При $q = 0$ это закон Ципфа с показателем $s$; сдвиг $q$ передает выполаживание кривой на самых частых словах. Параметры подбираются методом наименьших квадратов в логарифмических координатах при $q \ge 0$, $s \ge 0$; лексемы с нулевой частотой в счетчике не учитываются. Результат - именованный кортеж `ZipfMandelbrot` с полями `c`, `q`, `s` и `r2` - коэффициентом детерминации подгонки в логарифмических координатах. Все поля равны `nan` для текстов из менее чем трех лексем, при одинаковых частотах всех лексем или при расходящейся подгонке. На коротких текстах параметры неустойчивы: закон описывает большие корпуса.
@@ -983,6 +1016,7 @@ fit_zipf_mandelbrot(text)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` / `Counter` | - | Список слов или счетчик их частот |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Счетчик, слова которого не строки или частоты не числа, дает `SourceTypeError`, а отрицательная, `nan` или бесконечная частота - `SourceError` (`check_counts`).
 
@@ -1014,9 +1048,9 @@ fit_zipf_mandelbrot(text)
 `heaps_beta` · [Википедия](https://en.wikipedia.org/wiki/Heaps'_law)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_heaps_beta 6aaa64a -->
+<!-- core: stats/diversity_stats.md:calc_heaps_beta 10c21df -->
 ``` {.python .signature}
-calc_heaps_beta(text)
+calc_heaps_beta(text, *, messages=None)
 ```
 
 Показатель $\beta$ закона Хипса $V(N) = K \cdot N^{\beta}$ роста словаря с ростом длины текста, оцененный линейной регрессией логарифма размера словаря по логарифму длины текста вдоль кривой роста. На корпусах в миллионы слов $\beta$ лежит в пределах 0.4-0.6, на отдельном тексте - в пределах 0.6-0.9, поэтому значения сравнимы только между текстами близкой длины. Значение зависит от порядка слов и требует от нескольких сотен слов. Для текстов короче двух слов значение равно `nan`.
@@ -1024,17 +1058,18 @@ calc_heaps_beta(text)
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
-<!-- core: stats/diversity_stats.md:vocabulary_growth d1f1d6d -->
+<!-- core: stats/diversity_stats.md:vocabulary_growth 14a2991 -->
 ``` {.python .signature}
-vocabulary_growth(text)
+vocabulary_growth(text, *, messages=None)
 ```
 
 Кривая роста словаря списка слов: размер словаря после каждого слова текста.
 
-<!-- core: stats/diversity_stats.md:fit_heaps eefb450 -->
+<!-- core: stats/diversity_stats.md:fit_heaps c3160ea -->
 ``` {.python .signature}
-fit_heaps(text)
+fit_heaps(text, *, messages=None)
 ```
 
 Подгонка закона Хипса по кривой роста словаря списка слов, как в `calc_heaps_beta`. Возвращает именованный кортеж `HeapsFit` с параметрами `k`, `beta` и коэффициентом детерминации `r2`, все `nan` для текстов короче двух слов; `r2` равен `nan` и для текста из одной лексемы.
@@ -1050,9 +1085,9 @@ fit_heaps(text)
 `burstiness` · [Kim и Jo (2016)](https://doi.org/10.1103/PhysRevE.94.032311)
 { .metric-meta }
 
-<!-- core: stats/diversity_stats.md:calc_burstiness 248cd92 -->
+<!-- core: stats/diversity_stats.md:calc_burstiness f7f8753 -->
 ``` {.python .signature}
-calc_burstiness(text, *, min_freq=5)
+calc_burstiness(text, *, min_freq=5, messages=None)
 ```
 
 Насколько лексема встречается всплесками, а не равномерно по тексту, - взрывность Kim и Jo, которая поправляет взрывность Goh и Barabási на конечное число событий $n$, усредненная по лексемам, встретившимся не меньше `min_freq` раз (`BURSTINESS_MIN_FREQ`). Для $n$ вхождений лексемы $r$ - коэффициент вариации их $n$ интервалов, включая интервал от последнего вхождения до первого через конец текста. Значение равно −1 для вхождений через равные интервалы, включая интервал через конец (*a x a x a x a x a x* - −1, *a x a x a x a x a* - около −0.69), близко к 0 для редкой лексемы в случайных местах и доходит до 1 для вхождений всплесками; без таких лексем значение - `nan`. На коротком тексте или окне лексемы из `min_freq` вхождений - в основном служебные слова, а значение растет с длиной текста.
@@ -1065,6 +1100,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `text` | `list[str]` | - | Список слов |
 | `min_freq` | `int` | `5` | Наименьшее количество вхождений измеряемой лексемы |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 `min_freq`, который не целое число не меньше 2, дает `ParameterError`.
 

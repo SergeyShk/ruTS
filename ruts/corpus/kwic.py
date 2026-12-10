@@ -6,11 +6,7 @@ from typing import TYPE_CHECKING
 
 import anyts.corpus
 from anyseg import Document
-from anyts.corpus.kwic import (
-    Concordance as Concordance,
-    format_kwic as core_format_kwic,
-    print_kwic as core_print_kwic,
-)
+from anyts.corpus.kwic import Concordance as Concordance
 
 from ..constants import CORE_MESSAGES
 from ..utils import (
@@ -28,8 +24,8 @@ from ..utils import (
 if TYPE_CHECKING:
     from anyseg import Word
 
-format_kwic = with_core_messages(core_format_kwic)
-print_kwic = with_core_messages(core_print_kwic)
+format_kwic = with_core_messages(anyts.corpus.format_kwic)
+print_kwic = with_core_messages(anyts.corpus.print_kwic)
 
 
 def kwic(

@@ -23,6 +23,7 @@ from .utils import (
     _agreeing_analyses,
     _analyze_document_words,
     analyze_text,
+    core_messages,
     get_document,
     normalize_yo,
     parse_all,
@@ -345,7 +346,9 @@ def _parse_lemmas(word: str) -> tuple[tuple[str, str | None], ...]:
     return tuple((normalize_yo(analysis.lemma), analysis.pos) for analysis in analyses)
 
 
-def calc_surprisal(lemmas: Sequence[str], freq_dict: FreqDict) -> float:
+def calc_surprisal(
+    lemmas: Sequence[str], freq_dict: FreqDict, *, messages: Mapping[str, str] | None = None
+) -> float:
     """
     Вычисление среднего сюрпризала слов по униграммной модели частотного словаря
 
@@ -356,6 +359,7 @@ def calc_surprisal(lemmas: Sequence[str], freq_dict: FreqDict) -> float:
     Аргументы:
         lemmas (list[str]): Леммы слов
         freq_dict (FreqDict): Частотный словарь
+        messages (dict[str, str]): Сообщения об ошибках по ключам; None - CORE_MESSAGES
 
     Вывод:
         float: Средний сюрпризал в битах, nan для пустого списка
@@ -363,6 +367,7 @@ def calc_surprisal(lemmas: Sequence[str], freq_dict: FreqDict) -> float:
     Исключения:
         SourceTypeError: Если леммы не список строк или словарь не FreqDict
     """
+    messages = core_messages(messages)
     if not isinstance(freq_dict, FreqDict):
-        raise SourceTypeError(CORE_MESSAGES["freq_dict_type"].format(expected="FreqDict"))
-    return anyts.lexical_stats.calc_surprisal(lemmas, freq_dict)
+        raise SourceTypeError(messages["freq_dict_type"].format(expected="FreqDict"))
+    return anyts.lexical_stats.calc_surprisal(lemmas, freq_dict, messages=messages)

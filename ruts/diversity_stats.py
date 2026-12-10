@@ -16,53 +16,54 @@ from anyts.diversity_stats import (
     HeapsFit as HeapsFit,
     WindowStats as WindowStats,
     ZipfMandelbrot as ZipfMandelbrot,
-    calc_alpha2 as calc_alpha2,
-    calc_baayen_p as calc_baayen_p,
-    calc_brunet_w as calc_brunet_w,
-    calc_burstiness as calc_burstiness,
-    calc_cttr as calc_cttr,
-    calc_dttr as calc_dttr,
-    calc_dugast_k as calc_dugast_k,
-    calc_entropy as calc_entropy,
-    calc_evenness as calc_evenness,
-    calc_frequency_spectrum as calc_frequency_spectrum,
-    calc_gini_simpson_index as calc_gini_simpson_index,
-    calc_hapax_index as calc_hapax_index,
-    calc_hapax_ratio as calc_hapax_ratio,
-    calc_hdd as calc_hdd,
-    calc_heaps_beta as calc_heaps_beta,
-    calc_herdan_vm as calc_herdan_vm,
-    calc_httr as calc_httr,
-    calc_inverse_simpson_index as calc_inverse_simpson_index,
-    calc_mamtld as calc_mamtld,
-    calc_mattr as calc_mattr,
-    calc_michea_m as calc_michea_m,
-    calc_msttr as calc_msttr,
-    calc_mtld as calc_mtld,
-    calc_mtldw as calc_mtldw,
-    calc_mttr as calc_mttr,
-    calc_orlov_z as calc_orlov_z,
-    calc_perplexity as calc_perplexity,
-    calc_rttr as calc_rttr,
-    calc_sichel_s as calc_sichel_s,
-    calc_simpson_index as calc_simpson_index,
-    calc_sttr as calc_sttr,
-    calc_ttr as calc_ttr,
-    calc_yule_i as calc_yule_i,
-    calc_yule_k as calc_yule_k,
-    calc_zipf_alpha as calc_zipf_alpha,
-    fit_heaps as fit_heaps,
-    fit_zipf_mandelbrot as fit_zipf_mandelbrot,
-    vocabulary_growth as vocabulary_growth,
 )
 from anyts.utils import fold_form, is_document, source_type_error
 
 from .constants import CORE_MESSAGES, DIVERSITY_STATS_DESC
 from .exceptions import SourceTypeError
-from .utils import core_messages, document_words, get_document
+from .utils import core_messages, document_words, get_document, with_core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
+
+calc_alpha2 = with_core_messages(anyts.diversity_stats.calc_alpha2)
+calc_baayen_p = with_core_messages(anyts.diversity_stats.calc_baayen_p)
+calc_brunet_w = with_core_messages(anyts.diversity_stats.calc_brunet_w)
+calc_burstiness = with_core_messages(anyts.diversity_stats.calc_burstiness)
+calc_cttr = with_core_messages(anyts.diversity_stats.calc_cttr)
+calc_dttr = with_core_messages(anyts.diversity_stats.calc_dttr)
+calc_dugast_k = with_core_messages(anyts.diversity_stats.calc_dugast_k)
+calc_entropy = with_core_messages(anyts.diversity_stats.calc_entropy)
+calc_evenness = with_core_messages(anyts.diversity_stats.calc_evenness)
+calc_frequency_spectrum = with_core_messages(anyts.diversity_stats.calc_frequency_spectrum)
+calc_gini_simpson_index = with_core_messages(anyts.diversity_stats.calc_gini_simpson_index)
+calc_hapax_index = with_core_messages(anyts.diversity_stats.calc_hapax_index)
+calc_hapax_ratio = with_core_messages(anyts.diversity_stats.calc_hapax_ratio)
+calc_hdd = with_core_messages(anyts.diversity_stats.calc_hdd)
+calc_heaps_beta = with_core_messages(anyts.diversity_stats.calc_heaps_beta)
+calc_herdan_vm = with_core_messages(anyts.diversity_stats.calc_herdan_vm)
+calc_httr = with_core_messages(anyts.diversity_stats.calc_httr)
+calc_inverse_simpson_index = with_core_messages(anyts.diversity_stats.calc_inverse_simpson_index)
+calc_mamtld = with_core_messages(anyts.diversity_stats.calc_mamtld)
+calc_mattr = with_core_messages(anyts.diversity_stats.calc_mattr)
+calc_michea_m = with_core_messages(anyts.diversity_stats.calc_michea_m)
+calc_msttr = with_core_messages(anyts.diversity_stats.calc_msttr)
+calc_mtld = with_core_messages(anyts.diversity_stats.calc_mtld)
+calc_mtldw = with_core_messages(anyts.diversity_stats.calc_mtldw)
+calc_mttr = with_core_messages(anyts.diversity_stats.calc_mttr)
+calc_orlov_z = with_core_messages(anyts.diversity_stats.calc_orlov_z)
+calc_perplexity = with_core_messages(anyts.diversity_stats.calc_perplexity)
+calc_rttr = with_core_messages(anyts.diversity_stats.calc_rttr)
+calc_sichel_s = with_core_messages(anyts.diversity_stats.calc_sichel_s)
+calc_simpson_index = with_core_messages(anyts.diversity_stats.calc_simpson_index)
+calc_sttr = with_core_messages(anyts.diversity_stats.calc_sttr)
+calc_ttr = with_core_messages(anyts.diversity_stats.calc_ttr)
+calc_yule_i = with_core_messages(anyts.diversity_stats.calc_yule_i)
+calc_yule_k = with_core_messages(anyts.diversity_stats.calc_yule_k)
+calc_zipf_alpha = with_core_messages(anyts.diversity_stats.calc_zipf_alpha)
+fit_heaps = with_core_messages(anyts.diversity_stats.fit_heaps)
+fit_zipf_mandelbrot = with_core_messages(anyts.diversity_stats.fit_zipf_mandelbrot)
+vocabulary_growth = with_core_messages(anyts.diversity_stats.vocabulary_growth)
 
 
 def check_params(

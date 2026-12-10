@@ -11,7 +11,6 @@ from anyts.datasets import sha256
 from ruts.datasets import RussianLiterature, russian_literature as russian_literature_module
 from ruts.datasets.russian_literature import (
     ARCHIVE,
-    ARCHIVE_SHA256,
     AUTHORS,
     DRAMA,
     GENRES,
@@ -87,7 +86,7 @@ def test_download(network_dataset):
             f"Не нужно загружать набор данных при каждом запуске теста {network_dataset.filepath}"
         )
     network_dataset.download()
-    assert sha256(network_dataset._filepath) == ARCHIVE_SHA256
+    assert not Path(network_dataset._filepath).exists()
     records = list(network_dataset)
     assert len(records) == 373
     assert {record["author"] for record in records} == set(AUTHORS.values())

@@ -3,15 +3,12 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 from math import nan
 from statistics import fmean
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING
 
 import anyts.syntax_stats
 import anyts.utils
-from anyts.syntax_stats import (
-    calc_edit_distance as calc_edit_distance,
-    calc_multiset_similarity as calc_multiset_similarity,
-    get_subtree,
-)
+from anyts.constants import SUBJECT_DEPS
+from anyts.syntax_stats import get_subtree
 from anyts.utils import check_tree_word, fold_form, is_punctuation, unchecked
 
 from .constants import (
@@ -42,11 +39,15 @@ from .utils import (
     parse_all,
     parse_document,
     strip_marks,
+    with_core_messages,
 )
 
 if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
+
+calc_edit_distance = with_core_messages(anyts.syntax_stats.calc_edit_distance)
+calc_multiset_similarity = with_core_messages(anyts.syntax_stats.calc_multiset_similarity)
 
 
 def _is_word(word: TreeWord) -> bool:
@@ -59,40 +60,29 @@ def _folded(word: TreeWord) -> str:
     return fold_form(strip_marks(word.form))
 
 
-# Функции ядра без проверки слова - для слов, которые класс берет из своего дерева
-F = TypeVar("F", bound=Callable[..., Any])
-
-
-def _checked(function: F, takes: Callable[[F], F] = _takes_word) -> F:
-    """Функция ядра с проверкой слова дерева по-русски, как функции ruTS, в этом модуле"""
-    wrapper = takes(unchecked(function))
-    wrapper.__module__ = __name__
-    return wrapper
-
-
-base_dep = _checked(anyts.syntax_stats.base_dep)
-calc_valency = _checked(anyts.syntax_stats.calc_valency)
-count_children = _checked(anyts.syntax_stats.count_children)
-count_noun_modifiers = _checked(anyts.syntax_stats.count_noun_modifiers)
-get_children = _checked(anyts.syntax_stats.get_children)
-has_agent = _checked(anyts.syntax_stats.has_agent)
-is_agentless = _checked(anyts.syntax_stats.is_agentless)
-is_parenthetical_parataxis = _checked(anyts.syntax_stats.is_parenthetical_parataxis)
-is_passive = _checked(anyts.syntax_stats.is_passive)
-is_prep_complement = _checked(anyts.syntax_stats.is_prep_complement)
-is_root = _checked(anyts.syntax_stats.is_root)
-get_phrase = _checked(anyts.syntax_stats.get_phrase)
-phrase_len = _checked(anyts.syntax_stats.phrase_len)
-subtree_len = _checked(anyts.syntax_stats.subtree_len)
-has_feature = _checked(anyts.utils.has_feature)
-is_finite_verb = _checked(anyts.utils.is_finite_verb)
-is_infinitive = _checked(anyts.utils.is_infinitive)
-calc_coordination_chains = _checked(anyts.syntax_stats.calc_coordination_chains, _takes_words)
-calc_dependency_distances = _checked(anyts.syntax_stats.calc_dependency_distances, _takes_words)
-calc_modifier_chains = _checked(anyts.syntax_stats.calc_modifier_chains, _takes_words)
-calc_tree_depth = _checked(anyts.syntax_stats.calc_tree_depth, _takes_words)
-dependency_triples = _checked(anyts.syntax_stats.dependency_triples, _takes_words)
-get_words = _checked(anyts.syntax_stats.get_words, _takes_words)
+base_dep = with_core_messages(anyts.syntax_stats.base_dep)
+calc_valency = with_core_messages(anyts.syntax_stats.calc_valency)
+count_children = with_core_messages(anyts.syntax_stats.count_children)
+count_noun_modifiers = with_core_messages(anyts.syntax_stats.count_noun_modifiers)
+get_children = with_core_messages(anyts.syntax_stats.get_children)
+has_agent = with_core_messages(anyts.syntax_stats.has_agent)
+is_agentless = with_core_messages(anyts.syntax_stats.is_agentless)
+is_parenthetical_parataxis = with_core_messages(anyts.syntax_stats.is_parenthetical_parataxis)
+is_passive = with_core_messages(anyts.syntax_stats.is_passive)
+is_prep_complement = with_core_messages(anyts.syntax_stats.is_prep_complement)
+is_root = with_core_messages(anyts.syntax_stats.is_root)
+get_phrase = with_core_messages(anyts.syntax_stats.get_phrase)
+phrase_len = with_core_messages(anyts.syntax_stats.phrase_len)
+subtree_len = with_core_messages(anyts.syntax_stats.subtree_len)
+has_feature = with_core_messages(anyts.utils.has_feature)
+is_finite_verb = with_core_messages(anyts.utils.is_finite_verb)
+is_infinitive = with_core_messages(anyts.utils.is_infinitive)
+calc_coordination_chains = with_core_messages(anyts.syntax_stats.calc_coordination_chains)
+calc_dependency_distances = with_core_messages(anyts.syntax_stats.calc_dependency_distances)
+calc_modifier_chains = with_core_messages(anyts.syntax_stats.calc_modifier_chains)
+calc_tree_depth = with_core_messages(anyts.syntax_stats.calc_tree_depth)
+dependency_triples = with_core_messages(anyts.syntax_stats.dependency_triples)
+get_words = with_core_messages(anyts.syntax_stats.get_words)
 
 _base_dep = unchecked(base_dep)
 _get_children = unchecked(get_children)
@@ -287,12 +277,12 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
 
     def __init__(self, source: str | Document):
         super().__init__(source)
-        words = [token for sent in self.sents for token in sent]
+        words = [word for sent in self.sents for word in sent]
         genitive_chains = [length for sent in self.sents for length in _calc_genitive_chains(sent)]
         self.n_genitive_chains = len(genitive_chains)
         nominal_chains = [length for sent in self.sents for length in _calc_nominal_chains(sent)]
         self.n_nominal_chains = len(nominal_chains)
-        converb_clauses = [_phrase_len(token) for token in words if _is_converb_clause(token)]
+        converb_clauses = [_phrase_len(word) for word in words if _is_converb_clause(word)]
         self.n_converb_clauses = len(converb_clauses)
         self.genitive_chains_per_sent = self.n_genitive_chains / self.n_sents
         self.max_genitive_chain_len = max(genitive_chains, default=0)
@@ -305,21 +295,21 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         """Документ anySeg с разбором ruMorph и ruSyntax (ruts.utils.parse_document)"""
         return parse_document(source)
 
-    def verb_form(self, token: TreeWord) -> str:
+    def verb_form(self, word: TreeWord) -> str:
         """Форма глагола слова, краткая форма - личная (verb_form)"""
-        return _verb_form(token)
+        return _verb_form(word)
 
-    def is_infinitive_periphrasis(self, token: TreeWord) -> bool:
-        """Инфинитив одной предикации с модальным или фазовым словом (is_infinitive_periphrasis)"""
-        return _is_infinitive_periphrasis(token)
+    def is_infinitive_periphrasis(self, word: TreeWord) -> bool:
+        """Инфинитив или личная форма одной предикации со своим глаголом (is_infinitive_periphrasis)"""
+        return _is_infinitive_periphrasis(word)
 
-    def is_subordinating_mark(self, token: TreeWord) -> bool:
+    def is_subordinating_mark(self, word: TreeWord) -> bool:
         """Подчинительный союз при однородном члене или вставной конструкции (is_subordinating_mark)"""
-        return _is_subordinating_mark(token)
+        return _is_subordinating_mark(word)
 
-    def is_negation(self, token: TreeWord) -> bool:
+    def is_negation(self, word: TreeWord) -> bool:
         """Отрицательная частица (is_negation)"""
-        return _is_negation(token)
+        return _is_negation(word)
 
     def find_split_predicates(self, words: Sequence[TreeWord]) -> list[tuple[TreeWord, TreeWord]]:
         """Расщепленные сказуемые (find_split_predicates)"""
@@ -327,79 +317,80 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
 
 
 @_takes_word
-def is_participle(token: TreeWord) -> bool:
+def is_participle(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен полной формой причастия
+    Проверка, является ли слово полной формой причастия
 
     Описание:
         Краткие причастия (дом построен) полными не считаются
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    if not _has_feature(token, "VerbForm", "Part"):
+    if not _has_feature(word, "VerbForm", "Part"):
         return False
-    return not _has_feature(token, "Variant", "Short")
+    return not _has_feature(word, "Variant", "Short")
 
 
 _is_participle = unchecked(is_participle)
 
 
 @_takes_word
-def is_converb(token: TreeWord) -> bool:
+def is_converb(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен деепричастием
+    Проверка, является ли слово деепричастием
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    return _has_feature(token, "VerbForm", "Conv")
+    return _has_feature(word, "VerbForm", "Conv")
 
 
 _is_converb = unchecked(is_converb)
 
 
 @_takes_word
-def is_negation(token: TreeWord) -> bool:
+def is_negation(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен отрицательной частицей
+    Проверка, является ли слово отрицательной частицей
 
     Описание:
         Частица с признаком Polarity=Neg или частицы не и ни;
         союз ни в конструкции ни... ни отрицанием не считается
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    if token.upos != "PART":
+    if word.upos != "PART":
         return False
-    return _has_feature(token, "Polarity", "Neg") or _folded(token) in NEGATION_PARTICLES
+    return _has_feature(word, "Polarity", "Neg") or _folded(word) in NEGATION_PARTICLES
 
 
 _is_negation = unchecked(is_negation)
 
 
 @_takes_word
-def is_clause_head(token: TreeWord) -> bool:
+def is_clause_head(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен вершиной клаузы
+    Проверка, является ли слово вершиной клаузы
 
     Описание:
         Клаузу возглавляет вершина предложения или слово со связью ccomp, advcl, acl,
         csubj и их подтипами, кроме полных причастий, деепричастий, инфинитивов
-        при существительном (желание уйти), инфинитива-подлежащего при модальном слове
-        одной предикации (нужно уйти), обособленного определения и сравнения без своих
-        подлежащего и связки (событий, достойных революции; рассыпались, как горох); со связью
-        xcomp - личная форма, кроме перифразы (давай пойдём), или инфинитив своей клаузы
+        при существительном без относительного слова (желание уйти), инфинитива-подлежащего
+        при модальном слове одной предикации (нужно уйти), обособленного определения и
+        сравнения без своих подлежащего и связки (событий, достойных революции; рассыпались,
+        как горох); со связью xcomp - личная форма, кроме перифразы (is_infinitive_periphrasis:
+        давай пойдём, пойду посмотрю), или инфинитив своей клаузы
         (is_infinitive_clause: хочет уйти, но не может уйти). Вставная конструкция (parataxis)
         и однородное сказуемое (conj от вершины клаузы) образуют свою клаузу, только если это
         сказуемое (is_predicate; краткая форма - сказуемое по verb_form), поэтому вводное
@@ -409,13 +400,13 @@ def is_clause_head(token: TreeWord) -> bool:
         verb_form
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
     return _core_is_clause_head(
-        token, is_infinitive_periphrasis=_is_infinitive_periphrasis, verb_form=_verb_form
+        word, is_infinitive_periphrasis=_is_infinitive_periphrasis, verb_form=_verb_form
     )
 
 
@@ -423,7 +414,7 @@ _core_is_clause_head = unchecked(anyts.syntax_stats.is_clause_head)
 
 
 @_takes_word
-def verb_form(token: TreeWord) -> str:
+def verb_form(word: TreeWord) -> str:
     """
     Получение формы глагола слова
 
@@ -435,21 +426,21 @@ def verb_form(token: TreeWord) -> str:
         is_clause_head, is_participle_clause)
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         str: Значение VerbForm, пустая строка - у слова нет формы глагола
     """
-    if _has_feature(token, "Variant", "Short"):
-        return "" if _base_dep(token) == "xcomp" else "Fin"
-    return token.feats.get("VerbForm", "").split(",")[0]
+    if _has_feature(word, "Variant", "Short"):
+        return "" if _base_dep(word) == "xcomp" else "Fin"
+    return word.feats.get("VerbForm", "").split(",")[0]
 
 
 _verb_form = unchecked(verb_form)
 
 
 @_takes_word
-def is_predicate(token: TreeWord) -> bool:
+def is_predicate(word: TreeWord) -> bool:
     """
     Проверка, может ли слово быть сказуемым своей клаузы
 
@@ -459,19 +450,20 @@ def is_predicate(token: TreeWord) -> bool:
         is_predicate ядра anyTS с крючком verb_form
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    return _core_is_predicate(token, verb_form=_verb_form)
+    return _core_is_predicate(word, verb_form=_verb_form)
 
 
 _core_is_predicate = unchecked(anyts.syntax_stats.is_predicate)
+_predicate_form = unchecked(anyts.syntax_stats.predicate_form)
 
 
 @_takes_word
-def is_infinitive_clause(token: TreeWord) -> bool:
+def is_infinitive_clause(word: TreeWord) -> bool:
     """
     Проверка, возглавляет ли инфинитив при глаголе свою клаузу
 
@@ -481,42 +473,52 @@ def is_infinitive_clause(token: TreeWord) -> bool:
         (решивший уйти, желая уйти; is_clause_head)
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    return _is_infinitive_clause(token, is_infinitive_periphrasis)
+    return _is_infinitive_clause(word, is_infinitive_periphrasis)
 
 
 def _is_infinitive_clause(
-    token: TreeWord, is_infinitive_periphrasis: Callable[[TreeWord], bool]
+    word: TreeWord, is_infinitive_periphrasis: Callable[[TreeWord], bool]
 ) -> bool:
     """is_infinitive_clause с проверкой сочетания одной предикации"""
     return anyts.syntax_stats.is_infinitive_clause(
-        token, is_infinitive_periphrasis=is_infinitive_periphrasis, verb_form=_verb_form
+        word, is_infinitive_periphrasis=is_infinitive_periphrasis, verb_form=_verb_form
     )
 
 
 @_takes_word
-def is_infinitive_periphrasis(token: TreeWord) -> bool:
+def is_infinitive_periphrasis(word: TreeWord) -> bool:
     """
     Проверка, образует ли инфинитив или личная форма со связью xcomp одну предикацию со
     своим глаголом
 
     Описание:
-        Вершина - модальное или фазовое слово из INFINITIVE_PERIPHRASES (может уйти,
+        Личная форма без своего подлежащего - всегда (пойду посмотрю, сидит завтракает).
+        Иначе вершина - модальное или фазовое слово из INFINITIVE_PERIPHRASES (может уйти,
         начал читать, нужно уйти), краткая форма прилагательного из MODAL_SHORT_ADJECTIVES
         (готов уйти) или побудительная форма из HORTATIVE_WORDS без отрицания (давайте
-        играть, давай пойдём, но не давайте детям играть)
+        играть, давай пойдём, но не давайте детям играть). Однородный инфинитив (conj от
+        инфинитива) не судится по первому однородному (хотел бросить все и бежать)
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    head = token.head or token
+    head = word.head or word
+    if _base_dep(word) == "conj" and _is_infinitive(head):
+        return False
+    if (
+        _base_dep(word) == "xcomp"
+        and _predicate_form(word, verb_form=_verb_form) == "Fin"
+        and not any(_base_dep(child) in SUBJECT_DEPS for child in word.children)
+    ):
+        return True
     lemmas = _pos_lemmas(head)
     if not lemmas.isdisjoint(INFINITIVE_PERIPHRASES):
         return True
@@ -531,9 +533,9 @@ _is_infinitive_periphrasis = unchecked(is_infinitive_periphrasis)
 
 
 @_takes_word
-def is_subordinate_clause_head(token: TreeWord) -> bool:
+def is_subordinate_clause_head(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен вершиной придаточной клаузы
+    Проверка, является ли слово вершиной придаточной клаузы
 
     Описание:
         Вершина клаузы (is_clause_head), сказуемое которой не инфинитив, со связью
@@ -544,13 +546,13 @@ def is_subordinate_clause_head(token: TreeWord) -> bool:
         (is_infinitive_clause_head)
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
     return anyts.syntax_stats.is_subordinate_clause_head(
-        token,
+        word,
         is_clause_head=is_clause_head,
         verb_form=_verb_form,
         is_subordinating_mark=is_subordinating_mark,
@@ -561,7 +563,7 @@ _is_subordinate_clause_head = unchecked(is_subordinate_clause_head)
 
 
 @_takes_word
-def is_subordinating_mark(token: TreeWord) -> bool:
+def is_subordinating_mark(word: TreeWord) -> bool:
     """
     Проверка, является ли союз (связь mark) подчинительным
 
@@ -576,32 +578,30 @@ def is_subordinating_mark(token: TreeWord) -> bool:
         сделаете?»)
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    words = token.tree.words
+    words = word.tree.words
     before = [
-        _folded(word) for word in words[max(token.index - 2, 0) : token.index] if _is_word(word)
+        _folded(other) for other in words[max(word.index - 2, 0) : word.index] if _is_word(other)
     ]
-    if anyts.syntax_stats.is_subordinating_mark(token, subordinating_marks={"как"}):
+    if anyts.syntax_stats.is_subordinating_mark(word, subordinating_marks={"как"}):
         return bool(before) and before[-1] in COMPOUND_AS_PREV_WORDS
-    if not anyts.syntax_stats.is_subordinating_mark(
-        token, subordinating_marks=SUBORDINATING_MARKS
-    ):
+    if not anyts.syntax_stats.is_subordinating_mark(word, subordinating_marks=SUBORDINATING_MARKS):
         return False
     if " ".join(before) in NON_SUBORDINATING_PREV_PHRASES:
         return False
-    head = token.head or token
-    if any(_is_correlative(child, token) for child in head.children):
+    head = word.head or word
+    if any(_is_correlative(child, word) for child in head.children):
         return False
-    if _folded(token) not in PRONOUN_MARKS:
+    if _folded(word) not in PRONOUN_MARKS:
         return True
-    following = words[token.index + 1] if token.index + 1 < len(words) else None
+    following = words[word.index + 1] if word.index + 1 < len(words) else None
     if following is not None and _folded(following) in PRONOUN_MARK_NEXT_WORDS:
         return False
-    return not (_opens_replica(token) and _ends_with_question(head))
+    return not (_opens_replica(word) and _ends_with_question(head))
 
 
 _is_subordinating_mark = unchecked(is_subordinating_mark)
@@ -622,21 +622,21 @@ def _is_correlative(word: TreeWord, mark: TreeWord) -> bool:
     )
 
 
-def _opens_replica(token: TreeWord) -> bool:
+def _opens_replica(word: TreeWord) -> bool:
     """Открывает ли слово реплику: перед ним после начала предложения, тире, двоеточия
     или перевода строки - только знаки и начинающие реплику слова (а, и, ну)"""
-    tree = token.tree
-    before = [word for word in tree.sentences[token.sentence] if word.index < token.index]
+    tree = word.tree
+    before = [other for other in tree.sentences[word.sentence] if other.index < word.index]
     start = 0
-    for i, word in enumerate(before):
-        if word.form in REPLICA_BOUNDARIES:
+    for i, other in enumerate(before):
+        if other.form in REPLICA_BOUNDARIES:
             start = i + 1
-        elif i and "\n" in tree.text[before[i - 1].end : word.start]:
+        elif i and "\n" in tree.text[before[i - 1].end : other.start]:
             start = i
-    if before and "\n" in tree.text[before[-1].end : token.start]:
+    if before and "\n" in tree.text[before[-1].end : word.start]:
         start = len(before)
     return all(
-        not _is_word(word) or _folded(word) in REPLICA_OPENING_WORDS for word in before[start:]
+        not _is_word(other) or _folded(other) in REPLICA_OPENING_WORDS for other in before[start:]
     )
 
 
@@ -653,9 +653,9 @@ def _ends_with_question(head: TreeWord) -> bool:
 
 
 @_takes_word
-def is_infinitive_clause_head(token: TreeWord) -> bool:
+def is_infinitive_clause_head(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен вершиной инфинитивной клаузы при глаголе
+    Проверка, является ли слово вершиной инфинитивной клаузы при глаголе
 
     Описание:
         Инфинитив со связью xcomp, ccomp, advcl, acl или csubj, который образует свою
@@ -663,13 +663,13 @@ def is_infinitive_clause_head(token: TreeWord) -> bool:
         а также однородный ему инфинитив
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
     return anyts.syntax_stats.is_infinitive_clause_head(
-        token,
+        word,
         is_clause_head=is_clause_head,
         verb_form=_verb_form,
         is_subordinating_mark=is_subordinating_mark,
@@ -680,30 +680,30 @@ _is_infinitive_clause_head = unchecked(is_infinitive_clause_head)
 
 
 @_takes_word
-def is_genitive_modifier(token: TreeWord) -> bool:
+def is_genitive_modifier(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен беспредложным определением в родительном падеже
+    Проверка, является ли слово беспредложным определением в родительном падеже
 
     Описание:
         Слово со связью nmod в родительном падеже без предлога (зависимого case):
         дом отца, но не дом у дороги
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    if _base_dep(token) != "nmod" or not _has_feature(token, "Case", "Gen"):
+    if _base_dep(word) != "nmod" or not _has_feature(word, "Case", "Gen"):
         return False
-    return not any(child.deprel == "case" for child in _get_children(token))
+    return not any(child.deprel == "case" for child in _get_children(word))
 
 
 _is_genitive_modifier = unchecked(is_genitive_modifier)
 
 
 @_takes_words
-def calc_genitive_chains(tokens: Iterable[TreeWord]) -> list[int]:
+def calc_genitive_chains(words: Iterable[TreeWord]) -> list[int]:
     """
     Вычисление длин цепочек родительных падежей
 
@@ -714,21 +714,21 @@ def calc_genitive_chains(tokens: Iterable[TreeWord]) -> list[int]:
         таким определением, длина - число слов в самой длинной ветви
 
     Аргументы:
-        tokens (list[TreeWord]): Слова дерева документа
+        words (list[TreeWord]): Слова дерева документа
 
     Вывод:
         list[int]: Длины цепочек в порядке слов
     """
-    return _calc_modifier_chains(tokens, _is_genitive_modifier)
+    return _calc_modifier_chains(words, _is_genitive_modifier)
 
 
 _calc_genitive_chains = unchecked(calc_genitive_chains)
 
 
 @_takes_word
-def is_nominal_chain_link(token: TreeWord) -> bool:
+def is_nominal_chain_link(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен звеном именной цепочки
+    Проверка, является ли слово звеном именной цепочки
 
     Описание:
         Беспредложное определение в родительном падеже (is_genitive_modifier)
@@ -736,19 +736,19 @@ def is_nominal_chain_link(token: TreeWord) -> bool:
         на ввоз товаров»
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    return _is_genitive_modifier(token) or _is_prep_complement(token)
+    return _is_genitive_modifier(word) or _is_prep_complement(word)
 
 
 _is_nominal_chain_link = unchecked(is_nominal_chain_link)
 
 
 @_takes_words
-def calc_nominal_chains(tokens: Iterable[TreeWord]) -> list[int]:
+def calc_nominal_chains(words: Iterable[TreeWord]) -> list[int]:
     """
     Вычисление длин именных цепочек
 
@@ -759,21 +759,21 @@ def calc_nominal_chains(tokens: Iterable[TreeWord]) -> list[int]:
         тоже: «сидел во втором ряду кресел» - длина 2, а «второй ряд кресел» - не цепочка
 
     Аргументы:
-        tokens (list[TreeWord]): Слова дерева документа
+        words (list[TreeWord]): Слова дерева документа
 
     Вывод:
         list[int]: Длины цепочек в порядке слов
     """
-    return _calc_modifier_chains(tokens, _is_nominal_chain_link)
+    return _calc_modifier_chains(words, _is_nominal_chain_link)
 
 
 _calc_nominal_chains = unchecked(calc_nominal_chains)
 
 
 @_takes_word
-def is_participle_clause(token: TreeWord) -> bool:
+def is_participle_clause(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен вершиной причастного оборота
+    Проверка, является ли слово вершиной причастного оборота
 
     Описание:
         Полное причастие (краткое - сказуемое: verb_form) не в вершине предложения и без
@@ -783,12 +783,12 @@ def is_participle_clause(token: TreeWord) -> bool:
         verb_form
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    return _core_is_participle_clause(token, verb_form=_verb_form)
+    return _core_is_participle_clause(word, verb_form=_verb_form)
 
 
 _core_is_participle_clause = unchecked(anyts.syntax_stats.is_participle_clause)
@@ -796,100 +796,100 @@ _is_participle_clause = unchecked(is_participle_clause)
 
 
 @_takes_word
-def is_converb_clause(token: TreeWord) -> bool:
+def is_converb_clause(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен вершиной деепричастного оборота
+    Проверка, является ли слово вершиной деепричастного оборота
 
     Описание:
         Деепричастие хотя бы с одним зависимым словом, не считая
         сочинительных и вставных связей
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    return _is_converb(token) and _calc_valency(token) > 0
+    return _is_converb(word) and _calc_valency(word) > 0
 
 
 _is_converb_clause = unchecked(is_converb_clause)
 
 
 @_takes_word
-def get_lemma(token: TreeWord) -> str:
+def get_lemma(word: TreeWord) -> str:
     """
-    Получение леммы токена в нижнем регистре
+    Получение леммы слова в нижнем регистре
 
     Описание:
         Лемма разбора ruMorph с частью речи слова (lemmatize), а не лемма разметки
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         str: Лемма
     """
-    return lemmatize(token.form, pos=token.upos or "")
+    return lemmatize(word.form, pos=word.upos or "")
 
 
 _get_lemma = unchecked(get_lemma)
 
 
-def _pos_lemmas(token: TreeWord) -> set[str]:
-    """Леммы разборов ruMorph с частью речи токена: у омонимов (стоит - стоять, стоить) - все"""
-    lemmas = {analysis.lemma for analysis in parse_all(token.form) if analysis.pos == token.upos}
-    return lemmas or {_get_lemma(token)}
+def _pos_lemmas(word: TreeWord) -> set[str]:
+    """Леммы разборов ruMorph с частью речи слова: у омонимов (стоит - стоять, стоить) - все"""
+    lemmas = {analysis.lemma for analysis in parse_all(word.form) if analysis.pos == word.upos}
+    return lemmas or {_get_lemma(word)}
 
 
 @_takes_word
-def is_light_verb(token: TreeWord) -> bool:
+def is_light_verb(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен легким глаголом
+    Проверка, является ли слово легким глаголом
 
     Описание:
         Глагол с леммой из LIGHT_VERBS (осуществлять, оказывать, принимать), который
         в расщепленном сказуемом несет только грамматическое значение; возвратный пассив
         (проводиться) входит в список отдельными леммами. Лемма берется из разбора
-        ruMorph с частью речи токена (get_lemma) и как глагола (lemmatize)
+        ruMorph с частью речи слова (get_lemma) и как глагола (lemmatize)
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    return token.upos == "VERB" and not _verb_lemmas(token).isdisjoint(LIGHT_VERBS)
+    return word.upos == "VERB" and not _verb_lemmas(word).isdisjoint(LIGHT_VERBS)
 
 
 _is_light_verb = unchecked(is_light_verb)
 
 
-def _verb_lemmas(token: TreeWord) -> set[str]:
-    """Леммы глагола по ruMorph: с частью речи токена и как глагола"""
-    return {normalize_yo(_get_lemma(token)), normalize_yo(lemmatize(token.form, pos="VERB"))}
+def _verb_lemmas(word: TreeWord) -> set[str]:
+    """Леммы глагола по ruMorph: с частью речи слова и как глагола"""
+    return {normalize_yo(_get_lemma(word)), normalize_yo(lemmatize(word.form, pos="VERB"))}
 
 
 @_takes_word
-def is_reflexive(token: TreeWord) -> bool:
+def is_reflexive(word: TreeWord) -> bool:
     """
-    Проверка, является ли токен возвратным или пассивным глаголом
+    Проверка, является ли слово возвратным или пассивным глаголом
 
     Описание:
         Глагол с леммой на -ся или -сь либо с залогом Voice=Mid или Voice=Pass
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
 
     Вывод:
         bool: Результат проверки
     """
-    if token.upos != "VERB":
+    if word.upos != "VERB":
         return False
     return (
-        _get_lemma(token).endswith(("ся", "сь"))
-        or _has_feature(token, "Voice", "Mid")
-        or _has_feature(token, "Voice", "Pass")
+        _get_lemma(word).endswith(("ся", "сь"))
+        or _has_feature(word, "Voice", "Mid")
+        or _has_feature(word, "Voice", "Pass")
     )
 
 
@@ -897,9 +897,9 @@ _is_reflexive = unchecked(is_reflexive)
 
 
 @_takes_word
-def is_split_predicate_noun(token: TreeWord, *, verb: TreeWord | None = None) -> bool:
+def is_split_predicate_noun(word: TreeWord, *, verb: TreeWord | None = None) -> bool:
     """
-    Проверка, может ли токен быть именной частью расщепленного сказуемого
+    Проверка, может ли слово быть именной частью расщепленного сказуемого
 
     Описание:
         Существительное с отглагольной леммой (is_verbal_noun: проверка) - при любом
@@ -907,7 +907,7 @@ def is_split_predicate_noun(token: TreeWord, *, verb: TreeWord | None = None) ->
         при глаголе своего оборота: оказать помощь, но не получить работу
 
     Аргументы:
-        token (TreeWord): Слово дерева документа
+        word (TreeWord): Слово дерева документа
         verb (TreeWord): Легкий глагол; если не задан, оборот не проверяется
 
     Вывод:
@@ -915,9 +915,9 @@ def is_split_predicate_noun(token: TreeWord, *, verb: TreeWord | None = None) ->
     """
     if verb is not None:
         check_tree_word(verb, message=TREE_WORD_MESSAGE)
-    if token.upos != "NOUN":
+    if word.upos != "NOUN":
         return False
-    lemma = normalize_yo(_get_lemma(token))
+    lemma = normalize_yo(_get_lemma(word))
     if is_verbal_noun(lemma):
         return True
     if lemma not in SPLIT_PREDICATE_NOUNS:
@@ -933,7 +933,7 @@ _is_split_predicate_noun = unchecked(is_split_predicate_noun)
 
 
 @_takes_words
-def find_split_predicates(tokens: Iterable[TreeWord]) -> list[tuple[TreeWord, TreeWord]]:
+def find_split_predicates(words: Iterable[TreeWord]) -> list[tuple[TreeWord, TreeWord]]:
     """
     Поиск расщепленных сказуемых
 
@@ -946,22 +946,22 @@ def find_split_predicates(tokens: Iterable[TreeWord]) -> list[tuple[TreeWord, Tr
         творительный obl при пассивном или возвратном глаголе) не учитываются
 
     Аргументы:
-        tokens (list[TreeWord]): Слова дерева документа
+        words (list[TreeWord]): Слова дерева документа
 
     Вывод:
         list[tuple[TreeWord, TreeWord]]: Пары глагол - существительное в порядке слов
     """
     pairs = []
-    for token in _get_words(tokens):
-        if not _is_light_verb(token):
+    for verb in _get_words(words):
+        if not _is_light_verb(verb):
             continue
         candidates = [
             child
-            for child in _get_children(token)
-            if _is_split_predicate_noun(child, verb=token) and _is_nominal_part(child, token)
+            for child in _get_children(verb)
+            if _is_split_predicate_noun(child, verb=verb) and _is_nominal_part(child, verb)
         ]
         if candidates:
-            pairs.append((token, min(candidates, key=_nominal_part_rank)))
+            pairs.append((verb, min(candidates, key=_nominal_part_rank)))
     return pairs
 
 

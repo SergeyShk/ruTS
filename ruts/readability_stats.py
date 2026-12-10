@@ -11,7 +11,6 @@ from anyts.readability_stats import (
     calc_gunning_fog_index as calc_gunning_fog_index,
     calc_lix as calc_lix,
     calc_rix as calc_rix,
-    scale_level as scale_level,
 )
 from anyts.utils import fold_form, is_document, is_number, safe_divide
 
@@ -35,10 +34,12 @@ from .constants import (
     SMOG_COMPLEX_SYL_FACTOR,
 )
 from .exceptions import ParameterError, UnknownStatError
-from .utils import core_messages, document_words, get_document
+from .utils import core_messages, document_words, get_document, with_core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
+
+scale_level = with_core_messages(anyts.readability_stats.scale_level)
 
 # Ядро возвращает времена в порядке скоростей нормы, а ruTS - при верхней и нижней ее границе
 _NORMS_FROM_MAX = {norm: speeds[::-1] for norm, speeds in READING_SPEED_NORMS.items()}
@@ -390,7 +391,9 @@ def calc_smog_index(
     Вывод:
         float: Значение индекса, nan без предложений
     """
-    return anyts.readability_stats.calc_smog_index(n_complex, n_sents, a=a, b=b, c=c)
+    return anyts.readability_stats.calc_smog_index(
+        n_complex, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
+    )
 
 
 def calc_automated_readability_index(
@@ -643,7 +646,7 @@ def flesch_reading_ease_to_grade(
         ParameterError: Если значение не конечное число
     """
     return anyts.readability_stats.flesch_reading_ease_to_grade(
-        flesch_reading_ease, grades=grades, below=below
+        flesch_reading_ease, grades=grades, below=below, messages=CORE_MESSAGES
     )
 
 
@@ -652,6 +655,7 @@ def calc_consensus_grade(
     *,
     flesch_reading_ease: float | None = None,
     to_grade: Callable[[float], float] = flesch_reading_ease_to_grade,
+    messages: Mapping[str, str] | None = None,
 ) -> float:
     """
     Вычисление сводного класса
@@ -665,6 +669,7 @@ def calc_consensus_grade(
         grades (list[float]): Значения формул класса
         flesch_reading_ease (float): Значение индекса удобочитаемости Флеша
         to_grade (Callable): Перевод индекса Флеша в число лет обучения
+        messages (dict[str, str]): Сообщения об ошибках по ключам; None - CORE_MESSAGES
 
     Вывод:
         float: Сводный класс
@@ -674,7 +679,10 @@ def calc_consensus_grade(
         ParameterError: Если значений нет или значение не конечное число
     """
     return anyts.readability_stats.calc_consensus_grade(
-        grades, flesch_reading_ease=flesch_reading_ease, to_grade=to_grade
+        grades,
+        flesch_reading_ease=flesch_reading_ease,
+        to_grade=to_grade,
+        messages=core_messages(messages),
     )
 
 
@@ -714,7 +722,9 @@ def grade_to_age(
     Исключения:
         ParameterError: Если значение не конечное число
     """
-    return anyts.readability_stats.grade_to_age(grade, levels=levels, above=above)
+    return anyts.readability_stats.grade_to_age(
+        grade, levels=levels, above=above, messages=CORE_MESSAGES
+    )
 
 
 def calc_reading_time(

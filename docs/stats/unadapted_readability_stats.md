@@ -12,7 +12,7 @@ UnadaptedReadabilityStats(source, *, sents_extractor=None, words_extractor=None,
 - `SourceTypeError` - источник, который не строка, не `Document` и не объект `BasicStats`, базовые статистики не того класса, экстрактор другого типа, источник, кроме базовых статистик, для класса без `basic_stats_class`;
 - `SourceError` - источник без слов или без предложений.
 
-Класс расширяет `UnadaptedReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) [базовыми статистиками](basic_stats.md) ruTS, которые считают слоги и буквы русских слов. Таблица `print_stats` и сообщения об ошибках - по-русски.
+Класс расширяет `UnadaptedReadabilityStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/) [базовыми статистиками](basic_stats.md) ruTS, которые считают слоги и буквы русских слов. Таблица `print_stats` и сообщения об ошибках - по-русски (`UNADAPTED_READABILITY_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 Эти формулы не входят в [сводный класс](readability_stats.md#consensus_grade); формулы с коэффициентами для русского языка - в [`ReadabilityStats`](readability_stats.md).
 
@@ -126,9 +126,9 @@ UnadaptedReadabilityStats(source, *, sents_extractor=None, words_extractor=None,
 `forcast` · Caylor et al., 1973
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_forcast f1c7568 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_forcast 1375cf1 -->
 ``` {.python .signature}
-calc_forcast(n_monosyllable_words, n_words)
+calc_forcast(n_monosyllable_words, n_words, *, messages=None)
 ```
 
 Класс для технических текстов (Caylor и др., 1973): 20 минус десятая часть односложных слов на 150 слов, от 5 (все слова односложные) до 20; `nan` без слов.
@@ -141,6 +141,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `n_monosyllable_words` | `int` | - | Количество односложных слов |
 | `n_words` | `int` | - | Количество слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, и число односложных слов больше числа слов дают `ParameterError`.
 
@@ -153,9 +154,9 @@ $$
 `linsear_write`
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_linsear_write fe19083 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_linsear_write deb2005 -->
 ``` {.python .signature}
-calc_linsear_write(n_easy_words, n_hard_words, n_sents)
+calc_linsear_write(n_easy_words, n_hard_words, n_sents, *, messages=None)
 ```
 
 Класс Linsear Write в форме textstat; формула Lensear Write (O'Hayre, 1966) - другая, по односложным словам и предложениям выборки из 100 слов. Легкое слово, не длиннее двух слогов, весит 1, а сложное - 3; их сумма на предложение $r$ больше 20 делится пополам, а иначе перед делением уменьшается на 2. Формула считается по всему тексту, а не по выборке из 100 слов; `nan` без предложений.
@@ -169,6 +170,7 @@ $$
 | `n_easy_words` | `int` | - | Количество слов из одного или двух слогов |
 | `n_hard_words` | `int` | - | Количество слов от трех слогов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -181,9 +183,9 @@ $$
 `powers_sumner_kearl` · [Powers et al., 1958](https://doi.org/10.1037/h0043254)
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_powers_sumner_kearl 700718e -->
+<!-- core: stats/unadapted_readability_stats.md:calc_powers_sumner_kearl 44f8797 -->
 ``` {.python .signature}
-calc_powers_sumner_kearl(n_syllables, n_words, n_sents)
+calc_powers_sumner_kearl(n_syllables, n_words, n_sents, *, messages=None)
 ```
 
 Пересчет формулы Флеша в класс для текстов начальной школы (Powers, Sumner и Kearl, 1958); `nan` без слов или предложений.
@@ -197,6 +199,7 @@ $$
 | `n_syllables` | `int` | - | Количество слогов |
 | `n_words` | `int` | - | Количество слов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -209,9 +212,9 @@ $$
 `eflaw` · McAlpine, 2005
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_eflaw d9e0be5 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_eflaw d4956e0 -->
 ``` {.python .signature}
-calc_eflaw(n_mini_words, n_words, n_sents)
+calc_eflaw(n_mini_words, n_words, n_sents, *, messages=None)
 ```
 
 Оценка для читателей английского как иностранного (McAlpine, 2005): слова и мини-слова, из одной-трех букв (`mini_word_letters`), на предложение; 20 и ниже - очень легко, 30 и выше - запутанно. `nan` без предложений.
@@ -225,6 +228,7 @@ $$
 | `n_mini_words` | `int` | - | Количество слов из одной-трех букв |
 | `n_words` | `int` | - | Количество слов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -237,9 +241,9 @@ $$
 `wiener_sachtextformel_1` · `wiener_sachtextformel_2` · `wiener_sachtextformel_3` · `wiener_sachtextformel_4` · Bamberger and Vanecek, 1984
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_wiener_sachtextformel 98b62e9 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_wiener_sachtextformel d1a7415 -->
 ``` {.python .signature}
-calc_wiener_sachtextformel(n_complex, n_long_words, n_monosyllable_words, n_words, n_sents, *, variant=1)
+calc_wiener_sachtextformel(n_complex, n_long_words, n_monosyllable_words, n_words, n_sents, *, variant=1, messages=None)
 ```
 
 Четыре формулы для немецких нехудожественных текстов (Bamberger и Vanecek, 1984), класс от 4 до 15, по процентам слов от трех слогов (MS), длиннее шести букв (IW) и односложных (ES) и средней длине предложения (SL); `nan` без слов или предложений. Вариант, который не целое число от 1 до 4, дает `ParameterError`.
@@ -256,6 +260,7 @@ $$
 | `n_words` | `int` | - | Количество слов |
 | `n_sents` | `int` | - | Количество предложений |
 | `variant` | `int` | `1` | Вариант формулы, от 1 до 4 |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -268,9 +273,9 @@ $$
 `dickes_steiwer` · Dickes and Steiwer, 1977
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_dickes_steiwer e11c627 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_dickes_steiwer 4833ea8 -->
 ``` {.python .signature}
-calc_dickes_steiwer(n_letters, n_words, n_sents, n_types)
+calc_dickes_steiwer(n_letters, n_words, n_sents, n_types, *, messages=None)
 ```
 
 Краткая формула для немецкого языка (Dickes и Steiwer, 1977) в том виде, в каком ее приводят Bamberger и Vanecek (1984), по буквам на слово, словам на предложение и отношению числа разных слов к числу слов (TTR), без слогов; чем больше, тем легче текст. `nan` без слов или предложений. TTR падает с длиной текста, поэтому значения сравнивают тексты одной длины.
@@ -285,6 +290,7 @@ $$
 | `n_words` | `int` | - | Количество слов |
 | `n_sents` | `int` | - | Количество предложений |
 | `n_types` | `int` | - | Количество разных слов |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -297,9 +303,9 @@ $$
 `gulpease` · Lucisano and Piemontese, 1988
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_gulpease 837f4d6 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_gulpease 7291f07 -->
 ``` {.python .signature}
-calc_gulpease(n_letters, n_words, n_sents)
+calc_gulpease(n_letters, n_words, n_sents, *, messages=None)
 ```
 
 Индекс для итальянского языка (Lucisano и Piemontese, 1988) по буквам, а не по слогам: около 0 у самых сложных текстов и 100 у самых легких, за этими пределами - у крайних; ниже 80 текст труден для читателя с начальным образованием, ниже 40 - для читателя со средним. `nan` без слов.
@@ -313,6 +319,7 @@ $$
 | `n_letters` | `int` | - | Количество букв в словах |
 | `n_words` | `int` | - | Количество слов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -325,9 +332,9 @@ $$
 `fucks` · Fucks, 1955
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_fucks 17d3ed9 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_fucks 8ca009a -->
 ``` {.python .signature}
-calc_fucks(n_syllables, n_sents)
+calc_fucks(n_syllables, n_sents, *, messages=None)
 ```
 
 Характеристика стиля (Fucks, 1955): средняя длина слова в слогах, умноженная на среднюю длину предложения в словах, то есть слоги на предложение; `nan` без предложений.
@@ -340,6 +347,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `n_syllables` | `int` | - | Количество слогов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -352,9 +360,9 @@ $$
 `strain_index` · Nathaniel, 2009
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_strain_index 8373447 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_strain_index ae2c57d -->
 ``` {.python .signature}
-calc_strain_index(n_syllables, n_sents)
+calc_strain_index(n_syllables, n_sents, *, messages=None)
 ```
 
 Индекс (Nathaniel, 2009): число слогов в трех предложениях, деленное на 10, здесь - в среднем по всему тексту, поэтому он равен индексу Фукса, умноженному на 0.3; `nan` без предложений.
@@ -367,6 +375,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `n_syllables` | `int` | - | Количество слогов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -379,9 +388,9 @@ $$
 `elf` · [Fang, 1966](https://doi.org/10.1080/08838156609363529)
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_elf 59941bf -->
+<!-- core: stats/unadapted_readability_stats.md:calc_elf f0b93c1 -->
 ``` {.python .signature}
-calc_elf(n_syllables, n_syllabic_words, n_sents)
+calc_elf(n_syllables, n_syllabic_words, n_sents, *, messages=None)
 ```
 
 Формула для текстов, которые читают вслух (Fang, 1966): слоги сверх одного на слово в расчете на предложение, причем слово без слогов (число) ничего не добавляет; 12 и ниже - текст легко воспринимается на слух. `nan` без предложений.
@@ -395,6 +404,7 @@ $$
 | `n_syllables` | `int` | - | Количество слогов |
 | `n_syllabic_words` | `int` | - | Количество слов от одного слога |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 
@@ -407,9 +417,9 @@ $$
 `wheeler_smith` · Wheeler and Smith, 1954
 { .metric-meta }
 
-<!-- core: stats/unadapted_readability_stats.md:calc_wheeler_smith 7c17af5 -->
+<!-- core: stats/unadapted_readability_stats.md:calc_wheeler_smith 736dd08 -->
 ``` {.python .signature}
-calc_wheeler_smith(n_polysyllable_words, n_sents)
+calc_wheeler_smith(n_polysyllable_words, n_sents, *, messages=None)
 ```
 
 Индекс для текстов начальной школы (Wheeler и Smith, 1954): средняя длина предложения, умноженная на долю слов от двух слогов и на 10, то есть десятикратное число таких слов на предложение; вместо единиц, которые в оригинале заканчивает любой конечный знак, берутся предложения. `nan` без предложений.
@@ -422,6 +432,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `n_polysyllable_words` | `int` | - | Количество слов от двух слогов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Количество, которое не целое неотрицательное число, дает `ParameterError`.
 

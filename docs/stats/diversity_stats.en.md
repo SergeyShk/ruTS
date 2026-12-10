@@ -12,7 +12,7 @@ Raises:
 - `SourceError` - a source without words;
 - `ParameterError` - a parameter that `check_params` rejects.
 
-The class extends the `DiversityStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/diversity_stats/) core: instead of a list of words it takes a text or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg). Without an extractor the words are those of the document of the source, as in the [basic statistics](basic_stats.md), and an extractor given, such as the Russian [`WordsExtractor`](../extractors/words.md), is used on the text. The words are folded by `fold_form`. The `print_stats` table and the error messages are in Russian.
+The class extends the `DiversityStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/diversity_stats/) core: instead of a list of words it takes a text or a `Document` of [anySeg](https://github.com/SergeyShk/anySeg). Without an extractor the words are those of the document of the source, as in the [basic statistics](basic_stats.md), and an extractor given, such as the Russian [`WordsExtractor`](../extractors/words.md), is used on the text. The words are folded by `fold_form`. The `print_stats` table and the error messages are in Russian (`DIVERSITY_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
 === "Code"
 

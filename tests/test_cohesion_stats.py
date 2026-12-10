@@ -25,10 +25,10 @@ from ruts.constants import (
     CONNECTOR_BLOCKED_AFTER_POS,
     CONNECTOR_BLOCKED_BEFORE,
     CONNECTOR_CLASSES,
+    CONNECTOR_KINDS,
     CONNECTOR_NOT_AT_START,
     CONNECTOR_ONLY_AFTER,
     CONNECTOR_SUBORDINATORS,
-    CONNECTOR_TYPES,
 )
 from ruts.exceptions import ParameterError, SourceError
 from ruts.utils import get_document, lemmatize, normalize_yo, parse_document
@@ -358,7 +358,7 @@ def test_connectors_dictionary():
     connectors = load_connectors()
     assert len(connectors) == 316
     assert all(
-        cls in CONNECTOR_CLASSES and kind in CONNECTOR_TYPES for cls, kind in connectors.values()
+        cls in CONNECTOR_CLASSES and kind in CONNECTOR_KINDS for cls, kind in connectors.values()
     )
     assert connectors["потому что"] == ("causal", "primary")
     assert connectors["иными словами"] == ("reformulative", "secondary")

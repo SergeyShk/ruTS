@@ -94,7 +94,7 @@ def test_records(dataset):
 
 def test_filters(dataset):
     assert [r["title"] for r in dataset.get_records(author="пушкин")] == ["К***"]
-    assert [r["title"] for r in dataset.get_records(author="А. С. Пушкин")] == []
+    assert [r["title"] for r in dataset.get_records(author="А. С. Пушкин")] == ["К***"]
     assert [r["title"] for r in dataset.get_records(author="Пушкин Александр")] == ["К***"]
     assert [r["title"] for r in dataset.get_records(theme="любв")] == ["К***"]
     assert [r["author"] for r in dataset.get_records(title="ЗАБЫВШИ")] == ["Михаил Лермонтов"]

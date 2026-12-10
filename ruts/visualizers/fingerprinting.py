@@ -3,9 +3,9 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
-from anyts.visualizers.fingerprinting import fingerprinting as core_fingerprinting
+import anyts.visualizers
 
-from ..constants import CORE_MESSAGES
+from ..utils import core_messages
 from ._labels import russian_labels
 
 if TYPE_CHECKING:
@@ -22,6 +22,7 @@ def fingerprinting(
     cmap: str = "PuOr",
     ax: Axes | None = None,
     labels: Mapping[str, str] | None = None,
+    messages: Mapping[str, str] | None = None,
 ) -> Axes:
     """
     Визуализация литературной дактилоскопии (Literature Fingerprinting)
@@ -44,6 +45,7 @@ def fingerprinting(
         cmap (str): Цветовая карта
         ax (Axes): Оси для графика; если не заданы, создается фигура 15×10
         labels (dict[str, str]): Подписи поверх VISUALIZER_LABELS["fingerprinting"]
+        messages (dict[str, str]): Сообщения об ошибках по ключам; None - CORE_MESSAGES
 
     Вывод:
         Axes: Оси с визуализацией литературной дактилоскопии
@@ -54,7 +56,7 @@ def fingerprinting(
         SourceError: Если текстов нет или в тексте нет слов
         ParameterError: Если размер сегмента или размеры области некорректны
     """
-    return core_fingerprinting(
+    return anyts.visualizers.fingerprinting(
         texts,
         segment_len=segment_len,
         metric=metric,
@@ -63,5 +65,5 @@ def fingerprinting(
         cmap=cmap,
         ax=ax,
         labels=russian_labels("fingerprinting", labels),
-        messages=CORE_MESSAGES,
+        messages=core_messages(messages),
     )

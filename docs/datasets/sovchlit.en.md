@@ -8,6 +8,8 @@ Soviet reading-books for literature classes from digitized editions of the ["Sch
 
 *   Родная речь. Книга для чтения в I классе начальной школы. Е.Е. Соловьева, Л.А. Карпинская, Н.Н. Щепетова
 
+The class, like the other datasets of ruTS, inherits `Dataset` of `ruts.datasets.dataset`.
+
 Raises:
 
 - `SourceTypeError` - a `data_dir` that is neither a string nor a `Path`.

@@ -16,7 +16,7 @@ LexicalStats(source, *, freq_dict=None)
 
 Слова текста сравниваются с частотами языка ([TAALES](https://doi.org/10.3758/s13428-017-0924-4)), а не между собой, как в [метриках лексического разнообразия](diversity_stats.md).
 
-Класс расширяет `LexicalStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/lexical_stats/) русским слоем: словарь - [`FreqDict`](../datasets/freq2011.md) Ляшевской и Шарова (`freq_dict_class`), ранги лемм и размер списка (`rank`, `top_size`) - из вшитого списка лемм Шарова ([`get_rank`](#bands)). Слова строки извлекает русский [`WordsExtractor`](../extractors/words.md), а слова `Document` - слова его документа (`ruts.utils.get_document`). Числа (2020, 5.5, 3-й) словами не считаются. Леммы дает ruMorph: для `Document` с разметкой частей речи - по части речи слова, для строки - в контексте предложения, для `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки, а для остальных слов - по первому разбору; имена собственные и сокращения - по тому же разбору, а у `Document` с разметкой - по ее частям речи и признакам. Ключи слов в словаре (`keys`, `dictionary_keys`) - леммы, приведенные к его соглашениям функцией `dictionary_lemma`: должна - должен, денег - деньги, ночью - ночь. Таблица `print_stats` и сообщения об ошибках - по-русски.
+Класс расширяет `LexicalStats` ядра [anyTS](https://sergeyshk.github.io/anyTS/stats/lexical_stats/) русским слоем: словарь - [`FreqDict`](../datasets/freq2011.md) Ляшевской и Шарова (`freq_dict_class`), ранги лемм и размер списка (`rank`, `top_size`) - из вшитого списка лемм Шарова ([`get_rank`](#bands)). Слова строки извлекает русский [`WordsExtractor`](../extractors/words.md), а слова `Document` - слова его документа (`ruts.utils.get_document`). Числа (2020, 5.5, 3-й) словами не считаются. Леммы дает ruMorph: для `Document` с разметкой частей речи - по части речи слова, для строки - в контексте предложения, для `Document` без разметки - так же в предложениях, слова которых совпадают со словами строки, а для остальных слов - по первому разбору; имена собственные и сокращения - по тому же разбору, а у `Document` с разметкой - по ее частям речи и признакам. Ключи слов в словаре (`keys`, `dictionary_keys`) - леммы, приведенные к его соглашениям функцией `dictionary_lemma`: должна - должен, денег - деньги, ночью - ночь. Таблица `print_stats` и сообщения об ошибках - по-русски (`LEXICAL_STATS_DESC` и `CORE_MESSAGES` из `ruts.constants`).
 
 === "Код"
 
@@ -137,9 +137,9 @@ LexicalStats(source, *, freq_dict=None)
 `surprisal` · `perplexity`
 { .metric-meta }
 
-<!-- core: stats/lexical_stats.md:calc_surprisal 0ce80d8 -->
+<!-- core: stats/lexical_stats.md:calc_surprisal 1a4c3e2 -->
 ``` {.python .signature}
-calc_surprisal(lemmas, freq_dict)
+calc_surprisal(lemmas, freq_dict, *, messages=None)
 ```
 
 Средний сюрпризал слов по униграммной модели частотного словаря в битах; слово вне словаря получает его наименьшую частоту `min_ipm`. Перплексия - 2 в его степени.
@@ -152,6 +152,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `lemmas` | `list[str]` | - | Ключи слов в словаре |
 | `freq_dict` | `FrequencyDictionary` | - | Частотный словарь |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Без слов результат - `nan`; ключи, которые не список строк, и словарь без `ipm` и `min_ipm` дают `SourceTypeError`, наименьшая частота не больше нуля - `ParameterError`.
 

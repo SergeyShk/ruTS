@@ -461,6 +461,24 @@ def test_markers():
         assert getattr(ss, name) == pytest.approx(100 * len(markers[name]) / len(ss.forms))
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Не может быть сомнения, что это так.", ()),
+        ("Партия в целом поддержала решение.", ()),
+        ("Это, может быть, так.", ("может быть",)),
+        ("В целом решение верное.", ("в целом",)),
+        ("Этого не может быть.", ()),
+        ("Он поступил таким образом. Потом ушел.", ()),
+        ("Так и было, может быть.", ("может быть",)),
+    ],
+)
+def test_parenthetical_phrases_set_off(text, expected):
+    """Вводное словосочетание считается, только если оно начинает предложение или знак
+    отделяет его от соседнего слова того же предложения"""
+    assert StyleStats(text).markers()["parentheticals"] == expected
+
+
 def test_markers_custom_cliches():
     ss = StyleStats("Мы довели дело до конца и довели до сведения", cliches=["довести дело"])
     assert ss.markers()["cliches"] == ("довели дело",)
@@ -484,8 +502,16 @@ def test_markers_forms():
 
 def test_markers_verbal_nouns_share():
     ss = StyleStats(text)
-    nouns = sum(1 for word in ss.forms if parse_word(word).pos in ("NOUN", "PROPN"))
+    nouns = sum(1 for word in ss.forms if parse_word(word).pos == "NOUN")
     assert ss.verbal_nouns == pytest.approx(100 * len(ss.markers()["verbal_nouns"]) / nouns)
+
+
+def test_proper_nouns_are_not_verbal():
+    """Имена собственные на -ция не отглагольные и не входят в знаменатель, как в esTS"""
+    ss = StyleStats("Франция и Турция подписали договор о сотрудничестве.")
+    assert ss.markers()["verbal_nouns"] == ("сотрудничестве",)
+    assert ss.verbal_nouns == 50
+    assert calc_verbal_nouns(["Франция", "и", "решение", "вопроса"]) == 50
 
 
 @pytest.mark.parametrize(

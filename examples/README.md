@@ -1,6 +1,6 @@
 # Примеры
 
-Ноутбуки с примерами работы библиотеки. Выводы ячеек сохранены, ноутбуки можно читать без запуска; кнопка открывает ноутбук в Google Colab, где он сам ставит все нужное.
+Ноутбуки с примерами работы библиотеки. Выводы ячеек сохранены, ноутбуки можно читать без запуска; кнопка открывает ноутбук в Google Colab, где он сам ставит ruTS 1.0 или новее.
 
 | Ноутбук | О чем | Colab |
 |---|---|---|
@@ -10,4 +10,4 @@
 | [04_stalin_corpus.ipynb](04_stalin_corpus.ipynb) | Корпусные меры как инструменты диахронии на `StalinWorks`: ключевые слова, коллокации по периодам, дисперсия, конкорданс, закон Ципфа | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/04_stalin_corpus.ipynb) |
 | [05_poetry.ipynb](05_poetry.ipynb) | Метр, рифма и фоностатистика на `PoetryCorpus`: метры по эпохам и авторам, профиль ударности ямба против Тарановского, ударные гласные и аллитерация, проверка на RIFMA | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/05_poetry.ipynb) |
 
-Локально: `uv sync --group examples`, затем `uv run jupyter lab examples/`. `make notebooks` выполняет все ноутбуки заново, записывает выводы в файлы и убирает метаданные выполнения.
+Локально: `uv sync --group examples`, затем `uv run jupyter lab examples/`.

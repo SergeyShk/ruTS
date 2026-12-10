@@ -17,7 +17,7 @@ from ruts import (
     WordsExtractor,
 )
 from ruts.datasets import FreqDict
-from ruts.exceptions import SourceTypeError
+from ruts.exceptions import SourceError, SourceTypeError
 from ruts.morph_stats import word_to_ud
 from ruts.style_stats import is_water_word
 from ruts.utils import (
@@ -42,6 +42,19 @@ from ruts.utils import (
     word_form,
 )
 from tests.datasets.test_freq2011 import write_dict
+
+
+def test_get_tree():
+    """Дерево - у документа с разбором зависимостей, ошибки - по-русски с подсказкой"""
+    tree = ruts.utils.get_tree(parse_document("Кот спит."))
+    assert [word.deprel for word in tree.words] == ["nsubj", "root", "punct"]
+    assert ruts.utils.get_tree(parse_document("")).words == ()
+    with pytest.raises(SourceTypeError, match=r"parse_document$"):
+        ruts.utils.get_tree("Кот спит.")
+    with pytest.raises(
+        SourceError, match=r"^В источнике данных отсутствует разбор.*parse_document$"
+    ):
+        ruts.utils.get_tree(get_document("Кот спит."))
 
 
 def test_parse_yo_pronoun():

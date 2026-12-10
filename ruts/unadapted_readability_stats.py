@@ -1,22 +1,26 @@
 from __future__ import annotations
 
 import anyts.unadapted_readability_stats
-from anyts.unadapted_readability_stats import (
-    calc_dickes_steiwer as calc_dickes_steiwer,
-    calc_eflaw as calc_eflaw,
-    calc_elf as calc_elf,
-    calc_forcast as calc_forcast,
-    calc_fucks as calc_fucks,
-    calc_gulpease as calc_gulpease,
-    calc_linsear_write as calc_linsear_write,
-    calc_powers_sumner_kearl as calc_powers_sumner_kearl,
-    calc_strain_index as calc_strain_index,
-    calc_wheeler_smith as calc_wheeler_smith,
-    calc_wiener_sachtextformel as calc_wiener_sachtextformel,
-)
 
 from .basic_stats import BasicStats
 from .constants import CORE_MESSAGES, UNADAPTED_READABILITY_STATS_DESC
+from .utils import with_core_messages
+
+calc_dickes_steiwer = with_core_messages(anyts.unadapted_readability_stats.calc_dickes_steiwer)
+calc_eflaw = with_core_messages(anyts.unadapted_readability_stats.calc_eflaw)
+calc_elf = with_core_messages(anyts.unadapted_readability_stats.calc_elf)
+calc_forcast = with_core_messages(anyts.unadapted_readability_stats.calc_forcast)
+calc_fucks = with_core_messages(anyts.unadapted_readability_stats.calc_fucks)
+calc_gulpease = with_core_messages(anyts.unadapted_readability_stats.calc_gulpease)
+calc_linsear_write = with_core_messages(anyts.unadapted_readability_stats.calc_linsear_write)
+calc_powers_sumner_kearl = with_core_messages(
+    anyts.unadapted_readability_stats.calc_powers_sumner_kearl
+)
+calc_strain_index = with_core_messages(anyts.unadapted_readability_stats.calc_strain_index)
+calc_wheeler_smith = with_core_messages(anyts.unadapted_readability_stats.calc_wheeler_smith)
+calc_wiener_sachtextformel = with_core_messages(
+    anyts.unadapted_readability_stats.calc_wiener_sachtextformel
+)
 
 
 class UnadaptedReadabilityStats(anyts.unadapted_readability_stats.UnadaptedReadabilityStats):

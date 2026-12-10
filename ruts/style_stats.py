@@ -8,11 +8,7 @@ from typing import TYPE_CHECKING
 import anyts.style_stats
 import rumorph
 from anyts.constants import NAUSEA_TOP_N
-from anyts.style_stats import (
-    WordFlags,
-    calc_classic_nausea as calc_classic_nausea,
-    calc_spam as calc_spam,
-)
+from anyts.style_stats import WordFlags
 from anyts.utils import check_words, fold_form, has_words, safe_divide
 
 from .constants import (
@@ -43,6 +39,7 @@ from .utils import (
     normalize_yo,
     parse_all,
     parse_word,
+    with_core_messages,
 )
 
 # Слов с каждой стороны вхождения штампа, по которым ruMorph разбирает его соседа
@@ -50,6 +47,9 @@ CONTEXT_WINDOW = 4
 
 if TYPE_CHECKING:
     from anyseg import Document
+
+calc_classic_nausea = with_core_messages(anyts.style_stats.calc_classic_nausea)
+calc_spam = with_core_messages(anyts.style_stats.calc_spam)
 
 
 def check_params(top_n: int) -> None:
@@ -193,7 +193,10 @@ class StyleStats(anyts.style_stats.StyleStats):
         return expand_phrases(text, phrases)
 
     def is_phrase_match(self, text: Sequence[str], phrase: str, start: int, end: int) -> bool:
-        """Штамп в своем контексте по предложениям слов и знакам между ними (is_cliche_in_context)"""
+        """Вводное словосочетание - обособленное (_is_set_off), штамп - в своем контексте
+        (is_cliche_in_context) по предложениям слов и знакам между ними"""
+        if phrase in self.parentheticals_list:
+            return _is_set_off(text, start, end, self._form_sentences, self._form_breaks)
         return is_cliche_in_context(
             text, phrase, start, end, sentences=self._form_sentences, breaks=self._form_breaks
         )
@@ -269,6 +272,22 @@ def is_cliche_in_context(
         previous = _window_analyses(text, sentences, start - 1)[start - 1]
         return previous is None or normalize_yo(previous.lemma) not in POSITION_VERBS
     return True
+
+
+def _is_set_off(
+    text: Sequence[str],
+    start: int,
+    end: int,
+    sentences: Sequence[int] | None,
+    breaks: Sequence[bool],
+) -> bool:
+    """Обособлено ли вхождение: начало предложения или знак из CONTEXT_BREAKS перед ним
+    или после него внутри предложения"""
+    return (
+        not _same_sentence(text, sentences, start - 1, start)
+        or breaks[start]
+        or (_same_sentence(text, sentences, end - 1, end) and breaks[end])
+    )
 
 
 def _same_sentence(
@@ -511,7 +530,11 @@ def calc_water(text: Sequence[str], *, stopwords: Collection[str] | None = None)
         float: Значение водности в процентах
     """
     return anyts.style_stats.calc_water(
-        text, stopwords=stopwords, is_water_word=is_water_word, normalize=normalize_yo
+        text,
+        stopwords=stopwords,
+        is_water_word=is_water_word,
+        normalize=normalize_yo,
+        messages=CORE_MESSAGES,
     )
 
 
@@ -556,7 +579,9 @@ def calc_keyword_density(text: Sequence[str], keywords: Collection[str]) -> dict
     Вывод:
         dict[str, float]: Плотность каждого ключевого слова в процентах
     """
-    return anyts.style_stats.calc_keyword_density(text, keywords, normalize=normalize_yo)
+    return anyts.style_stats.calc_keyword_density(
+        text, keywords, normalize=normalize_yo, messages=CORE_MESSAGES
+    )
 
 
 def calc_verbal_nouns(text: Sequence[str]) -> float:
@@ -564,7 +589,7 @@ def calc_verbal_nouns(text: Sequence[str]) -> float:
     Вычисление доли отглагольных существительных
 
     Описание:
-        Доля существительных (по первому разбору ruMorph) с леммой is_verbal_noun
+        Доля существительных (NOUN по первому разбору ruMorph) с леммой is_verbal_noun
         в процентах от всех существительных
 
     Аргументы:
@@ -606,9 +631,9 @@ def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
 
 
 def _iter_nouns(text: Sequence[str]) -> Iterator[tuple[int, rumorph.Analysis]]:
-    """Позиции и первые разборы существительных, в том числе имен собственных"""
+    """Позиции и первые разборы нарицательных существительных (NOUN)"""
     for position, analysis in enumerate(map(parse_word, text)):
-        if analysis.pos in ("NOUN", "PROPN"):
+        if analysis.pos == "NOUN":
             yield position, analysis
 
 
@@ -629,7 +654,12 @@ def calc_phrase_density(text: Sequence[str], phrases: Collection[str]) -> float:
         float: Вхождений на 100 слов
     """
     return anyts.style_stats.calc_phrase_density(
-        text, phrases, expand=expand_phrases, normalize=normalize_yo, is_match=is_cliche_in_context
+        text,
+        phrases,
+        expand=expand_phrases,
+        normalize=normalize_yo,
+        is_match=is_cliche_in_context,
+        messages=CORE_MESSAGES,
     )
 
 
@@ -710,6 +740,7 @@ def calc_parentheticals(text: Sequence[str]) -> float:
         is_parenthetical=is_parenthetical,
         expand=expand_phrases,
         normalize=normalize_yo,
+        messages=CORE_MESSAGES,
     )
 
 
@@ -740,4 +771,5 @@ def find_parentheticals(text: Sequence[str]) -> list[tuple[int, int]]:
         is_parenthetical=is_parenthetical,
         expand=expand_phrases,
         normalize=normalize_yo,
+        messages=CORE_MESSAGES,
     )

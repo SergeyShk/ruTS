@@ -16,7 +16,6 @@ from anyts.corpus.keyness import (
     calc_log_ratio as calc_log_ratio,
     calc_odds_ratio as calc_odds_ratio,
     calc_p_value as calc_p_value,
-    check_keyness_params as core_check_keyness_params,
 )
 
 from ..constants import RESOURCES_DIR
@@ -34,7 +33,7 @@ from ..utils import (
     with_core_messages,
 )
 
-check_keyness_params = with_core_messages(core_check_keyness_params)
+check_keyness_params = with_core_messages(anyts.corpus.check_keyness_params)
 # ruMorph делит предложение на части по 256 слов: куски, кратные 256, разборов не меняют
 KEYS_CHUNK = 256 * 64
 UNREACHABLE_FILES = {

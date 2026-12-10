@@ -1,3 +1,4 @@
+import anyts.corpus
 from anyts.corpus.dispersion import (
     Dispersion as Dispersion,
     calc_carroll_d2 as calc_carroll_d2,
@@ -6,9 +7,8 @@ from anyts.corpus.dispersion import (
     calc_juilland_d as calc_juilland_d,
     calc_kl_divergence as calc_kl_divergence,
     calc_rosengren_s as calc_rosengren_s,
-    dispersion as core_dispersion,
 )
 
 from ..utils import with_core_messages, with_stripped_marks
 
-dispersion = with_stripped_marks(with_core_messages(core_dispersion), "words", "word")
+dispersion = with_stripped_marks(with_core_messages(anyts.corpus.dispersion), "words", "word")

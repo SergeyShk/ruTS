@@ -520,6 +520,30 @@ def test_infinitive_clauses(source, clauses, infinitive, periphrasis):
     assert ss.is_infinitive_periphrasis(xcomp) is is_infinitive_periphrasis(xcomp) is periphrasis
 
 
+@pytest.mark.parametrize("text", ["Он хочет уйти и спать.", "Он хотел бросить все и бежать."])
+def test_infinitive_conjuncts(text):
+    """Однородный инфинитив не судится по лемме первого однородного («бросить» - фазовый глагол)"""
+    ss = SyntaxStats(text)
+    assert (ss.n_clauses, ss.n_infinitive_clauses) == (3, 2)
+
+
+def test_infinitive_conjunct_of_modal_word():
+    """Инфинитив, который модель повесила через conj на модальное слово, - перифраза"""
+    document = build_document(
+        [
+            (
+                "Нужно встать и идти .",
+                [0, 1, 4, 1, 1],
+                ["root", "csubj", "cc", "conj", "punct"],
+                ["ADJ", "VERB", "CCONJ", "VERB", "PUNCT"],
+                ["Variant=Short", "VerbForm=Inf", "", "VerbForm=Inf", ""],
+            )
+        ]
+    )
+    words = tree_words(document)
+    assert is_infinitive_periphrasis(words[3]) and not is_clause_head(words[3])
+
+
 @pytest.mark.parametrize(
     "source",
     [unicodedata.normalize("NFD", "Давай пойдём."), "Дава\u0301й пойдём."],
@@ -583,15 +607,16 @@ def test_periphrases_of_one_clause(text):
 
 
 def test_finite_xcomp():
-    """Личная форма со связью xcomp - клауза (прямая речь), кроме перифразы («давай пойдём»)"""
+    """Личная форма со связью xcomp и своим подлежащим - клауза (прямая речь), кроме
+    перифразы («давай пойдём»)"""
     document = build_document(
         [
             (
-                "Он сказал , пойдём .",
-                [2, 0, 4, 2, 2],
-                ["nsubj", "root", "punct", "xcomp", "punct"],
-                ["PRON", "VERB", "PUNCT", "VERB", "PUNCT"],
-                ["", "VerbForm=Fin", "", "VerbForm=Fin", ""],
+                "Он сказал , мы пойдём .",
+                [2, 0, 5, 5, 2, 2],
+                ["nsubj", "root", "punct", "nsubj", "xcomp", "punct"],
+                ["PRON", "VERB", "PUNCT", "PRON", "VERB", "PUNCT"],
+                ["", "VerbForm=Fin", "", "", "VerbForm=Fin", ""],
             ),
             (
                 "Давай пойдём .",
@@ -603,7 +628,21 @@ def test_finite_xcomp():
         ]
     )
     words = tree_words(document)
-    assert is_clause_head(words[3]) and not is_clause_head(words[6])
+    assert is_clause_head(words[4]) and not is_clause_head(words[7])
+
+
+@pytest.mark.parametrize(
+    ("text", "n_clauses"),
+    [
+        ("Бабуся, я пойду покормлю цыплят.", 1),
+        ("Пойду посмотрю, что там.", 2),
+        ("Старик сидит завтракает.", 1),
+        ("Давай пойдём домой.", 1),
+    ],
+)
+def test_serial_verbs(text, n_clauses):
+    """Личная форма под xcomp без своего подлежащего - часть сказуемого вершины"""
+    assert SyntaxStats(text).n_clauses == n_clauses
 
 
 def test_short_form_is_a_predicate():

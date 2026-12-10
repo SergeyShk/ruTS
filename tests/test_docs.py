@@ -7,9 +7,11 @@
 сделан перевод, так что изменившаяся секция роняет тест, пока перевод не обновлен
 """
 
+import doctest
 import hashlib
 import importlib
 import inspect
+import math
 import pkgutil
 import re
 from pathlib import Path
@@ -20,7 +22,8 @@ import pytest
 import ruts
 import ruts.constants
 
-DOCS = Path(__file__).parent.parent / "docs"
+ROOT = Path(__file__).parent.parent
+DOCS = ROOT / "docs"
 CORE = DOCS / "core"
 PAGES = sorted(
     path
@@ -175,3 +178,43 @@ def test_signatures_match_the_code():
             )
             found += 1
     assert found
+
+
+class FloatChecker(doctest.OutputChecker):
+    """Длинные дроби сравниваются с точностью 1e-9: последние цифры зависят от версий numpy и scipy"""
+
+    FLOAT = re.compile(r"-?\d+\.\d{11,}")
+
+    def check_output(self, want: str, got: str, optionflags: int) -> bool:
+        wanted = iter(self.FLOAT.findall(want))
+
+        def close(match: re.Match) -> str:
+            expected = next(wanted, match[0])
+            return expected if math.isclose(float(match[0]), float(expected)) else match[0]
+
+        return super().check_output(want, self.FLOAT.sub(close, got), optionflags)
+
+
+@pytest.mark.parametrize("readme", ["README.md", "README.en.md"])
+def test_readme_examples(readme):
+    """Примеры README выводят то, что дают; загрузка пропускается, а блок, которому нужен
+    незагруженный набор данных, не проверяется"""
+    text = (ROOT / readme).read_text(encoding="utf-8")
+    parser = doctest.DocTestParser()
+    runner = doctest.DocTestRunner(
+        FloatChecker(), optionflags=doctest.NORMALIZE_WHITESPACE | doctest.ELLIPSIS
+    )
+    globs: dict = {}
+    failures = []
+    for block in re.finditer(r"```python\n(.*?)```", text, re.DOTALL):
+        line = text.count("\n", 0, block.start(1))
+        test = parser.get_doctest(block[1], globs, readme, readme, line)
+        test.examples = [
+            example for example in test.examples if ".download(" not in example.source
+        ]
+        report: list[str] = []
+        if runner.run(test, out=report.append, clear_globs=False).failed and not any(
+            "DatasetNotFoundError" in line for line in report
+        ):
+            failures.append("".join(report))
+    assert not failures, "\n".join(failures)

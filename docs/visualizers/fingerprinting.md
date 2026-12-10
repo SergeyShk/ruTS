@@ -1,7 +1,7 @@
 # Литературная дактилоскопия
 
 ``` {.python .signature}
-fingerprinting(texts, *, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None)
+fingerprinting(texts, *, segment_len=10, metric=None, x_size=800, y_size=600, cmap='PuOr', ax=None, labels=None, messages=None)
 ```
 
 <!-- core: visualizers/fingerprinting.md:fingerprinting 3fb4965 -->
@@ -41,5 +41,6 @@ ax.figure.savefig("fingerprinting.png")
 | `cmap` | `str` | `'PuOr'` | Цветовая карта |
 | `ax` | `Axes` | `None` | Оси matplotlib для графика; если не заданы, создается фигура 15×10 |
 | `labels` | `dict[str, str]` | `None` | Подписи поверх подписей по умолчанию: `title` |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Функция возвращает оси `Axes` с визуализацией в равном масштабе осей, чтобы квадраты оставались квадратами; фигура - `ax.figure`. Тексты, которые не список списков строк, и `metric`, которую нельзя вызвать, дают `SourceTypeError`, список без текстов или текст без слов - `SourceError`. `segment_len` или `y_size`, который не целое число больше нуля, `x_size`, который не целое число больше 25, неизвестная `cmap`, подписи, которые отвергает `merge_labels`, и `ax`, который не `Axes` matplotlib, дают `ParameterError`.

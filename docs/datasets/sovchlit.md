@@ -8,6 +8,8 @@ SovChLit(*, data_dir=DEFAULT_DATASET_DIR)
 
 *   Родная речь. Книга для чтения в I классе начальной школы. Е.Е. Соловьева, Л.А. Карпинская, Н.Н. Щепетова
 
+Класс, как и другие наборы данных ruTS, наследует `Dataset` из `ruts.datasets.dataset`.
+
 Исключения:
 
 - `SourceTypeError` - `data_dir`, который не строка и не `Path`.

@@ -1,12 +1,19 @@
 import importlib
+import pickle
+import pkgutil
 import re
 import subprocess
 import sys
+import tomllib
+from pathlib import Path
 from types import MappingProxyType, ModuleType
 
 import pytest
+from packaging.requirements import Requirement
+from packaging.version import Version
 
 import ruts
+from ruts.basic_stats import punctuation_profile
 from ruts.corpus import sentence_rhythm, split_windows
 from ruts.diversity_stats import calc_ttr, calc_windowed, check_params
 from ruts.phon_stats import (
@@ -16,10 +23,18 @@ from ruts.phon_stats import (
     calc_cv_entropy,
     calc_hiatus,
 )
-from ruts.readability_stats import calc_reading_time
-from ruts.style_stats import calc_verbal_nouns, expand_phrases, find_verbal_nouns
+from ruts.readability_stats import calc_reading_time, scale_level
+from ruts.style_stats import (
+    calc_classic_nausea,
+    calc_parentheticals,
+    calc_verbal_nouns,
+    expand_phrases,
+    find_verbal_nouns,
+)
 from ruts.visualizers.highlight import HighlightedText, find_cliches
 
+ROOT = Path(__file__).parents[1]
+PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 # Публичные имена пакета: переезды не должны терять ни одного
 PACKAGE_NAMES = {
     "BasicStats",
@@ -168,8 +183,57 @@ RUSSIAN = {
         "DiversityStats",
         "calc_windowed",
         "check_params",
+        "calc_alpha2",
+        "calc_baayen_p",
+        "calc_brunet_w",
+        "calc_burstiness",
+        "calc_cttr",
+        "calc_dttr",
+        "calc_dugast_k",
+        "calc_entropy",
+        "calc_evenness",
+        "calc_frequency_spectrum",
+        "calc_gini_simpson_index",
+        "calc_hapax_index",
+        "calc_hapax_ratio",
+        "calc_hdd",
+        "calc_heaps_beta",
+        "calc_herdan_vm",
+        "calc_httr",
+        "calc_inverse_simpson_index",
+        "calc_mamtld",
+        "calc_mattr",
+        "calc_michea_m",
+        "calc_msttr",
+        "calc_mtld",
+        "calc_mtldw",
+        "calc_mttr",
+        "calc_orlov_z",
+        "calc_perplexity",
+        "calc_rttr",
+        "calc_sichel_s",
+        "calc_simpson_index",
+        "calc_sttr",
+        "calc_ttr",
+        "calc_yule_i",
+        "calc_yule_k",
+        "calc_zipf_alpha",
+        "fit_heaps",
+        "fit_zipf_mandelbrot",
+        "vocabulary_growth",
     },
-    "ruts.cohesion_stats": {"COHESION_STATS_DESC", "CohesionStats", "SentsExtractor"},
+    "ruts.cohesion_stats": {
+        "COHESION_STATS_DESC",
+        "CohesionStats",
+        "SentsExtractor",
+        "calc_forward_overlap",
+        "calc_overlap",
+        "calc_overlaps",
+        "calc_proportional_overlap",
+        "calc_repetition",
+        "count_given",
+        "dominant",
+    },
     "ruts.syntax_stats": {
         "SYNTAX_STATS_DESC",
         "SyntaxStats",
@@ -203,6 +267,8 @@ RUSSIAN = {
         "is_subordinating_mark",
         "phrase_len",
         "subtree_len",
+        "calc_edit_distance",
+        "calc_multiset_similarity",
     },
     "ruts.style_stats": {
         "STYLE_STATS_DESC",
@@ -218,6 +284,8 @@ RUSSIAN = {
         "check_params",
         "find_nausea_words",
         "find_parentheticals",
+        "calc_classic_nausea",
+        "calc_spam",
     },
     "ruts.lexical_stats": {"LEXICAL_STATS_DESC", "LexicalStats", "calc_surprisal", "is_number"},
     "ruts.morph_stats": {"MorphStats"},
@@ -290,6 +358,7 @@ RUSSIAN = {
         "SentsExtractor",
         "WordsExtractor",
         "count_punctuations",
+        "dash_pattern",
     },
     "ruts.readability_stats": {
         "BasicStats",
@@ -312,11 +381,23 @@ RUSSIAN = {
         "calc_smog_index",
         "flesch_reading_ease_to_grade",
         "grade_to_age",
+        "scale_level",
     },
     "ruts.unadapted_readability_stats": {
         "BasicStats",
         "UNADAPTED_READABILITY_STATS_DESC",
         "UnadaptedReadabilityStats",
+        "calc_dickes_steiwer",
+        "calc_eflaw",
+        "calc_elf",
+        "calc_forcast",
+        "calc_fucks",
+        "calc_gulpease",
+        "calc_linsear_write",
+        "calc_powers_sumner_kearl",
+        "calc_strain_index",
+        "calc_wheeler_smith",
+        "calc_wiener_sachtextformel",
     },
     "ruts.phon_stats": {
         "PHON_STATS_DESC",
@@ -325,6 +406,7 @@ RUSSIAN = {
         "WordsExtractor",
         "check_params",
         "cv_pattern",
+        "calc_repetition_index",
     },
     "ruts.datasets.dataset": {
         "Dataset",
@@ -392,6 +474,16 @@ def test_core_names(library, core):
             assert not isinstance(value, type) or issubclass(own, value), name
         else:
             assert own is value, name
+
+
+def test_core_wrappers_pickle():
+    """Обертки функций ядра в модулях ruTS сохраняются pickle"""
+    for info in pkgutil.walk_packages(ruts.__path__, "ruts."):
+        if info.name.endswith("__main__"):
+            continue
+        for name, value in vars(importlib.import_module(info.name)).items():
+            if not name.startswith("_") and hasattr(value, "__wrapped__"):
+                assert pickle.loads(pickle.dumps(value)) is value, f"{info.name}.{name}"
 
 
 TEXT_STATS = (
@@ -514,6 +606,8 @@ def test_new_core_message_falls_back_to_english():
             r"^Наименьшее число слов в окне не может",
         ),
         (lambda: sentence_rhythm([3, -1]), r"^Длины предложений не могут быть отрицательными"),
+        (lambda: scale_level(float("nan"), []), r"^Параметр value должен быть конечным числом"),
+        (lambda: punctuation_profile("Кот", n_words="5"), r"^Параметр n_words должен быть целым"),
     ],
 )
 def test_core_messages_in_russian(call, match):
@@ -534,6 +628,9 @@ def test_core_messages_in_russian(call, match):
         (lambda: calc_cv_entropy([1]), "text"),
         (lambda: calc_alliteration([1]), "text"),
         (lambda: calc_assonance([1]), "text"),
+        (lambda: calc_ttr([1]), "text"),
+        (lambda: calc_classic_nausea([1]), "text"),
+        (lambda: calc_parentheticals([1]), "text"),
     ],
 )
 def test_word_lists_in_russian(call, param):
@@ -592,3 +689,81 @@ def test_lazy_packages_export_their_names():
         assert set(package.__all__) <= set(dir(package))
         assert all(getattr(package, name) is not None for name in package.__all__)
     assert callable(ruts.visualizers.highlight) and callable(ruts.corpus.kwic)
+
+
+def test_citation_version():
+    """В CITATION.cff - версия пакета, а у dev-версии - последний релиз до нее"""
+    version = Version(PROJECT["version"])
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    cited = Version(re.search(r"^version: (\S+)$", citation, re.MULTILINE)[1])
+    if version.is_devrelease:
+        assert not cited.is_prerelease and cited < version
+    else:
+        assert cited == version
+
+
+@pytest.mark.parametrize("page", ["installation.md", "installation.en.md"])
+def test_installation_bounds(page):
+    """Страница установки называет нижние границы anyTS, anySeg, ruMorph и ruSyntax"""
+    text = (ROOT / "docs" / page).read_text(encoding="utf-8")
+    bounds = {
+        match[1]: match[2]
+        for requirement in PROJECT["dependencies"]
+        if (match := re.match(r"(anyts|anyseg|rumorph|rusyntax)>=([\w.]+)", requirement))
+    }
+    assert len(bounds) == 4
+    stated = dict(re.findall(r"\[`(\w+)`\]\([^)]+\) - ([\w.]+) ", text))
+    assert {name: stated.get(name) for name in bounds} == bounds
+
+
+def test_demo_gradio_version():
+    """Space ставит Gradio по sdk_version, и она удовлетворяет требованию demo/requirements.txt"""
+    readme = (ROOT / "demo" / "README.md").read_text(encoding="utf-8")
+    sdk_version = re.search(r"^sdk_version: (\S+)$", readme, re.MULTILINE)[1]
+    requirements = (ROOT / "demo" / "requirements.txt").read_text(encoding="utf-8").split("\n")
+    (gradio,) = (Requirement(line) for line in requirements if line.startswith("gradio"))
+    assert gradio.specifier.contains(sdk_version)
+
+
+def test_demo_computes_its_examples(monkeypatch, tmp_path):
+    """Демо считает все свои примеры и текст без русских слов, gradio подменен"""
+    import importlib.util
+    from unittest.mock import MagicMock
+
+    from ruts.datasets import FreqDict, StressDict
+    from ruts.datasets.stress_dict import FILENAME
+    from tests.datasets.test_freq2011 import write_dict
+    from tests.test_verse_stats import ROWS
+
+    write_dict(tmp_path)
+    tmp_path.joinpath(FILENAME).write_text(
+        "\n".join("\t".join(row) for row in sorted(ROWS)) + "\n", encoding="utf-8"
+    )
+    for cls in (FreqDict, StressDict):
+        monkeypatch.setattr(cls.__init__, "__kwdefaults__", {"data_dir": tmp_path})
+    monkeypatch.setitem(sys.modules, "gradio", MagicMock())
+    spec = importlib.util.spec_from_file_location("ruts_demo", ROOT / "demo" / "app.py")
+    assert spec and spec.loader
+    app = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(app)
+    for text in app.EXAMPLES.values():
+        result = app.compute(text, app.DEFAULT_LAYERS)
+        assert result["readable"] and not result["readability"].empty
+    result = app.compute("Hello, world! 2024.", app.DEFAULT_LAYERS)
+    assert not result["readable"] and result["summary"] == app.NO_WORDS_NOTE
+
+
+def test_version_of_the_notebooks():
+    """Ноутбуки и их страницы просят минорную версию пакета"""
+    major, minor = PROJECT["version"].split(".")[:2]
+    for notebook in sorted((ROOT / "examples").glob("*.ipynb")):
+        text = notebook.read_text(encoding="utf-8")
+        assert f"< ({major}, {minor}):" in text, notebook.name
+        assert f"ruts>={major}.{minor}" in text, notebook.name
+        assert f"ruTS {major}.{minor} или новее" in text, notebook.name
+    for page, phrase in (
+        ("examples/README.md", "или новее"),
+        ("docs/examples.md", "или новее"),
+        ("docs/examples.en.md", "or newer"),
+    ):
+        assert f"ruTS {major}.{minor} {phrase}" in (ROOT / page).read_text(encoding="utf-8")
