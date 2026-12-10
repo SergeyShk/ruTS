@@ -3002,7 +3002,7 @@
 <li><code>SourceError</code> - источник без разбора зависимостей, без частей речи, без лемм, если класс их требует, или без слов.</li>
 </ul>
 <p>Класс расширяет <code>SyntaxStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/syntax_stats/">anyTS</a> русским слоем. Строку и <code>Document</code> без разбора зависимостей разбирает <a href="#parse_document"><code>parse_document</code></a>: части речи, признаки и леммы дает морфологический анализатор <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения, отношения <a href="https://universaldependencies.org/u/dep/">Universal Dependencies</a> - синтаксический парсер <a href="https://github.com/SergeyShk/ruSyntax">ruSyntax</a>. Качество статистик ограничено качеством разбора: на эталонных деревьях SynTagRus test (UD 2.19) с токенами эталона смещение статистик по корпусу - в пределах ±5 %, кроме пассива (−14 %: возвратный пассив научных и новостных текстов ruMorph размечает средним залогом), доли дополнений перед глаголом (−11 %), предложных цепочек на предложение (+9 %), наибольшей длины предложной цепочки и длины причастного оборота (+6 %). Клаузы, причастные обороты, отрицания и расщепленные сказуемые определяются по правилам русского языка из карточек метрик. Синтаксические маркеры канцелярита - пассив, причастные обороты, цепочки родительных падежей, расщепленные сказуемые и отношение существительных к глаголам. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>SYNTAX_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
-<p>Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (<code>TreeWord</code>), например <code>get_tree(parse_document(text)).words</code>, где <code>get_tree</code> - из <code>anyts.document</code>, а <code>parse_document</code> - из <code>ruts</code>. Значение не <code>TreeWord</code> дает <code>SourceTypeError</code>.</p>
+<p>Карточки метрик называют исходные признаки работы Иванова, Солнышкиной и Соловьёва и их корреляцию с классом школьного учебника. Функции дерева и русских конструкций принимают слова дерева документа (<code>TreeWord</code>), например <code>get_tree(parse_document(text)).words</code>, где <code>get_tree</code> и <code>parse_document</code> - из <code>ruts.utils</code>. Значение не <code>TreeWord</code> дает <code>SourceTypeError</code>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -3527,8 +3527,8 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="dependency_distances">Длина зависимости<a class="headerlink" href="#dependency_distances" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mean_dependency_distance</code> · <code>std_dependency_distance</code> · <code>max_dependency_distance</code> · <code>p_adjacent_dependencies</code></p>
-<!-- core: stats/syntax_stats.md:calc_dependency_distances a92a9c3 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dependency_distances</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:calc_dependency_distances 592dff4 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dependency_distances</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Длины зависимостей (Liu 2008): расстояние между словом и его вершиной в позициях слов (<code>get_words</code>) без учета знаков препинания, в порядке слов. Вершина предложения и слово, вершина которого лежит вне последовательности или является знаком препинания, пропускаются.</p>
 <table>
@@ -3547,16 +3547,21 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева, например слова предложения</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Средняя длина зависимости растет с длиной предложения, а наибольшая - лучший из древесных признаков на уровне отдельного предложения.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_dependency_distances</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
 <span class="n">document</span> <span class="o">=</span> <span class="n">parse_document</span><span class="p">(</span>
     <span class="s2">"Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."</span>
@@ -3574,8 +3579,8 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="tree_depth">Глубина дерева<a class="headerlink" href="#tree_depth" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>tree_depth</code></p>
-<!-- core: stats/syntax_stats.md:calc_tree_depth d6f1ca1 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_tree_depth</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:calc_tree_depth e8778f2 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_tree_depth</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Глубина дерева зависимостей: самый длинный путь от вершины предложения до листа в связях между словами, через знаки препинания; для нескольких предложений - максимум, для предложения из одного слова - 0.</p>
 <table>
@@ -3593,6 +3598,12 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;"><code>list[TreeWord]</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева, например слова предложения</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>
@@ -3617,8 +3628,8 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="valency">Валентность финитных глаголов<a class="headerlink" href="#valency" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>verb_valency</code></p>
-<!-- core: stats/syntax_stats.md:calc_valency ad471db -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_valency</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:calc_valency 662b8a4 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_valency</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Валентность слова: число его зависимых слов (<code>get_children</code>), кроме связей <code>cc</code>, <code>conj</code>, <code>parataxis</code> и <code>punct</code> и их подтипов (<code>parataxis:discourse</code>) из <code>anyts.constants.VALENCY_IGNORED_DEPS</code>.</p>
 <table>
@@ -3637,6 +3648,12 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Финитный глагол - <a href="#is_finite_verb"><code>is_finite_verb</code></a>; валентность - признак <code>VERBS_DEP</code> работы (r = 0.43).</p>
@@ -3644,8 +3661,8 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="coordination_chains">Сочинительные цепочки<a class="headerlink" href="#coordination_chains" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>coordination_chains_per_sent</code> · <code>mean_coordination_chain_len</code></p>
-<!-- core: stats/syntax_stats.md:calc_coordination_chains 64d509d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_coordination_chains</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:calc_coordination_chains 3bd98b1 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_coordination_chains</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Длины сочинительных цепочек в порядке их первых слов. Цепочка - группа слов, связанных <code>conj</code> или его подтипом, к какому бы слову ни присоединялся каждый однородный член: Universal Dependencies вешает каждый однородный член на первый (<code>груши → яблоки</code>, <code>сливы → яблоки</code>), ClearNLP - на предыдущий (<code>груши → яблоки</code>, <code>сливы → груши</code>); в обоих случаях <code>яблоки, груши и сливы</code> - одна цепочка из трех слов. Вложенное сочинение (<code>кошки и собаки, или птицы</code>) и перечисление, разбитое между несколькими вершинами, - тоже одна цепочка. Длина цепочки - число ее слов; однородный член, вершина которого лежит вне последовательности, с ней не связывается.</p>
 <table>
@@ -3664,6 +3681,12 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева, например слова предложения</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Признаки работы: <code>SOCHIN_NUMBER</code> (r = 0.93) - число цепочек на предложение, <code>AVERAGE_SOCHIN_LENGTH</code> (r = 0.87) - их средняя длина.</p>
@@ -3671,15 +3694,15 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="clauses">Клаузы<a class="headerlink" href="#clauses" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>clauses_per_sent</code> · <code>mean_clause_len</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_clause_head</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью <code>xcomp</code> клаузу возглавляет личная форма, кроме перифразы («давай пойдём»), и инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical_parataxis"><code>is_parenthetical_parataxis</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<p>Проверяет, возглавляет ли слово клаузу: вершина предложения или слово со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code>, <code>parataxis</code> и их подтипами (<code>anyts.constants.CLAUSE_DEPS</code>), кроме полных причастий и деепричастий, обороты которых считаются отдельно, инфинитивов при существительном без относительного слова («желание уйти»), обособленного определения и сравнения без своих подлежащего и связки («событий, достойных революции», «рассыпались, как горох»). Со связью <code>xcomp</code> клаузу возглавляет личная форма, кроме перифразы (<code>is_infinitive_periphrasis</code>: «давай пойдём», «пойду посмотрю»), и инфинитив <code>is_infinitive_clause</code>. Инфинитив-подлежащее (<code>csubj</code>) модального слова («нужно уйти») своей клаузы не образует. Вставная конструкция (<code>parataxis</code>) и однородное сказуемое (связь <code>conj</code> от вершины клаузы) образуют свою клаузу, только если могут быть сказуемым (<a href="#is_predicate"><code>is_predicate</code></a>): «Он сказал: „Уходи“» - клауза, а вводные слова («например», «кажется»; <a href="#is_parenthetical_parataxis"><code>is_parenthetical_parataxis</code></a>), на которые парсер тоже вешает <code>parataxis</code>, - нет.</p>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли инфинитив со связью <code>xcomp</code> свою клаузу («хочет уйти»): не возглавляет, если образует одну предикацию со своей вершиной (<code>is_infinitive_periphrasis</code>) или стоит в обороте («решивший уйти», «желая уйти»).</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_periphrasis</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_periphrasis</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, образует ли инфинитив или личная форма под <code>xcomp</code> одну предикацию со своей вершиной: модальным или фазовым глаголом или модальным словом из <code>INFINITIVE_PERIPHRASES</code> («может уйти», «начал читать», «нужно уйти»), краткой формой модального прилагательного из <code>MODAL_SHORT_ADJECTIVES</code> («готов уйти») или побудительным «давай», «давайте» из <code>HORTATIVE_WORDS</code> без отрицания («давайте играть», «давай пойдём», но не «не давайте детям играть»).</p>
+<p>Проверяет, образует ли инфинитив или личная форма под <code>xcomp</code> одну предикацию со своей вершиной. Личная форма без своего подлежащего образует ее всегда («пойду посмотрю», «сидит завтракает»), остальные - с модальным или фазовым глаголом или модальным словом из <code>INFINITIVE_PERIPHRASES</code> («может уйти», «начал читать», «нужно уйти»), краткой формой модального прилагательного из <code>MODAL_SHORT_ADJECTIVES</code> («готов уйти») или побудительным «давай», «давайте» из <code>HORTATIVE_WORDS</code> без отрицания («давайте играть», «давай пойдём», но не «не давайте детям играть»).</p>
 <table>
 <thead>
 <tr>
@@ -3691,7 +3714,7 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
@@ -3702,7 +3725,7 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="subordinate_clauses">Придаточные клаузы<a class="headerlink" href="#subordinate_clauses" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>subordinate_clauses_per_sent</code> · <code>p_complex_sents</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_subordinate_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_subordinate_clause_head</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли слово придаточную клаузу: вершина клаузы (<code>is_clause_head</code>), сказуемое которой не инфинитив, со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code>, <code>csubj</code> и их подтипами, однородное сказуемое придаточной клаузы, а также клауза <code>conj</code> или <code>parataxis</code> с подчинительным союзом (<code>is_subordinating_mark</code>: «ушел, ибо устал») и однородные ей сказуемые со своим подлежащим, но не с общим.</p>
 <table>
@@ -3716,14 +3739,14 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
 </tbody>
 </table>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_subordinating_mark</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_subordinating_mark</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, подчинительный ли союз (связь <code>mark</code>) при однородном члене или вставной конструкции: союз из <code>SUBORDINATING_MARKS</code> со словами составного союза («потому что») или «как» в «после того как», «с тех пор как». Не подчинительные - союз после «не то» и «всё равно» («не то что»), союз при сказуемом, у которого после него есть соотносительное «то» не из вложенного «если..., то» («когда пришел, то...»), и «что», «чем» в роли местоимения или частицы: «что ж», «что за» и в начале реплики, которая кончается вопросом или восклицанием («А что вы сделаете?»).</p>
 <table>
@@ -3737,7 +3760,7 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
@@ -3749,7 +3772,7 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="infinitive_clauses">Инфинитивные клаузы<a class="headerlink" href="#infinitive_clauses" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>infinitive_clauses_per_sent</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause_head</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive_clause_head</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли слово инфинитивную клаузу: инфинитив со связью <code>xcomp</code>, который образует свою клаузу (<code>is_infinitive_clause</code>: «хочет уйти»), инфинитив-вершина клаузы со связью <code>ccomp</code>, <code>advcl</code>, <code>acl</code> или <code>csubj</code> («пришел, чтобы помочь»), а также однородный ему инфинитив.</p>
 <table>
@@ -3763,7 +3786,7 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
@@ -3773,10 +3796,9 @@ T-единиц на предложение                                  |   
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_clause_head</span><span class="p">,</span> <span class="n">is_infinitive_clause_head</span><span class="p">,</span> <span class="n">is_subordinate_clause_head</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
 <span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Он хочет уйти, но может остаться, если его попросят."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[</span><span class="n">word</span><span class="o">.</span><span class="n">form</span> <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">words</span> <span class="k">if</span> <span class="n">is_clause_head</span><span class="p">(</span><span class="n">word</span><span class="p">)]</span>
@@ -3815,8 +3837,8 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="noun_modifiers">Модификаторы существительного<a class="headerlink" href="#noun_modifiers" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>modifiers_per_noun</code></p>
-<!-- core: stats/syntax_stats.md:count_noun_modifiers cf97360 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">count_noun_modifiers</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:count_noun_modifiers 37090e1 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">count_noun_modifiers</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Считает модификаторы именной группы: зависимые слова (<code>get_children</code>) со связями <code>amod</code>, <code>det</code>, <code>nmod</code>, <code>nummod</code>, <code>acl</code> и их подтипами (<code>anyts.constants.NOUN_MODIFIER_DEPS</code>); <code>conj</code> и <code>appos</code> модификаторами не являются.</p>
 <table>
@@ -3835,6 +3857,12 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Число модификаторов - признак <code>NOUNS_DEP</code> работы (r = 0.88).</p>
@@ -3849,10 +3877,10 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="genitive_chains">Цепочки родительных падежей<a class="headerlink" href="#genitive_chains" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>genitive_chains_per_sent</code> · <code>max_genitive_chain_len</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_genitive_chains</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_genitive_chains</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
 </code></pre></div>
 <p>Длины цепочек родительных падежей в порядке слов - цепочек <a href="#calc_modifier_chains"><code>calc_modifier_chains</code></a>, модификаторы которых - беспредложные определения в родительном падеже: «повышение эффективности использования ресурсов» - цепочка длины 3.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_genitive_modifier</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_genitive_modifier</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово беспредложным определением в родительном падеже: слово со связью <code>nmod</code> в родительном падеже без зависимого предлога (<code>case</code>) - «дом отца», но не «дом у дороги».</p>
 <table>
@@ -3866,13 +3894,13 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>tokens</code></td>
+<td style="text-align: left;"><code>words</code></td>
 <td style="text-align: left;"><code>list[TreeWord]</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева (<code>calc_genitive_chains</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева (<code>is_genitive_modifier</code>)</td>
@@ -3882,10 +3910,9 @@ T-единиц на предложение                                  |   
 <div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Код</label><label for="__tabbed_5_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_genitive_chains</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
 <span class="n">document</span> <span class="o">=</span> <span class="n">parse_document</span><span class="p">(</span>
     <span class="s2">"Повышение эффективности использования ресурсов предприятия обсуждалось на совещании."</span>
@@ -3903,10 +3930,10 @@ T-единиц на предложение                                  |   
 <div class="metric-card">
 <h3 id="nominal_chains">Именные цепочки<a class="headerlink" href="#nominal_chains" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>nominal_chains_per_sent</code> · <code>max_nominal_chain_len</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_nominal_chains</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_nominal_chains</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
 </code></pre></div>
-<p>Длины именных цепочек в порядке слов - цепочек <a href="#calc_modifier_chains"><code>calc_modifier_chains</code></a>, звенья которых - определения в родительном падеже и дополнения с предлогом в любом порядке: «запрет на ввоз товаров» - цепочка длины 2. Предложная группа - сама звено, поэтому при глаголе та же группа дает цепочку длиннее, чем в роли подлежащего: «сидел во втором ряду кресел» - длина 2, «второй ряд кресел пустовал» - цепочки нет. Цепочки родительных падежей и предложные цепочки - частные случаи именной; на TextsByGrade именные цепочки связаны с классом текста сильнее (ρ = 0.74 против 0.65 и 0.61).</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_nominal_chain_link</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<p>Длины именных цепочек в порядке слов - цепочек <a href="#calc_modifier_chains"><code>calc_modifier_chains</code></a>, звенья которых - определения в родительном падеже и дополнения с предлогом в любом порядке: «запрет на ввоз товаров» - цепочка длины 2. Предложная группа - сама звено, поэтому при глаголе та же группа дает цепочку длиннее, чем в роли подлежащего: «сидел во втором ряду кресел» - длина 2, «второй ряд кресел пустовал» - цепочки нет. Цепочки родительных падежей и предложные цепочки - частные случаи именной; на TextsByGrade именные цепочки связаны с классом текста сильнее (ρ = 0.74 против 0.65 и 0.62).</p>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_nominal_chain_link</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово звеном именной цепочки: беспредложным определением в родительном падеже (<a href="#genitive_chains"><code>is_genitive_modifier</code></a>) или дополнением с предлогом (<code>is_prep_complement</code>).</p>
 <table>
@@ -3920,13 +3947,13 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>tokens</code></td>
+<td style="text-align: left;"><code>words</code></td>
 <td style="text-align: left;"><code>list[TreeWord]</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева (<code>calc_nominal_chains</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева (<code>is_nominal_chain_link</code>)</td>
@@ -3936,10 +3963,9 @@ T-единиц на предложение                                  |   
 <div class="tabbed-set tabbed-alternate" data-tabs="6:2"><input checked="checked" id="__tabbed_6_1" name="__tabbed_6" type="radio" /><input id="__tabbed_6_2" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="__tabbed_6_1">Код</label><label for="__tabbed_6_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_nominal_chains</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
 <span class="n">document</span> <span class="o">=</span> <span class="n">parse_document</span><span class="p">(</span>
     <span class="s2">"Запрет на ввоз товаров отменили, и о повышении эффективности работы отдела больше не говорили."</span>
@@ -3959,60 +3985,9 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>participle_clauses_per_sent</code> · <code>mean_participle_clause_len</code></p>
 <!-- core: stats/syntax_stats.md:SyntaxStats-participle_clauses 7e84531 -->
 <p>Обороты, которые возглавляют слова крючка <code>is_participle_clause</code>; длина оборота - число слов фразы его вершины (<code>phrase_len</code>), так что каждый из однородных оборотов считается отдельно.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_participle_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_participle_clause</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, возглавляет ли слово причастный оборот: полное причастие (<a href="#is_finite_verb"><code>is_participle</code></a>) не в вершине предложения и без связки, хотя бы с одним зависимым словом, не считая сочинительных и вставных связей, а также предлога и определителя причастия в роли существительного («между отмирающим»). Признаки работы - <code>PRICH_RATE</code> (r = 0.91) и <code>PRICH_V</code>.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Параметр</th>
-<th style="text-align: left;">Тип</th>
-<th style="text-align: left;">По умолчанию</th>
-<th style="text-align: left;">Описание</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>token</code></td>
-<td style="text-align: left;"><code>TreeWord</code></td>
-<td style="text-align: left;">-</td>
-<td style="text-align: left;">Слово дерева</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="metric-card">
-<h3 id="converb_clauses">Деепричастные обороты<a class="headerlink" href="#converb_clauses" title="Permanent link">&para;</a></h3>
-<p class="metric-meta"><code>converb_clauses_per_sent</code> · <code>mean_converb_clause_len</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_converb_clause</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-</code></pre></div>
-<p>Проверяет, возглавляет ли слово деепричастный оборот: деепричастие (<a href="#is_finite_verb"><code>is_converb</code></a>) хотя бы с одним зависимым словом, не считая сочинительных и вставных связей. Длина оборота - число слов фразы деепричастия (<code>phrase_len</code>). Признаки работы - <code>DEEPRICH_RATE</code> (r = 0.44) и <code>DEEPRICH_V</code>.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Параметр</th>
-<th style="text-align: left;">Тип</th>
-<th style="text-align: left;">По умолчанию</th>
-<th style="text-align: left;">Описание</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>token</code></td>
-<td style="text-align: left;"><code>TreeWord</code></td>
-<td style="text-align: left;">-</td>
-<td style="text-align: left;">Слово дерева</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="metric-card">
-<h3 id="passive">Пассив<a class="headerlink" href="#passive" title="Permanent link">&para;</a></h3>
-<p class="metric-meta"><code>p_passive</code> · <code>p_agentless_passive</code></p>
-<!-- core: stats/syntax_stats.md:is_passive 1692221 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_passive</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
-</code></pre></div>
-<p>Проверяет, является ли слово пассивной глагольной формой: глаголом с <code>Voice=Pass</code> или с зависимым <code>nsubj:pass</code>, <code>csubj:pass</code>, <code>aux:pass</code> либо <code>nsubjpass</code>, <code>csubjpass</code>, <code>auxpass</code> ClearNLP (<code>PASSIVE_DEPS</code>).</p>
 <table>
 <thead>
 <tr>
@@ -4031,14 +4006,71 @@ T-единиц на предложение                                  |   
 </tr>
 </tbody>
 </table>
-<!-- core: stats/syntax_stats.md:has_agent a130004 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">has_agent</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</div>
+<div class="metric-card">
+<h3 id="converb_clauses">Деепричастные обороты<a class="headerlink" href="#converb_clauses" title="Permanent link">&para;</a></h3>
+<p class="metric-meta"><code>converb_clauses_per_sent</code> · <code>mean_converb_clause_len</code></p>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_converb_clause</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, есть ли у слова агенс: зависимое <code>obl:agent</code> или <code>agent</code> ClearNLP (<code>AGENT_DEPS</code>). Аргумент и ошибка - те же, что у <code>is_passive</code>.</p>
-<!-- core: stats/syntax_stats.md:is_agentless 892f21e -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_agentless</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<p>Проверяет, возглавляет ли слово деепричастный оборот: деепричастие (<a href="#is_finite_verb"><code>is_converb</code></a>) хотя бы с одним зависимым словом, не считая сочинительных и вставных связей. Длина оборота - число слов фразы деепричастия (<code>phrase_len</code>). Признаки работы - <code>DEEPRICH_RATE</code> (r = 0.44) и <code>DEEPRICH_V</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Слово дерева</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="metric-card">
+<h3 id="passive">Пассив<a class="headerlink" href="#passive" title="Permanent link">&para;</a></h3>
+<p class="metric-meta"><code>p_passive</code> · <code>p_agentless_passive</code></p>
+<!-- core: stats/syntax_stats.md:is_passive 2feb16e -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_passive</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<p>Проверяет, является ли слово пассивной формой (<code>is_passive</code>) без агенса (<code>has_agent</code>), с тем же аргументом и ошибкой.</p>
+<p>Проверяет, является ли слово пассивной глагольной формой: глаголом с <code>Voice=Pass</code> или с зависимым <code>nsubj:pass</code>, <code>csubj:pass</code>, <code>aux:pass</code> либо <code>nsubjpass</code>, <code>csubjpass</code>, <code>auxpass</code> ClearNLP (<code>PASSIVE_DEPS</code>).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Слово дерева</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
+</tbody>
+</table>
+<!-- core: stats/syntax_stats.md:has_agent fb4076a -->
+<div class="signature highlight"><pre><span></span><code><span class="n">has_agent</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+<p>Проверяет, есть ли у слова агенс: зависимое <code>obl:agent</code> или <code>agent</code> ClearNLP (<code>AGENT_DEPS</code>). Аргументы и ошибка - те же, что у <code>is_passive</code>.</p>
+<!-- core: stats/syntax_stats.md:is_agentless 12778fe -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_agentless</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+<p>Проверяет, является ли слово пассивной формой (<code>is_passive</code>) без агенса (<code>has_agent</code>), с теми же аргументами и ошибкой.</p>
 <p>В русском языке пассив - страдательные причастия и возвратный пассив («проводится»), форма без агенса - «дом построен», но не «дом построен рабочими».</p>
 </div>
 <div class="metric-card">
@@ -4046,16 +4078,16 @@ T-единиц на предложение                                  |   
 <p class="metric-meta"><code>infinitives_per_sent</code> · <code>negations_per_sent</code> · <code>split_predicates_per_sent</code></p>
 <!-- core: stats/syntax_stats.md:SyntaxStats-constructions 4d8a10f -->
 <p>Инфинитивы (<code>is_infinitive</code> из <code>anyts.utils</code>), слова отрицания крючка <code>is_negation</code> и расщепленные сказуемые крючка <code>find_split_predicates</code> на предложение.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_negation</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_negation</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово отрицательной частицей - частицей (<code>PART</code>) с признаком <code>Polarity=Neg</code> или частицей «не», «ни» (<code>NEGATION_PARTICLES</code>); союз «ни» в конструкции «ни… ни» отрицанием не считается. Отрицания - признак <code>NEG</code> работы (r = 0.70).</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">find_split_predicates</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">find_split_predicates</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_light_verb</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_light_verb</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_reflexive</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_reflexive</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_split_predicate_noun</span><span class="p">(</span><span class="n">token</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">verb</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_split_predicate_noun</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">verb</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Расщепленные сказуемые - пары глагола и существительного в порядке слов: легкий глагол (<code>is_light_verb</code>) с леммой из <code>LIGHT_VERBS</code> (осуществлять, проводить, оказывать и возвратный пассив вроде проводиться) с именной частью (<code>is_split_predicate_noun</code>) - существительным с отглагольной леммой (<code>ruts.utils.is_verbal_noun</code>) или леммой из <code>SPLIT_PREDICATE_NOUNS</code> (роль, работа, помощь) при глаголе своего оборота <code>verb</code> (оказать помощь, но не получить работу). У глагола берется не больше одной именной части в порядке предпочтения <code>obj</code>, <code>nsubj:pass</code>, <code>nsubj</code> (только у возвратного или пассивного глагола, <code>is_reflexive</code>), <code>iobj</code>, <code>nmod</code>, <code>obl</code>; предложные обстоятельства и агенс пассива (<code>obl:agent</code>, творительный <code>obl</code>) не учитываются.</p>
 <table>
@@ -4069,13 +4101,13 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>tokens</code></td>
+<td style="text-align: left;"><code>words</code></td>
 <td style="text-align: left;"><code>list[TreeWord]</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева (<code>find_split_predicates</code>)</td>
@@ -4091,10 +4123,9 @@ T-единиц на предложение                                  |   
 <div class="tabbed-set tabbed-alternate" data-tabs="7:2"><input checked="checked" id="__tabbed_7_1" name="__tabbed_7" type="radio" /><input id="__tabbed_7_2" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="__tabbed_7_1">Код</label><label for="__tabbed_7_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.syntax_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">find_split_predicates</span><span class="p">,</span> <span class="n">is_negation</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
 <span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Проверка проводится ежегодно, но решение не было принято."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>
 <span class="p">[(</span><span class="n">verb</span><span class="o">.</span><span class="n">form</span><span class="p">,</span> <span class="n">noun</span><span class="o">.</span><span class="n">form</span><span class="p">)</span> <span class="k">for</span> <span class="n">verb</span><span class="p">,</span> <span class="n">noun</span> <span class="ow">in</span> <span class="n">find_split_predicates</span><span class="p">(</span><span class="n">words</span><span class="p">)]</span>
@@ -4237,8 +4268,8 @@ T-единиц на предложение                                  |   
 </div>
 </div>
 <h2 id="get_words">Слова последовательности<a class="headerlink" href="#get_words" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:get_words bf0ccab -->
-<div class="signature highlight"><pre><span></span><code><span class="n">get_words</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:get_words 1b25a49 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">get_words</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Слова последовательности слов дерева в их порядке: слова с буквой или цифрой, поэтому знаки препинания и символы пропускаются.</p>
 <table>
@@ -4257,11 +4288,17 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева, например слова предложения</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="is_root">Вершина предложения<a class="headerlink" href="#is_root" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:is_root f100f85 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_root</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:is_root 7e6d7e4 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_root</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово вершиной своего предложения: у него нет вершины.</p>
 <table>
@@ -4280,11 +4317,17 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="base_dep">Базовое отношение<a class="headerlink" href="#base_dep" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:base_dep bce7c64 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">base_dep</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:base_dep 9a89a2d -->
+<div class="signature highlight"><pre><span></span><code><span class="n">base_dep</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Отношение слова без подтипа, который Universal Dependencies отделяет двоеточием: <code>nsubj:pass</code> дает <code>nsubj</code>, <code>expl:pass</code> - <code>expl</code>; слово без отношения дает пустую строку.</p>
 <table>
@@ -4303,11 +4346,17 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="get_children">Зависимые слова<a class="headerlink" href="#get_children" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:get_children fb62782 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">get_children</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:get_children 33644c9 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">get_children</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Зависимые слова у слова, кроме знаков препинания и символов.</p>
 <table>
@@ -4326,27 +4375,33 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
-<!-- core: stats/syntax_stats.md:count_children ec49132 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">count_children</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:count_children e224817 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">count_children</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<p>Количество зависимых слов у слова; аргумент - тот же, что у <code>get_children</code>.</p>
-<!-- core: stats/syntax_stats.md:subtree_len b6a3e96 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">subtree_len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<p>Количество зависимых слов у слова; аргументы - те же, что у <code>get_children</code>.</p>
+<!-- core: stats/syntax_stats.md:subtree_len 0c1731c -->
+<div class="signature highlight"><pre><span></span><code><span class="n">subtree_len</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<p>Количество слов в поддереве слова: само слово и все его прямые и косвенные зависимые без знаков препинания; аргумент - тот же, что у <code>get_children</code>.</p>
-<!-- core: stats/syntax_stats.md:phrase_len 1eb9059 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">phrase_len</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<p>Количество слов в поддереве слова: само слово и все его прямые и косвенные зависимые без знаков препинания; аргументы - те же, что у <code>get_children</code>.</p>
+<!-- core: stats/syntax_stats.md:phrase_len 724384f -->
+<div class="signature highlight"><pre><span></span><code><span class="n">phrase_len</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<p>Количество слов во фразе слова (<code>get_phrase</code>) без знаков препинания; аргумент - тот же, что у <code>get_children</code>.</p>
-<!-- core: stats/syntax_stats.md:get_phrase c7b1434 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">get_phrase</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<p>Количество слов во фразе слова (<code>get_phrase</code>) без знаков препинания; аргументы - те же, что у <code>get_children</code>.</p>
+<!-- core: stats/syntax_stats.md:get_phrase 88cd1f5 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">get_phrase</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
-<p>Слова фразы слова в порядке текста: его поддерево (<code>get_subtree</code>) без его однородных членов и сочинительных союзов (<code>conj</code>, <code>cc</code>, <code>anyts.constants.PHRASE_SKIPPED_DEPS</code>) с их поддеревьями, так что каждый из однородных оборотов («вынимая саблю и начиная махать ею») стоит отдельно; аргумент - тот же, что у <code>get_children</code>.</p>
+<p>Слова фразы слова в порядке текста: его поддерево (<code>get_subtree</code>) без его однородных членов и сочинительных союзов (<code>conj</code>, <code>cc</code>, <code>anyts.constants.PHRASE_SKIPPED_DEPS</code>) с их поддеревьями, так что каждый из однородных оборотов («вынимая саблю и начиная махать ею») стоит отдельно; аргументы - те же, что у <code>get_children</code>.</p>
 <h2 id="is_finite_verb">Формы глагола<a class="headerlink" href="#is_finite_verb" title="Permanent link">&para;</a></h2>
-<!-- core: utils/tree.md:is_finite_verb d8742ce -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_finite_verb</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: utils/tree.md:is_finite_verb 7a7b9ea -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_finite_verb</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово дерева документа финитным глаголом: часть речи <code>VERB</code> с <code>VerbForm=Fin</code>, поэтому финитный вспомогательный глагол (<code>AUX</code>) им не является.</p>
 <table>
@@ -4365,10 +4420,16 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
-<!-- core: utils/tree.md:is_infinitive ce1791d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: utils/tree.md:is_infinitive 181e1d3 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_infinitive</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово дерева документа инфинитивом: <code>VerbForm=Inf</code> при любой части речи.</p>
 <table>
@@ -4387,62 +4448,23 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_participle</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_participle</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_converb</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_converb</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p><code>is_participle</code> проверяет, является ли слово дерева полным причастием (<code>VerbForm=Part</code> без <code>Variant=Short</code>), <code>is_converb</code> - деепричастием (<code>VerbForm=Conv</code>); аргумент - то же слово дерева.</p>
 <h2 id="is_predicate">Сказуемое клаузы<a class="headerlink" href="#is_predicate" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">is_predicate</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, может ли слово быть сказуемым своей клаузы: глагол (<code>VERB</code>, служебный <code>AUX</code> - с формой глагола, поэтому частица «бы» не сказуемое), краткая форма («организован», «упитаны»; <a href="#verb_form"><code>verb_form</code></a>), слово с собственным подлежащим (<code>nsubj</code>, <code>csubj</code> и их подтипы) или со связкой (<code>cop</code>), поэтому именное сказуемое («он высок») проходит, а вводное наречие («конечно») - нет.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Параметр</th>
-<th style="text-align: left;">Тип</th>
-<th style="text-align: left;">По умолчанию</th>
-<th style="text-align: left;">Описание</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>token</code></td>
-<td style="text-align: left;"><code>TreeWord</code></td>
-<td style="text-align: left;">-</td>
-<td style="text-align: left;">Слово дерева</td>
-</tr>
-</tbody>
-</table>
-<h2 id="verb_form">Форма глагола<a class="headerlink" href="#verb_form" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">verb_form</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
-</code></pre></div>
-<p>Форма глагола слова, по которой ядро anyTS судит о сказуемых, клаузах и причастных оборотах: признак <code>VerbForm</code>, а у краткой формы причастия и прилагательного (<code>Variant=Short</code>) - <code>Fin</code>, так как краткая форма - сказуемое своей клаузы; под <code>xcomp</code> она - часть сказуемого вершины («оказался прав») и формы глагола не имеет. Пустая строка - у слова нет формы глагола. Это крючок <code>verb_form</code> класса <code>SyntaxStats</code>.</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Параметр</th>
-<th style="text-align: left;">Тип</th>
-<th style="text-align: left;">По умолчанию</th>
-<th style="text-align: left;">Описание</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><code>token</code></td>
-<td style="text-align: left;"><code>TreeWord</code></td>
-<td style="text-align: left;">-</td>
-<td style="text-align: left;">Слово дерева</td>
-</tr>
-</tbody>
-</table>
-<h2 id="is_parenthetical_parataxis">Вводная вставная конструкция<a class="headerlink" href="#is_parenthetical_parataxis" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:is_parenthetical_parataxis 4957a19 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical_parataxis</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
-</code></pre></div>
-<p>Проверяет, является ли вставная конструкция вводным словом, а не вводным предложением: слово со связью <code>parataxis:discourse</code> без собственных <code>mark</code> и <code>nsubj</code> (<code>кажется</code>, <code>скажем</code>). Вводное предложение с ними (<code>как сказал министр</code>, <code>как выяснилось</code>) - клауза.</p>
 <table>
 <thead>
 <tr>
@@ -4461,9 +4483,60 @@ T-единиц на предложение                                  |   
 </tr>
 </tbody>
 </table>
+<h2 id="verb_form">Форма глагола<a class="headerlink" href="#verb_form" title="Permanent link">&para;</a></h2>
+<div class="signature highlight"><pre><span></span><code><span class="n">verb_form</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+</code></pre></div>
+<p>Форма глагола слова, по которой ядро anyTS судит о сказуемых, клаузах и причастных оборотах: признак <code>VerbForm</code>, а у краткой формы причастия и прилагательного (<code>Variant=Short</code>) - <code>Fin</code>, так как краткая форма - сказуемое своей клаузы; под <code>xcomp</code> она - часть сказуемого вершины («оказался прав») и формы глагола не имеет. Пустая строка - у слова нет формы глагола. Это крючок <code>verb_form</code> класса <code>SyntaxStats</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Слово дерева</td>
+</tr>
+</tbody>
+</table>
+<h2 id="is_parenthetical_parataxis">Вводная вставная конструкция<a class="headerlink" href="#is_parenthetical_parataxis" title="Permanent link">&para;</a></h2>
+<!-- core: stats/syntax_stats.md:is_parenthetical_parataxis 9eb8a95 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_parenthetical_parataxis</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+<p>Проверяет, является ли вставная конструкция вводным словом, а не вводным предложением: слово со связью <code>parataxis:discourse</code> без собственных <code>mark</code> и <code>nsubj</code> (<code>кажется</code>, <code>скажем</code>). Вводное предложение с ними (<code>как сказал министр</code>, <code>как выяснилось</code>) - клауза.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>word</code></td>
+<td style="text-align: left;"><code>TreeWord</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Слово дерева</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="calc_modifier_chains">Цепочки модификаторов<a class="headerlink" href="#calc_modifier_chains" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:calc_modifier_chains a9096ac -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_modifier_chains</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">is_modifier</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:calc_modifier_chains ed88753 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_modifier_chains</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">is_modifier</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Длины цепочек вложенных модификаторов в порядке слов. Цепочка - два и более модификатора, каждый из которых висит на предыдущем, как дополнения в <code>повышение эффективности использования ресурсов</code> (длина 3); что считать модификатором (дополнение с предлогом, существительное в родительном падеже), решает проверка языка <code>is_modifier</code>. Цепочка начинается с модификатора, вершина которого модификатором не является, а ее длина - число модификаторов в самой длинной ветви. Связи - те же, что у <code>get_children</code>: знак препинания связью не является.</p>
 <table>
@@ -4488,12 +4561,18 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Является ли слово модификатором цепочки</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Проверка, которую нельзя вызвать, дает <code>SourceTypeError</code>.</p>
 <h2 id="is_prep_complement">Дополнения с предлогом<a class="headerlink" href="#is_prep_complement" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:is_prep_complement dbd41f7 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">is_prep_complement</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:is_prep_complement fd8405c -->
+<div class="signature highlight"><pre><span></span><code><span class="n">is_prep_complement</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, является ли слово дополнением с предлогом: слово со связью <code>nmod</code> или <code>obl</code> либо их подтипом (<code>anyts.constants.PREP_COMPLEMENT_DEPS</code>) или сказуемое со связкой или собственным подлежащим вне определительной придаточной клаузы (<code>acl</code>), например именное сказуемое языка без связки в настоящем времени, у которого есть зависимое со связью <code>case</code> - предлог (<code>ADP</code>) или первое слово составного предлога (<code>fixed</code>: <em>в течение</em>). Существительное в падеже без предлога и притяжательный показатель дополнениями с предлогом не являются.</p>
 <table>
@@ -4512,11 +4591,17 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="dependency_triples">Тройки зависимостей<a class="headerlink" href="#dependency_triples" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:dependency_triples 2cc48fb -->
-<div class="signature highlight"><pre><span></span><code><span class="n">dependency_triples</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:dependency_triples 2ba493a -->
+<div class="signature highlight"><pre><span></span><code><span class="n">dependency_triples</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Тройки зависимостей слов предложения (<code>get_words</code>) в их порядке: часть речи вершины слова - ближайшего слова над ним через знаки препинания, - его отношение без подтипа (<code>base_dep</code>) и его собственная часть речи, например <code>("NOUN", "amod", "ADJ")</code> для <em>красный дом</em>. Вершина предложения и слово, над которым нет слова, дают пустую вершину и отношение <code>root</code>, какой бы ни была их метка.</p>
 <table>
@@ -4535,12 +4620,18 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слова дерева предложения</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Слова, которые не список объектов <code>TreeWord</code>, дают <code>SourceTypeError</code>.</p>
 <h2 id="calc_edit_distance">Редакционное расстояние и схожесть мультимножеств<a class="headerlink" href="#calc_edit_distance" title="Permanent link">&para;</a></h2>
-<!-- core: stats/syntax_stats.md:calc_edit_distance c75df9c -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_edit_distance</span><span class="p">(</span><span class="n">sents</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:calc_edit_distance f739872 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_edit_distance</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Среднее редакционное расстояние элементов соседних предложений: расстояние Левенштейна каждых двух - наименьшее число вставок, удалений и замен, которые превращают одно в другое, - деленное на число элементов более длинного, 0 для одинаковых последовательностей и 1 для последовательностей без общих элементов; <code>nan</code>, если предложений меньше двух.</p>
 <table>
@@ -4559,11 +4650,17 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Элементы каждого предложения, например его части речи</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Предложения, которые не список списков, или элементы, которые нельзя хешировать, дают <code>SourceTypeError</code>.</p>
-<!-- core: stats/syntax_stats.md:calc_multiset_similarity 3c6c790 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_multiset_similarity</span><span class="p">(</span><span class="n">sents</span><span class="p">)</span>
+<!-- core: stats/syntax_stats.md:calc_multiset_similarity c9fe64e -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_multiset_similarity</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Средняя схожесть мультимножеств элементов соседних предложений: взвешенный коэффициент Жаккара каждых двух - общие элементы, каждый столько раз, сколько он встречается в предложении, где его меньше, деленные на элементы обоих, каждый столько раз, сколько он встречается в предложении, где его больше, - 1 для одинаковых мультимножеств и для двух пустых, 0 для непересекающихся; <code>nan</code>, если предложений меньше двух. Отображение читается по ключам, как множество.</p>
 <table>
@@ -4582,12 +4679,18 @@ T-единиц на предложение                                  |   
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Элементы каждого предложения, например его тройки зависимостей</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Предложения, которые не список коллекций, или элементы, которые нельзя хешировать, дают <code>SourceTypeError</code>.</p>
 <h2 id="helpers">Вспомогательные функции<a class="headerlink" href="#helpers" title="Permanent link">&para;</a></h2>
-<!-- core: utils/tree.md:has_feature 962a76b -->
-<div class="signature highlight"><pre><span></span><code><span class="n">has_feature</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+<!-- core: utils/tree.md:has_feature 2a65bc8 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">has_feature</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Проверяет, есть ли у слова дерева документа морфологический признак с заданным значением: <code>has_feature(word, "VerbForm", "Fin")</code>; признак с несколькими значениями (<code>PronType=Int,Rel</code>) несет каждое из них.</p>
 <table>
@@ -4620,7 +4723,7 @@ T-единиц на предложение                                  |   
 </tr>
 </tbody>
 </table>
-<div class="signature highlight"><pre><span></span><code><span class="n">get_lemma</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">get_lemma</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <p>Лемма слова дерева в нижнем регистре по разбору ruMorph с частью речи слова, а не лемма разметки (<code>lemma</code>).</p>
 <table>
@@ -4634,10 +4737,16 @@ T-единиц на предложение                                  |   
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>token</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Слово дерева</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

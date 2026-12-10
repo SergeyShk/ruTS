@@ -2254,7 +2254,7 @@
 
 
 <h1 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h1>
-<p>Jupyter notebooks in the <a href="https://github.com/SergeyShk/ruTS/tree/master/examples">examples/</a> directory of the repository, in Russian. The cell outputs are stored, so the notebooks can be read without running; the button opens a notebook in Google Colab, where it installs everything it needs itself.</p>
+<p>Jupyter notebooks in the <a href="https://github.com/SergeyShk/ruTS/tree/master/examples">examples/</a> directory of the repository, in Russian. The cell outputs are stored, so the notebooks can be read without running; the button opens a notebook in Google Colab, where it installs ruTS 1.0 or newer itself.</p>
 <h2 id="text-walkthrough">Text walkthrough<a class="headerlink" href="#text-walkthrough" title="Permanent link">&para;</a></h2>
 <p><a href="https://colab.research.google.com/github/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg" /></a></p>
 <p><a href="https://github.com/SergeyShk/ruTS/blob/master/examples/01_text_walkthrough.ipynb">01_text_walkthrough.ipynb</a> - Chekhov's short story "The Death of a Government Clerk" through the tools of the library in turn: extractors, statistics classes, highlighting and plots. At the end the statistics of every text of the <code>TextsByGrade</code> dataset are gathered into a table by text grade.</p>
@@ -2274,7 +2274,6 @@
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>examples
 uv<span class="w"> </span>run<span class="w"> </span>jupyter<span class="w"> </span>lab<span class="w"> </span>examples/
 </code></pre></div>
-<p><code>make notebooks</code> executes all notebooks, writes the outputs into the files and strips the execution metadata; the <code>examples.yml</code> workflow runs the notebooks on a schedule and on demand.</p>
 
 
 

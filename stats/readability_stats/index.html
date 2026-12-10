@@ -2741,7 +2741,7 @@
 <li><code>SourceError</code> - источник без слов или предложений;</li>
 <li><code>ParameterError</code> - неизвестный пресет или пресет, который не строка.</li>
 </ul>
-<p>Класс расширяет <code>ReadabilityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/readability_stats/">anyTS</a> для русского языка: <a href="../basic_stats/">базовые статистики</a> ruTS, <a href="#presets">пресеты</a> коэффициентов, русские формулы, шкалы и скорости чтения. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски.</p>
+<p>Класс расширяет <code>ReadabilityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/readability_stats/">anyTS</a> для русского языка: <a href="../basic_stats/">базовые статистики</a> ruTS, <a href="#presets">пресеты</a> коэффициентов, русские формулы, шкалы и скорости чтения. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>READABILITY_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -4027,8 +4027,8 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <!-- core: stats/readability_stats.md:ReadabilityStats-consensus c4a6ea5 -->
 <p>Атрибут <code>consensus_grade</code> - медиана значений формул класса (<code>grade_stats</code>), округленных арифметически, вместе с индексом удобочитаемости Флеша, переведенным в число лет обучения (<code>reading_ease_to_grade</code>) без округления. Библиотека выравнивает границы <code>reading_ease_grades</code> и каждой шкалы <code>preset_reading_ease_grades</code> по своей шкале индекса Флеша, чтобы сводный класс и <code>describe</code> читали значение одинаково.</p>
 <p>Формулы класса в ruTS (<code>ruts.constants.READABILITY_GRADE_STATS</code>) - тест Флеша-Кинкайда, индексы Колман-Лиау, SMOG, ARI, Дейла-Чейла и Ганнинга и формула Соловьёва, Иванова, Солнышкиной.</p>
-<!-- core: stats/readability_stats.md:calc_consensus_grade 27e5998 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_consensus_grade</span><span class="p">(</span><span class="n">grades</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flesch_reading_ease</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">to_grade</span><span class="o">=</span><span class="n">flesch_reading_ease_to_grade</span><span class="p">)</span>
+<!-- core: stats/readability_stats.md:calc_consensus_grade c10005c -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_consensus_grade</span><span class="p">(</span><span class="n">grades</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">flesch_reading_ease</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">to_grade</span><span class="o">=</span><span class="n">flesch_reading_ease_to_grade</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Медиана значений формул класса, округленных арифметически, вместе с индексом Флеша, переведенным в число лет обучения функцией <code>to_grade</code> без округления, - поэтому полоса с классом 8.5 голосует за 8.5.</p>
 <div class="arithmatex">\[
@@ -4061,6 +4061,12 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;"><code>Callable</code></td>
 <td style="text-align: left;"><code>flesch_reading_ease_to_grade</code></td>
 <td style="text-align: left;">Перевод индекса Флеша в число лет обучения</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>
@@ -4364,8 +4370,8 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 </tbody>
 </table>
 <h3 id="scale_level">Полоса шкалы<a class="headerlink" href="#scale_level" title="Permanent link">&para;</a></h3>
-<!-- core: stats/readability_stats.md:scale_level ad443b9 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">scale_level</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">scale</span><span class="p">)</span>
+<!-- core: stats/readability_stats.md:scale_level 17d8100 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">scale_level</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Полоса шкалы для значения: шкала задается нижними границами полос по убыванию, значение попадает в первую полосу, границы которой достигает, а нижняя полоса открыта вниз.</p>
 <table>
@@ -4389,6 +4395,12 @@ a \cdot \left(\frac{\textrm{Количество слов}}{\textrm{Количе
 <td style="text-align: left;"><code>list[tuple[float, Any]]</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Нижние границы и их полосы по убыванию</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

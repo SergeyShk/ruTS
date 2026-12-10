@@ -3046,7 +3046,7 @@
 <li><code>SourceError</code> - источник без слов;</li>
 <li><code>ParameterError</code> - параметр, который отвергает <code>check_params</code>.</li>
 </ul>
-<p>Класс расширяет <code>DiversityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/diversity_stats/">anyTS</a>: вместо списка слов он принимает текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Слова без экстрактора - слова документа источника, как у <a href="../basic_stats/">базовых статистик</a>, а заданный экстрактор, например русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>, применяется к тексту. Слова приводятся <code>fold_form</code>. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски.</p>
+<p>Класс расширяет <code>DiversityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/diversity_stats/">anyTS</a>: вместо списка слов он принимает текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Слова без экстрактора - слова документа источника, как у <a href="../basic_stats/">базовых статистик</a>, а заданный экстрактор, например русский <a href="../../extractors/words/"><code>WordsExtractor</code></a>, применяется к тексту. Слова приводятся <code>fold_form</code>. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>DIVERSITY_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -3428,8 +3428,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="ttr">Type-Token Ratio (TTR)<a class="headerlink" href="#ttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>ttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_ttr 4982ca2 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_ttr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_ttr 3941b9b -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_ttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Самая простая мера лексического разнообразия, без поправки на длину текста.</p>
 <div class="arithmatex">\[
@@ -3451,14 +3451,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="rttr">Root Type-Token Ratio (RTTR)<a class="headerlink" href="#rttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>rttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_rttr 565f2bc -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_rttr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_rttr 1cbcf24 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_rttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики TTR (Guiraud, 1960).</p>
 <div class="arithmatex">\[
@@ -3480,14 +3486,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="cttr">Corrected Type-Token Ratio (CTTR)<a class="headerlink" href="#cttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>cttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_cttr 06c97ca -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_cttr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_cttr 7eba155 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_cttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики TTR (Carroll, 1964).</p>
 <div class="arithmatex">\[
@@ -3509,14 +3521,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="httr">Herdan Type-Token Ratio (HTTR)<a class="headerlink" href="#httr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>httr</code></p>
-<!-- core: stats/diversity_stats.md:calc_httr 42487d4 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_httr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_httr 87860f6 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_httr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Логарифмическая модификация метрики TTR (Herdan, 1960).</p>
 <div class="arithmatex">\[
@@ -3538,14 +3556,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="sttr">Summer Type-Token Ratio (STTR)<a class="headerlink" href="#sttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_sttr 912ea4a -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_sttr ee79e45 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Логарифмическая модификация метрики TTR (Summer, 1966). Значение зависит от основания логарифма (см. <a href="#conventions">соглашения</a>). Оно равно <code>nan</code> для текста из одной лексемы, где числитель не определен, и для текста не длиннее основания (<span class="arithmatex">\(\log \log N \le 0\)</span>), в том числе для таких окон <code>calc_windowed</code>.</p>
 <div class="arithmatex">\[
@@ -3573,6 +3597,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Основание логарифма (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>base</code>, который не конечное число больше 1, дает <code>ParameterError</code>.</p>
@@ -3580,8 +3610,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mttr">Maas Type-Token Ratio (MTTR)<a class="headerlink" href="#mttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_mttr 4dcd477 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mttr 9d24b28 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Логарифмическая модификация метрики TTR (Maas, 1972). Значение зависит от основания логарифма (см. <a href="#conventions">соглашения</a>).</p>
 <div class="arithmatex">\[
@@ -3609,6 +3639,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Основание логарифма (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>base</code>, который не конечное число больше 1, дает <code>ParameterError</code>.</p>
@@ -3616,8 +3652,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="dttr">Dugast Type-Token Ratio (DTTR)<a class="headerlink" href="#dttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_dttr d9acff9 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_dttr 9b57cc8 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Логарифмическая модификация метрики TTR (Dugast, 1978), обратная величина к метрике Maas. Значение зависит от основания логарифма (см. <a href="#conventions">соглашения</a>). У текста без повторяющихся слов значение бесконечно.</p>
 <div class="arithmatex">\[
@@ -3645,6 +3681,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Основание логарифма (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>base</code>, который не конечное число больше 1, дает <code>ParameterError</code>.</p>
@@ -3652,8 +3694,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mattr">Moving Average Type-Token Ratio (MATTR)<a class="headerlink" href="#mattr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mattr</code></p>
-<!-- core: stats/diversity_stats.md:calc_mattr 553f89e -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mattr 57c1200 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики TTR со скользящей средней (Covington &amp; McFall, 2010), не зависящая от длины текста: окно фиксированного размера скользит по тексту, и TTR всех окон усредняется. Для текстов короче окна возвращается TTR всего текста.</p>
 <table>
@@ -3678,6 +3720,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>50</code></td>
 <td style="text-align: left;">Размер окна (<code>MATTR_WINDOW_LEN</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>window_len</code>, который не целое число не меньше единицы, дает <code>ParameterError</code>.</p>
@@ -3685,8 +3733,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="msttr">Mean Segmental Type-Token Ratio (MSTTR)<a class="headerlink" href="#msttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>msttr</code></p>
-<!-- core: stats/diversity_stats.md:calc_msttr 2493e73 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_msttr a4d3d7c -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики TTR с сегментированием (Johnson, 1944), не зависящая от длины текста: текст делится на сегменты фиксированного размера, и TTR всех сегментов усредняется; неполный последний сегмент отбрасывается. Для текстов короче сегмента возвращается TTR всего текста.</p>
 <table>
@@ -3711,6 +3759,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>50</code></td>
 <td style="text-align: left;">Размер сегмента (<code>MATTR_WINDOW_LEN</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>segment_len</code>, который не целое число не меньше единицы, дает <code>ParameterError</code>.</p>
@@ -3718,8 +3772,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtld">Measure of Textual Lexical Diversity (MTLD)<a class="headerlink" href="#mtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtld</code></p>
-<!-- core: stats/diversity_stats.md:calc_mtld 7ba611d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mtld ac83be4 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики MSTTR (McCarthy, 2005), не зависящая от длины текста: количество слов, деленное на количество факторов - отрезков, на которых TTR опускается до порога (<code>TTR &lt;= threshold</code>, см. <a href="#conventions">соглашения</a>). Незавершенный последний фактор учитывается пропорционально тому, насколько его TTR приблизился к порогу. Значение - среднее двух проходов, в прямом и обратном порядке (McCarthy &amp; Jarvis, 2010). Минимальная длина фактора нестандартна (lexical-diversity Кайла), а <code>min_len</code>, равный 0, ее отключает. Если ни один фактор не завершен и TTR не опускается ниже 1, значение равно бесконечности.</p>
 <table>
@@ -3750,6 +3804,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>0.72</code></td>
 <td style="text-align: left;">Порог TTR для завершения фактора (<code>MTLD_TTR_THRESHOLD</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>min_len</code>, который не целое неотрицательное число, и <code>threshold</code>, который не число в интервале (0, 1), дают <code>ParameterError</code>.</p>
@@ -3757,8 +3817,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mamtld">Moving Average Measure of Textual Lexical Diversity (MA-MTLD)<a class="headerlink" href="#mamtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mamtld</code></p>
-<!-- core: stats/diversity_stats.md:calc_mamtld 22fa442 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mamtld 488feb2 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики MTLD со скользящим окном по образцу MTLD-MA из koRpus: фактор начинается с каждой позиции текста, а значение - средняя длина завершенных факторов по двум проходам, в прямом и обратном порядке. koRpus делает только прямой проход, закрывает фактор при TTR строго ниже порога и отбрасывает факторы короче минимальной длины, а не продлевает их. С шагом <code>step</code>, равным k, фактор начинается с каждой k-й позиции от каждого из концов текста, как <code>MTLDMA.steps</code> в koRpus, и вычисляются только эти факторы: шаг 10 в несколько раз быстрее. Если ни один фактор не завершен, значение равно <code>nan</code>. Метрика нестабильна на коротких текстах.</p>
 <table>
@@ -3795,6 +3855,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>1</code></td>
 <td style="text-align: left;">Расстояние между началами факторов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>min_len</code>, который не целое неотрицательное число, <code>threshold</code>, который не число в интервале (0, 1), и <code>step</code>, который не целое число больше 0, дают <code>ParameterError</code>.</p>
@@ -3802,8 +3868,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtldw">MTLD со скользящим окном и заворотом текста (MTLD-W)<a class="headerlink" href="#mtldw" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtldw</code></p>
-<!-- core: stats/diversity_stats.md:calc_mtldw 6f4cb82 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_mtldw 00eaf28 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Модификация метрики MA-MTLD по образцу <code>mtld_ma_wrap</code> из lexical-diversity и TAALED: факторы, не завершенные до конца текста, продолжаются с его начала, поэтому все позиции получают равный вес. Фактор не может быть длиннее текста. Если ни один фактор не завершен, потому что текст короче <code>min_len</code> или TTR не опускается до порога ни с одного начала, значение равно <code>nan</code>. Метрика нестабильна на текстах короче 100 слов.</p>
 <table>
@@ -3834,6 +3900,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>0.72</code></td>
 <td style="text-align: left;">Порог TTR для завершения фактора (<code>MTLD_TTR_THRESHOLD</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>min_len</code>, который не целое неотрицательное число, и <code>threshold</code>, который не число в интервале (0, 1), дают <code>ParameterError</code>.</p>
@@ -3841,8 +3913,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="hdd">Hypergeometric Distribution D (HD-D)<a class="headerlink" href="#hdd" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hdd</code></p>
-<!-- core: stats/diversity_stats.md:calc_hdd 4d94a6b -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_hdd 59ebbfe -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Альтернатива vocd-D (McCarthy &amp; Jarvis, 2010): точный ожидаемый TTR случайной выборки из <code>sample_size</code> слов, без отбора выборок. Гипергеометрическое распределение дает вероятность того, что каждая лексема попадет в выборку хотя бы раз; HD-D - сумма этих вероятностей, деленная на размер выборки. Для текстов короче 50 слов или короче размера выборки метрика не определена, и значение равно <code>nan</code>.</p>
 <table>
@@ -3867,6 +3939,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>42</code></td>
 <td style="text-align: left;">Размер выборки в словах (<code>HDD_SAMPLE_SIZE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>sample_size</code>, который не целое число не меньше единицы, дает <code>ParameterError</code>.</p>
@@ -3874,8 +3952,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="simpson_index">Индекс Симпсона (D)<a class="headerlink" href="#simpson_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>simpson_index</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Simpson_index">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_simpson_index 5c0c871 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_simpson_index 49c868c -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Вероятность того, что два слова, случайно извлеченные из текста без возвращения, окажутся одной лексемой; <span class="arithmatex">\(n\)</span> - количество вхождений лексемы в текст. Для текстов короче двух слов индекс не определен, и значение равно <code>nan</code>; то же относится к обратному индексу Симпсона и индексу Джини-Симпсона.</p>
 <div class="arithmatex">\[
@@ -3897,14 +3975,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="inverse_simpson_index">Обратный индекс Симпсона (1/D)<a class="headerlink" href="#inverse_simpson_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>inverse_simpson_index</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Inverse_Simpson_index">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_inverse_simpson_index 370880d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_inverse_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_inverse_simpson_index 5526e53 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_inverse_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Оценка числа Хилла второго порядка (<span class="arithmatex">\(1/\sum_k p_k^2\)</span>) по парам слов, извлеченным без возвращения. Если все слова текста уникальны, индекс Симпсона равен 0, а обратный индекс - бесконечности.</p>
 <div class="arithmatex">\[
@@ -3926,14 +4010,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="gini_simpson_index">Индекс Джини-Симпсона (1-D)<a class="headerlink" href="#gini_simpson_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>gini_simpson_index</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Gini–Simpson_index">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_gini_simpson_index 00e1184 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_gini_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_gini_simpson_index 865dbaf -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_gini_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Вероятность того, что два случайно выбранных слова текста окажутся разными.</p>
 <div class="arithmatex">\[
@@ -3955,14 +4045,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="hapax_index">Гапакс-индекс (Honoré's R)<a class="headerlink" href="#hapax_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hapax_index</code> · <a href="https://ru.wikipedia.org/wiki/Гапакс">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_hapax_index f101a8d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_hapax_index 7a3a5aa -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Гапакс (греч. ἅπαξ λεγόμενον - «только раз названное») - слово, встретившееся в корпусе только один раз: <em>baciyelmo</em>, словечко Санчо Пансы для цирюльничьего тазика, который Дон Кихот принимает за шлем, - гапакс Сервантеса (глава 44 первой части «Дон Кихота»). Индекс совпадает с мерой Оноре (1979) и использует натуральный логарифм. Если все слова текста - гапаксы, индекс равен бесконечности; для текстов короче двух слов он не определен, и значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -3984,6 +4080,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Русский пример: боливар («шляпа определённого фасона») - гапакс языка Пушкина: слово встречается только в знаменитом месте из «Евгения Онегина».</p>
@@ -3991,8 +4093,8 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="frequency_spectrum">Спектр частот<a class="headerlink" href="#frequency_spectrum" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>frequency_spectrum</code></p>
-<!-- core: stats/diversity_stats.md:calc_frequency_spectrum 5ca9622 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_frequency_spectrum</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_frequency_spectrum 05e4965 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_frequency_spectrum</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Количество лексем <span class="arithmatex">\(V_i\)</span>, встретившихся в тексте ровно <span class="arithmatex">\(i\)</span> раз, справочником по частоте <span class="arithmatex">\(i\)</span> в порядке возрастания. Из него по формулам Tweedie и Baayen (1998) вычисляются гапакс-индекс, характеристики Юла K и I, меры Хердана Vm, Сишела S, Мишеа M и Баайена P, доля гапаксов и показатель α₂.</p>
 <p>Обозначения: <span class="arithmatex">\(N\)</span> - количество слов, <span class="arithmatex">\(V\)</span> - количество лексем, <span class="arithmatex">\(V_i\)</span> - количество лексем с частотой <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(V_1\)</span> - гапаксы, <span class="arithmatex">\(V_2\)</span> - дислегомены, <span class="arithmatex">\(p_k\)</span> - относительная частота лексемы.</p>
@@ -4012,14 +4114,20 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="yule_k">Характеристика Юла (Yule's K)<a class="headerlink" href="#yule_k" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>yule_k</code></p>
-<!-- core: stats/diversity_stats.md:calc_yule_k baaaa5a -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_k</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_yule_k e8b29f9 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Характеристика Юла (Yule, 1944) - одна из немногих мер, теоретически не зависящих от длины текста (Tweedie &amp; Baayen, 1998); на практике она сходится с ростом текста. Пропорциональна индексу Симпсона: <span class="arithmatex">\(K \approx 10^4 \cdot D\)</span>. Для текстов короче двух слов значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4041,14 +4149,20 @@ K = 10^4\times\frac{\sum_i i^2 V_i - N}{N^2}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="yule_i">Обратная характеристика Юла (Yule's I)<a class="headerlink" href="#yule_i" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>yule_i</code></p>
-<!-- core: stats/diversity_stats.md:calc_yule_i e6ed7d8 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_i</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_yule_i eb9e7e3 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_i</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Обратная характеристика Юла. Если все слова текста уникальны, значение равно бесконечности; для текстов короче двух слов - <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4070,14 +4184,20 @@ I = \frac{V^2}{\sum_i i^2 V_i - V}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="herdan_vm">Мера Хердана (Herdan's Vm)<a class="headerlink" href="#herdan_vm" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>herdan_vm</code></p>
-<!-- core: stats/diversity_stats.md:calc_herdan_vm a9088dd -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_herdan_vm</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_herdan_vm 9e64318 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_herdan_vm</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Хердана (Herdan, 1955), теоретически не зависящая от длины текста. Для текстов короче двух слов значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4099,14 +4219,20 @@ V_m = \sqrt{\sum_i V_i \left(\frac{i}{N}\right)^2 - \frac{1}{V}}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="sichel_s">Мера Сишела (Sichel's S)<a class="headerlink" href="#sichel_s" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sichel_s</code></p>
-<!-- core: stats/diversity_stats.md:calc_sichel_s 5485001 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sichel_s</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_sichel_s ee4c66e -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sichel_s</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Сишела (Sichel, 1975) - доля дислегоменов, лексем с частотой 2, среди всех лексем. Стабильна на текстах разной длины.</p>
 <div class="arithmatex">\[
@@ -4128,14 +4254,20 @@ S = \frac{V_2}{V}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="michea_m">Мера Мишеа (Michéa's M)<a class="headerlink" href="#michea_m" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>michea_m</code></p>
-<!-- core: stats/diversity_stats.md:calc_michea_m 8e3f6f5 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_michea_m</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_michea_m 74bcdbd -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_michea_m</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Мишеа (Michéa, 1969) - обратная величина к мере Сишела. Если в тексте нет дислегоменов, значение равно бесконечности.</p>
 <div class="arithmatex">\[
@@ -4157,14 +4289,20 @@ M = \frac{V}{V_2}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="brunet_w">Мера Брюне (Brunet's W)<a class="headerlink" href="#brunet_w" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>brunet_w</code></p>
-<!-- core: stats/diversity_stats.md:calc_brunet_w 0cdb4fb -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_brunet_w cafdc68 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Брюне (Brunet, 1978). Значения для текстов обычно лежат в пределах 10-20.</p>
 <div class="arithmatex">\[
@@ -4192,6 +4330,12 @@ W = N^{V^{-a}}, \quad a = 0.172
 <td style="text-align: left;"><code>0.172</code></td>
 <td style="text-align: left;">Показатель степени (<code>BRUNET_W_EXPONENT</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>a</code>, который не конечное число, дает <code>ParameterError</code>.</p>
@@ -4199,8 +4343,8 @@ W = N^{V^{-a}}, \quad a = 0.172
 <div class="metric-card">
 <h3 id="dugast_k">Мера Дюга (Dugast's k)<a class="headerlink" href="#dugast_k" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dugast_k</code></p>
-<!-- core: stats/diversity_stats.md:calc_dugast_k b6abd42 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_dugast_k 731fdbe -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Дюга (Dugast, 1979), не путать с Dugast's U - метрикой <a href="#dttr">DTTR</a>. Значение зависит от основания логарифма. Для текстов не длиннее основания (<span class="arithmatex">\(\log N \le 1\)</span>) мера не определена, и значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4228,6 +4372,12 @@ k = \frac{\log V}{\log \log N}
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Основание логарифма (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>base</code>, который не конечное число больше 1, дает <code>ParameterError</code>.</p>
@@ -4235,8 +4385,8 @@ k = \frac{\log V}{\log \log N}
 <div class="metric-card">
 <h3 id="baayen_p">Мера Баайена (Baayen's P)<a class="headerlink" href="#baayen_p" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>baayen_p</code></p>
-<!-- core: stats/diversity_stats.md:calc_baayen_p 3754bfb -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_baayen_p</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_baayen_p 199e17c -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_baayen_p</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Мера Баайена (Baayen, 1991) - доля гапаксов среди всех слов текста. Равна наклону кривой роста словаря в конце текста: вероятности того, что следующее слово окажется новым (Evert, 2004).</p>
 <div class="arithmatex">\[
@@ -4258,14 +4408,20 @@ P = \frac{V_1}{N}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="orlov_z">Мера Орлова (Orlov's Z)<a class="headerlink" href="#orlov_z" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>orlov_z</code> · <a href="https://doi.org/10.1023/A:1001749303137">Tweedie и Baayen (1998)</a></p>
-<!-- core: stats/diversity_stats.md:calc_orlov_z b613f6c -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_orlov_z</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_orlov_z 94db3f6 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_orlov_z</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Длина текста, при которой закон Ципфа лучше всего описывает словарь (Орлов, 1983): решение <span class="arithmatex">\(Z\)</span> для <span class="arithmatex">\(N\)</span> слов, <span class="arithmatex">\(V\)</span> лексем и доли <span class="arithmatex">\(p\)</span> самой частой лексемы. У правой части есть минимум по <span class="arithmatex">\(Z\)</span>, и <span class="arithmatex">\(Z\)</span> - решение больше точки минимума; значение равно <code>nan</code>, если <span class="arithmatex">\(V\)</span> не больше этого минимума, если каждое слово - отдельная лексема или если <span class="arithmatex">\(Z\)</span>, увеличенная в десять раз, прибавила бы меньше одной лексемы: словарь не определяет <span class="arithmatex">\(Z\)</span>, как на коротком тексте почти из одних новых слов. Вместе с Yule's K мера Z лучше всех мер, которые сравнивали Tweedie и Baayen, различала авторов. На тексте короче примерно десяти тысяч слов Z неустойчива и растет с длиной, а ее значения различаются на порядки: сравнивают тексты одной длины или ее логарифм.</p>
 <div class="arithmatex">\[
@@ -4286,6 +4442,12 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <td style="text-align: left;"><code>list[str]</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>
@@ -4308,8 +4470,8 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <div class="metric-card">
 <h3 id="hapax_ratio">Доля гапаксов<a class="headerlink" href="#hapax_ratio" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hapax_ratio</code></p>
-<!-- core: stats/diversity_stats.md:calc_hapax_ratio d3c3e24 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_ratio</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_hapax_ratio 4988a8e -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_ratio</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Доля гапаксов среди всех лексем текста.</p>
 <div class="arithmatex">\[
@@ -4331,14 +4493,20 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="alpha2">Показатель α₂<a class="headerlink" href="#alpha2" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>alpha2</code></p>
-<!-- core: stats/diversity_stats.md:calc_alpha2 69486ad -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_alpha2</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_alpha2 c4ed2fd -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_alpha2</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Оценка параметра Ципфа-Мандельброта по нижней части спектра частот (Evert, 2004). Если в тексте нет гапаксов, значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4360,14 +4528,20 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="entropy">Энтропия Шеннона<a class="headerlink" href="#entropy" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>entropy</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Shannon_index">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_entropy 507c0b8 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_entropy</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_entropy 178c45d -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_entropy</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Энтропия распределения лексем в битах. Число Хилла первого порядка равно <span class="arithmatex">\(2^H\)</span> (<a href="#perplexity">перплексия</a>), нулевого - <span class="arithmatex">\(V\)</span>; число второго порядка оценивает <a href="#inverse_simpson_index">обратный индекс Симпсона</a>.</p>
 <div class="arithmatex">\[
@@ -4389,14 +4563,20 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="evenness">Выравненность<a class="headerlink" href="#evenness" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>evenness</code></p>
-<!-- core: stats/diversity_stats.md:calc_evenness d6817c3 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_evenness</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_evenness f08745d -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_evenness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Выравненность Пиелу - отношение энтропии Шеннона к ее максимуму при данном количестве лексем. Для текстов из одной лексемы она не определена, и значение равно <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4418,14 +4598,20 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="perplexity">Перплексия<a class="headerlink" href="#perplexity" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>perplexity</code></p>
-<!-- core: stats/diversity_stats.md:calc_perplexity b5c954f -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_perplexity</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_perplexity 214a0b0 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_perplexity</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Число Хилла первого порядка, эффективное количество лексем текста.</p>
 <div class="arithmatex">\[
@@ -4447,14 +4633,20 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="zipf_alpha">Наклон закона Ципфа<a class="headerlink" href="#zipf_alpha" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>zipf_alpha</code> · <a href="https://en.wikipedia.org/wiki/Zipf's_law">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_zipf_alpha a63837a -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_zipf_alpha</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_zipf_alpha 373174b -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_zipf_alpha</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Показатель <span class="arithmatex">\(\alpha\)</span> закона Ципфа <span class="arithmatex">\(f(r) \propto r^{-\alpha}\)</span>, где <span class="arithmatex">\(r\)</span> - ранг лексемы по частоте, оцененный линейной регрессией логарифма частоты по логарифму ранга. Для естественных текстов <span class="arithmatex">\(\alpha\)</span> близка к 1. Оценка по рангам методом наименьших квадратов смещена, метод максимального правдоподобия точнее. Для текстов из одной лексемы значение равно <code>nan</code>.</p>
 <table>
@@ -4473,14 +4665,20 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="fit_zipf_mandelbrot">Подгонка закона Ципфа-Мандельброта<a class="headerlink" href="#fit_zipf_mandelbrot" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><a href="https://en.wikipedia.org/wiki/Zipf–Mandelbrot_law">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:fit_zipf_mandelbrot 41b2359 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">fit_zipf_mandelbrot</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:fit_zipf_mandelbrot 91e8853 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">fit_zipf_mandelbrot</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Подгонка закона Ципфа-Мандельброта <span class="arithmatex">\(f(r) = C / (r + q)^s\)</span> к распределению частот по рангам. При <span class="arithmatex">\(q = 0\)</span> это закон Ципфа с показателем <span class="arithmatex">\(s\)</span>; сдвиг <span class="arithmatex">\(q\)</span> передает выполаживание кривой на самых частых словах. Параметры подбираются методом наименьших квадратов в логарифмических координатах при <span class="arithmatex">\(q \ge 0\)</span>, <span class="arithmatex">\(s \ge 0\)</span>; лексемы с нулевой частотой в счетчике не учитываются. Результат - именованный кортеж <code>ZipfMandelbrot</code> с полями <code>c</code>, <code>q</code>, <code>s</code> и <code>r2</code> - коэффициентом детерминации подгонки в логарифмических координатах. Все поля равны <code>nan</code> для текстов из менее чем трех лексем, при одинаковых частотах всех лексем или при расходящейся подгонке. На коротких текстах параметры неустойчивы: закон описывает большие корпуса.</p>
 <table>
@@ -4498,6 +4696,12 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;"><code>list[str]</code> / <code>Counter</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов или счетчик их частот</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>
@@ -4524,8 +4728,8 @@ H = -\sum_k p_k \log_2 p_k
 <div class="metric-card">
 <h3 id="heaps_beta">Показатель закона Хипса<a class="headerlink" href="#heaps_beta" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>heaps_beta</code> · <a href="https://en.wikipedia.org/wiki/Heaps'_law">Википедия</a></p>
-<!-- core: stats/diversity_stats.md:calc_heaps_beta 6aaa64a -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_heaps_beta</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_heaps_beta 10c21df -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_heaps_beta</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Показатель <span class="arithmatex">\(\beta\)</span> закона Хипса <span class="arithmatex">\(V(N) = K \cdot N^{\beta}\)</span> роста словаря с ростом длины текста, оцененный линейной регрессией логарифма размера словаря по логарифму длины текста вдоль кривой роста. На корпусах в миллионы слов <span class="arithmatex">\(\beta\)</span> лежит в пределах 0.4-0.6, на отдельном тексте - в пределах 0.6-0.9, поэтому значения сравнимы только между текстами близкой длины. Значение зависит от порядка слов и требует от нескольких сотен слов. Для текстов короче двух слов значение равно <code>nan</code>.</p>
 <table>
@@ -4544,14 +4748,20 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Список слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
-<!-- core: stats/diversity_stats.md:vocabulary_growth d1f1d6d -->
-<div class="signature highlight"><pre><span></span><code><span class="n">vocabulary_growth</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:vocabulary_growth 14a2991 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">vocabulary_growth</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Кривая роста словаря списка слов: размер словаря после каждого слова текста.</p>
-<!-- core: stats/diversity_stats.md:fit_heaps eefb450 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">fit_heaps</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:fit_heaps c3160ea -->
+<div class="signature highlight"><pre><span></span><code><span class="n">fit_heaps</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Подгонка закона Хипса по кривой роста словаря списка слов, как в <code>calc_heaps_beta</code>. Возвращает именованный кортеж <code>HeapsFit</code> с параметрами <code>k</code>, <code>beta</code> и коэффициентом детерминации <code>r2</code>, все <code>nan</code> для текстов короче двух слов; <code>r2</code> равен <code>nan</code> и для текста из одной лексемы.</p>
 <p>По <code>fit_heaps</code> строится график <a href="../../visualizers/vocabulary/">закона Хипса</a>.</p>
@@ -4559,8 +4769,8 @@ H = -\sum_k p_k \log_2 p_k
 <div class="metric-card">
 <h3 id="burstiness">Взрывность<a class="headerlink" href="#burstiness" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>burstiness</code> · <a href="https://doi.org/10.1103/PhysRevE.94.032311">Kim и Jo (2016)</a></p>
-<!-- core: stats/diversity_stats.md:calc_burstiness 248cd92 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<!-- core: stats/diversity_stats.md:calc_burstiness f7f8753 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Насколько лексема встречается всплесками, а не равномерно по тексту, - взрывность Kim и Jo, которая поправляет взрывность Goh и Barabási на конечное число событий <span class="arithmatex">\(n\)</span>, усредненная по лексемам, встретившимся не меньше <code>min_freq</code> раз (<code>BURSTINESS_MIN_FREQ</code>). Для <span class="arithmatex">\(n\)</span> вхождений лексемы <span class="arithmatex">\(r\)</span> - коэффициент вариации их <span class="arithmatex">\(n\)</span> интервалов, включая интервал от последнего вхождения до первого через конец текста. Значение равно −1 для вхождений через равные интервалы, включая интервал через конец (<em>a x a x a x a x a x</em> - −1, <em>a x a x a x a x a</em> - около −0.69), близко к 0 для редкой лексемы в случайных местах и доходит до 1 для вхождений всплесками; без таких лексем значение - <code>nan</code>. На коротком тексте или окне лексемы из <code>min_freq</code> вхождений - в основном служебные слова, а значение растет с длиной текста.</p>
 <div class="arithmatex">\[
@@ -4587,6 +4797,12 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 <td style="text-align: left;"><code>int</code></td>
 <td style="text-align: left;"><code>5</code></td>
 <td style="text-align: left;">Наименьшее количество вхождений измеряемой лексемы</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

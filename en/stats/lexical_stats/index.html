@@ -2320,7 +2320,7 @@
 </ul>
 <p>In ruTS only a source without words raises <code>SourceError</code>, and the metrics by the dictionary without the dictionary downloaded raise <code>DatasetNotFoundError</code>.</p>
 <p>The words of a text are compared with the frequencies of the language (<a href="https://doi.org/10.3758/s13428-017-0924-4">TAALES</a>), not with each other as in the <a href="../diversity_stats/">lexical diversity metrics</a>.</p>
-<p>The class extends the <code>LexicalStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/lexical_stats/">anyTS</a> core with the Russian layer: the dictionary is the Lyashevskaya and Sharoff <a href="../../datasets/freq2011/"><code>FreqDict</code></a> (<code>freq_dict_class</code>), and the ranks of the lemmas and the size of the list (<code>rank</code>, <code>top_size</code>) come from the embedded list of the Sharoff lemmas (<a href="#bands"><code>get_rank</code></a>). The words of a string are extracted by the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a>, and the words of a <code>Document</code> are those of its document (<code>ruts.utils.get_document</code>). Numbers (2020, 5.5, 3-й) are not words. The lemmas come from ruMorph: for a <code>Document</code> with part-of-speech annotation by the part of speech of the word, for a string in the context of the sentence, for a <code>Document</code> without annotation the same in the sentences whose words are those of the string, and for the other words by the first analysis; the proper nouns and the abbreviations by the same analysis, and for a <code>Document</code> with annotation by its parts of speech and features. The keys of the words in the dictionary (<code>keys</code>, <code>dictionary_keys</code>) are the lemmas brought to its conventions by <code>dictionary_lemma</code>: должна - должен, денег - деньги, ночью - ночь. The <code>print_stats</code> table and the error messages are in Russian.</p>
+<p>The class extends the <code>LexicalStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/lexical_stats/">anyTS</a> core with the Russian layer: the dictionary is the Lyashevskaya and Sharoff <a href="../../datasets/freq2011/"><code>FreqDict</code></a> (<code>freq_dict_class</code>), and the ranks of the lemmas and the size of the list (<code>rank</code>, <code>top_size</code>) come from the embedded list of the Sharoff lemmas (<a href="#bands"><code>get_rank</code></a>). The words of a string are extracted by the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a>, and the words of a <code>Document</code> are those of its document (<code>ruts.utils.get_document</code>). Numbers (2020, 5.5, 3-й) are not words. The lemmas come from ruMorph: for a <code>Document</code> with part-of-speech annotation by the part of speech of the word, for a string in the context of the sentence, for a <code>Document</code> without annotation the same in the sentences whose words are those of the string, and for the other words by the first analysis; the proper nouns and the abbreviations by the same analysis, and for a <code>Document</code> with annotation by its parts of speech and features. The keys of the words in the dictionary (<code>keys</code>, <code>dictionary_keys</code>) are the lemmas brought to its conventions by <code>dictionary_lemma</code>: должна - должен, денег - деньги, ночью - ночь. The <code>print_stats</code> table and the error messages are in Russian (<code>LEXICAL_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2561,7 +2561,7 @@
 <div class="metric-card">
 <h3 id="surprisal">Surprisal and perplexity<a class="headerlink" href="#surprisal" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>surprisal</code> · <code>perplexity</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_surprisal</span><span class="p">(</span><span class="n">lemmas</span><span class="p">,</span> <span class="n">freq_dict</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_surprisal</span><span class="p">(</span><span class="n">lemmas</span><span class="p">,</span> <span class="n">freq_dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The mean surprisal of the words by the unigram model of a frequency dictionary, in bits; a word out of the dictionary gets its lowest frequency <code>min_ipm</code>. The perplexity is 2 to its power.</p>
 <div class="arithmatex">\[
@@ -2588,6 +2588,12 @@
 <td style="text-align: left;"><code>FrequencyDictionary</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Frequency dictionary</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>

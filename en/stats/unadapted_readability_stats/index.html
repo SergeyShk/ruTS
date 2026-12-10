@@ -2472,7 +2472,7 @@
 <li><code>SourceTypeError</code> - a source that is neither a string, a <code>Document</code> nor a <code>BasicStats</code> object, basic statistics of another class, an extractor of another type, a source other than basic statistics for a class without <code>basic_stats_class</code>;</li>
 <li><code>SourceError</code> - a source without words or without sentences.</li>
 </ul>
-<p>The class extends the <code>UnadaptedReadabilityStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/">anyTS</a> core with the <a href="../basic_stats/">basic statistics</a> of ruTS, which count the syllables and the letters of Russian words. The <code>print_stats</code> table and the error messages are in Russian.</p>
+<p>The class extends the <code>UnadaptedReadabilityStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/">anyTS</a> core with the <a href="../basic_stats/">basic statistics</a> of ruTS, which count the syllables and the letters of Russian words. The <code>print_stats</code> table and the error messages are in Russian (<code>UNADAPTED_READABILITY_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
 <p>These formulas do not enter the <a href="../readability_stats/#consensus_grade">consensus grade</a>; the formulas with coefficients for Russian are in <a href="../readability_stats/"><code>ReadabilityStats</code></a>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">
@@ -2676,7 +2676,7 @@
 <div class="metric-card">
 <h3 id="forcast">FORCAST<a class="headerlink" href="#forcast" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>forcast</code> · Caylor et al., 1973</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_forcast</span><span class="p">(</span><span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_forcast</span><span class="p">(</span><span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The grade of Caylor et al. (1973) for technical texts: 20 minus a tenth of the monosyllabic words per 150 words, from 5 (every word monosyllabic) to 20; <code>nan</code> without words.</p>
 <div class="arithmatex">\[
@@ -2704,6 +2704,12 @@
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative, and more monosyllabic words than words, raise <code>ParameterError</code>.</p>
@@ -2711,7 +2717,7 @@
 <div class="metric-card">
 <h3 id="linsear_write">Linsear Write<a class="headerlink" href="#linsear_write" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>linsear_write</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_linsear_write</span><span class="p">(</span><span class="n">n_easy_words</span><span class="p">,</span> <span class="n">n_hard_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_linsear_write</span><span class="p">(</span><span class="n">n_easy_words</span><span class="p">,</span> <span class="n">n_hard_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The grade of Linsear Write in the form of textstat; the Lensear Write Formula of O'Hayre (1966) is another one, of the monosyllabic words and the sentences of a sample of 100 words. An easy word, of at most two syllables, weighs 1 and a hard one 3; their sum per sentence <span class="arithmatex">\(r\)</span> is halved above 20, and otherwise loses 2 before it is halved. It is computed over the whole text rather than a sample of 100 words; <code>nan</code> without sentences.</p>
 <div class="arithmatex">\[
@@ -2745,6 +2751,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -2752,7 +2764,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="powers_sumner_kearl">Powers-Sumner-Kearl grade<a class="headerlink" href="#powers_sumner_kearl" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>powers_sumner_kearl</code> · <a href="https://doi.org/10.1037/h0043254">Powers et al., 1958</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_powers_sumner_kearl</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_powers_sumner_kearl</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The recalculation of the Flesch formula by Powers, Sumner and Kearl (1958) as a grade, for primary school texts; <code>nan</code> without words or sentences.</p>
 <div class="arithmatex">\[
@@ -2786,6 +2798,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -2793,7 +2811,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="eflaw">McAlpine EFLAW<a class="headerlink" href="#eflaw" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>eflaw</code> · McAlpine, 2005</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_eflaw</span><span class="p">(</span><span class="n">n_mini_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_eflaw</span><span class="p">(</span><span class="n">n_mini_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The score of McAlpine (2005) for readers of English as a foreign language: the words and the mini words, of one to three letters (<code>mini_word_letters</code>), per sentence; 20 and below is very easy, 30 and above confusing. <code>nan</code> without sentences.</p>
 <div class="arithmatex">\[
@@ -2827,6 +2845,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -2834,7 +2858,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="wiener_sachtextformel">Wiener Sachtextformel<a class="headerlink" href="#wiener_sachtextformel" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>wiener_sachtextformel_1</code> · <code>wiener_sachtextformel_2</code> · <code>wiener_sachtextformel_3</code> · <code>wiener_sachtextformel_4</code> · Bamberger and Vanecek, 1984</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_wiener_sachtextformel</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_long_words</span><span class="p">,</span> <span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_wiener_sachtextformel</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_long_words</span><span class="p">,</span> <span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The four formulas of Bamberger and Vanecek (1984) for German non-fiction, a grade from 4 to 15, over the percentages of the words of three syllables or more (MS), of more than six letters (IW) and of one syllable (ES) and the mean sentence length (SL); <code>nan</code> without words or sentences. A variant that is not an integer from 1 to 4 raises <code>ParameterError</code>.</p>
 <div class="arithmatex">\[
@@ -2886,6 +2910,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;"><code>1</code></td>
 <td style="text-align: left;">Variant of the formula, from 1 to 4</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -2893,7 +2923,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="dickes_steiwer">Dickes-Steiwer index<a class="headerlink" href="#dickes_steiwer" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dickes_steiwer</code> · Dickes and Steiwer, 1977</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dickes_steiwer</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">n_types</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dickes_steiwer</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">n_types</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The short formula of Dickes and Steiwer (1977) for German, as Bamberger and Vanecek (1984) give it, over the letters per word, the words per sentence and the type-token ratio, without syllables; higher is easier. <code>nan</code> without words or sentences. The ratio falls with the length of a text, so the values compare texts of one length.</p>
 <div class="arithmatex">\[
@@ -2933,6 +2963,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of the distinct words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -2940,7 +2976,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="gulpease">Gulpease index<a class="headerlink" href="#gulpease" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>gulpease</code> · Lucisano and Piemontese, 1988</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_gulpease</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_gulpease</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The index of Lucisano and Piemontese (1988) for Italian, by letters rather than syllables: about 0 for the hardest texts and 100 for the easiest, beyond them for extreme ones; below 80 a text is hard for a reader of primary school, below 40 for a reader with a secondary education. <code>nan</code> without words.</p>
 <div class="arithmatex">\[
@@ -2974,6 +3010,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -2981,7 +3023,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="fucks">Fucks index<a class="headerlink" href="#fucks" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>fucks</code> · Fucks, 1955</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_fucks</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_fucks</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The style characteristic of Fucks (1955): the mean word length in syllables times the mean sentence length in words, the syllables per sentence; <code>nan</code> without sentences.</p>
 <div class="arithmatex">\[
@@ -3009,6 +3051,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -3016,7 +3064,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="strain_index">Strain index<a class="headerlink" href="#strain_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>strain_index</code> · Nathaniel, 2009</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_strain_index</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_strain_index</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The index of Nathaniel (2009): the syllables of three sentences over 10, here those of three sentences on average over the whole text, which makes it 0.3 times the index of Fucks; <code>nan</code> without sentences.</p>
 <div class="arithmatex">\[
@@ -3044,6 +3092,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -3051,7 +3105,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="elf">Easy listening formula<a class="headerlink" href="#elf" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>elf</code> · <a href="https://doi.org/10.1080/08838156609363529">Fang, 1966</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_elf</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_syllabic_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_elf</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_syllabic_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The formula of Fang (1966) for texts read aloud: the syllables above one per word, per sentence, a word without syllables (a number) adding none; 12 and below is easy to listen to. <code>nan</code> without sentences.</p>
 <div class="arithmatex">\[
@@ -3085,6 +3139,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A count that is not an integer or is negative raises <code>ParameterError</code>.</p>
@@ -3092,7 +3152,7 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <div class="metric-card">
 <h3 id="wheeler_smith">Wheeler-Smith index<a class="headerlink" href="#wheeler_smith" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>wheeler_smith</code> · Wheeler and Smith, 1954</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_wheeler_smith</span><span class="p">(</span><span class="n">n_polysyllable_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_wheeler_smith</span><span class="p">(</span><span class="n">n_polysyllable_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The index of Wheeler and Smith (1954) for primary school texts: the mean sentence length times the share of the words of two syllables or more, times 10: ten times the number of such words per sentence; it reads sentences where the original reads units ended by any final mark. <code>nan</code> without sentences.</p>
 <div class="arithmatex">\[
@@ -3119,6 +3179,12 @@ r = \frac{\textrm{Easy words} + 3 \times \textrm{Hard words}}{\textrm{Sentences}
 <td style="text-align: left;"><code>int</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Number of sentences</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>

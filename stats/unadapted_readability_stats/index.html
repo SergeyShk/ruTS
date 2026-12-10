@@ -2473,7 +2473,7 @@
 <li><code>SourceTypeError</code> - источник, который не строка, не <code>Document</code> и не объект <code>BasicStats</code>, базовые статистики не того класса, экстрактор другого типа, источник, кроме базовых статистик, для класса без <code>basic_stats_class</code>;</li>
 <li><code>SourceError</code> - источник без слов или без предложений.</li>
 </ul>
-<p>Класс расширяет <code>UnadaptedReadabilityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/">anyTS</a> <a href="../basic_stats/">базовыми статистиками</a> ruTS, которые считают слоги и буквы русских слов. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски.</p>
+<p>Класс расширяет <code>UnadaptedReadabilityStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/unadapted_readability_stats/">anyTS</a> <a href="../basic_stats/">базовыми статистиками</a> ruTS, которые считают слоги и буквы русских слов. Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>UNADAPTED_READABILITY_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
 <p>Эти формулы не входят в <a href="../readability_stats/#consensus_grade">сводный класс</a>; формулы с коэффициентами для русского языка - в <a href="../readability_stats/"><code>ReadabilityStats</code></a>.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
@@ -2680,8 +2680,8 @@
 <div class="metric-card">
 <h3 id="forcast">FORCAST<a class="headerlink" href="#forcast" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>forcast</code> · Caylor et al., 1973</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_forcast f1c7568 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_forcast</span><span class="p">(</span><span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_forcast 1375cf1 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_forcast</span><span class="p">(</span><span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Класс для технических текстов (Caylor и др., 1973): 20 минус десятая часть односложных слов на 150 слов, от 5 (все слова односложные) до 20; <code>nan</code> без слов.</p>
 <div class="arithmatex">\[
@@ -2709,6 +2709,12 @@
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, и число односложных слов больше числа слов дают <code>ParameterError</code>.</p>
@@ -2716,8 +2722,8 @@
 <div class="metric-card">
 <h3 id="linsear_write">Linsear Write<a class="headerlink" href="#linsear_write" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>linsear_write</code></p>
-<!-- core: stats/unadapted_readability_stats.md:calc_linsear_write fe19083 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_linsear_write</span><span class="p">(</span><span class="n">n_easy_words</span><span class="p">,</span> <span class="n">n_hard_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_linsear_write deb2005 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_linsear_write</span><span class="p">(</span><span class="n">n_easy_words</span><span class="p">,</span> <span class="n">n_hard_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Класс Linsear Write в форме textstat; формула Lensear Write (O'Hayre, 1966) - другая, по односложным словам и предложениям выборки из 100 слов. Легкое слово, не длиннее двух слогов, весит 1, а сложное - 3; их сумма на предложение <span class="arithmatex">\(r\)</span> больше 20 делится пополам, а иначе перед делением уменьшается на 2. Формула считается по всему тексту, а не по выборке из 100 слов; <code>nan</code> без предложений.</p>
 <div class="arithmatex">\[
@@ -2751,6 +2757,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -2758,8 +2770,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="powers_sumner_kearl">Класс Пауэрса-Самнера-Керла<a class="headerlink" href="#powers_sumner_kearl" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>powers_sumner_kearl</code> · <a href="https://doi.org/10.1037/h0043254">Powers et al., 1958</a></p>
-<!-- core: stats/unadapted_readability_stats.md:calc_powers_sumner_kearl 700718e -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_powers_sumner_kearl</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_powers_sumner_kearl 44f8797 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_powers_sumner_kearl</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Пересчет формулы Флеша в класс для текстов начальной школы (Powers, Sumner и Kearl, 1958); <code>nan</code> без слов или предложений.</p>
 <div class="arithmatex">\[
@@ -2793,6 +2805,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -2800,8 +2818,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="eflaw">Индекс EFLAW Макалпайна<a class="headerlink" href="#eflaw" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>eflaw</code> · McAlpine, 2005</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_eflaw d9e0be5 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_eflaw</span><span class="p">(</span><span class="n">n_mini_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_eflaw d4956e0 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_eflaw</span><span class="p">(</span><span class="n">n_mini_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Оценка для читателей английского как иностранного (McAlpine, 2005): слова и мини-слова, из одной-трех букв (<code>mini_word_letters</code>), на предложение; 20 и ниже - очень легко, 30 и выше - запутанно. <code>nan</code> без предложений.</p>
 <div class="arithmatex">\[
@@ -2835,6 +2853,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -2842,8 +2866,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="wiener_sachtextformel">Венская формула<a class="headerlink" href="#wiener_sachtextformel" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>wiener_sachtextformel_1</code> · <code>wiener_sachtextformel_2</code> · <code>wiener_sachtextformel_3</code> · <code>wiener_sachtextformel_4</code> · Bamberger and Vanecek, 1984</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_wiener_sachtextformel 98b62e9 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_wiener_sachtextformel</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_long_words</span><span class="p">,</span> <span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_wiener_sachtextformel d1a7415 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_wiener_sachtextformel</span><span class="p">(</span><span class="n">n_complex</span><span class="p">,</span> <span class="n">n_long_words</span><span class="p">,</span> <span class="n">n_monosyllable_words</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">variant</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Четыре формулы для немецких нехудожественных текстов (Bamberger и Vanecek, 1984), класс от 4 до 15, по процентам слов от трех слогов (MS), длиннее шести букв (IW) и односложных (ES) и средней длине предложения (SL); <code>nan</code> без слов или предложений. Вариант, который не целое число от 1 до 4, дает <code>ParameterError</code>.</p>
 <div class="arithmatex">\[
@@ -2895,6 +2919,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;"><code>1</code></td>
 <td style="text-align: left;">Вариант формулы, от 1 до 4</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -2902,8 +2932,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="dickes_steiwer">Индекс Дикеса-Штайвера<a class="headerlink" href="#dickes_steiwer" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dickes_steiwer</code> · Dickes and Steiwer, 1977</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_dickes_steiwer e11c627 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dickes_steiwer</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">n_types</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_dickes_steiwer 4833ea8 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dickes_steiwer</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="n">n_types</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Краткая формула для немецкого языка (Dickes и Steiwer, 1977) в том виде, в каком ее приводят Bamberger и Vanecek (1984), по буквам на слово, словам на предложение и отношению числа разных слов к числу слов (TTR), без слогов; чем больше, тем легче текст. <code>nan</code> без слов или предложений. TTR падает с длиной текста, поэтому значения сравнивают тексты одной длины.</p>
 <div class="arithmatex">\[
@@ -2943,6 +2973,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество разных слов</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -2950,8 +2986,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="gulpease">Индекс Gulpease<a class="headerlink" href="#gulpease" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>gulpease</code> · Lucisano and Piemontese, 1988</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_gulpease 837f4d6 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_gulpease</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_gulpease 7291f07 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_gulpease</span><span class="p">(</span><span class="n">n_letters</span><span class="p">,</span> <span class="n">n_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Индекс для итальянского языка (Lucisano и Piemontese, 1988) по буквам, а не по слогам: около 0 у самых сложных текстов и 100 у самых легких, за этими пределами - у крайних; ниже 80 текст труден для читателя с начальным образованием, ниже 40 - для читателя со средним. <code>nan</code> без слов.</p>
 <div class="arithmatex">\[
@@ -2985,6 +3021,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -2992,8 +3034,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="fucks">Индекс Фукса<a class="headerlink" href="#fucks" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>fucks</code> · Fucks, 1955</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_fucks 17d3ed9 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_fucks</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_fucks 8ca009a -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_fucks</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Характеристика стиля (Fucks, 1955): средняя длина слова в слогах, умноженная на среднюю длину предложения в словах, то есть слоги на предложение; <code>nan</code> без предложений.</p>
 <div class="arithmatex">\[
@@ -3021,6 +3063,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -3028,8 +3076,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="strain_index">Индекс Strain<a class="headerlink" href="#strain_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>strain_index</code> · Nathaniel, 2009</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_strain_index 8373447 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_strain_index</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_strain_index ae2c57d -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_strain_index</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Индекс (Nathaniel, 2009): число слогов в трех предложениях, деленное на 10, здесь - в среднем по всему тексту, поэтому он равен индексу Фукса, умноженному на 0.3; <code>nan</code> без предложений.</p>
 <div class="arithmatex">\[
@@ -3057,6 +3105,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -3064,8 +3118,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="elf">Формула легкости на слух<a class="headerlink" href="#elf" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>elf</code> · <a href="https://doi.org/10.1080/08838156609363529">Fang, 1966</a></p>
-<!-- core: stats/unadapted_readability_stats.md:calc_elf 59941bf -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_elf</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_syllabic_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_elf f0b93c1 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_elf</span><span class="p">(</span><span class="n">n_syllables</span><span class="p">,</span> <span class="n">n_syllabic_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Формула для текстов, которые читают вслух (Fang, 1966): слоги сверх одного на слово в расчете на предложение, причем слово без слогов (число) ничего не добавляет; 12 и ниже - текст легко воспринимается на слух. <code>nan</code> без предложений.</p>
 <div class="arithmatex">\[
@@ -3099,6 +3153,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Количество, которое не целое неотрицательное число, дает <code>ParameterError</code>.</p>
@@ -3106,8 +3166,8 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <div class="metric-card">
 <h3 id="wheeler_smith">Индекс Уилера-Смита<a class="headerlink" href="#wheeler_smith" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>wheeler_smith</code> · Wheeler and Smith, 1954</p>
-<!-- core: stats/unadapted_readability_stats.md:calc_wheeler_smith 7c17af5 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_wheeler_smith</span><span class="p">(</span><span class="n">n_polysyllable_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">)</span>
+<!-- core: stats/unadapted_readability_stats.md:calc_wheeler_smith 736dd08 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_wheeler_smith</span><span class="p">(</span><span class="n">n_polysyllable_words</span><span class="p">,</span> <span class="n">n_sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Индекс для текстов начальной школы (Wheeler и Smith, 1954): средняя длина предложения, умноженная на долю слов от двух слогов и на 10, то есть десятикратное число таких слов на предложение; вместо единиц, которые в оригинале заканчивает любой конечный знак, берутся предложения. <code>nan</code> без предложений.</p>
 <div class="arithmatex">\[
@@ -3134,6 +3194,12 @@ r = \frac{\textrm{Количество легких слов} + 3 \times \textrm
 <td style="text-align: left;"><code>int</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Количество предложений</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

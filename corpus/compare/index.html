@@ -2861,7 +2861,7 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 </div>
 </div>
 <h2 id="sentence_rhythm">Ритм предложений<a class="headerlink" href="#sentence_rhythm" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">sentence_rhythm</span><span class="p">(</span><span class="n">lengths</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">sentence_rhythm</span><span class="p">(</span><span class="n">lengths</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Дает ритм предложений по их длинам в словах: среднее <code>sents_mean</code>, стандартное отклонение <code>sents_std</code>, коэффициент вариации <code>sents_cv</code> и автокорреляцию лага 1 - связь длин соседних предложений <code>sents_autocorr</code> (Yule, 1939). Отклонению нужно два предложения, автокорреляции - три неравной длины, коэффициенту вариации - среднее больше нуля; иначе, как и без предложений, признак равен <code>nan</code>.</p>
 <table>
@@ -2880,12 +2880,18 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Длины предложений в словах</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
+</tr>
 </tbody>
 </table>
 <p>Исключения:</p>
 <ul>
 <li><code>SourceTypeError</code> - длины, которые не список целых чисел;</li>
-<li><code>ParameterError</code> - отрицательная длина.</li>
+<li><code>SourceError</code> - отрицательная длина.</li>
 </ul>
 <div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
 <div class="tabbed-content">

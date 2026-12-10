@@ -2856,15 +2856,15 @@
 </tr>
 </tbody>
 </table>
-<!-- core: stats/phon_stats.md:calc_repetition_index 089a182 -->
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition_index</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window_len</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<!-- core: stats/phon_stats.md:calc_repetition_index 62ba941 -->
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition_index</span><span class="p">(</span><span class="n">words</span><span class="p">,</span> <span class="n">window_len</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">features</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Индекс повторов: число окон из <code>window_len</code> соседних слов, в которых признак (буква или звук) встречается минимум в двух словах, в сумме по признакам, деленное на число, ожидаемое при случайном порядке слов. Окно перемешанных слов - выборка без возвращения, поэтому для признака, который есть в <span class="arithmatex">\(K\)</span> из <span class="arithmatex">\(N\)</span> слов, окно из <span class="arithmatex">\(w\)</span> слов содержит его минимум в двух словах с гипергеометрической вероятностью</p>
 <div class="arithmatex">\[
 P = 1 - \frac{\binom{N-K}{w} + K \binom{N-K}{w-1}}{\binom{N}{w}}
 \]</div>
 <p>а ожидаемое число - сумма этих вероятностей по признакам, умноженная на <span class="arithmatex">\(N - w + 1\)</span> окон. Ожидаемое берется из самого текста, поэтому индекс показывает, собираются ли повторы в соседних словах, а не насколько частотен признак: в среднем по порядкам слов он равен 1 и заметно больше 1, когда повторы стоят ближе, чем при случайном порядке. Слово учитывает признак один раз; индекс равен <code>nan</code> для текста короче окна или без признака, общего для двух слов.</p>
-<!-- core: stats/phon_stats.md:calc_repetition_index-parameters 9e9f02b -->
+<!-- core: stats/phon_stats.md:calc_repetition_index-parameters d91acb0 -->
 <table>
 <thead>
 <tr>
@@ -2892,6 +2892,12 @@ P = 1 - \frac{\binom{N-K}{w} + K \binom{N-K}{w-1}}{\binom{N}{w}}
 <td style="text-align: left;"><code>Collection[str]</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Признаки для подсчета, по умолчанию все</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Сообщения об ошибках по ключам вместо русских <code>CORE_MESSAGES</code></td>
 </tr>
 </tbody>
 </table>

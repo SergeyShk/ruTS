@@ -2892,7 +2892,7 @@
 <div class="metric-card">
 <h3 id="overlap">Binary overlap<a class="headerlink" href="#overlap" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>noun_overlap_adjacent</code> · <code>noun_overlap_all</code> · <code>argument_overlap_adjacent</code> · <code>argument_overlap_all</code> · <code>content_overlap_adjacent</code> · <code>content_overlap_all</code> · <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The binary overlap of Coh-Metrix (CRFNO1, CRFAO1, CRFSO1 over the adjacent pairs, CRFNOa, CRFAOa, CRFSOa over all of them): the share of the pairs of sentences that share at least one element; <code>nan</code> for a text shorter than two sentences.</p>
 <div class="arithmatex">\[
@@ -2920,13 +2920,19 @@
 <td style="text-align: left;"><code>True</code></td>
 <td style="text-align: left;">Count the adjacent pairs only, otherwise all the pairs</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="proportional_overlap">Proportional overlap<a class="headerlink" href="#proportional_overlap" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>content_overlap_prop_adjacent</code> · <code>content_overlap_prop_all</code> · <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_proportional_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_proportional_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">adjacent</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The proportional overlap of Coh-Metrix (CRFCWO1, CRFCWOa): the Dice coefficient of a pair of sentences (<code>dice</code>) averaged over the pairs; <code>nan</code> for a text shorter than two sentences.</p>
 <div class="arithmatex">\[
@@ -2953,6 +2959,12 @@
 <td style="text-align: left;"><code>bool</code></td>
 <td style="text-align: left;"><code>True</code></td>
 <td style="text-align: left;">Count the adjacent pairs only, otherwise all the pairs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>
@@ -2991,7 +3003,7 @@
 <h3 id="forward_overlap">Overlap with the next sentences and paragraphs<a class="headerlink" href="#forward_overlap" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>noun_overlap_2_sent</code> · <code>argument_overlap_2_sent</code> · <code>content_overlap_2_sent</code> · <code>noun_overlap_para</code> · <code>argument_overlap_para</code> · <code>content_overlap_para</code> · <a href="https://doi.org/10.3758/s13428-015-0651-7">TAACO</a></p>
 <p>The adjacent overlap of TAACO, by the lemmas of the nouns, of the arguments and of the content words: the share of the distinct lemmas of a sentence repeated in one of the next two sentences (<code>adjacent_overlap_2_*_sent</code>), and of a paragraph repeated in the next paragraph (<code>adjacent_overlap_*_para</code>), over all the sentences or paragraphs that have them (<code>calc_forward_overlap</code>). Unlike the binary overlap, a pair of segments counts by the share of the lemmas they share. A paragraph is a line of the text, as in TAACO, or a part between blank lines with <code>blank_lines</code>, for a text whose lines are wrapped inside its paragraphs; a word that carries <code>paragraph_start</code> opens one, inside a sentence too, as when a parser joins a heading to the next sentence. A paragraph without content words, such as the number of a chapter, joins the next one, the last such the one before it.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_forward_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">span</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_forward_overlap</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">span</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The share of the elements of a segment repeated in the next ones: the distinct elements of every segment with <code>span</code> segments after it that one of these segments holds, over the distinct elements of those segments; <code>nan</code> for no more segments than <code>span</code> or for segments without elements.</p>
 <div class="arithmatex">\[
@@ -3018,6 +3030,12 @@
 <td style="text-align: left;"><code>int</code></td>
 <td style="text-align: left;"><code>1</code></td>
 <td style="text-align: left;">Number <span class="arithmatex">\(k\)</span> of the next segments a segment is compared with</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>
@@ -3056,7 +3074,7 @@
 <div class="metric-card">
 <h3 id="given">Givenness<a class="headerlink" href="#given" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>p_given</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">count_given</span><span class="p">(</span><span class="n">sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">count_given</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The number of given elements: an element is given when the same lemma was used earlier in any sentence, the current one included; the first occurrence is new.</p>
 <table>
@@ -3075,13 +3093,19 @@
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Lemmas of every sentence in the order of the text</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="temporal_cohesion">Temporal cohesion<a class="headerlink" href="#temporal_cohesion" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>tense_repetition</code> · <code>mood_repetition</code> · <code>aspect_repetition</code> · <code>temporal_cohesion</code> · <a href="https://doi.org/10.1017/CBO9780511894664">Coh-Metrix</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition</span><span class="p">(</span><span class="n">sents</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_repetition</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The repetition of the tense and of the aspect of Coh-Metrix (SMTEMP): the share of the adjacent pairs of sentences whose verbs have the same dominant value of the feature; a pair where one of the sentences has no verb with the feature is skipped, and without a single such pair the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -3103,9 +3127,15 @@
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Values of the feature of the verbs of every sentence</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
-<div class="signature highlight"><pre><span></span><code><span class="n">dominant</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">dominant</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The dominant value: the most frequent one, the first of the equally frequent; <code>None</code> for an empty list.</p>
 <table>
@@ -3124,6 +3154,12 @@
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Values</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>ruTS does not compare the mood: <code>mood_repetition</code> is always <code>nan</code>, and <code>temporal_cohesion</code> is the mean of <code>tense_repetition</code> and <code>aspect_repetition</code>.</p>
@@ -3137,7 +3173,7 @@
 \]</div>
 <div class="signature highlight"><pre><span></span><code><span class="n">load_connectors</span><span class="p">()</span>
 </code></pre></div>
-<p>The connector dictionary of ruTS: the file <code>ruts/resources/connectors.tsv</code>, 316 connectors with a class of <code>CONNECTOR_CLASSES</code> and a kind of <code>CONNECTOR_TYPES</code> of <code>ruts.constants</code>, compiled after the classification of Krioni, Nikin and Filippova (2008) and checked against the <a href="https://rstreebank.ru/markersFull">Ru-RSTreebank</a> marker list, the <a href="https://ruslinkers.github.io/">Ruscon</a> database and the causal marker list of Toldova et al. (2018). The one-word «и», «а», «но» are in the dictionary, while «что» and «как» are no connectors.</p>
+<p>The connector dictionary of ruTS: the file <code>ruts/resources/connectors.tsv</code>, 316 connectors with a class of <code>CONNECTOR_CLASSES</code> and a kind of <code>CONNECTOR_KINDS</code> of <code>ruts.constants</code>, compiled after the classification of Krioni, Nikin and Filippova (2008) and checked against the <a href="https://rstreebank.ru/markersFull">Ru-RSTreebank</a> marker list, the <a href="https://ruslinkers.github.io/">Ruscon</a> database and the causal marker list of Toldova et al. (2018). The one-word «и», «а», «но» are in the dictionary, while «что» and «как» are no connectors.</p>
 <table>
 <thead>
 <tr>
@@ -3253,7 +3289,7 @@
 </div>
 </div>
 <h2 id="calc_overlaps">Overlaps at once<a class="headerlink" href="#calc_overlaps" title="Permanent link">&para;</a></h2>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlaps</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">proportional</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_overlaps</span><span class="p">(</span><span class="n">sets</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">proportional</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The values of <code>calc_overlap</code> and <code>calc_proportional_overlap</code> over the adjacent and over all the pairs at once, as an <code>Overlap</code> named tuple with the fields <code>adjacent</code>, <code>all</code>, <code>prop_adjacent</code> and <code>prop_all</code>; without <code>proportional</code> the last two are <code>nan</code>. The values over all the pairs come without going through every pair, and none of them depends on the order of the elements in the sets.</p>
 <table>
@@ -3277,6 +3313,12 @@
 <td style="text-align: left;"><code>bool</code></td>
 <td style="text-align: left;"><code>True</code></td>
 <td style="text-align: left;">Compute the proportional overlap as well</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>
@@ -3419,13 +3461,13 @@
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">analysis_info</span><span class="p">(</span><span class="n">analysis</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">token_info</span><span class="p">(</span><span class="n">token</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">token_info</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">ud_info</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">tense</span><span class="p">,</span> <span class="n">aspect</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">feats</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">word_text</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>The features of a word for the cohesion statistics, a <code>WordInfo</code> named tuple: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> and <code>aspect</code> after the table of the classes of words, <code>proper</code> (a proper noun) and <code>abbreviation</code> (an abbreviation). <code>word_info</code> takes them from the first ruMorph analysis, <code>analysis_info</code> from a given analysis, for example one chosen by context, <code>words_info</code> for the words of the sentences of a text: by the analysis of <code>analyses</code> when it is given, otherwise by the first one. <code>token_info</code> takes them from a word of the tree of a document (<code>TreeWord</code>, for example of <code>get_tree(parse_document(text)).words</code>, where <code>get_tree</code> comes from <code>anyts.document</code> and <code>parse_document</code> from <code>ruts</code>): from the ruMorph analysis the word is annotated with (<code>parse_document</code>), and without it from its part of speech and features of UD, <code>ud_info</code> from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. <code>word_text</code> gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.</p>
+<p>The features of a word for the cohesion statistics, a <code>WordInfo</code> named tuple: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> and <code>aspect</code> after the table of the classes of words, <code>proper</code> (a proper noun) and <code>abbreviation</code> (an abbreviation). <code>word_info</code> takes them from the first ruMorph analysis, <code>analysis_info</code> from a given analysis, for example one chosen by context, <code>words_info</code> for the words of the sentences of a text: by the analysis of <code>analyses</code> when it is given, otherwise by the first one. <code>token_info</code> takes them from a word of the tree of a document (<code>TreeWord</code>, for example of <code>get_tree(parse_document(text)).words</code>, where <code>get_tree</code> and <code>parse_document</code> come from <code>ruts.utils</code>): from the ruMorph analysis the word is annotated with (<code>parse_document</code>), and without it from its part of speech and features of UD, <code>ud_info</code> from a given part of speech, tense, aspect and features of UD; the lemma then comes from the ruMorph analysis with that part of speech, not from the lemma of the word. <code>word_text</code> gives the text of a word of the tree without a byte order mark, stress marks, soft hyphens and the period of an abbreviation when the word is the same without it.</p>
 <table>
 <thead>
 <tr>
@@ -3467,7 +3509,7 @@
 <td style="text-align: left;">ruMorph analysis (<code>analysis_info</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>token</code>, <code>word</code></td>
+<td style="text-align: left;"><code>word</code></td>
 <td style="text-align: left;"><code>TreeWord</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Word of the tree of a document (<code>token_info</code>, <code>word_text</code>)</td>
@@ -3489,10 +3531,9 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="8:2"><input checked="checked" id="__tabbed_8_1" name="__tabbed_8" type="radio" /><input id="__tabbed_8_2" name="__tabbed_8" type="radio" /><div class="tabbed-labels"><label for="__tabbed_8_1">Code</label><label for="__tabbed_8_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">anyts.document</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ruts.cohesion_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">token_info</span><span class="p">,</span> <span class="n">word_info</span><span class="p">,</span> <span class="n">word_text</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_tree</span>
 
 <span class="n">word_info</span><span class="p">(</span><span class="s2">"смотрел"</span><span class="p">)</span>
 <span class="n">words</span> <span class="o">=</span> <span class="n">get_tree</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Он заплатил 5 руб."</span><span class="p">))</span><span class="o">.</span><span class="n">words</span>

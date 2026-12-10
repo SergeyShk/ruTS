@@ -3045,7 +3045,7 @@
 <li><code>SourceError</code> - a source without words;</li>
 <li><code>ParameterError</code> - a parameter that <code>check_params</code> rejects.</li>
 </ul>
-<p>The class extends the <code>DiversityStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/diversity_stats/">anyTS</a> core: instead of a list of words it takes a text or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Without an extractor the words are those of the document of the source, as in the <a href="../basic_stats/">basic statistics</a>, and an extractor given, such as the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a>, is used on the text. The words are folded by <code>fold_form</code>. The <code>print_stats</code> table and the error messages are in Russian.</p>
+<p>The class extends the <code>DiversityStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/diversity_stats/">anyTS</a> core: instead of a list of words it takes a text or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>. Without an extractor the words are those of the document of the source, as in the <a href="../basic_stats/">basic statistics</a>, and an extractor given, such as the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a>, is used on the text. The words are folded by <code>fold_form</code>. The <code>print_stats</code> table and the error messages are in Russian (<code>DIVERSITY_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -3423,7 +3423,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="ttr">Type-Token Ratio (TTR)<a class="headerlink" href="#ttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>ttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_ttr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_ttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The simplest measure of lexical diversity; it is not corrected for text length.</p>
 <div class="arithmatex">\[
@@ -3445,13 +3445,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="rttr">Root Type-Token Ratio (RTTR)<a class="headerlink" href="#rttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>rttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_rttr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_rttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A modification of TTR (Guiraud, 1960).</p>
 <div class="arithmatex">\[
@@ -3473,13 +3479,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="cttr">Corrected Type-Token Ratio (CTTR)<a class="headerlink" href="#cttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>cttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_cttr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_cttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A modification of TTR (Carroll, 1964).</p>
 <div class="arithmatex">\[
@@ -3501,13 +3513,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="httr">Herdan Type-Token Ratio (HTTR)<a class="headerlink" href="#httr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>httr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_httr</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_httr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A logarithmic modification of TTR (Herdan, 1960).</p>
 <div class="arithmatex">\[
@@ -3529,13 +3547,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="sttr">Summer Type-Token Ratio (STTR)<a class="headerlink" href="#sttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A logarithmic modification of TTR (Summer, 1966). The value depends on the logarithm base (see the <a href="#conventions">conventions</a>). It is <code>nan</code> for a text of one lexeme, where the numerator is undefined, and for a text no longer than the base (<span class="arithmatex">\(\log \log N \le 0\)</span>), including such windows of <code>calc_windowed</code>.</p>
 <div class="arithmatex">\[
@@ -3563,6 +3587,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Logarithm base (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>base</code> that is not a finite number above 1 raises <code>ParameterError</code>.</p>
@@ -3570,7 +3600,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mttr">Maas Type-Token Ratio (MTTR)<a class="headerlink" href="#mttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A logarithmic modification of TTR (Maas, 1972). The value depends on the logarithm base (see the <a href="#conventions">conventions</a>).</p>
 <div class="arithmatex">\[
@@ -3598,6 +3628,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Logarithm base (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>base</code> that is not a finite number above 1 raises <code>ParameterError</code>.</p>
@@ -3605,7 +3641,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="dttr">Dugast Type-Token Ratio (DTTR)<a class="headerlink" href="#dttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A logarithmic modification of TTR (Dugast, 1978), the reciprocal of the Maas metric. The value depends on the logarithm base (see the <a href="#conventions">conventions</a>). A text without repeated words has an infinite value.</p>
 <div class="arithmatex">\[
@@ -3633,6 +3669,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Logarithm base (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>base</code> that is not a finite number above 1 raises <code>ParameterError</code>.</p>
@@ -3640,7 +3682,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mattr">Moving Average Type-Token Ratio (MATTR)<a class="headerlink" href="#mattr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mattr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mattr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">window_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A moving-average modification of TTR (Covington &amp; McFall, 2010), independent of text length: a window of fixed size slides over the text, and the TTR of every window is averaged. For texts shorter than the window the TTR of the whole text is returned.</p>
 <table>
@@ -3665,6 +3707,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>50</code></td>
 <td style="text-align: left;">Window size (<code>MATTR_WINDOW_LEN</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>window_len</code> that is not an integer of at least one raises <code>ParameterError</code>.</p>
@@ -3672,7 +3720,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="msttr">Mean Segmental Type-Token Ratio (MSTTR)<a class="headerlink" href="#msttr" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>msttr</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_msttr</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">segment_len</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A segmentation-based modification of TTR (Johnson, 1944), independent of text length: the text is split into segments of fixed size, and the TTR of every segment is averaged; an incomplete last segment is dropped. For texts shorter than the segment the TTR of the whole text is returned.</p>
 <table>
@@ -3697,6 +3745,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>50</code></td>
 <td style="text-align: left;">Segment size (<code>MATTR_WINDOW_LEN</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>segment_len</code> that is not an integer of at least one raises <code>ParameterError</code>.</p>
@@ -3704,7 +3758,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtld">Measure of Textual Lexical Diversity (MTLD)<a class="headerlink" href="#mtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtld</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A modification of MSTTR (McCarthy, 2005), independent of text length: the number of words divided by the number of factors, the stretches on which TTR drops to the threshold (<code>TTR &lt;= threshold</code>, see the <a href="#conventions">conventions</a>). An incomplete last factor counts in proportion to how close its TTR came to the threshold. The value is the mean of a forward and a backward pass (McCarthy &amp; Jarvis, 2010). The minimum factor length is non-standard (Kyle's lexical-diversity), and a <code>min_len</code> of 0 disables it. If no factor completes and TTR never drops below 1, the value is infinity.</p>
 <table>
@@ -3735,6 +3789,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>0.72</code></td>
 <td style="text-align: left;">TTR threshold for completing a factor (<code>MTLD_TTR_THRESHOLD</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>min_len</code> that is not a non-negative integer and a <code>threshold</code> that is not a number in (0, 1) raise <code>ParameterError</code>.</p>
@@ -3742,7 +3802,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mamtld">Moving Average Measure of Textual Lexical Diversity (MA-MTLD)<a class="headerlink" href="#mamtld" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mamtld</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mamtld</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A moving-window modification of MTLD after MTLD-MA of koRpus: a factor starts at every position of the text, and the value is the mean length of the completed factors over a forward and a backward pass. koRpus makes the forward pass only, closes a factor at TTR strictly below the threshold and drops factors shorter than the minimum length instead of extending them. With a <code>step</code> of k a factor starts at every k-th position from either end, as <code>MTLDMA.steps</code> of koRpus, and only these factors are computed: a step of 10 is several times faster. If no factor completes, the value is <code>nan</code>. The metric is unstable on short texts.</p>
 <table>
@@ -3779,6 +3839,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>1</code></td>
 <td style="text-align: left;">Distance between the starts of the factors</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>min_len</code> that is not a non-negative integer, a <code>threshold</code> that is not a number in (0, 1) and a <code>step</code> that is not an integer above 0 raise <code>ParameterError</code>.</p>
@@ -3786,7 +3852,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="mtldw">MTLD with a moving window and text wrap (MTLD-W)<a class="headerlink" href="#mtldw" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>mtldw</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_mtldw</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_len</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.72</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A modification of MA-MTLD after <code>mtld_ma_wrap</code> of lexical-diversity and TAALED: factors not completed by the end of the text continue from its beginning, so all positions get equal weight. A factor cannot be longer than the text. If no factor completes, because the text is shorter than <code>min_len</code> or TTR drops to the threshold from no start, the value is <code>nan</code>. The metric is unstable on texts shorter than 100 words.</p>
 <table>
@@ -3817,6 +3883,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>0.72</code></td>
 <td style="text-align: left;">TTR threshold for completing a factor (<code>MTLD_TTR_THRESHOLD</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>min_len</code> that is not a non-negative integer and a <code>threshold</code> that is not a number in (0, 1) raise <code>ParameterError</code>.</p>
@@ -3824,7 +3896,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="hdd">Hypergeometric Distribution D (HD-D)<a class="headerlink" href="#hdd" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hdd</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hdd</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">sample_size</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>An alternative to vocd-D (McCarthy &amp; Jarvis, 2010): the exact expected TTR of a random sample of <code>sample_size</code> words, without drawing samples. The hypergeometric distribution gives the probability that the sample holds each lexeme at least once; HD-D is the sum of these probabilities divided by the sample size. For texts shorter than 50 words or than the sample size the metric is undefined, and the value is <code>nan</code>.</p>
 <table>
@@ -3849,6 +3921,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;"><code>42</code></td>
 <td style="text-align: left;">Sample size in words (<code>HDD_SAMPLE_SIZE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>sample_size</code> that is not an integer of at least one raises <code>ParameterError</code>.</p>
@@ -3856,7 +3934,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="simpson_index">Simpson's index (D)<a class="headerlink" href="#simpson_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>simpson_index</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Simpson_index">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The probability that two words drawn from the text at random without replacement are the same lexeme; <span class="arithmatex">\(n\)</span> is the number of occurrences of a lexeme in the text. For texts shorter than two words the index is undefined, and the value is <code>nan</code>; the same holds for the inverse Simpson's index and the Gini-Simpson index.</p>
 <div class="arithmatex">\[
@@ -3878,13 +3956,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="inverse_simpson_index">Inverse Simpson's index (1/D)<a class="headerlink" href="#inverse_simpson_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>inverse_simpson_index</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Inverse_Simpson_index">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_inverse_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_inverse_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>An estimate of the Hill number of order two (<span class="arithmatex">\(1/\sum_k p_k^2\)</span>) from pairs drawn without replacement. If all words of the text are unique, Simpson's index is 0 and the inverse index is infinity.</p>
 <div class="arithmatex">\[
@@ -3906,13 +3990,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="gini_simpson_index">Gini-Simpson index (1-D)<a class="headerlink" href="#gini_simpson_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>gini_simpson_index</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Gini–Simpson_index">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_gini_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_gini_simpson_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The probability that two randomly chosen words of the text are different.</p>
 <div class="arithmatex">\[
@@ -3934,13 +4024,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="hapax_index">Hapax index (Honoré's R)<a class="headerlink" href="#hapax_index" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hapax_index</code> · <a href="https://en.wikipedia.org/wiki/Hapax_legomenon">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_index</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_index</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>A hapax (Greek ἅπαξ λεγόμενον - "said only once") is a word that occurs only once in a corpus: <em>baciyelmo</em>, Sancho Panza's word for the barber's basin that Don Quixote takes for a helmet, is a hapax of Cervantes (chapter 44 of the first part of <em>Don Quixote</em>). The index coincides with Honoré's measure (1979), with the natural logarithm. If all words of the text are hapaxes, the index is infinity; for texts shorter than two words it is undefined, and the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -3962,6 +4058,12 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A Russian example: боливар ("a hat of a certain style") is a hapax of Pushkin's language: the word occurs only in the famous passage of "Eugene Onegin".</p>
@@ -3969,7 +4071,7 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <div class="metric-card">
 <h3 id="frequency_spectrum">Frequency spectrum<a class="headerlink" href="#frequency_spectrum" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>frequency_spectrum</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_frequency_spectrum</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_frequency_spectrum</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The number of lexemes <span class="arithmatex">\(V_i\)</span> occurring exactly <span class="arithmatex">\(i\)</span> times in the text, as a dictionary by the frequency <span class="arithmatex">\(i\)</span> in ascending order. The hapax index, Yule's K and I, Herdan's Vm, Sichel's S, Michéa's M, Baayen's P, the hapax ratio and the α₂ exponent are computed from it, with the formulas of Tweedie and Baayen (1998).</p>
 <p>Notation: <span class="arithmatex">\(N\)</span> - number of words, <span class="arithmatex">\(V\)</span> - number of lexemes, <span class="arithmatex">\(V_i\)</span> - number of lexemes with frequency <span class="arithmatex">\(i\)</span>, <span class="arithmatex">\(V_1\)</span> - hapaxes, <span class="arithmatex">\(V_2\)</span> - dis legomena, <span class="arithmatex">\(p_k\)</span> - relative frequency of a lexeme.</p>
@@ -3989,13 +4091,19 @@ Hypergeometric Distribution D (HD-D)                                   |   nan
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="yule_k">Yule's characteristic (Yule's K)<a class="headerlink" href="#yule_k" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>yule_k</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_k</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Yule's characteristic (Yule, 1944), one of the few measures theoretically independent of text length (Tweedie &amp; Baayen, 1998); in practice it converges as the text grows. It is proportional to Simpson's index: <span class="arithmatex">\(K \approx 10^4 \cdot D\)</span>. For texts shorter than two words the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4017,13 +4125,19 @@ K = 10^4\times\frac{\sum_i i^2 V_i - N}{N^2}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="yule_i">Inverse Yule's characteristic (Yule's I)<a class="headerlink" href="#yule_i" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>yule_i</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_i</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_yule_i</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The inverse Yule's characteristic. If all words of the text are unique, the value is infinity; for texts shorter than two words it is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4045,13 +4159,19 @@ I = \frac{V^2}{\sum_i i^2 V_i - V}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="herdan_vm">Herdan's Vm<a class="headerlink" href="#herdan_vm" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>herdan_vm</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_herdan_vm</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_herdan_vm</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Herdan's measure (Herdan, 1955), theoretically independent of text length. For texts shorter than two words the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4073,13 +4193,19 @@ V_m = \sqrt{\sum_i V_i \left(\frac{i}{N}\right)^2 - \frac{1}{V}}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="sichel_s">Sichel's S<a class="headerlink" href="#sichel_s" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>sichel_s</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_sichel_s</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_sichel_s</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Sichel's measure (Sichel, 1975) - the share of dis legomena, lexemes with frequency 2, among all lexemes. Stable across texts of different lengths.</p>
 <div class="arithmatex">\[
@@ -4101,13 +4227,19 @@ S = \frac{V_2}{V}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="michea_m">Michéa's M<a class="headerlink" href="#michea_m" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>michea_m</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_michea_m</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_michea_m</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Michéa's measure (Michéa, 1969) - the reciprocal of Sichel's measure. If the text has no dis legomena, the value is infinity.</p>
 <div class="arithmatex">\[
@@ -4129,13 +4261,19 @@ M = \frac{V}{V_2}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="brunet_w">Brunet's W<a class="headerlink" href="#brunet_w" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>brunet_w</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_brunet_w</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">a</span><span class="o">=</span><span class="mf">0.172</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Brunet's measure (Brunet, 1978). Values for texts usually lie within 10-20.</p>
 <div class="arithmatex">\[
@@ -4163,6 +4301,12 @@ W = N^{V^{-a}}, \quad a = 0.172
 <td style="text-align: left;"><code>0.172</code></td>
 <td style="text-align: left;">Exponent (<code>BRUNET_W_EXPONENT</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>An <code>a</code> that is not a finite number raises <code>ParameterError</code>.</p>
@@ -4170,7 +4314,7 @@ W = N^{V^{-a}}, \quad a = 0.172
 <div class="metric-card">
 <h3 id="dugast_k">Dugast's k<a class="headerlink" href="#dugast_k" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>dugast_k</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_dugast_k</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">base</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Dugast's measure (Dugast, 1979), not to be confused with Dugast's U - the <a href="#dttr">DTTR</a> metric. The value depends on the logarithm base. For texts no longer than the base (<span class="arithmatex">\(\log N \le 1\)</span>) the measure is undefined, and the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4198,6 +4342,12 @@ k = \frac{\log V}{\log \log N}
 <td style="text-align: left;"><code>10</code></td>
 <td style="text-align: left;">Logarithm base (<code>DIVERSITY_LOG_BASE</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 <p>A <code>base</code> that is not a finite number above 1 raises <code>ParameterError</code>.</p>
@@ -4205,7 +4355,7 @@ k = \frac{\log V}{\log \log N}
 <div class="metric-card">
 <h3 id="baayen_p">Baayen's P<a class="headerlink" href="#baayen_p" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>baayen_p</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_baayen_p</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_baayen_p</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Baayen's measure (Baayen, 1991) - the share of hapaxes among all words of the text. It equals the slope of the vocabulary growth curve at the end of the text: the probability that the next word is new (Evert, 2004).</p>
 <div class="arithmatex">\[
@@ -4227,13 +4377,19 @@ P = \frac{V_1}{N}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="orlov_z">Orlov's Z<a class="headerlink" href="#orlov_z" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>orlov_z</code> · <a href="https://doi.org/10.1023/A:1001749303137">Tweedie and Baayen 1998</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_orlov_z</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_orlov_z</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The text length at which the law of Zipf fits the vocabulary best (Orlov 1983): the solution <span class="arithmatex">\(Z\)</span> for <span class="arithmatex">\(N\)</span> words, <span class="arithmatex">\(V\)</span> lexemes and the share <span class="arithmatex">\(p\)</span> of the most frequent lexeme. The right side has a minimum over <span class="arithmatex">\(Z\)</span>, and <span class="arithmatex">\(Z\)</span> is the solution above it; it is <code>nan</code> when <span class="arithmatex">\(V\)</span> lies at or below that minimum, when every word is a lexeme of its own, or when a <span class="arithmatex">\(Z\)</span> ten times larger would add less than one lexeme: the vocabulary does not determine <span class="arithmatex">\(Z\)</span>, as on a short text of nearly all new words. With Yule's K, Z separated the authors best among the measures Tweedie and Baayen compared. On a text shorter than about ten thousand words Z is unstable and grows with the length, and its values span orders of magnitude: texts of one length are compared, or by its logarithm.</p>
 <div class="arithmatex">\[
@@ -4254,6 +4410,12 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <td style="text-align: left;"><code>list[str]</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>
@@ -4276,7 +4438,7 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <div class="metric-card">
 <h3 id="hapax_ratio">Hapax ratio<a class="headerlink" href="#hapax_ratio" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>hapax_ratio</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_ratio</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_hapax_ratio</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The share of hapaxes among all lexemes of the text.</p>
 <div class="arithmatex">\[
@@ -4298,13 +4460,19 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="alpha2">The α₂ exponent<a class="headerlink" href="#alpha2" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>alpha2</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_alpha2</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_alpha2</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>An estimate of the Zipf-Mandelbrot parameter from the lower part of the frequency spectrum (Evert, 2004). If the text has no hapaxes, the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4326,13 +4494,19 @@ V = \frac{Z}{\ln(pZ)} \cdot \frac{N}{N - Z} \cdot \ln \frac{N}{Z}
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="entropy">Shannon entropy<a class="headerlink" href="#entropy" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>entropy</code> · <a href="https://en.wikipedia.org/wiki/Diversity_index#Shannon_index">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_entropy</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_entropy</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The entropy of the lexeme distribution in bits. The Hill number of order one is <span class="arithmatex">\(2^H\)</span> (<a href="#perplexity">perplexity</a>), of order zero - <span class="arithmatex">\(V\)</span>; the <a href="#inverse_simpson_index">inverse Simpson's index</a> estimates the one of order two.</p>
 <div class="arithmatex">\[
@@ -4354,13 +4528,19 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="evenness">Evenness<a class="headerlink" href="#evenness" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>evenness</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_evenness</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_evenness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Pielou's evenness - the ratio of the Shannon entropy to its maximum for the given number of lexemes. For texts of a single lexeme it is undefined, and the value is <code>nan</code>.</p>
 <div class="arithmatex">\[
@@ -4382,13 +4562,19 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="perplexity">Perplexity<a class="headerlink" href="#perplexity" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>perplexity</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_perplexity</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_perplexity</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The Hill number of order one, the effective number of lexemes of the text.</p>
 <div class="arithmatex">\[
@@ -4410,13 +4596,19 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="zipf_alpha">Zipf's law slope<a class="headerlink" href="#zipf_alpha" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>zipf_alpha</code> · <a href="https://en.wikipedia.org/wiki/Zipf's_law">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_zipf_alpha</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_zipf_alpha</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The exponent <span class="arithmatex">\(\alpha\)</span> of Zipf's law <span class="arithmatex">\(f(r) \propto r^{-\alpha}\)</span>, where <span class="arithmatex">\(r\)</span> is the frequency rank of a lexeme, estimated by linear regression of log frequency on log rank. For natural texts <span class="arithmatex">\(\alpha\)</span> is close to 1. The rank-based least squares estimate is biased; maximum likelihood is more accurate. For texts of a single lexeme the value is <code>nan</code>.</p>
 <table>
@@ -4435,13 +4627,19 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="metric-card">
 <h3 id="fit_zipf_mandelbrot">Zipf-Mandelbrot fit<a class="headerlink" href="#fit_zipf_mandelbrot" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><a href="https://en.wikipedia.org/wiki/Zipf–Mandelbrot_law">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">fit_zipf_mandelbrot</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">fit_zipf_mandelbrot</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Fits the Zipf-Mandelbrot law <span class="arithmatex">\(f(r) = C / (r + q)^s\)</span> to the rank-frequency distribution. With <span class="arithmatex">\(q = 0\)</span> it is Zipf's law with exponent <span class="arithmatex">\(s\)</span>; the shift <span class="arithmatex">\(q\)</span> captures the flattening of the curve on the most frequent words. The fit is by least squares in logarithmic coordinates with <span class="arithmatex">\(q \ge 0\)</span>, <span class="arithmatex">\(s \ge 0\)</span>; the lexemes of zero frequency in a counter are left out. The result is a <code>ZipfMandelbrot</code> named tuple with the fields <code>c</code>, <code>q</code>, <code>s</code> and <code>r2</code> - the coefficient of determination of the fit in logarithmic coordinates. All fields are <code>nan</code> for texts of fewer than three lexemes, with identical frequencies of all lexemes or when the fit diverges. The parameters are unstable on short texts: the law describes large corpora.</p>
 <table>
@@ -4459,6 +4657,12 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;"><code>list[str]</code> / <code>Counter</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words or a counter of their frequencies</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>
@@ -4485,7 +4689,7 @@ H = -\sum_k p_k \log_2 p_k
 <div class="metric-card">
 <h3 id="heaps_beta">Heaps' law exponent<a class="headerlink" href="#heaps_beta" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>heaps_beta</code> · <a href="https://en.wikipedia.org/wiki/Heaps'_law">Wikipedia</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_heaps_beta</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_heaps_beta</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The exponent <span class="arithmatex">\(\beta\)</span> of Heaps' law <span class="arithmatex">\(V(N) = K \cdot N^{\beta}\)</span> of vocabulary growth with text length, estimated by linear regression of log vocabulary size on log text length along the growth curve. On corpora of millions of words <span class="arithmatex">\(\beta\)</span> lies within 0.4-0.6, on a single text within 0.6-0.9, so the values are comparable only between texts of similar length. The value depends on word order and needs several hundred words or more. For texts shorter than two words the value is <code>nan</code>.</p>
 <table>
@@ -4504,12 +4708,18 @@ H = -\sum_k p_k \log_2 p_k
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">List of words</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
+</tr>
 </tbody>
 </table>
-<div class="signature highlight"><pre><span></span><code><span class="n">vocabulary_growth</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">vocabulary_growth</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>The vocabulary growth curve of a list of words: the vocabulary size after every word of the text.</p>
-<div class="signature highlight"><pre><span></span><code><span class="n">fit_heaps</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">fit_heaps</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>Fits Heaps' law over the vocabulary growth curve of a list of words, as <code>calc_heaps_beta</code> does, and returns a <code>HeapsFit</code> named tuple with the parameters <code>k</code>, <code>beta</code> and the coefficient of determination <code>r2</code>, all <code>nan</code> for texts shorter than two words; <code>r2</code> is <code>nan</code> for a text of one lexeme too.</p>
 <p>The <a href="../../visualizers/vocabulary/">Heaps' law</a> plot is built from <code>fit_heaps</code>.</p>
@@ -4517,7 +4727,7 @@ H = -\sum_k p_k \log_2 p_k
 <div class="metric-card">
 <h3 id="burstiness">Burstiness<a class="headerlink" href="#burstiness" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>burstiness</code> · <a href="https://doi.org/10.1103/PhysRevE.94.032311">Kim and Jo 2016</a></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_burstiness</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">min_freq</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">messages</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 </code></pre></div>
 <p>How a lexeme comes in bursts rather than spread over the text, by the burstiness of Kim and Jo, which corrects that of Goh and Barabási for a finite number <span class="arithmatex">\(n\)</span> of events, averaged over the lexemes of <code>min_freq</code> occurrences or more (<code>BURSTINESS_MIN_FREQ</code>). For the <span class="arithmatex">\(n\)</span> occurrences of a lexeme, <span class="arithmatex">\(r\)</span> is the coefficient of variation of their <span class="arithmatex">\(n\)</span> intervals, the one from the last to the first around the end of the text included. The value is −1 for occurrences at equal intervals, the one around the end included (<em>a x a x a x a x a x</em> is −1, <em>a x a x a x a x a</em> about −0.69), near 0 for a rare lexeme at random places and up to 1 for occurrences in bursts; <code>nan</code> without such lexemes. On a short text or a window the lexemes of <code>min_freq</code> occurrences are mostly function words, and the value grows with the length of the text.</p>
 <div class="arithmatex">\[
@@ -4544,6 +4754,12 @@ A_n = \frac{\sqrt{n + 1} \cdot r - \sqrt{n - 1}}{(\sqrt{n + 1} - 2) \cdot r + \s
 <td style="text-align: left;"><code>int</code></td>
 <td style="text-align: left;"><code>5</code></td>
 <td style="text-align: left;">Smallest number of occurrences of a lexeme measured</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>messages</code></td>
+<td style="text-align: left;"><code>dict[str, str]</code></td>
+<td style="text-align: left;"><code>None</code></td>
+<td style="text-align: left;">Messages of the errors by key, in place of those of the library</td>
 </tr>
 </tbody>
 </table>
