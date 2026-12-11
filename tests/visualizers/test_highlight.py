@@ -668,6 +668,8 @@ def test_rare_words():
         ("USA", "редкое слово: вне топ-10000")
     ]
     assert fragments("Что-то случилось из-за кого-нибудь", "rare_words") == []
+    # Лемма в контексте: вне контекста «скользко» - наречие вне топа
+    assert fragments("На улице было скользко.", "rare_words") == []
     assert find_rare_words(get_text_words("Фелинолог")) == [
         Highlight(0, 9, "rare_words", "редкое слово: вне топ-10000")
     ]

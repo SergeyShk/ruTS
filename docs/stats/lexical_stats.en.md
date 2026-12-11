@@ -69,7 +69,7 @@ The metrics rely on two resources; always read the means by the dictionary next 
 | Resource | Metrics | Availability |
 | :------- | :------ | :----------- |
 | [`FreqDict`](../datasets/freq2011.md) - the Lyashevskaya and Sharoff dictionary, 52,138 lemmas with ipm, R, D | `coverage`, `mean_ipm*`, `mean_log_ipm*`, `mean_range`, `mean_dispersion`, `surprisal`, `perplexity` | downloaded once with `FreqDict().download()` |
-| The embedded list of the 10,000 most frequent lemmas of the Leeds internet corpus (S. A. Sharoff, mirror [hingston/russian](https://github.com/hingston/russian), CC BY 2.5); a hyphenated lemma («что-то») goes by the lemmas of its parts | `p_top1000`, `p_top2000`, `p_top5000`, `p_top10000`, `p_beyond_top10000`, `band_coverage` | always |
+| The embedded list of the 10,000 most frequent lemmas of the Leeds internet corpus (S. A. Sharoff, mirror [hingston/russian](https://github.com/hingston/russian), CC BY 2.5) | `p_top1000`, `p_top2000`, `p_top5000`, `p_top10000`, `p_beyond_top10000`, `band_coverage` | always |
 
 <div class="metric-card" markdown>
 
@@ -142,7 +142,7 @@ This builds a frequency band profile in the manner of the Lexical Frequency Prof
 get_rank(lemma)
 ```
 
-The rank of a lemma by the embedded Sharoff list, `None` for a lemma outside the list; the lemma may be in any case, with ё or without.
+The rank of a lemma by the embedded Sharoff list, `None` for a lemma outside the list; the lemma may be in any case, with ё or without. The list has no hyphenated lemmas: a hyphenated lemma («что-то») takes the highest rank of the lemmas of its parts, `None` if any of them is outside the list.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

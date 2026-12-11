@@ -242,7 +242,7 @@ def get_rank(lemma: str) -> int | None:
         lemma (str): Лемма в любом регистре, с ё или без
 
     Вывод:
-        int|None: Ранг от 1 до 10 000, None если леммы в списке нет
+        int|None: Ранг от 1 до 10 000, None если ранга по списку нет
     """
     top = load_top_lemmas()
     lemma = normalize_yo(lemma)
