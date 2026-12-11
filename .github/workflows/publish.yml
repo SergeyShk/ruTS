@@ -51,9 +51,10 @@ jobs:
                 --index-url https://test.pypi.org/simple/ "$spec"
             done
           ls deps
+      # -P не кладет checkout в sys.path: импортируется колесо, а не ./ruts
       - name: Check wheel install
         run: >-
-          uv run --isolated --no-project --find-links deps --with dist/*.whl python -c
+          uv run --isolated --no-project --find-links deps --with dist/*.whl python -P -c
           "import ruts; from ruts.lexical_stats import get_rank; get_rank('кот');
           ruts.CohesionStats('Кот спит. Кот ест.').get_stats(); ruts.StyleStats('Кот спит.').get_stats();
           ruts.SyntaxStats('Кот спит.').get_stats()"

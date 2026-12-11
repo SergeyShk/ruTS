@@ -927,7 +927,8 @@ def _annotated(document: Document) -> Document:
 
 
 def _copy_tokens(document: Document) -> Document:
-    """Документ с токенами и предложениями document, без разметки слов"""
+    """Документ с токенами, предложениями и словами многословных токенов document, без
+    разметки слов"""
     tokens = document.tokens
     starts: list[int] = []
     sentence = -1
@@ -940,6 +941,11 @@ def _copy_tokens(document: Document) -> Document:
         [token.start for token in tokens],
         [token.end for token in tokens],
         sentence_starts=starts,
+        words={
+            number: [word.form for word in token.words]
+            for number, token in enumerate(tokens)
+            if len(token.words) > 1
+        },
     )
 
 

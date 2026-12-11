@@ -9,9 +9,11 @@ from ruts.constants import (
     HIGHLIGHT_LAYER_GROUPS,
     HIGHLIGHT_LAYERS_DESC,
 )
+from ruts.exceptions import SourceError, SourceTypeError
 from ruts.utils import get_document, iter_text_sents, iter_text_words, parse_document
 from ruts.visualizers import Highlight, HighlightedText, highlight
 from ruts.visualizers.highlight import (
+    SYNTAX_FINDERS,
     Sent,
     Word,
     calc_alliteration_runs,
@@ -780,6 +782,17 @@ def test_split_predicates():
     assert fragments(officialese_text, "split_predicates") == expected
     assert fragments(parse_document(officialese_text), "split_predicates") == expected
     assert find_split_predicate_highlights(parse_document("Кот спит.")) == []
+
+
+@pytest.mark.parametrize("finder", SYNTAX_FINDERS.values(), ids=SYNTAX_FINDERS.keys())
+def test_syntax_finders_without_a_parse(finder):
+    """Синтаксический поисковик просит разбор у документа одного сегментатора, как сказано
+    в его докстринге"""
+    with pytest.raises(SourceError, match=r"parse_document$"):
+        finder(get_document("Дом был построен."))
+    with pytest.raises(SourceTypeError, match=r"parse_document$"):
+        finder("Дом был построен.")
+    assert "SourceError: Если в документе нет разбора зависимостей" in finder.__doc__
 
 
 def test_new_layers_document_matches_text():

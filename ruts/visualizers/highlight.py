@@ -806,6 +806,10 @@ def find_passive(doc: Document) -> list[Highlight]:
 
     Вывод:
         list[Highlight]: Фрагменты слоя passive
+
+    Исключения:
+        SourceTypeError: Если документ не Document
+        SourceError: Если в документе нет разбора зависимостей
     """
     highlights = []
     for token in get_words(get_tree(doc).words):
@@ -826,6 +830,10 @@ def find_participle_clauses(doc: Document) -> list[Highlight]:
 
     Вывод:
         list[Highlight]: Фрагменты слоя participle_clauses
+
+    Исключения:
+        SourceTypeError: Если документ не Document
+        SourceError: Если в документе нет разбора зависимостей
     """
     highlights = []
     for token in get_words(get_tree(doc).words):
@@ -846,6 +854,10 @@ def find_converb_clauses(doc: Document) -> list[Highlight]:
 
     Вывод:
         list[Highlight]: Фрагменты слоя converb_clauses
+
+    Исключения:
+        SourceTypeError: Если документ не Document
+        SourceError: Если в документе нет разбора зависимостей
     """
     highlights = []
     for token in get_words(get_tree(doc).words):
@@ -870,6 +882,10 @@ def find_split_predicate_highlights(doc: Document) -> list[Highlight]:
 
     Вывод:
         list[Highlight]: Фрагменты слоя split_predicates
+
+    Исключения:
+        SourceTypeError: Если документ не Document
+        SourceError: Если в документе нет разбора зависимостей
     """
     return anyts.visualizers.highlight.find_split_predicate_highlights(
         _find_split_predicates(get_tree(doc).words),
@@ -903,6 +919,10 @@ def find_genitive_chains(doc: Document) -> list[Highlight]:
 
     Вывод:
         list[Highlight]: Фрагменты слоя genitive_chains
+
+    Исключения:
+        SourceTypeError: Если документ не Document
+        SourceError: Если в документе нет разбора зависимостей
     """
     highlights = []
     for token in get_words(get_tree(doc).words):

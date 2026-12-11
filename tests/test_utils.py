@@ -352,6 +352,17 @@ def test_parse_document():
         parse_document(5)
 
 
+def test_parse_document_keeps_the_words_of_a_token():
+    """Копия документа без разбора делит токены на слова, как документ: русский сегментатор
+    токен не делит, а документ из своих токенов может"""
+    document = Document.from_tokens(
+        "Скажи-ка, дядя.", [0, 8, 10, 14], [8, 9, 14, 15], words={0: ["Скажи", "-ка"]}
+    )
+    copy = parse_document(document)
+    assert [word.form for word in copy.words] == ["Скажи", "-ка", ",", "дядя", "."]
+    assert [len(token.words) for token in copy.tokens] == [2, 1, 1, 1]
+
+
 @pytest.mark.parametrize(
     "text",
     [
