@@ -1,5 +1,7 @@
+import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
+from typing import Any
 
 import anyts.datasets
 from anyts.datasets import Filter
@@ -52,9 +54,16 @@ def substring_filter(field: str, value: str) -> Filter:
     return anyts.datasets.substring_filter(field, value, fold=normalize_yo, messages=CORE_MESSAGES)
 
 
+_COAUTHORS = re.compile(r"\s+и\s+|\s*,\s*")
+
+
 def name_filter(field: str, value: str) -> Filter:
     """
     Фильтр записей по имени человека в поле без учета регистра и буквы ё
+
+    Описание:
+        Поле с соавторами через «и» или запятую проходит по имени любого из них:
+        «Вера Чаплина» находит «Г. Скребицкий и В. Чаплина»
 
     Аргументы:
         field (str): Наименование поля записи
@@ -66,7 +75,15 @@ def name_filter(field: str, value: str) -> Filter:
     Исключения:
         ParameterError: Если имя не строка
     """
-    return anyts.datasets.name_filter(field, value, fold=normalize_yo, messages=CORE_MESSAGES)
+    keep = anyts.datasets.name_filter(field, value, fold=normalize_yo, messages=CORE_MESSAGES)
+
+    def keep_coauthor(record: dict[str, Any]) -> bool:
+        if keep(record):
+            return True
+        names = _COAUTHORS.split(text) if isinstance(text := record[field], str) else []
+        return len(names) > 1 and any(keep({field: name}) for name in names)
+
+    return keep_coauthor
 
 
 def is_numbered(path: Path) -> bool:

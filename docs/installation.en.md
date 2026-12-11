@@ -5,7 +5,7 @@ The library can be installed with `pip` or from the project repository with `git
 ## Dependencies
 
 *   `python` - 3.11 or newer
-*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev17 or newer within 1.0, the language-independent core ruTS is built on
+*   [`anyts`](https://sergeyshk.github.io/anyTS/) - 1.0.0.dev19 or newer within 1.0, the language-independent core ruTS is built on
 *   [`rumorph`](https://github.com/SergeyShk/ruMorph) - 0.8 or newer within 0.8, the morphological analyzer
 *   [`rusyntax`](https://github.com/SergeyShk/ruSyntax) - 0.3.0.dev6 or newer within 0.3, the syntactic parser
 *   [`anyseg`](https://github.com/SergeyShk/anySeg) - 0.6.0.dev7 or newer within 0.6, the segmenter into tokens and sentences

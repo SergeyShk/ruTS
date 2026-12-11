@@ -72,7 +72,7 @@ A file that cannot be downloaded or fails the checksum twice raises `DownloadErr
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `author` | `str` | `None` | Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
+| `author` | `str` | `None` | Author (words of the name or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
 | `title` | `str` | `None` | Title or first line (substring, ignoring case and ё) |
 | `theme` | `str` | `None` | Theme (substring, ignoring case and ё) |
 | `year_from` | `int` | `None` | Earliest year of writing |

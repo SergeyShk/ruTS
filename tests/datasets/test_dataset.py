@@ -19,7 +19,7 @@ from ruts.datasets import (
     stress_dict,
     texts_by_grade,
 )
-from ruts.datasets.dataset import Dataset, substring_filter
+from ruts.datasets.dataset import Dataset, name_filter, substring_filter
 from ruts.exceptions import DatasetNotFoundError, DownloadError, ParameterError
 
 BUNDLED_DIR = Path(__file__).parents[2] / "ruts" / "datasets" / "data"
@@ -110,6 +110,16 @@ def test_substring_filter_folds_case_yo_and_hyphens():
     assert not substring_filter("author", "николаи")({"author": "Николай Некрасов"})
     with pytest.raises(ParameterError):
         substring_filter("author", 42)
+
+
+def test_name_filter_finds_a_coauthor():
+    match = name_filter("author", "Вера Чаплина")
+    assert match({"author": "Г. Скребицкий и В. Чаплина"})
+    assert match({"author": "Г. Скребицкий, В. Чаплина"})
+    assert not match({"author": "Г. Скребицкий"})
+    assert not match({"author": None})
+    # Имя одного соавтора и фамилия другого - не имя человека
+    assert not name_filter("author", "Вера Скребицкий")({"author": "Г. Скребицкий и В. Чаплина"})
 
 
 def test_downloads_send_the_user_agent_of_ruts(tmp_path, monkeypatch):
