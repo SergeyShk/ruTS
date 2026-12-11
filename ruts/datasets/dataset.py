@@ -39,7 +39,7 @@ class Dataset(anyts.datasets.Dataset):
 
 def substring_filter(field: str, value: str) -> Filter:
     """
-    Фильтр записей по подстроке поля без учета регистра и буквы ё
+    Фильтр записей по подстроке поля без учета регистра, буквы ё и пунктуации
 
     Аргументы:
         field (str): Наименование поля записи

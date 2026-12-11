@@ -193,10 +193,10 @@ def test_empty_header_field(dataset):
 
 
 @pytest.mark.parametrize(
-    "title, expected", [("Две схватки (по поводу 9 января)", 2), ("(", 339), (".", 662)]
+    "title", ["Две схватки (по поводу 9 января)", "Две схватки по поводу 9 января"]
 )
-def test_title_escaped(dataset, title, expected):
-    assert len(list(dataset.get_records(title=title))) == expected
+def test_title_punctuation(dataset, title):
+    assert len(list(dataset.get_records(title=title))) == 2
 
 
 def test_title_case_insensitive(dataset):
