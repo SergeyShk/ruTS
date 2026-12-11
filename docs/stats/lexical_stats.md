@@ -100,7 +100,7 @@ LexicalStats(source, *, freq_dict=None)
 | Ресурс | Метрики | Доступность |
 | :----- | :------ | :---------- |
 | [`FreqDict`](../datasets/freq2011.md) - словарь Ляшевской и Шарова, 52 138 лемм с ipm, R, D | `coverage`, `mean_ipm*`, `mean_log_ipm*`, `mean_range`, `mean_dispersion`, `surprisal`, `perplexity` | загружается один раз командой `FreqDict().download()` |
-| Вшитый список 10 000 самых частых лемм интернет-корпуса Лидского университета (С. А. Шаров, зеркало [hingston/russian](https://github.com/hingston/russian), CC BY 2.5) | `p_top1000`, `p_top2000`, `p_top5000`, `p_top10000`, `p_beyond_top10000`, `band_coverage` | всегда |
+| Вшитый список 10 000 самых частых лемм интернет-корпуса Лидского университета (С. А. Шаров, зеркало [hingston/russian](https://github.com/hingston/russian), CC BY 2.5); дефисная лемма («что-то») - по леммам частей | `p_top1000`, `p_top2000`, `p_top5000`, `p_top10000`, `p_beyond_top10000`, `band_coverage` | всегда |
 
 <div class="metric-card" markdown>
 

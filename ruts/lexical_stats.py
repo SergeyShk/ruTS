@@ -27,6 +27,7 @@ from .utils import (
     get_document,
     normalize_yo,
     parse_all,
+    parse_word,
 )
 
 if TYPE_CHECKING:
@@ -233,13 +234,23 @@ def get_rank(lemma: str) -> int | None:
     """
     Получение ранга леммы по вшитому списку самых частых лемм
 
+    Описание:
+        Дефисных лемм в списке нет: ранг дефисной леммы - наибольший ранг лемм ее
+        частей («что-то», «из-за»), None если хоть одной из них в списке нет
+
     Аргументы:
         lemma (str): Лемма в любом регистре, с ё или без
 
     Вывод:
         int|None: Ранг от 1 до 10 000, None если леммы в списке нет
     """
-    return load_top_lemmas().get(normalize_yo(lemma))
+    top = load_top_lemmas()
+    lemma = normalize_yo(lemma)
+    if lemma in top or "-" not in lemma.strip("-"):
+        return top.get(lemma)
+    ranks = [top.get(normalize_yo(parse_word(part).lemma)) for part in lemma.split("-") if part]
+    known = [rank for rank in ranks if rank is not None]
+    return max(known) if len(known) == len(ranks) else None
 
 
 def dictionary_lemma(word: str, lemma: str, entries: Mapping[str, Entry]) -> str:

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import re
 from bisect import bisect_right
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 import anyts.style_stats
 import anyts.visualizers.highlight
+import rumorph
 from anyts.constants import ALLITERATION_MIN_WORD_LEN, ALLITERATION_THRESHOLD
 from anyts.style_stats import WordFlags
 from anyts.syntax_stats import get_phrase
@@ -39,9 +39,9 @@ from ..constants import (
     PARENTHETICALS,
     RU_LETTER_FREQUENCIES,
 )
-from ..lexical_stats import get_rank
+from ..lexical_stats import get_rank, is_number
 from ..style_stats import (
-    _doc_flags,
+    _analyses_flags,
     expand_phrases,
     is_parenthetical,
     is_stopword,
@@ -62,6 +62,7 @@ from ..syntax_stats import (
 )
 from ..utils import (
     BYTE_ORDER_MARK,
+    _document_analyses,
     get_document,
     get_tree,
     normalize_yo,
@@ -75,7 +76,6 @@ if TYPE_CHECKING:
     from anyseg import Document
     from anyts.document import TreeWord
 
-RUSSIAN_WORD = re.compile(r"[а-яёА-ЯЁ][а-яёА-ЯЁ-]+")
 ALLITERATION_FREQUENCIES = {
     consonant: RU_LETTER_FREQUENCIES[consonant]
     for consonant in sorted(CONSONANTS - ALLITERATION_IGNORED_LETTERS)
@@ -191,6 +191,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         self._cliches = cliches
         self._alliteration_threshold = alliteration_threshold
         self._flags: WordFlags | None = None
+        self._analyses: list[rumorph.Analysis] | None = None
         self._plain: Document | None = None
         # Генератор или множество слоев читаются дважды: здесь и в ядре
         chosen = (
@@ -211,11 +212,17 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         """Слова документа parse без разбора, как у строки, с позициями по get_doc_words"""
         return get_doc_words(document if self._plain is None else self._plain)
 
+    def _doc_analyses(self, doc: Document) -> list[rumorph.Analysis]:
+        """Разборы ruMorph слов документа без разбора в контексте предложений, один раз"""
+        if self._analyses is None:
+            self._analyses = _document_analyses(doc if self._plain is None else self._plain)
+        return self._analyses
+
     def _doc_flags(self, doc: Document) -> WordFlags:
         """Флаги слов документа без разбора по разборам в контексте (ruts.style_stats._doc_flags),
         один раз"""
         if self._flags is None:
-            self._flags = _doc_flags(doc if self._plain is None else self._plain)
+            self._flags = _analyses_flags(self._doc_analyses(doc))
         return self._flags
 
     def find(
@@ -238,7 +245,13 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         finders: dict[str, Callable[[], list[Highlight]]] = {
             "long_sents": lambda: find_long_sents(sents, self._long_sent_word_factor),
             "complex_words": lambda: find_complex_words(words, self._complex_syl_factor),
-            "rare_words": lambda: find_rare_words(words),
+            "rare_words": lambda: find_rare_words(
+                words,
+                flags=[
+                    _is_rare(word.text, analysis)
+                    for word, analysis in zip(words, self._doc_analyses(doc), strict=True)
+                ],
+            ),
             "stopwords": lambda: find_stopwords(
                 words,
                 stopwords=self._stopwords,
@@ -437,31 +450,35 @@ def find_stopwords(
     )
 
 
-def find_rare_words(words: Iterable[Word]) -> list[Highlight]:
+def find_rare_words(
+    words: Sequence[Word], *, flags: Sequence[bool] | None = None
+) -> list[Highlight]:
     """
     Поиск редких слов
 
     Описание:
         Слова, лемма которых вне 10 000 самых частых лемм (get_rank), как в доле
-        p_beyond_top10000 класса LexicalStats; учитываются слова из русских букв
-        длиной от двух букв, кроме стоп-слов
+        p_beyond_top10000 класса LexicalStats: все слова, кроме чисел
 
     Аргументы:
         words (list[Word]): Слова с позициями
+        flags (list[bool]): Является ли редким каждое слово words; если не заданы,
+            лемма слова берется по его разбору вне контекста
 
     Вывод:
         list[Highlight]: Фрагменты слоя rare_words
     """
+    if flags is None:
+        flags = [_is_rare(word.text, parse_word(word.text)) for word in words]
+    rare = {word.start for word, flag in zip(words, flags, strict=True) if flag}
     return anyts.visualizers.highlight.find_words(
-        words,
-        lambda word: bool(
-            RUSSIAN_WORD.fullmatch(word.text)
-            and not is_stopword(word.text.lower())
-            and get_rank(parse_word(word.text).lemma) is None
-        ),
-        "rare_words",
-        note="редкое слово: вне топ-10000",
+        words, lambda word: word.start in rare, "rare_words", note="редкое слово: вне топ-10000"
     )
+
+
+def _is_rare(word: str, analysis: rumorph.Analysis) -> bool:
+    """Редкое ли слово по его разбору, как в доле p_beyond_top10000 класса LexicalStats"""
+    return not is_number(word) and get_rank(analysis.lemma) is None
 
 
 def find_verbal_nouns(words: Iterable[Word]) -> list[Highlight]:

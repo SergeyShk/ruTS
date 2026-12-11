@@ -23,7 +23,7 @@ highlight(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4
 | :----- | :--- | :----------- | :--------- |
 | Читаемость | `long_sents` | Предложения с числом слов не меньше `long_sent_word_factor` | [BasicStats](../stats/basic_stats.md), [ReadabilityStats](../stats/readability_stats.md) |
 | | `complex_words` | Слова с числом слогов не меньше `complex_syl_factor` | [BasicStats](../stats/basic_stats.md), [ReadabilityStats](../stats/readability_stats.md) |
-| | `rare_words` | Слова с леммой вне вшитого списка топ-10000; числа, латиница, сокращения и стоп-слова не подсвечиваются | [LexicalStats](../stats/lexical_stats.md) |
+| | `rare_words` | Слова с леммой вне вшитого списка топ-10000, как в доле `p_beyond_top10000`; числа не подсвечиваются | [LexicalStats](../stats/lexical_stats.md) |
 | Синтаксис | `passive` | Пассивные глагольные формы вместе со вспомогательным глаголом | [SyntaxStats](../stats/syntax_stats.md) |
 | | `participle_clauses` | Причастные обороты | [SyntaxStats](../stats/syntax_stats.md) |
 | | `converb_clauses` | Деепричастные обороты | [SyntaxStats](../stats/syntax_stats.md) |

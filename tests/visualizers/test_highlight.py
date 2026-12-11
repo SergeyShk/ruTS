@@ -663,7 +663,11 @@ def test_rare_words():
     assert fragments(officialese_text, "rare_words") == [
         ("фелинолог", "редкое слово: вне топ-10000"),
     ]
-    assert fragments("USA 2020 и т.е. кот", "rare_words") == []
+    # Как в доле класса: латиница редкая, число и дефисное слово из частых частей - нет
+    assert fragments("USA 2020 и т.е. кот", "rare_words") == [
+        ("USA", "редкое слово: вне топ-10000")
+    ]
+    assert fragments("Что-то случилось из-за кого-нибудь", "rare_words") == []
     assert find_rare_words(get_text_words("Фелинолог")) == [
         Highlight(0, 9, "rare_words", "редкое слово: вне топ-10000")
     ]
