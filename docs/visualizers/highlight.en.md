@@ -16,7 +16,7 @@ The function `highlight` returns a `HighlightedText` object of ruTS with the lay
 | :---- | :---- | :------------ | :-------- |
 | Readability | `long_sents` | Sentences with at least `long_sent_word_factor` words | [BasicStats](../stats/basic_stats.md), [ReadabilityStats](../stats/readability_stats.md) |
 | | `complex_words` | Words with at least `complex_syl_factor` syllables | [BasicStats](../stats/basic_stats.md), [ReadabilityStats](../stats/readability_stats.md) |
-| | `rare_words` | Words whose lemma is outside the embedded top-10000 list; numbers, Latin script, abbreviations and stop words are not highlighted | [LexicalStats](../stats/lexical_stats.md) |
+| | `rare_words` | Words whose lemma is outside the embedded top-10000 list, as in the share `p_beyond_top10000`; numbers are not highlighted | [LexicalStats](../stats/lexical_stats.md) |
 | Syntax | `passive` | Passive verb forms together with the auxiliary verb | [SyntaxStats](../stats/syntax_stats.md) |
 | | `participle_clauses` | Participial clauses | [SyntaxStats](../stats/syntax_stats.md) |
 | | `converb_clauses` | Adverbial participle (converb) clauses | [SyntaxStats](../stats/syntax_stats.md) |
