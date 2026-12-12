@@ -79,9 +79,9 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 | `year` | `int` | `None` | Year of writing |
 | `text_type` | `str` | `None` | Text type: `Протокол`, `Прошение`, `Стихотворение`, `Телеграмма`, `Доклад`, `Приказ`, `Статья`, `Выступление`, `Беседа`, `Записка`, `Отчет`, `Письмо`, `Брошюра`, `Прокламация`, `Постановление`, `Резолюция` or `Комментарий`; the dataset has no texts of `Протокол`, `Прошение` and `Стихотворение` |
 | `is_translation` | `bool` | `None` | Translation flag |
-| `source` | `str` | `None` | Original source of the texts (substring, ignoring case and ё) |
-| `title` | `str` | `None` | Text title (substring, ignoring case and ё) |
-| `topic` | `str` | `None` | Text subsection title (substring, ignoring case and ё) |
+| `source` | `str` | `None` | Original source of the texts (substring, ignoring case, ё and punctuation) |
+| `title` | `str` | `None` | Text title (substring, ignoring case, ё and punctuation) |
+| `topic` | `str` | `None` | Text subsection title (substring, ignoring case, ё and punctuation) |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |

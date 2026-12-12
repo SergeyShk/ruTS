@@ -702,6 +702,27 @@ def test_citation_version():
         assert cited == version
 
 
+def test_release_requirements():
+    """Релиз зависит только от выпущенных версий и ничего не берет с TestPyPI"""
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    project = pyproject["project"]
+    if Version(project["version"]).is_devrelease:
+        pytest.skip("dev-версия может зависеть от dev-версий")
+    extras = project["optional-dependencies"].values()
+    requirements = [*project["dependencies"], *(spec for extra in extras for spec in extra)]
+    assert [spec for spec in requirements if ".dev" in spec] == []
+    assert "sources" not in pyproject["tool"]["uv"]
+
+
+def test_license_of_the_resources():
+    """Метаданные называют лицензии вшитых ресурсов и везут README, где они указаны"""
+    readme = "ruts/resources/README.md"
+    assert readme in PROJECT["license-files"]
+    text = (ROOT / readme).read_text(encoding="utf-8")
+    versions = sorted(set(re.findall(r"\[CC BY ([\d.]+)\]", text)))
+    assert PROJECT["license"] == " AND ".join(["MIT", *(f"CC-BY-{v}" for v in versions)])
+
+
 @pytest.mark.parametrize("page", ["installation.md", "installation.en.md"])
 def test_installation_bounds(page):
     """Страница установки называет нижние границы anyTS, anySeg, ruMorph и ruSyntax"""

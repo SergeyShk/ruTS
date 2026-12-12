@@ -149,6 +149,9 @@ def test_get_records_title(dataset, title, expected):
     "author, expected",
     [
         ("Скребицкий", 10),
+        ("Георгий Скребицкий", 10),
+        ("Вера Чаплина", 10),
+        ("Вера Васильевна Чаплина", 10),
         ("Михалков", 4),
         ("Чуковский", 1),
         ("Лев Толстой", 13),
@@ -195,6 +198,6 @@ def test_empty_header_field(dataset):
     assert any(record["author"] == "" for record in dataset)
 
 
-@pytest.mark.parametrize("title, expected", [("(", 0), (".", 1), ("лиса", 6)])
-def test_title_escaped(dataset, title, expected):
+@pytest.mark.parametrize("title, expected", [("Кот петух и лиса", 1), ("лиса", 6)])
+def test_title_punctuation(dataset, title, expected):
     assert len(list(dataset.get_records(title=title))) == expected

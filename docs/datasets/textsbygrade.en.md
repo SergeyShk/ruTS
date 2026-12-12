@@ -72,7 +72,7 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `grade` | `int` | `None` | Grade level of the texts (1, 3-12, 15, 17) |
-| `title` | `str` | `None` | Text title (substring, ignoring case and ё) |
+| `title` | `str` | `None` | Text title (substring, ignoring case, ё and punctuation) |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |

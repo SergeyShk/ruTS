@@ -214,8 +214,10 @@ def test_download_replaces_broken_archive(tmp_path, monkeypatch):
         other.download()
 
 
-@pytest.mark.parametrize("title, expected", [(".", 46), ("(", 0)])
-def test_title_escaped(dataset, title, expected):
+@pytest.mark.parametrize(
+    "title, expected", [("Финист Ясный сокол", 1), ("Финист - Ясный сокол", 1)]
+)
+def test_title_punctuation(dataset, title, expected):
     assert len(list(dataset.get_records(title=title))) == expected
 
 

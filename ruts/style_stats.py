@@ -417,7 +417,11 @@ def _is_water_analysis(analysis: rumorph.Analysis) -> bool:
 
 def _doc_flags(document: Document) -> WordFlags:
     """Флаги слов документа по разборам ruMorph в контексте предложения"""
-    analyses = _document_analyses(document)
+    return _analyses_flags(_document_analyses(document))
+
+
+def _analyses_flags(analyses: Sequence[rumorph.Analysis]) -> WordFlags:
+    """Флаги слов по их разборам ruMorph"""
     return WordFlags(
         stopword=tuple(map(_is_stopword_analysis, analyses)),
         water=tuple(map(_is_water_analysis, analyses)),

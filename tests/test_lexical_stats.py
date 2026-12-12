@@ -191,6 +191,10 @@ def test_top_lemmas():
     assert get_rank("И") == 1
     assert get_rank("ещё") == get_rank("еще")
     assert get_rank("фелинолог") is None
+    # Дефисная лемма - по леммам частей
+    assert get_rank("что-то") == get_rank("то")
+    assert get_rank("по-моему") == get_rank("мой")
+    assert get_rank("северо-запад") is None
     assert all(1 <= rank <= 10000 for rank in ranks.values())
 
 

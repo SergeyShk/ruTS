@@ -142,7 +142,7 @@ This builds a frequency band profile in the manner of the Lexical Frequency Prof
 get_rank(lemma)
 ```
 
-The rank of a lemma by the embedded Sharoff list, `None` for a lemma outside the list; the lemma may be in any case, with ё or without.
+The rank of a lemma by the embedded Sharoff list, `None` for a lemma outside the list; the lemma may be in any case, with ё or without. The list has no hyphenated lemmas: a hyphenated lemma («что-то») takes the highest rank of the lemmas of its parts, `None` if any of them is outside the list.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

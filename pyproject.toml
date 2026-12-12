@@ -1,11 +1,11 @@
 [project]
 name = "ruts"
-version = "1.0.0.dev12"
+version = "1.0.0.dev13"
 description = "Russian Texts Statistics"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "MIT"
-license-files = ["LICENSE.txt"]
+license = "MIT AND CC-BY-2.5"
+license-files = ["LICENSE.txt", "ruts/resources/README.md"]
 authors = [
     { name = "Шкарин Сергей", email = "kouki.sergey@gmail.com" },
 ]
@@ -43,7 +43,7 @@ classifiers = [
 ]
 dependencies = [
     "anyseg>=0.6.0.dev7,<0.7",
-    "anyts>=1.0.0.dev17,<1.1",
+    "anyts>=1.0.0.dev20,<1.1",
     "numpy>=1.26",
     "pandas>=2.1",
     "rumorph>=0.8,<0.9",

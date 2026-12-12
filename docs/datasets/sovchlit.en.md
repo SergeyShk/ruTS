@@ -63,12 +63,12 @@ An archive that cannot be downloaded or fails the checksum twice raises `Downloa
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `grade` | `int` | `None` | Grade level of the texts (only 1) |
-| `book` | `str` | `None` | Book title (substring, ignoring case and ё) |
+| `book` | `str` | `None` | Book title (substring, ignoring case, ё and punctuation) |
 | `year` | `int` | `None` | Year of publication |
-| `category` | `str` | `None` | Text category (substring, ignoring case and ё) |
+| `category` | `str` | `None` | Text category (substring, ignoring case, ё and punctuation) |
 | `text_type` | `str` | `None` | Text type: `Рассказ`, `Стихотворение`, `Сказка`, `Пословица`, `Загадка`, `Песня`, `Басня`, `Совет` or `Шутка` |
-| `title` | `str` | `None` | Text title (substring, ignoring case and ё) |
-| `author` | `str` | `None` | Author (substring or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
+| `title` | `str` | `None` | Text title (substring, ignoring case, ё and punctuation) |
+| `author` | `str` | `None` | Author (words of the name or a name with initials: «Лев Толстой» finds «Л. Толстой»; ignoring case and ё) |
 | `min_len` | `int` | `None` | Minimum text length (in characters) |
 | `max_len` | `int` | `None` | Maximum text length (in characters) |
 | `limit` | `int` | `None` | Number of texts |
