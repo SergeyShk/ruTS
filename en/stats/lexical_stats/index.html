@@ -2625,7 +2625,7 @@
 <p>This builds a frequency band profile in the manner of the Lexical Frequency Profile.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">get_rank</span><span class="p">(</span><span class="n">lemma</span><span class="p">)</span>
 </code></pre></div>
-<p>The rank of a lemma by the embedded Sharoff list, <code>None</code> for a lemma outside the list; the lemma may be in any case, with ё or without.</p>
+<p>The rank of a lemma by the embedded Sharoff list, <code>None</code> for a lemma outside the list; the lemma may be in any case, with ё or without. The list has no hyphenated lemmas: a hyphenated lemma («что-то») takes the highest rank of the lemmas of its parts, <code>None</code> if any of them is outside the list.</p>
 <table>
 <thead>
 <tr>

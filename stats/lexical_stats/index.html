@@ -2630,7 +2630,7 @@
 <p>Так строится профиль частотных полос по образцу Lexical Frequency Profile.</p>
 <div class="signature highlight"><pre><span></span><code><span class="n">get_rank</span><span class="p">(</span><span class="n">lemma</span><span class="p">)</span>
 </code></pre></div>
-<p>Ранг леммы по вшитому списку Шарова, <code>None</code> для леммы вне списка; лемма берется в любом регистре, с ё или без.</p>
+<p>Ранг леммы по вшитому списку Шарова, <code>None</code> для леммы вне списка; лемма берется в любом регистре, с ё или без. Дефисных лемм в списке нет: ранг дефисной леммы («что-то») - наибольший ранг лемм ее частей, <code>None</code>, если хоть одной из них в списке нет.</p>
 <table>
 <thead>
 <tr>
