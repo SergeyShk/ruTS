@@ -269,7 +269,7 @@ def dictionary_lemma(word: str, lemma: str, entries: Mapping[str, Entry]) -> str
     Аргументы:
         word (str): Словоформа
         lemma (str): Лемма слова
-        entries (dict[str, Entry]): Статьи словаря по леммам в нижнем регистре без ё
+        entries (Mapping[str, Entry]): Статьи словаря по леммам в нижнем регистре без ё
 
     Вывод:
         str: Лемма для поиска в словаре

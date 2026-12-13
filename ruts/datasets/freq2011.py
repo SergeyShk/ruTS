@@ -111,9 +111,9 @@ class FreqDict(Dataset):
         data_dir (str|Path): Путь к директории со словарем
 
     Атрибуты:
-        entries (dict[str, Entry]): Справочник статей по нормализованной лемме
+        entries (Mapping[str, Entry]): Справочник статей по нормализованной лемме
         min_ipm (float): Минимальная частота в словаре
-        word_ipm (dict[str, float]): Частоты статей по нормализованной лемме - эталон keyness
+        word_ipm (Mapping[str, float]): Частоты статей по нормализованной лемме - эталон keyness
 
     Методы:
         check_data: Проверка наличия файла словаря

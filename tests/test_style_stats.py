@@ -228,7 +228,9 @@ def test_noun_lemmas():
     """Леммы по разбору в контексте: «стали» - существительное, а не глагол"""
     assert noun_lemmas(parse_document("Мост сделан из стали.")) == ["мост", "сталь"]
     assert calc_verbal_nouns(noun_lemmas(parse_document("Решение вопроса затянулось."))) == 50
-    with pytest.raises(SourceTypeError, match=r"^Ожидается Document, а не str$"):
+    text = "Стали говорить о решении вопроса. Мост сделан из стали."
+    assert StyleStats(text).verbal_nouns == calc_verbal_nouns(noun_lemmas(parse_document(text)))
+    with pytest.raises(SourceTypeError, match=r"не str: получите его функцией parse_document$"):
         noun_lemmas("Мост сделан из стали.")
     with pytest.raises(SourceError, match="части речи"):
         noun_lemmas(get_document("Мост сделан из стали."))

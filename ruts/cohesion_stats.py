@@ -217,7 +217,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         source (str|Document): Источник данных (строка или Document)
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений;
             если задан, применяется и к тексту Document
-        connectors (dict[str, tuple[str, str]]): Словарь коннекторов - класс и тип
+        connectors (Mapping[str, tuple[str, str]]): Словарь коннекторов - класс и тип
             по коннектору; если не задан, используется словарь из resources
         blank_lines (bool): Абзацы только после пустых строк - для текста, строки
             которого переносятся внутри абзаца; по умолчанию абзац - строка
@@ -558,7 +558,7 @@ def find_connectors(
 
     Аргументы:
         words (list[str]): Слова предложения
-        connectors (dict[str, tuple[str, str]]): Словарь коннекторов - класс и тип
+        connectors (Mapping[str, tuple[str, str]]): Словарь коннекторов - класс и тип
             по коннектору; если не задан, используется словарь из resources
         sent_index (int): Номер предложения для записи во вхождения
         pos (list[str]): Части речи UD слов предложения; без них части речи не проверяются
@@ -634,7 +634,7 @@ def _analysis_info(analysis: rumorph.Analysis) -> WordInfo:
 
     Описание:
         Как word_info, но по заданному разбору, например выбранному по контексту
-        (ruts.utils.analyze_sentence)
+        (ruts.utils._analyze_sentence)
 
     Аргументы:
         analysis (Analysis): Разбор ruMorph

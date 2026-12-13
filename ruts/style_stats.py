@@ -78,9 +78,9 @@ class StyleStats(anyts.style_stats.StyleStats):
     Класс для вычисления SEO-метрик стиля и качества текста
 
     Описание:
-        Расширяет StyleStats ядра anyTS крючками русского языка: стоп-слова, «вода»
-        и вводные слова - по разбору ruMorph в контексте предложения (doc_flags),
-        существительные, тошнота и водность по словам экстрактора - по первому разбору,
+        Расширяет StyleStats ядра anyTS крючками русского языка: стоп-слова, «вода»,
+        вводные слова и существительные - по разбору ruMorph в контексте предложения,
+        тошнота и водность по словам экстрактора - по первому разбору,
         словосочетания сравниваются без буквы ё и находятся в любой форме глагола,
         нормы сервисов - STYLE_NORMS. Слова - без знаков ударения и точки сокращения
 
@@ -178,6 +178,7 @@ class StyleStats(anyts.style_stats.StyleStats):
             else:
                 pending = pending or not CONTEXT_BREAKS.isdisjoint(token.text)
         self._form_sentences, self._form_breaks = tuple(sentences), tuple(breaks)
+        self._document = document
         return tuple(map(fold_form, document_words(document)))
 
     def doc_flags(self, document: Document) -> WordFlags:
@@ -210,10 +211,11 @@ class StyleStats(anyts.style_stats.StyleStats):
         )
 
     def nouns(self) -> list[tuple[str, str]]:
-        """Существительные словоформ по первому разбору ruMorph с леммами"""
+        """Существительные словоформ по разборам ruMorph в контексте (_document_analyses) с леммами"""
         return [
-            (self.forms[position], analysis.lemma)
-            for position, analysis in _iter_nouns(self.forms)
+            (form, analysis.lemma)
+            for form, analysis in zip(self.forms, _document_analyses(self._document), strict=True)
+            if analysis.pos == "NOUN"
         ]
 
     def is_verbal_noun(self, lemma: str) -> bool:
@@ -646,7 +648,7 @@ def noun_lemmas(doc: Document) -> list[str]:
         ['мост', 'сталь']
     """
     if not is_document(doc):
-        raise SourceTypeError(f"Ожидается Document, а не {type(doc).__name__}")
+        raise SourceTypeError(CORE_MESSAGES["tree_document_type"].format(type=type(doc).__name__))
     words = [word for word in doc.words if not is_punctuation(word.form)]
     if not any(word.upos for word in words) and (words or not any(doc.column("upos"))):
         raise SourceError(CORE_MESSAGES["no_pos"])
