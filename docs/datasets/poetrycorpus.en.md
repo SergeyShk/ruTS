@@ -97,7 +97,7 @@ Poems without a year do not pass the year filters. An `author`, a `title` or a `
     И стих мой ты без смеха при
     ```
 
-`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `author` - author, `title` - title or first line, `themes` - tuple of themes (empty without annotation), `year_from` and `year_to` - years of writing (`None` without a date), `text` - text. The texts of the dataset have no blank lines between stanzas, so a poem in them is one stanza.
+`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `id` - record key, the number of the poem in the corpus file from 1, `author` - author, `title` - title or first line, `themes` - tuple of themes (empty without annotation), `year_from` and `year_to` - years of writing (`None` without a date), `text` - text. The texts of the dataset have no blank lines between stanzas, so a poem in them is one stanza.
 
 === "Code"
 

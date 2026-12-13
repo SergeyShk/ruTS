@@ -151,6 +151,7 @@ def test_records(dataset):
         "Борис Годунов",
     ]
     assert records[0] == {
+        "id": "prose/Chekhov/Агафья.txt",
         "genre": "prose",
         "author": "Антон Чехов",
         "title": "Агафья",

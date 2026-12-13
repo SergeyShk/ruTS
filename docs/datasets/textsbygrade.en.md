@@ -92,7 +92,7 @@ An unknown grade level, a `title` that is not a string, a length bound that is n
     Жил себе дед да баба, у них была курочка Ряба; снесла под полом яичко - пестро, востро, костяно, мудрено!
     ```
 
-`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `grade` - grade level, `title` - title, `source` - source URL (an empty string for "Золотой ключик" and the State Council report, whose addresses are not published), `text` - text, `file` - path to the file.
+`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `id` - record key, the path of the text in the dataset (`grade_1/1`), `grade` - grade level, `title` - title, `source` - source URL (an empty string for "Золотой ключик" and the State Council report, whose addresses are not published), `text` - text, `file` - path to the file.
 
 === "Code"
 

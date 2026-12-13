@@ -60,7 +60,7 @@ The anyTS core writes messages about downloading and extracting datasets (`downl
 === "Result"
 
     ```
-    anyts.datasets: Downloading the file https://github.com/SergeyShk/ruTS/raw/master/ruts/datasets/data/sov_chrest_lit_v1.tar.xz
+    anyts.datasets: Downloading the file https://github.com/SergeyShk/ruTS/raw/bf6b045470904e7737155a9a29bb3502647ea298/ruts/datasets/data/sov_chrest_lit_v1.tar.xz
     anyts.datasets: The file is downloaded: /tmp/ruts_data/sov_chrest_lit_v1.tar.xz
     anyts.datasets: Extracting the archive /tmp/ruts_data/sov_chrest_lit_v1.tar.xz
     ```

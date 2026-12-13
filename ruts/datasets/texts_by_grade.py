@@ -27,7 +27,9 @@ META = {
 }
 VERSION = 1
 ARCHIVE = f"{NAME}_v{VERSION}.tar.xz"
-DOWNLOAD_URL = f"https://github.com/SergeyShk/ruTS/raw/master/ruts/datasets/data/{ARCHIVE}"
+# Коммит архива: новый архив в master не ломает выпущенные версии
+COMMIT = "bf6b045470904e7737155a9a29bb3502647ea298"
+DOWNLOAD_URL = f"https://github.com/SergeyShk/ruTS/raw/{COMMIT}/ruts/datasets/data/{ARCHIVE}"
 ARCHIVE_SHA256 = "ea49d6153c08414a30e50cc76e39c16da2adf437c78dbf88630472fd5f855952"
 GRADES = (1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 17)
 # Опубликованный архив не меняется, неполный набор узнается по числу файлов
@@ -226,7 +228,9 @@ class TextsByGrade(Dataset):
         for dirpath in dirpaths:
             filepaths = filter(is_numbered, dirpath.iterdir())
             for filepath in sorted(filepaths, key=lambda path: int(path.name)):
-                yield self.__load_record(filepath)
+                yield {"id": filepath.relative_to(self._dirpath).as_posix()} | self.__load_record(
+                    filepath
+                )
 
     def __filtered_iter(self, filters: Filters) -> Generator[dict[str, Any], None, None]:
         """
