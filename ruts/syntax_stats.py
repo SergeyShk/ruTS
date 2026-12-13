@@ -31,12 +31,12 @@ from .constants import (
 )
 from .utils import (
     TREE_WORD_MESSAGE,
+    _parse_all,
     _takes_word,
     _takes_words,
     is_verbal_noun,
     lemmatize,
     normalize_yo,
-    parse_all,
     parse_document,
     strip_marks,
     with_core_messages,
@@ -838,7 +838,7 @@ _get_lemma = unchecked(get_lemma)
 
 def _pos_lemmas(word: TreeWord) -> set[str]:
     """Леммы разборов ruMorph с частью речи слова: у омонимов (стоит - стоять, стоить) - все"""
-    lemmas = {analysis.lemma for analysis in parse_all(word.form) if analysis.pos == word.upos}
+    lemmas = {analysis.lemma for analysis in _parse_all(word.form) if analysis.pos == word.upos}
     return lemmas or {_get_lemma(word)}
 
 

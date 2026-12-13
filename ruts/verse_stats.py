@@ -35,7 +35,7 @@ from .syllables import (
     _word_stress,
     word_stress as word_stress,
 )
-from .utils import MARKED, _check_text, get_document, parse_word, take_marks
+from .utils import MARKED, _check_text, _parse_word, get_document, take_marks
 
 if TYPE_CHECKING:
     from anyseg import Document
@@ -441,7 +441,7 @@ def _lemma_stress(word: str, n_syllables: int, stress_dict: StressDict) -> int |
     """Ударный слог слова вне словаря по ударению его многосложной леммы ruMorph: основа обычно
     ударна так же (тальяночке - тальяночка); None, если лемма та же или односложна (текут -
     течь), ее нет в словаре или ее ударение дальше конца слова"""
-    lemma = parse_word(word).lemma.lower()
+    lemma = _parse_word(word).lemma.lower()
     if lemma == word or _count_vowels(lemma) < 2:
         return None
     stress = _word_stress(lemma, stress_dict)

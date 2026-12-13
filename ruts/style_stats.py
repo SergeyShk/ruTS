@@ -9,7 +9,14 @@ import anyts.style_stats
 import rumorph
 from anyts.constants import NAUSEA_TOP_N
 from anyts.style_stats import WordFlags
-from anyts.utils import check_words, fold_form, has_words, safe_divide
+from anyts.utils import (
+    check_words,
+    fold_form,
+    has_words,
+    is_document,
+    is_punctuation,
+    safe_divide,
+)
 
 from .constants import (
     CLICHES_BEFORE_GENITIVE,
@@ -26,10 +33,13 @@ from .constants import (
     STYLE_STATS_DESC,
     WATER_POS,
 )
+from .exceptions import SourceError, SourceTypeError
 from .utils import (
+    _analyze_words,
     _document_analyses,
+    _parse_all,
+    _parse_word,
     _word_cache,
-    analyze_words,
     document_words,
     get_document,
     is_parenthetical_analysis,
@@ -37,8 +47,6 @@ from .utils import (
     is_pronominal,
     is_verbal_noun,
     normalize_yo,
-    parse_all,
-    parse_word,
     with_core_messages,
 )
 
@@ -334,7 +342,7 @@ def _next_noun(
 def _window_analyses(
     text: Sequence[str], sentences: Sequence[int] | None, position: int
 ) -> dict[int, rumorph.Analysis | None]:
-    """Разборы ruMorph слов окна вокруг слова в его предложении (analyze_words) по номерам"""
+    """Разборы ruMorph слов окна вокруг слова в его предложении (_analyze_words) по номерам"""
     window = [
         index
         for index in range(
@@ -347,7 +355,7 @@ def _window_analyses(
     for index in window:
         words.append((offset, text[index]))
         offset += len(text[index]) + 1
-    analyses = analyze_words(words, " ".join(text[index] for index in window))
+    analyses = _analyze_words(words, " ".join(text[index] for index in window))
     return dict(zip(window, analyses, strict=True))
 
 
@@ -369,7 +377,7 @@ def is_stopword(word: str) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _is_stopword_analysis(parse_word(word))
+    return _is_stopword_analysis(_parse_word(word))
 
 
 @_word_cache(maxsize=65536)
@@ -389,7 +397,7 @@ def is_water_word(word: str) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _is_water_analysis(parse_word(word))
+    return _is_water_analysis(_parse_word(word))
 
 
 def _is_stopword_analysis(analysis: rumorph.Analysis) -> bool:
@@ -410,7 +418,7 @@ def _is_water_analysis(analysis: rumorph.Analysis) -> bool:
         or is_parenthetical_analysis(analysis)
         or (
             analysis.feats.get("Poss") == "Yes"
-            and any(other.pos == "PRON" for other in parse_all(analysis.word))
+            and any(other.pos == "PRON" for other in _parse_all(analysis.word))
         )
     )
 
@@ -439,7 +447,7 @@ def is_parenthetical(word: str) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return is_parenthetical_analysis(parse_word(word))
+    return is_parenthetical_analysis(_parse_word(word))
 
 
 def calc_academic_nausea(
@@ -588,24 +596,63 @@ def calc_keyword_density(text: Sequence[str], keywords: Collection[str]) -> dict
     )
 
 
-def calc_verbal_nouns(text: Sequence[str]) -> float:
+def calc_verbal_nouns(nouns: Sequence[str]) -> float:
     """
     Вычисление доли отглагольных существительных
 
     Описание:
-        Доля существительных (NOUN по первому разбору ruMorph) с леммой is_verbal_noun
-        в процентах от всех существительных
+        Доля отглагольных существительных (is_verbal_noun) среди лемм существительных
+        в процентах; nan без существительных. Передаются леммы слов с частью речи NOUN
+        (noun_lemmas), а не слова: существительное и форма глагола пишутся одинаково
+        (стали)
 
     Аргументы:
-        text (list[str]): Список слов
+        nouns (list[str]): Леммы существительных
 
     Вывод:
-        float: Доля в процентах; nan для текста без существительных
+        float: Доля в процентах
+
+    Исключения:
+        SourceTypeError: Если леммы - не список строк
+
+    Пример использования:
+        >>> from ruts.style_stats import calc_verbal_nouns
+        >>> calc_verbal_nouns(["решение", "вопрос", "производство", "кот"])
+        50.0
     """
-    check_words(text, "text", message=CORE_MESSAGES["words_param"])
-    nouns = list(_iter_nouns(text))
-    verbal = sum(1 for _, analysis in nouns if is_verbal_noun(analysis.lemma))
+    check_words(nouns, "nouns", message=CORE_MESSAGES["words_param"])
+    verbal = sum(1 for lemma in nouns if is_verbal_noun(lemma))
     return safe_divide(verbal, len(nouns), default=nan) * 100
+
+
+def noun_lemmas(doc: Document) -> list[str]:
+    """
+    Получение лемм существительных документа
+
+    Аргументы:
+        doc (Document): Документ
+
+    Вывод:
+        list[str]: Леммы слов с частью речи NOUN
+
+    Исключения:
+        SourceTypeError: Если источник не Document
+        SourceError: Если в документе нет частей речи или лемм
+
+    Пример использования:
+        >>> from ruts.style_stats import noun_lemmas
+        >>> from ruts.utils import parse_document
+        >>> noun_lemmas(parse_document("Мост сделан из стали."))
+        ['мост', 'сталь']
+    """
+    if not is_document(doc):
+        raise SourceTypeError(f"Ожидается Document, а не {type(doc).__name__}")
+    words = [word for word in doc.words if not is_punctuation(word.form)]
+    if not any(word.upos for word in words) and (words or not any(doc.column("upos"))):
+        raise SourceError(CORE_MESSAGES["no_pos"])
+    if not any(doc.column("lemma")):
+        raise SourceError(CORE_MESSAGES["no_lemmas"])
+    return [word.lemma or "" for word in words if word.upos == "NOUN"]
 
 
 def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
@@ -613,7 +660,7 @@ def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
     Поиск отглагольных существительных
 
     Описание:
-        Существительные, которые считает calc_verbal_nouns
+        Существительные по первому разбору ruMorph с леммой is_verbal_noun
 
     Аргументы:
         text (list[str]): Список слов
@@ -636,7 +683,7 @@ def find_verbal_nouns(text: Sequence[str]) -> list[tuple[int, int]]:
 
 def _iter_nouns(text: Sequence[str]) -> Iterator[tuple[int, rumorph.Analysis]]:
     """Позиции и первые разборы нарицательных существительных (NOUN)"""
-    for position, analysis in enumerate(map(parse_word, text)):
+    for position, analysis in enumerate(map(_parse_word, text)):
         if analysis.pos == "NOUN":
             yield position, analysis
 
@@ -719,7 +766,7 @@ def _verb_forms(word: str) -> frozenset[str]:
     """Формы глагола по всем лексемам ruMorph, где слово - инфинитив, иначе пустое множество"""
     return frozenset(
         normalize_yo(form.word)
-        for analysis in parse_all(word)
+        for analysis in _parse_all(word)
         if analysis.feats.get("VerbForm") == "Inf" and normalize_yo(analysis.lemma) == word
         for form in analysis.forms()
     )

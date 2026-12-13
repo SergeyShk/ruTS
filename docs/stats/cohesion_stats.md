@@ -83,7 +83,7 @@ CohesionStats(source, *, sents_extractor=None, connectors=None, blank_lines=Fals
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` | - | Источник данных |
 | `sents_extractor` | `SentsExtractor` | `None` | Инструмент для извлечения предложений; заданный, делит и `Document` по его тексту вместо его предложений |
-| `connectors` | `dict[str, tuple[str, str]]` | `None` | Класс и тип по коннектору; по умолчанию словарь `load_connectors` |
+| `connectors` | `Mapping[str, tuple[str, str]]` | `None` | Класс и тип по коннектору; по умолчанию словарь `load_connectors` |
 | `blank_lines` | `bool` | `False` | Абзацы только после пустых строк - для текста, строки которого переносятся внутри абзаца; по умолчанию абзац - строка |
 
 ## Атрибуты
@@ -371,7 +371,7 @@ $$
 load_connectors()
 ```
 
-Словарь коннекторов ruTS: файл `ruts/resources/connectors.tsv` - 316 коннекторов с классом из `CONNECTOR_CLASSES` и типом из `CONNECTOR_KINDS` модуля `ruts.constants`, составленных по классификации Криони, Никина и Филипповой (2008) со сверкой по списку маркеров [Ru-RSTreebank](https://rstreebank.ru/markersFull), базе [Рускон](https://ruslinkers.github.io/) и списку причинных маркеров Тольдовой и др. (2018). Однословные «и», «а», «но» входят в словарь, а «что» и «как» коннекторами не считаются.
+Словарь коннекторов ruTS: файл `ruts/resources/connectors.tsv` - 316 коннекторов с классом из `CONNECTOR_CLASSES` и типом из `CONNECTOR_KINDS` модуля `ruts.constants`, составленных по классификации Криони, Никина и Филипповой (2008) со сверкой по списку маркеров [Ru-RSTreebank](https://rstreebank.ru/markersFull), базе [Рускон](https://ruslinkers.github.io/) и списку причинных маркеров Тольдовой и др. (2018). Однословные «и», «а», «но» входят в словарь, а «что» и «как» коннекторами не считаются. Словарь только для чтения и общий для всех вызовов, поэтому свой словарь передается параметром `connectors`.
 
 | Класс | Ключ | Примеры |
 | :---- | :--- | :------ |
@@ -568,11 +568,7 @@ word_info(word)
 ```
 
 ``` {.python .signature}
-words_info(sents, text, *, analyses=None)
-```
-
-``` {.python .signature}
-analysis_info(analysis)
+words_info(sents, text)
 ```
 
 ``` {.python .signature}
@@ -587,15 +583,13 @@ ud_info(word, pos, tense, aspect, *, feats=None)
 word_text(word)
 ```
 
-Признаки слова для статистик связности - именованный кортеж `WordInfo`: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` и `aspect` по таблице классов слов, `proper` (имя собственное) и `abbreviation` (сокращение). `word_info` берет их из первого разбора ruMorph, `analysis_info` - из заданного разбора, например выбранного по контексту, `words_info` - для слов предложений текста: по разбору из `analyses`, если он задан, иначе по первому. `token_info` берет их у слова дерева документа (`TreeWord`, например из `get_tree(parse_document(text)).words`, где `get_tree` и `parse_document` - из `ruts.utils`): из разбора ruMorph, которым размечено слово (`parse_document`), а без него - из его части речи и признаков UD, `ud_info` - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. `word_text` дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.
+Признаки слова для статистик связности - именованный кортеж `WordInfo`: `lemma`, `noun`, `pronoun`, `demonstrative`, `argument`, `content`, `tense` и `aspect` по таблице классов слов, `proper` (имя собственное) и `abbreviation` (сокращение). `word_info` берет их из первого разбора ruMorph, `words_info` - для слов предложений текста, с ответным «нет» как частицей. `token_info` берет их у слова дерева документа (`TreeWord`, например из `get_tree(parse_document(text)).words`, где `get_tree` и `parse_document` - из `ruts.utils`): из разбора ruMorph, которым размечено слово (`parse_document`), а без него - из его части речи и признаков UD, `ud_info` - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. `word_text` дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `word` | `str` | - | Слово (`word_info`, `ud_info`) |
 | `sents` | `list[list[str]]` | - | Слова предложений текста (`words_info`) |
 | `text` | `str` | - | Текст, из которого извлечены слова (`words_info`) |
-| `analyses` | `list[list[Analysis \| None]]` | `None` | Разборы слов предложений, `None` - разбор по слову (`words_info`) |
-| `analysis` | `Analysis` | - | Разбор ruMorph (`analysis_info`) |
 | `word` | `TreeWord` | - | Слово дерева документа (`token_info`, `word_text`) |
 | `pos`, `tense`, `aspect` | `str` | - | Часть речи, время и вид UD (`ud_info`) |
 | `feats` | `dict[str, str]` | `None` | Признаки UD слова, `None` - неизвестны (`ud_info`) |

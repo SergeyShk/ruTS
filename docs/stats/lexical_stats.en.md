@@ -152,7 +152,7 @@ The rank of a lemma by the embedded Sharoff list, `None` for a lemma outside the
 load_top_lemmas()
 ```
 
-The whole embedded list: the rank of every lemma, lowercased and with ё replaced by е, starting from 1; duplicates keep the smaller rank.
+The whole embedded list: the rank of every lemma, lowercased and with ё replaced by е, starting from 1; duplicates keep the smaller rank. The dictionary is read-only.
 
 === "Code"
 

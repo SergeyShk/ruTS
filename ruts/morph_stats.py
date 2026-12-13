@@ -28,14 +28,14 @@ from .utils import (
     BYTE_ORDER_MARK,
     _agreeing_analyses,
     _analyze_document_words,
+    _analyze_text,
+    _parse_all,
+    _parse_word,
     _takes_word,
     _word_analysis,
     _word_cache,
-    analyze_text,
     get_document,
     lemmatize,
-    parse_all,
-    parse_word,
     strip_marks,
     word_form,
 )
@@ -213,7 +213,7 @@ class MorphStats(anyts.morph_stats.MorphStats):
                 features = _words_to_ud(forms, document.text, in_context)
                 chosen = [None if analysis is None else analysis.lemma for analysis in in_context]
         elif isinstance(source, str):
-            pairs = analyze_text(source)
+            pairs = _analyze_text(source)
             words = [word for word, _ in pairs]
             features = [_analysis_to_ud(analysis) for _, analysis in pairs]
             chosen = [analysis.lemma for _, analysis in pairs]
@@ -350,7 +350,7 @@ def word_to_ud(word: str) -> dict[str, str | None]:
 @_word_cache(maxsize=131072)
 def _word_to_ud(word: str) -> dict[str, str | None]:
     """Признаки word_to_ud с кэшем по словоформе; словарь общий, менять его нельзя"""
-    return _analysis_to_ud(parse_word(word))
+    return _analysis_to_ud(_parse_word(word))
 
 
 @lru_cache(maxsize=131072)
@@ -362,7 +362,7 @@ def _analysis_to_ud(analysis: rumorph.Analysis) -> dict[str, str | None]:
 @lru_cache(maxsize=1024)
 def _particle_to_ud(word: str) -> dict[str, str | None]:
     """Признаки слова по разбору частицей (ответное «нет»); словарь общий, менять его нельзя"""
-    analyses = parse_all(word)
+    analyses = _parse_all(word)
     particle = next((analysis for analysis in analyses if analysis.pos == "PART"), analyses[0])
     return analysis_to_ud(particle)
 
@@ -464,7 +464,7 @@ def parse_verb(word: str, *, lemma: str = "", feats: str = "") -> rumorph.Analys
     Вывод:
         Analysis|None: Разбор словоформы, None если глагольных разборов нет
     """
-    verbs = [analysis for analysis in parse_all(word) if analysis.pos in VERBAL_POS]
+    verbs = [analysis for analysis in _parse_all(word) if analysis.pos in VERBAL_POS]
     if not verbs:
         return None
     same_lemma = [analysis for analysis in verbs if analysis.lemma == lemma] or verbs

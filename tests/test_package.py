@@ -618,7 +618,7 @@ def test_core_messages_in_russian(call, match):
 @pytest.mark.parametrize(
     ("call", "param"),
     [
-        (lambda: calc_verbal_nouns([1]), "text"),
+        (lambda: calc_verbal_nouns([1]), "nouns"),
         (lambda: find_verbal_nouns([1]), "text"),
         (lambda: expand_phrases([1], []), "text"),
         (lambda: expand_phrases([], [1]), "phrases"),

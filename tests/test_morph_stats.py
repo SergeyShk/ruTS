@@ -7,7 +7,11 @@ from anyseg import Document
 from anyts.document import get_tree
 
 from ruts import MorphStats
-from ruts.constants import MORPHOLOGY_MARKERS_DESC, MORPHOLOGY_STATS_DESC
+from ruts.constants import (
+    MORPHOLOGY_MARKERS_BASE,
+    MORPHOLOGY_MARKERS_DESC,
+    MORPHOLOGY_STATS_DESC,
+)
 from ruts.morph_stats import (
     analysis_to_ud,
     answer_particles,
@@ -16,7 +20,7 @@ from ruts.morph_stats import (
     token_to_ud,
     word_to_ud,
 )
-from ruts.utils import get_document, parse_document, parse_word
+from ruts.utils import _parse_word, get_document, parse_document
 
 text = "Постарайтесь получить то, что любите, иначе придется полюбить то, что получили"
 
@@ -404,7 +408,7 @@ def test_word_to_ud_pos(word, expected):
     ],
 )
 def test_analysis_to_ud(word, expected):
-    features = analysis_to_ud(parse_word(word))
+    features = analysis_to_ud(_parse_word(word))
     assert set(features) == set(MORPHOLOGY_STATS_DESC)
     for key, value in expected.items():
         assert features[key] == value, key
@@ -646,6 +650,11 @@ def test_get_markers(source, expected):
     assert list(markers) == list(MORPHOLOGY_MARKERS_DESC)
     for marker, value in expected.items():
         assert markers[marker] == pytest.approx(value)
+
+
+def test_markers_base():
+    assert MORPHOLOGY_MARKERS_BASE.keys() == MORPHOLOGY_MARKERS_DESC.keys()
+    assert set(MORPHOLOGY_MARKERS_BASE.values()) == {"finite_forms", "verb_forms", "aspect_forms"}
 
 
 def test_get_markers_document():

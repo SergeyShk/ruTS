@@ -204,14 +204,49 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_verbal_nouns(text)
+calc_verbal_nouns(nouns)
 ```
 
-The share of the verbal nouns among the nouns, in percent; `nan` for a text without nouns. A noun is verbal when its lemma ends with a suffix of `VERBAL_NOUN_SUFFIXES` (-ние, -нье, -тие, -тье, -ствие, -ция) or belongs to `VERBAL_NOUN_LEMMAS` (производство, руководство). Frequent words with the same suffixes that do not denote an action (здание, станция), listed in `NON_VERBAL_NOUN_LEMMAS`, are not counted. `find_verbal_nouns(text)` returns the bounds of the words found as slices of the list.
+The share of the verbal nouns among the lemmas of the nouns, in percent; `nan` without nouns. A noun is verbal when its lemma ends with a suffix of `VERBAL_NOUN_SUFFIXES` (-ние, -нье, -тие, -тье, -ствие, -ция) or belongs to `VERBAL_NOUN_LEMMAS` (производство, руководство). Frequent words with the same suffixes that do not denote an action (здание, станция), listed in `NON_VERBAL_NOUN_LEMMAS`, are not counted. The function takes the lemmas of the words tagged `NOUN`, not the words: a noun and a verb form may be spelt alike («стали»). `find_verbal_nouns(text)` returns the bounds of the verbal nouns of a list of words, by their first ruMorph analysis, as slices of the list.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `text` | `list[str]` | - | List of words |
+| `nouns` | `list[str]` | - | Lemmas of the nouns |
+
+Raises:
+
+- `SourceTypeError` - nouns that are not a list of strings.
+
+``` {.python .signature}
+noun_lemmas(doc)
+```
+
+The lemmas of the words of a `Document` tagged `NOUN`.
+
+| Parameter | Type | Default | Description |
+| :-------- | :--- | :------ | :---------- |
+| `doc` | `Document` | - | Document |
+
+Raises:
+
+- `SourceTypeError` - a source that is not a `Document`;
+- `SourceError` - a source without the parts of speech or the lemmas.
+
+=== "Code"
+
+    ``` python
+    from ruts import parse_document
+    from ruts.style_stats import calc_verbal_nouns, noun_lemmas
+
+    lemmas = noun_lemmas(parse_document("Решение вопроса затянулось."))
+    lemmas, calc_verbal_nouns(lemmas)
+    ```
+
+=== "Result"
+
+    ```
+    (['решение', 'вопрос'], 50.0)
+    ```
 
 </div>
 

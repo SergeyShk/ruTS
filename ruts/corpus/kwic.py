@@ -10,12 +10,12 @@ from anyts.corpus.kwic import Concordance as Concordance
 
 from ..constants import CORE_MESSAGES
 from ..utils import (
-    analyze_words,
+    _analyze_words,
+    _parse_all,
     iter_text_sents,
     iter_text_words,
     lemmatize,
     normalize_yo,
-    parse_all,
     strip_marks,
     with_core_messages,
     word_form,
@@ -121,16 +121,16 @@ def _lemma(word: str, tokens: Sequence[Word]) -> str | tuple[str, ...]:
 
 def _key_lemmas(word: str) -> tuple[str, ...]:
     """Леммы всех разборов слова ключа"""
-    return tuple(dict.fromkeys(analysis.lemma for analysis in parse_all(word)))
+    return tuple(dict.fromkeys(analysis.lemma for analysis in _parse_all(word)))
 
 
 def _string_lemmatizer(text: str) -> Callable[[str, Sequence[Word]], str | tuple[str, ...]]:
-    """Леммы слов текста в контексте предложений (analyze_words) по смещению токена: токены
+    """Леммы слов текста в контексте предложений (_analyze_words) по смещению токена: токены
     Document могут делить слово иначе, чем строка"""
     positions = [(start, word) for start, _, word in iter_text_words(text)]
     by_start = {
         start: (word, analysis)
-        for (start, word), analysis in zip(positions, analyze_words(positions, text), strict=True)
+        for (start, word), analysis in zip(positions, _analyze_words(positions, text), strict=True)
     }
 
     def lemma(word: str, tokens: Sequence[Word]) -> str | tuple[str, ...]:

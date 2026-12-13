@@ -7,7 +7,7 @@ import pytest
 
 from ruts import StyleStats, WordsExtractor
 from ruts.constants import OFFICIALESE_CLICHES, STYLE_NORMS, STYLE_STATS_DESC
-from ruts.exceptions import ParameterError, SourceTypeError, UnknownStatError
+from ruts.exceptions import ParameterError, SourceError, SourceTypeError, UnknownStatError
 from ruts.readability_stats import scale_level
 from ruts.style_stats import (
     calc_academic_nausea,
@@ -27,8 +27,9 @@ from ruts.style_stats import (
     is_parenthetical,
     is_stopword,
     is_water_word,
+    noun_lemmas,
 )
-from ruts.utils import get_document, parse_word
+from ruts.utils import _parse_word, get_document, parse_document
 from ruts.visualizers import highlight
 
 text = "Тезаурусы - особый класс лексикографических ресурсов, для которых характерны следующие черты: полнота\
@@ -219,8 +220,22 @@ def os():
 
 def test_verbal_nouns(os):
     assert os.verbal_nouns == pytest.approx(2 / 11 * 100)
-    assert calc_verbal_nouns(["повышение", "качества", "производство", "кот"]) == 50
-    assert isnan(calc_verbal_nouns(["и", "в"]))
+    assert calc_verbal_nouns(["повышение", "качество", "производство", "кот"]) == 50
+    assert isnan(calc_verbal_nouns([]))
+
+
+def test_noun_lemmas():
+    """Леммы по разбору в контексте: «стали» - существительное, а не глагол"""
+    assert noun_lemmas(parse_document("Мост сделан из стали.")) == ["мост", "сталь"]
+    assert calc_verbal_nouns(noun_lemmas(parse_document("Решение вопроса затянулось."))) == 50
+    with pytest.raises(SourceTypeError, match=r"^Ожидается Document, а не str$"):
+        noun_lemmas("Мост сделан из стали.")
+    with pytest.raises(SourceError, match="части речи"):
+        noun_lemmas(get_document("Мост сделан из стали."))
+    document = get_document("Мост сделан из стали.")
+    document.set_columns(upos=["NOUN", "VERB", "ADP", "NOUN", "PUNCT"])
+    with pytest.raises(SourceError, match="леммы"):
+        noun_lemmas(document)
 
 
 def test_compound_prepositions(os):
@@ -502,7 +517,7 @@ def test_markers_forms():
 
 def test_markers_verbal_nouns_share():
     ss = StyleStats(text)
-    nouns = sum(1 for word in ss.forms if parse_word(word).pos == "NOUN")
+    nouns = sum(1 for word in ss.forms if _parse_word(word).pos == "NOUN")
     assert ss.verbal_nouns == pytest.approx(100 * len(ss.markers()["verbal_nouns"]) / nouns)
 
 
@@ -511,7 +526,6 @@ def test_proper_nouns_are_not_verbal():
     ss = StyleStats("Франция и Турция подписали договор о сотрудничестве.")
     assert ss.markers()["verbal_nouns"] == ("сотрудничестве",)
     assert ss.verbal_nouns == 50
-    assert calc_verbal_nouns(["Франция", "и", "решение", "вопроса"]) == 50
 
 
 @pytest.mark.parametrize(
