@@ -103,7 +103,7 @@ ReadabilityStats(source, *, sents_extractor=None, words_extractor=None, preset=N
 
 ## Метрики
 
-Формулу считает функция из ее карточки по количествам `bs`. Формулы ядра берут коэффициенты из `coefficients`, а формулы Соловьёва, Иванова, Солнышкиной, Мацковского и Дейла-Чейла - из своих функций, и `coefficients` на них не действует. Формула дает `nan`, если количество слов или предложений, на которое она делит, равно нулю. Формулы других языков с исходными коэффициентами считает класс [`UnadaptedReadabilityStats`](unadapted_readability_stats.md).
+Формулу считает функция из ее карточки по количествам `bs`. Формулы ядра берут коэффициенты из `coefficients`, а формулы Соловьёва, Иванова, Солнышкиной, Мацковского и Дейла-Чейла - из своих функций, и `coefficients` на них не действует. Формула дает `nan`, если количество слов или предложений, на которое она делит, равно нулю, а количество, которое не целое число или отрицательно, дает `ParameterError`. Формулы других языков с исходными коэффициентами считает класс [`UnadaptedReadabilityStats`](unadapted_readability_stats.md).
 
 | Метрика | Что измеряет | Диапазон | Чем больше, тем |
 | :------ | :----------- | :------- | :-------------- |
@@ -239,14 +239,12 @@ $$
 calc_smog_index(n_complex, n_sents, *, a=1.1, b=64.6, c=0.05)
 ```
 
-<!-- core: stats/readability_stats.md:calc_smog_index 8eac9a0 -->
+<!-- core: stats/readability_stats.md:calc_smog_index 7f5c58f -->
 Число лет обучения, необходимых для чтения текста, по сложным словам на предложение. В исходной формуле сложные слова - от трех слогов, а `b` приводит их количество к выборке из 30 предложений.
 
 $$
 a \cdot \sqrt{b \cdot \frac{\textrm{Количество сложных слов}}{\textrm{Количество предложений}}} + c
 $$
-
-Количество слов или предложений, которое не целое неотрицательное число, дает `ParameterError`.
 
 Коэффициенты по умолчанию проекта [Plain Russian Language](https://github.com/infoculture/plainrussian) получены для сложных слов от пяти слогов: `ReadabilityStats` передает в функцию количество таких слов (`ruts.constants.SMOG_COMPLEX_SYL_FACTOR`), а не `n_complex_words` базовых статистик.
 
@@ -298,9 +296,9 @@ $$
 `lix` · Björnsson, 1968
 { .metric-meta }
 
-<!-- core: stats/readability_stats.md:calc_lix 4fc8ad4 -->
+<!-- core: stats/readability_stats.md:calc_lix e0f164c -->
 ``` {.python .signature}
-calc_lix(n_long_words, n_words, n_sents)
+calc_lix(n_long_words, n_words, n_sents, *, messages=None)
 ```
 
 Средняя длина предложения плюс процент длинных слов - слов длиннее шести букв; подбираемых коэффициентов нет. Значения читаются как типы текстов:
@@ -322,6 +320,7 @@ $$
 | `n_long_words` | `int` | - | Количество длинных слов |
 | `n_words` | `int` | - | Количество слов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Эти полосы - шкала `describe` (`ruts.constants.LIX_LEVELS`), последняя открыта сверху. `ReadabilityStats` передает в функцию количество слов от 7 букв, а не `n_long_words` базовых статистик ruTS - слов от шести букв.
 
@@ -334,9 +333,9 @@ $$
 `rix` · Anderson, 1983
 { .metric-meta }
 
-<!-- core: stats/readability_stats.md:calc_rix 139557a -->
+<!-- core: stats/readability_stats.md:calc_rix b720c06 -->
 ``` {.python .signature}
-calc_rix(n_long_words, n_sents)
+calc_rix(n_long_words, n_sents, *, messages=None)
 ```
 
 Количество длинных слов, длиннее шести букв, на предложение; подбираемых коэффициентов нет. Значения читаются как классы:
@@ -365,6 +364,7 @@ $$
 | :------- | :-- | :----------- | :------- |
 | `n_long_words` | `int` | - | Количество длинных слов |
 | `n_sents` | `int` | - | Количество предложений |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 Как и для LIX, `ReadabilityStats` передает в функцию количество слов от 7 букв. Полосы `describe` (`ruts.constants.RIX_LEVELS`) - классы Андерсона, полоса 12-го класса входит в 11-й:
 
@@ -583,7 +583,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_gunning_fog_index(n_complex, n_words, n_sents, *, a=0.4)
+calc_gunning_fog_index(n_complex, n_words, n_sents, *, a=0.4, messages=None)
 ```
 
 <!-- core: stats/readability_stats.md:calc_gunning_fog_index af8a243 -->
@@ -601,6 +601,7 @@ $$
 | `n_words` | `int` | - | Количество слов |
 | `n_sents` | `int` | - | Количество предложений |
 | `a` | `float` | `0.4` | Коэффициент a |
+| `messages` | `dict[str, str]` | `None` | Сообщения об ошибках по ключам вместо русских `CORE_MESSAGES` |
 
 </div>
 

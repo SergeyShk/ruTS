@@ -8,6 +8,7 @@ import anyts.corpus.compare
 import pandas as pd
 from anyts.corpus.compare import (
     COMPARISON_COLUMNS as COMPARISON_COLUMNS,
+    WINDOW_UNSTABLE_DIVERSITY as WINDOW_UNSTABLE_DIVERSITY,
 )
 from anyts.extractors import FixedSentsExtractor, FixedWordsExtractor
 from anyts.utils import check_bool, check_sequence, count_words_by_spans
@@ -36,22 +37,9 @@ from ..utils import (
 
 Features = Callable[[str], Mapping[str, float]]
 
-# Меры разнообразия, неустойчивые на окне в тысячу слов: Orlov's Z, а MA-MTLD и MTLD-W
-# усредняют немногие завершенные факторы
-WINDOW_UNSTABLE_DIVERSITY = frozenset({"orlov_z", "mamtld", "mtldw"})
-# Монотонно повторяют другие признаки (ранговое сравнение дает те же U, p и |δ|) или постоянны
-REDUNDANT_FEATURES = frozenset(
+# Признаки ядра и доли морфологии, которые монотонно повторяют другие или постоянны
+REDUNDANT_FEATURES = anyts.corpus.compare.REDUNDANT_FEATURES | frozenset(
     {
-        "readability_reading_time",
-        "diversity_gini_simpson_index",
-        "diversity_inverse_simpson_index",
-        "diversity_simpson_index",
-        "diversity_cttr",
-        "diversity_dttr",
-        "diversity_perplexity",
-        "diversity_michea_m",
-        "morph_pos_PUNCT",
-        "morph_pos_SYM",
         "morph_gender_Com",
         "morph_mood_Ind",
         "morph_voice_Act",
@@ -206,7 +194,7 @@ def text_features(text: str, *, syntax: bool = True) -> dict[str, float]:
     lowered = FixedWordsExtractor(tuple(word.lower() for word in words.words))
     diversity = DiversityStats(text, words_extractor=lowered)
     for key in diversity.stat_names():
-        if key not in WINDOW_UNSTABLE_DIVERSITY:
+        if f"diversity_{key}" not in WINDOW_UNSTABLE_DIVERSITY:
             features[f"diversity_{key}"] = float(getattr(diversity, key))
     morph = MorphStats(text)
     n_words = len(morph.words)

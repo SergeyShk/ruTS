@@ -94,7 +94,7 @@ On school texts (labels 1-11) the test with the `fiction` preset is about four g
 
 ## Metrics
 
-A formula is computed by the function of its card on the counts of `bs`. The core formulas take their coefficients from `coefficients`, while the formulas of Solovyev, Ivanov and Solnyshkina, of Matskovsky and of Dale-Chall take those of their functions, and `coefficients` does not affect them. A formula gives `nan` when the number of words or of sentences it divides by is zero. The formulas of other languages with their original coefficients are computed by the [`UnadaptedReadabilityStats`](unadapted_readability_stats.md) class.
+A formula is computed by the function of its card on the counts of `bs`. The core formulas take their coefficients from `coefficients`, while the formulas of Solovyev, Ivanov and Solnyshkina, of Matskovsky and of Dale-Chall take those of their functions, and `coefficients` does not affect them. A formula gives `nan` when the number of words or of sentences it divides by is zero, and a count that is not an integer or is negative raises `ParameterError`. The formulas of other languages with their original coefficients are computed by the [`UnadaptedReadabilityStats`](unadapted_readability_stats.md) class.
 
 | Metric | Measures | Range | Higher means |
 | :----- | :------- | :---- | :----------- |
@@ -494,7 +494,7 @@ $$
 { .metric-meta }
 
 ``` {.python .signature}
-calc_gunning_fog_index(n_complex, n_words, n_sents, *, a=0.4)
+calc_gunning_fog_index(n_complex, n_words, n_sents, *, a=0.4, messages=None)
 ```
 
 --8<-- "stats/readability_stats.md:calc_gunning_fog_index"
@@ -507,6 +507,7 @@ In the adaptation of the [Plain Russian Language](https://github.com/infoculture
 | `n_words` | `int` | - | Number of words |
 | `n_sents` | `int` | - | Number of sentences |
 | `a` | `float` | `0.4` | Coefficient a |
+| `messages` | `dict[str, str]` | `None` | Messages of the errors by key, in place of the Russian `CORE_MESSAGES` |
 
 </div>
 

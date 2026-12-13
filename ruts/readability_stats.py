@@ -7,12 +7,7 @@ from typing import TYPE_CHECKING
 
 import anyts
 import anyts.readability_stats
-from anyts.readability_stats import (
-    calc_gunning_fog_index as calc_gunning_fog_index,
-    calc_lix as calc_lix,
-    calc_rix as calc_rix,
-)
-from anyts.utils import fold_form, is_document, is_number, safe_divide
+from anyts.utils import check_integer, fold_form, is_document, is_number, safe_divide
 
 from .basic_stats import BasicStats
 from .constants import (
@@ -40,6 +35,18 @@ if TYPE_CHECKING:
     from anyseg import Document
 
 scale_level = with_core_messages(anyts.readability_stats.scale_level)
+calc_gunning_fog_index = with_core_messages(anyts.readability_stats.calc_gunning_fog_index)
+calc_lix = with_core_messages(anyts.readability_stats.calc_lix)
+calc_rix = with_core_messages(anyts.readability_stats.calc_rix)
+
+
+def _check_counts(**counts: int) -> None:
+    """Проверка, что количества формулы - целые неотрицательные числа, по их параметрам"""
+    for what, count in counts.items():
+        check_integer(count, what, message=CORE_MESSAGES["integer_param"])
+        if count < 0:
+            raise ParameterError(CORE_MESSAGES["negative_param"].format(param=what))
+
 
 # Ядро возвращает времена в порядке скоростей нормы, а ruTS - при верхней и нижней ее границе
 _NORMS_FROM_MAX = {norm: speeds[::-1] for norm, speeds in READING_SPEED_NORMS.items()}
@@ -286,9 +293,12 @@ def calc_flesch_kincaid_grade(
 
     Вывод:
         float: Значение теста, nan без слов или предложений
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
+
     """
     return anyts.readability_stats.calc_flesch_kincaid_grade(
-        n_syllables, n_words, n_sents, a=a, b=b, c=c
+        n_syllables, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
     )
 
 
@@ -324,9 +334,12 @@ def calc_flesch_reading_ease(
 
     Вывод:
         float: Значение индекса, nan без слов или предложений
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
+
     """
     return anyts.readability_stats.calc_flesch_reading_ease(
-        n_syllables, n_words, n_sents, a=a, b=b, c=c
+        n_syllables, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
     )
 
 
@@ -360,9 +373,12 @@ def calc_coleman_liau_index(
 
     Вывод:
         float: Значение индекса, nan без слов
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
+
     """
     return anyts.readability_stats.calc_coleman_liau_index(
-        n_letters, n_words, n_sents, a=a, b=b, c=c
+        n_letters, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
     )
 
 
@@ -390,6 +406,9 @@ def calc_smog_index(
 
     Вывод:
         float: Значение индекса, nan без предложений
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
+
     """
     return anyts.readability_stats.calc_smog_index(
         n_complex, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
@@ -428,9 +447,12 @@ def calc_automated_readability_index(
 
     Вывод:
         float: Значение индекса, nan без слов или предложений
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
+
     """
     return anyts.readability_stats.calc_automated_readability_index(
-        n_letters, n_words, n_sents, a=a, b=b, c=c
+        n_letters, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
     )
 
 
@@ -466,7 +488,11 @@ def calc_sis_grade(
 
     Вывод:
         float: Значение формулы, nan без слов или предложений
+
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
     """
+    _check_counts(n_letters=n_letters, n_words=n_words, n_sents=n_sents)
     return (
         a
         + safe_divide(b * n_words, n_sents, default=nan)
@@ -544,7 +570,11 @@ def calc_matskovsky_index(
 
     Вывод:
         float: Значение формулы, nan без слов или предложений
+
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
     """
+    _check_counts(n_complex=n_complex, n_words=n_words, n_sents=n_sents)
     return (
         safe_divide(a * n_words, n_sents, default=nan)
         + safe_divide(b * 100 * n_complex, n_words, default=nan)
@@ -572,11 +602,15 @@ def calc_tuldava(n_syllables: int, n_words: int, n_sents: int) -> float:
     Вывод:
         float: Значение формулы, nan без слов или предложений
 
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
+
     Пример использования:
         >>> from ruts.readability_stats import calc_tuldava
         >>> calc_tuldava(n_syllables=200, n_words=100, n_sents=10)
         2.0
     """
+    _check_counts(n_syllables=n_syllables, n_words=n_words, n_sents=n_sents)
     if not n_words or not n_sents:
         return nan
     return n_syllables / n_words * log10(n_words / n_sents)
@@ -612,7 +646,11 @@ def calc_dale_chall_index(
 
     Вывод:
         float: Значение индекса, nan без слов или предложений
+
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
     """
+    _check_counts(n_complex=n_complex, n_words=n_words, n_sents=n_sents)
     return safe_divide(a * 100 * n_complex, n_words, default=nan) + safe_divide(
         b * n_words, n_sents, default=nan
     )
