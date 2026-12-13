@@ -29,7 +29,7 @@ from ruts.style_stats import (
     is_water_word,
     noun_lemmas,
 )
-from ruts.utils import _parse_word, get_document, parse_document
+from ruts.utils import get_document, parse_document
 from ruts.visualizers import highlight
 
 text = "Тезаурусы - особый класс лексикографических ресурсов, для которых характерны следующие черты: полнота\
@@ -519,8 +519,9 @@ def test_markers_forms():
 
 def test_markers_verbal_nouns_share():
     ss = StyleStats(text)
-    nouns = sum(1 for word in ss.forms if _parse_word(word).pos == "NOUN")
-    assert ss.verbal_nouns == pytest.approx(100 * len(ss.markers()["verbal_nouns"]) / nouns)
+    assert ss.verbal_nouns == pytest.approx(
+        100 * len(ss.markers()["verbal_nouns"]) / len(ss.nouns())
+    )
 
 
 def test_proper_nouns_are_not_verbal():

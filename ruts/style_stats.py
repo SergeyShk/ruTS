@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection, Iterator, Mapping, Sequence
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from math import nan
 from typing import TYPE_CHECKING
 
@@ -212,11 +212,18 @@ class StyleStats(anyts.style_stats.StyleStats):
 
     def nouns(self) -> list[tuple[str, str]]:
         """Существительные словоформ по разборам ruMorph в контексте (_document_analyses) с леммами"""
-        return [
+        return list(self._noun_pairs)
+
+    @cached_property
+    def _noun_pairs(self) -> tuple[tuple[str, str], ...]:
+        """Существительные nouns при первом обращении; документ после этого не хранится"""
+        analyses = _document_analyses(self._document)
+        del self._document
+        return tuple(
             (form, analysis.lemma)
-            for form, analysis in zip(self.forms, _document_analyses(self._document), strict=True)
+            for form, analysis in zip(self.forms, analyses, strict=True)
             if analysis.pos == "NOUN"
-        ]
+        )
 
     def is_verbal_noun(self, lemma: str) -> bool:
         """Отглагольное существительное (ruts.utils.is_verbal_noun)"""
