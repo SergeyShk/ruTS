@@ -68,7 +68,7 @@ Or with [uv](https://docs.astral.sh/uv/):
 uv add ruts
 ```
 
-The plots need matplotlib and graphviz of the extra `viz`: `pip install "ruts[viz]"`.
+The plots need matplotlib and graphviz of the extra `viz`: `pip install "ruts[viz]"`. What a version promises is in [Compatibility](https://sergeyshk.github.io/ruTS/en/installation/#compatibility).
 
 ## Quick start
 
