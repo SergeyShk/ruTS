@@ -2196,7 +2196,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tr>
 <td style="text-align: left;"><code>-s</code>, <code>--stats</code></td>
 <td style="text-align: left;">the classes of <code>default_stats</code></td>
-<td style="text-align: left;">Classes of statistics, by name and separated by commas; with <code>-p</code>, those of <code>default_stats</code> that count such parts by default</td>
+<td style="text-align: left;">Classes of statistics, by name and separated by commas, the option repeated adding to them; with <code>-p</code>, those of <code>default_stats</code> that count such parts by default</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-p</code>, <code>--parts</code></td>
@@ -2206,7 +2206,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tr>
 <td style="text-align: left;"><code>-f</code>, <code>--format</code></td>
 <td style="text-align: left;"><code>table</code></td>
-<td style="text-align: left;"><code>table</code> - the table of <code>print_stats</code> of every class, or of the parts; <code>json</code> - the flat statistics of every class by text, <code>get_stats(flat=True)</code>, or the records of the parts, with <code>nan</code> and infinities as <code>null</code>; <code>csv</code> - a row per text, or per part of a text, with a column <code>&lt;class&gt;.&lt;statistic&gt;</code> for every statistic and 0 for a count of a distribution a text lacks (<a href="https://sergeyshk.github.io/anyTS/stats/stats/#stats_dataframe"><code>stats_dataframe</code></a>)</td>
+<td style="text-align: left;"><code>table</code> - the table of <code>print_stats</code> of every class, or of the parts; <code>json</code> - a list with a record per text, in the order given: <code>source</code>, the file or <code>-</code>, and <code>stats</code>, the flat statistics of every class by name, <code>get_stats(flat=True)</code>, or the records of the parts, with <code>nan</code> and infinities as <code>null</code>; <code>csv</code> - a row per text, or per part of a text, with a column <code>&lt;class&gt;.&lt;statistic&gt;</code> for every statistic and 0 for a count of a distribution a text lacks (<a href="https://sergeyshk.github.io/anyTS/stats/stats/#stats_dataframe"><code>stats_dataframe</code></a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-o</code>, <code>--output</code></td>

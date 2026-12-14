@@ -2176,7 +2176,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 </code></pre></div>
 <p><img alt="Команда ruts в терминале" src="../img/cli.gif" /></p>
 <h2 id="Command">Команда<a class="headerlink" href="#Command" title="Permanent link">&para;</a></h2>
-<!-- core: cli.md:Command 13fc77a -->
+<!-- core: cli.md:Command 421f308 -->
 <div class="signature highlight"><pre><span></span><code><span class="n">Command</span><span class="p">()</span>
 </code></pre></div>
 <p>Командная строка статистик языковой библиотеки. Ее команда <code>stats</code> читает тексты из файлов, а без них или для <code>-</code> - из стандартного ввода, разбирает каждый текст один раз (<code>parse</code>) и выводит статистики классов <code>stats_classes</code>:</p>
@@ -2197,7 +2197,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tr>
 <td style="text-align: left;"><code>-s</code>, <code>--stats</code></td>
 <td style="text-align: left;">классы <code>default_stats</code></td>
-<td style="text-align: left;">Классы статистик по именам через запятую; с <code>-p</code> по умолчанию - те из <code>default_stats</code>, что считают такие части</td>
+<td style="text-align: left;">Классы статистик по именам через запятую, повтор опции добавляет к ним; с <code>-p</code> по умолчанию - те из <code>default_stats</code>, что считают такие части</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-p</code>, <code>--parts</code></td>
@@ -2207,7 +2207,7 @@ ruts<span class="w"> </span>report<span class="w"> </span>текст.txt<span cl
 <tr>
 <td style="text-align: left;"><code>-f</code>, <code>--format</code></td>
 <td style="text-align: left;"><code>table</code></td>
-<td style="text-align: left;"><code>table</code> - таблица <code>print_stats</code> каждого класса или частей; <code>json</code> - плоские статистики каждого класса по текстам, <code>get_stats(flat=True)</code>, или записи частей, <code>nan</code> и бесконечности - <code>null</code>; <code>csv</code> - строка на текст или часть текста со столбцом <code>&lt;класс&gt;.&lt;статистика&gt;</code> на каждую статистику и 0 для количества распределения, которого у текста нет (<a href="https://sergeyshk.github.io/anyTS/stats/stats/#stats_dataframe"><code>stats_dataframe</code></a>)</td>
+<td style="text-align: left;"><code>table</code> - таблица <code>print_stats</code> каждого класса или частей; <code>json</code> - список записей по тексту в заданном порядке: <code>source</code>, файл или <code>-</code>, и <code>stats</code>, плоские статистики каждого класса по имени, <code>get_stats(flat=True)</code>, или записи частей, <code>nan</code> и бесконечности - <code>null</code>; <code>csv</code> - строка на текст или часть текста со столбцом <code>&lt;класс&gt;.&lt;статистика&gt;</code> на каждую статистику и 0 для количества распределения, которого у текста нет (<a href="https://sergeyshk.github.io/anyTS/stats/stats/#stats_dataframe"><code>stats_dataframe</code></a>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-o</code>, <code>--output</code></td>
