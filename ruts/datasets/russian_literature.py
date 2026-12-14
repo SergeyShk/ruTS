@@ -234,6 +234,7 @@ class RussianLiterature(Dataset):
         {'author': 'Александр Пушкин',
          'file': ...Path('.../texts/russian_literature/poems/Pushkin/19 октября.txt'),
          'genre': 'poems',
+         'id': 'poems/Pushkin/19 октября.txt',
          'text': 'Роняет лес багряный свой убор,...',
          'title': '19 октября',
          'year_from': 1825,

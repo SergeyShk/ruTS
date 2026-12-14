@@ -77,6 +77,7 @@ class PoetryCorpus(Dataset):
         >>> for record in pc.get_records(author='Лермонтов', theme='О любви', limit=1):
         ...     pprint(record)
         {'author': 'Михаил Лермонтов',
+         'id': 39,
          'text': 'Благодарю!.. Вчера мое признанье...',
          'themes': ('О любви',),
          'title': 'Благодарю!',

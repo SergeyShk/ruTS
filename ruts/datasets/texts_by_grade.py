@@ -85,6 +85,7 @@ class TextsByGrade(Dataset):
         ...     pprint(record)
         {'file': ...Path('.../texts/texts_by_grade_v1/grade_1/9'),
          'grade': 1,
+         'id': 'grade_1/9',
          'source': 'http://skazki.org.ru/tales/yaichko/',
          'text': 'Жил себе дед да баба, у них была курочка Ряба...',
          'title': 'Курочка Ряба'}

@@ -1,6 +1,6 @@
 [project]
 name = "ruts"
-version = "1.0.0.dev15"
+version = "1.0.0"
 description = "Russian Texts Statistics"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -42,12 +42,12 @@ classifiers = [
     "Natural Language :: Russian",
 ]
 dependencies = [
-    "anyseg>=0.6.0.dev7,<0.7",
-    "anyts>=1.0.0.dev21,<1.1",
+    "anyseg>=0.6,<0.7",
+    "anyts>=1.0,<1.1",
     "numpy>=1.26",
     "pandas>=2.1",
     "rumorph>=0.8,<0.9",
-    "rusyntax>=0.3.0.dev6,<0.4",
+    "rusyntax>=0.3,<0.4",
     "scipy>=1.11",
 ]
 
@@ -81,11 +81,6 @@ name = "testpypi"
 url = "https://test.pypi.org/simple/"
 publish-url = "https://test.pypi.org/legacy/"
 explicit = true
-
-[tool.uv.sources]
-anyts = { index = "testpypi" }
-anyseg = { index = "testpypi" }
-rusyntax = { index = "testpypi" }
 
 [dependency-groups]
 test = ["pytest>=8.3", "pytest-cov>=6.0", "ruts[viz]"]

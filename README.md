@@ -552,6 +552,7 @@ WindowStats(mean=0.9333333333333332, std=0.11547005383792512, lower=0.6464898180
  'category': 'Весна',
  'file': PosixPath('.../ruts_data/texts/sov_chrest_lit_v1/grade_1/114'),
  'grade': 1,
+ 'id': 'grade_1/114',
  'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\n'
          'Зайчик бегает по парте и по карте на стене.',
  'title': 'Март',

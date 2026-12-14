@@ -98,6 +98,7 @@ class StalinWorks(Dataset):
         >>> for record in sw.get_records(year=1937, text_type='Письмо', limit=1):
         ...     pprint(record)
         {'file': ...Path('.../texts/stalin_works_v1/volume_14/59'),
+         'id': 'volume_14/59',
          'is_translation': False,
          'source': 'Книга "Иосиф Сталин в объятиях семьи"',
          'text': 'Маме – моей привет!...',
