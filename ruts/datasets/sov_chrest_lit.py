@@ -82,6 +82,7 @@ class SovChLit(Dataset):
          'category': 'Весна',
          'file': ...Path('.../texts/sov_chrest_lit_v1/grade_1/114'),
          'grade': 1,
+         'id': 'grade_1/114',
          'text': 'Рыхлый снег темнеет в марте, тают льдинки на окне.\\n'
                  'Зайчик бегает по парте и по карте на стене.',
          'title': 'Март',
