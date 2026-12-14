@@ -9,7 +9,7 @@ All library exceptions inherit the base class `RutsError` and one of the built-i
 | `RutsError` | `Exception` | Base class, never raised itself |
 | `SourceTypeError` | `TypeError` | An argument of a wrong type: the data source is neither a string nor a `Document`, the frequency counter is not a `Counter`, the tokenizer is not callable and the like |
 | `SourceError` | `ValueError` | The source has no words, sentences, texts, collocations or dependency parse, has fewer texts than the measure needs, or nothing is left after culling |
-| `ParameterError` | `ValueError` | A parameter value is out of range; an unknown measure, preset, layer, dataset category and the like |
+| `ParameterError` | `ValueError` | A parameter or a number given to a function (a count of a formula, for one) is of a wrong type or out of range; an unknown measure, preset, layer, dataset category and the like |
 | `UnknownStatError` | `ParameterError`, `KeyError` | An unknown statistic is requested by name (`describe`, `DiversityStats.windowed`, `MorphStats.get_stats` and others) |
 | `DatasetNotFoundError` | `OSError` | The dataset is not downloaded; the message shows the download command |
 | `DataFileError` | `ValueError` | A dataset file is corrupted, has an unexpected format or cannot be decoded |

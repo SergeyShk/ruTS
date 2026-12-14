@@ -293,9 +293,9 @@ def calc_flesch_kincaid_grade(
 
     Вывод:
         float: Значение теста, nan без слов или предложений
+
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
-
     """
     return anyts.readability_stats.calc_flesch_kincaid_grade(
         n_syllables, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
@@ -334,9 +334,9 @@ def calc_flesch_reading_ease(
 
     Вывод:
         float: Значение индекса, nan без слов или предложений
+
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
-
     """
     return anyts.readability_stats.calc_flesch_reading_ease(
         n_syllables, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
@@ -373,9 +373,9 @@ def calc_coleman_liau_index(
 
     Вывод:
         float: Значение индекса, nan без слов
+
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
-
     """
     return anyts.readability_stats.calc_coleman_liau_index(
         n_letters, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
@@ -406,9 +406,9 @@ def calc_smog_index(
 
     Вывод:
         float: Значение индекса, nan без предложений
+
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
-
     """
     return anyts.readability_stats.calc_smog_index(
         n_complex, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
@@ -447,9 +447,9 @@ def calc_automated_readability_index(
 
     Вывод:
         float: Значение индекса, nan без слов или предложений
+
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
-
     """
     return anyts.readability_stats.calc_automated_readability_index(
         n_letters, n_words, n_sents, a=a, b=b, c=c, messages=CORE_MESSAGES
@@ -536,6 +536,9 @@ def calc_sis_grade_freq(
 
     Вывод:
         float: Значение формулы, nan без слов или предложений
+
+    Исключения:
+        ParameterError: Если количество не целое число или отрицательно
     """
     return calc_sis_grade(n_letters, n_words, n_sents, a=a, b=b, c=c) + d * mean_ipm
 
