@@ -612,3 +612,22 @@ def test_numbers_of_ready_basic_stats():
     assert ReadabilityStats(BasicStats(text)).bs.n_words == BasicStats(text).n_words
     with pytest.raises(ParameterError, match=r"filter_nums=True не совпадает"):
         ReadabilityStats(BasicStats(text), filter_nums=True)
+
+
+@pytest.mark.parametrize(
+    "formula",
+    [
+        calc_sis_grade,
+        calc_matskovsky_index,
+        calc_tuldava,
+        calc_dale_chall_index,
+        calc_flesch_reading_ease,
+        calc_gunning_fog_index,
+    ],
+)
+def test_formula_counts(formula):
+    """Количество - целое неотрицательное число, сообщения по-русски"""
+    with pytest.raises(ParameterError, match=r"^Параметр n_words не может быть отрицательным$"):
+        formula(10, -1, 2)
+    with pytest.raises(ParameterError, match=r"^Параметр n_words должен быть целым числом"):
+        formula(10, 5.5, 2)

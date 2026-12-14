@@ -23,6 +23,11 @@ from tests.test_verse_stats import ROWS
 TEXT = "Кот спит на окне. Пёс громко лает во дворе.\n\nПтица поёт в саду. Нет, не поёт!"
 
 
+def by_source(out: str) -> dict:
+    """Статистики записей JSON команды по источнику"""
+    return {record["source"]: record["stats"] for record in json.loads(out)}
+
+
 @pytest.fixture
 def dictionaries(tmp_path_factory, monkeypatch):
     """Словари тестов: их читают FreqDict() и StressDict() классов команды"""
@@ -52,7 +57,7 @@ def finite(stats):
 def test_json_is_the_flat_statistics(capsys, text_file, dictionaries):
     """JSON - get_stats(flat=True) каждого класса по умолчанию, nan - null"""
     assert Command().run(["stats", "-f", "json", text_file]) == 0
-    found = json.loads(capsys.readouterr().out)[text_file]
+    found = by_source(capsys.readouterr().out)[text_file]
     assert list(found) == list(STATS_CLASSES)
     for name, cls in STATS_CLASSES.items():
         assert found[name] == finite(cls(TEXT).get_stats(flat=True)), name
@@ -72,13 +77,13 @@ def test_default_classes(capsys):
 def test_parts(capsys, text_file, dictionaries):
     """Части без --stats - классы по умолчанию, которые их считают; verse - по имени"""
     assert Command().run(["stats", "-p", "sentences", "-f", "json", text_file]) == 0
-    found = json.loads(capsys.readouterr().out)[text_file]
+    found = by_source(capsys.readouterr().out)[text_file]
     assert list(found) == [name for name in STATS_CLASSES if name not in {"diversity", "cohesion"}]
     assert [record["n_words"] for record in found["basic"]] == [4, 5, 4, 3]
     argv = ["stats", "-p", "paragraphs", "-f", "json", "-s", "verse", text_file]
     assert Command().run(argv) == 0
     assert [
-        record["n_lines"] for record in json.loads(capsys.readouterr().out)[text_file]["verse"]
+        record["n_lines"] for record in by_source(capsys.readouterr().out)[text_file]["verse"]
     ] == [1, 1]
 
 
@@ -98,13 +103,13 @@ def test_syntax(capsys, text_file, dictionaries):
     """Синтаксис - разбором ruSyntax; классы рядом с ним считают тот же документ без разметки,
     как строку"""
     assert Command().run(["stats", "-s", "style,syntax", "-f", "json", text_file]) == 0
-    found = json.loads(capsys.readouterr().out)[text_file]
+    found = by_source(capsys.readouterr().out)[text_file]
     assert found["syntax"] == finite(SyntaxStats(TEXT).get_stats(flat=True))
     assert found["style"] == finite(StyleStats(TEXT).get_stats(flat=True))
     assert (
         Command().run(["stats", "-s", "syntax", "-p", "sentences", "-f", "json", text_file]) == 0
     )
-    rows = json.loads(capsys.readouterr().out)[text_file]["syntax"]
+    rows = by_source(capsys.readouterr().out)[text_file]["syntax"]
     assert [row["tree_depth"] for row in rows] == list(SyntaxStats.by_parts(TEXT)["tree_depth"])
 
 
@@ -131,7 +136,7 @@ def test_missing_dictionary(capsys, text_file, tmp_path, monkeypatch):
     monkeypatch.setattr(freq2011.FreqDict.__init__, "__kwdefaults__", {"data_dir": tmp_path})
     assert Command().run(["stats", "-s", "basic,lexical", "-f", "json", text_file]) == 1
     out, err = capsys.readouterr()
-    assert list(json.loads(out)[text_file]) == ["basic"]
+    assert list(by_source(out)[text_file]) == ["basic"]
     assert "lexical: Словарь freq2011 не обнаружен" in err
     assert "ruts download freq2011" in err
 
