@@ -113,7 +113,7 @@ def test_get_texts_max_len(dataset, max_len):
 
 
 def test_get_records(dataset):
-    fields = ["grade", "title", "source", "text", "file"]
+    fields = ["id", "grade", "title", "source", "text", "file"]
     for record in dataset.get_records(limit=2):
         assert isinstance(record, dict)
         assert all(field in record for field in fields)

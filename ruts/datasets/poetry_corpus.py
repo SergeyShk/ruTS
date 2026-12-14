@@ -357,6 +357,7 @@ def load_records(filepath: str | Path) -> Generator[dict[str, Any], None, None]:
         DataFileError: Если не удалось извлечь записи из файла
     """
     depth = 0
+    number = 0
     try:
         for event, element in ET.iterparse(to_path(filepath), events=("start", "end")):
             if event == "start":
@@ -374,7 +375,9 @@ def load_records(filepath: str | Path) -> Generator[dict[str, Any], None, None]:
                     (author, title),
                     (_year(element.findtext("date_from")), _year(element.findtext("date_to"))),
                 )
+                number += 1
                 yield {
+                    "id": number,
                     "author": author,
                     "title": title,
                     "themes": tuple(

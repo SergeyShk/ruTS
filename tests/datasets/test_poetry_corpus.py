@@ -72,6 +72,7 @@ def test_records(dataset):
     records = list(dataset)
     assert len(records) == 3
     assert records[0] == {
+        "id": 1,
         "author": "Михаил Лермонтов",
         "title": "Забывши волнения жизни мятежной...",
         "themes": (),
@@ -83,6 +84,7 @@ def test_records(dataset):
     assert (records[1]["year_from"], records[1]["year_to"]) == (1825, 1826)
     assert records[2]["themes"] == ()
     assert (records[2]["year_from"], records[2]["year_to"]) == (None, None)
+    assert [record["id"] for record in records] == [1, 2, 3]
     assert list(dataset.get_records()) == records
     assert dataset.authors == {
         "Михаил Лермонтов": 1,

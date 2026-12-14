@@ -449,7 +449,8 @@ class RussianLiterature(Dataset):
                         start, end = WORK_BOUNDS.get(key, (None, None))
                         text = trim_work(text, start=start, end=end)
                         text = strip_header(text, author, filepath.stem)
-                        yield {**record, "text": text, "file": filepath}
+                        path = filepath.relative_to(self._dirpath).as_posix()
+                        yield {"id": path, **record, "text": text, "file": filepath}
 
     def __genre_files(self, genre: str) -> Generator[tuple[Path, list[Path]], None, None]:
         """

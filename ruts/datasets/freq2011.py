@@ -1,8 +1,9 @@
 import csv
-from collections.abc import Generator
+from collections.abc import Generator, Mapping
 from functools import cache
 from itertools import islice
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, NamedTuple
 
 from anyts.datasets import sha256
@@ -110,9 +111,9 @@ class FreqDict(Dataset):
         data_dir (str|Path): Путь к директории со словарем
 
     Атрибуты:
-        entries (dict[str, Entry]): Справочник статей по нормализованной лемме
+        entries (Mapping[str, Entry]): Справочник статей по нормализованной лемме
         min_ipm (float): Минимальная частота в словаре
-        word_ipm (dict[str, float]): Частоты статей по нормализованной лемме - эталон keyness
+        word_ipm (Mapping[str, float]): Частоты статей по нормализованной лемме - эталон keyness
 
     Методы:
         check_data: Проверка наличия файла словаря
@@ -270,12 +271,12 @@ class FreqDict(Dataset):
             yield record["lemma"]
 
     @property
-    def entries(self) -> dict[str, Entry]:
+    def entries(self) -> Mapping[str, Entry]:
         """
         Справочник статей словаря по нормализованной лемме
 
         Вывод:
-            dict[str, Entry]: Статьи словаря
+            Mapping[str, Entry]: Статьи словаря, только для чтения
         """
         self._ensure_data()
         return load_entries(self._filepath)
@@ -289,7 +290,7 @@ class FreqDict(Dataset):
         return load_min_ipm(self._filepath)
 
     @property
-    def word_ipm(self) -> dict[str, float]:
+    def word_ipm(self) -> Mapping[str, float]:
         """
         Частоты статей словаря по нормализованной лемме
         """
@@ -337,7 +338,7 @@ class FreqDict(Dataset):
 
 
 @cache
-def load_entries(filepath: Path) -> dict[str, Entry]:
+def load_entries(filepath: Path) -> Mapping[str, Entry]:
     """
     Разбор файла словаря в справочник статей по нормализованной лемме
 
@@ -345,7 +346,7 @@ def load_entries(filepath: Path) -> dict[str, Entry]:
         filepath (Path): Путь к файлу словаря
 
     Вывод:
-        dict[str, Entry]: Статьи, части речи одной леммы склеены
+        Mapping[str, Entry]: Статьи, части речи одной леммы склеены, только для чтения
     """
     entries: dict[str, Entry] = {}
     with filepath.open(encoding="utf-8", newline="") as file:
@@ -367,7 +368,7 @@ def load_entries(filepath: Path) -> dict[str, Entry]:
                     max(entry.dispersion, int(dispersion)),
                     max(entry.docs, int(docs)),
                 )
-    return entries
+    return MappingProxyType(entries)
 
 
 @cache
@@ -385,7 +386,7 @@ def load_min_ipm(filepath: Path) -> float:
 
 
 @cache
-def load_word_ipm(filepath: Path) -> dict[str, float]:
+def load_word_ipm(filepath: Path) -> Mapping[str, float]:
     """
     Частоты статей словаря по нормализованной лемме
 
@@ -393,6 +394,6 @@ def load_word_ipm(filepath: Path) -> dict[str, float]:
         filepath (Path): Путь к файлу словаря
 
     Вывод:
-        dict[str, float]: Частота на миллион словоупотреблений по статье
+        Mapping[str, float]: Частота на миллион словоупотреблений по статье, только для чтения
     """
-    return {lemma: entry.ipm for lemma, entry in load_entries(filepath).items()}
+    return MappingProxyType({lemma: entry.ipm for lemma, entry in load_entries(filepath).items()})

@@ -63,11 +63,11 @@ from ..syntax_stats import (
 from ..utils import (
     BYTE_ORDER_MARK,
     _document_analyses,
+    _parse_word,
     get_document,
     get_tree,
     normalize_yo,
     parse_document,
-    parse_word,
     strip_marks,
     word_form,
 )
@@ -469,7 +469,7 @@ def find_rare_words(
         list[Highlight]: Фрагменты слоя rare_words
     """
     if flags is None:
-        flags = [_is_rare(word.text, parse_word(word.text)) for word in words]
+        flags = [_is_rare(word.text, _parse_word(word.text)) for word in words]
     rare = {word.start for word, flag in zip(words, flags, strict=True) if flag}
     return anyts.visualizers.highlight.find_words(
         words, lambda word: word.start in rare, "rare_words", note="редкое слово: вне топ-10000"
@@ -714,7 +714,7 @@ def get_stem(word: str) -> str:
     Вывод:
         str: Основа словоформы
     """
-    lemma = parse_word(word).lemma
+    lemma = _parse_word(word).lemma
     length = 0
     for letter, lemma_letter in zip(word, lemma, strict=False):
         if letter != lemma_letter:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from functools import cache, lru_cache
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 import anyts
@@ -14,7 +15,7 @@ from anyts.document import get_tree
 from anyts.lexical_stats import LexicalWord
 from anyts.utils import has_words, is_document, source_type_error
 
-from .cohesion_stats import WordInfo, _token_info, _word_text, analysis_info, word_info
+from .cohesion_stats import WordInfo, _analysis_info, _token_info, _word_text, word_info
 from .constants import CORE_MESSAGES, LEXICAL_STATS_DESC, RESOURCES_DIR
 from .datasets.freq2011 import Entry, FreqDict
 from .exceptions import SourceTypeError
@@ -22,12 +23,12 @@ from .extractors import NUMBER_PATTERN
 from .utils import (
     _agreeing_analyses,
     _analyze_document_words,
-    analyze_text,
+    _analyze_text,
+    _parse_all,
+    _parse_word,
     core_messages,
     get_document,
     normalize_yo,
-    parse_all,
-    parse_word,
 )
 
 if TYPE_CHECKING:
@@ -153,7 +154,7 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
             if any(word.upos for word in all_words):
                 agreed = _agreeing_analyses(all_words, document)
                 infos = [
-                    analysis_info(analysis) if analysis is not None else _token_info(word)
+                    _analysis_info(analysis) if analysis is not None else _token_info(word)
                     for word, analysis, flag in zip(all_words, agreed, keep, strict=True)
                     if flag
                 ]
@@ -163,14 +164,14 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
                     document,
                 )
                 infos = [
-                    analysis_info(analysis) if analysis is not None else word_info(text)
+                    _analysis_info(analysis) if analysis is not None else word_info(text)
                     for text, analysis, flag in zip(texts, found, keep, strict=True)
                     if flag
                 ]
         elif isinstance(source, str):
-            pairs = [pair for pair in analyze_text(source) if not is_number(pair[0])]
+            pairs = [pair for pair in _analyze_text(source) if not is_number(pair[0])]
             words = [word for word, _ in pairs]
-            infos = [analysis_info(analysis) for _, analysis in pairs]
+            infos = [_analysis_info(analysis) for _, analysis in pairs]
         else:
             raise source_type_error(source, messages=self.messages)
         return [
@@ -209,7 +210,7 @@ def is_number(word: str) -> bool:
 
 
 @cache
-def load_top_lemmas() -> dict[str, int]:
+def load_top_lemmas() -> Mapping[str, int]:
     """
     Загрузка вшитого списка самых частых лемм
 
@@ -220,14 +221,14 @@ def load_top_lemmas() -> dict[str, int]:
         меньший ранг
 
     Вывод:
-        dict[str, int]: Ранг каждой леммы, начиная с 1
+        Mapping[str, int]: Ранг каждой леммы, начиная с 1, только для чтения
     """
     with TOP_LEMMAS_FILE.open(encoding="utf-8") as file:
         lemmas = [normalize_yo(line.strip()) for line in file if line.strip()]
     ranks: dict[str, int] = {}
     for rank, lemma in enumerate(lemmas, 1):
         ranks.setdefault(lemma, rank)
-    return ranks
+    return MappingProxyType(ranks)
 
 
 def get_rank(lemma: str) -> int | None:
@@ -248,7 +249,7 @@ def get_rank(lemma: str) -> int | None:
     lemma = normalize_yo(lemma)
     if lemma in top or "-" not in lemma.strip("-"):
         return top.get(lemma)
-    ranks = [top.get(normalize_yo(parse_word(part).lemma)) for part in lemma.split("-") if part]
+    ranks = [top.get(normalize_yo(_parse_word(part).lemma)) for part in lemma.split("-") if part]
     known = [rank for rank in ranks if rank is not None]
     return max(known) if len(known) == len(ranks) else None
 
@@ -268,7 +269,7 @@ def dictionary_lemma(word: str, lemma: str, entries: Mapping[str, Entry]) -> str
     Аргументы:
         word (str): Словоформа
         lemma (str): Лемма слова
-        entries (dict[str, Entry]): Статьи словаря по леммам в нижнем регистре без ё
+        entries (Mapping[str, Entry]): Статьи словаря по леммам в нижнем регистре без ё
 
     Вывод:
         str: Лемма для поиска в словаре
@@ -307,7 +308,7 @@ def _ipm(entries: Mapping[str, Entry], lemma: str) -> float:
 @lru_cache(maxsize=131072)
 def _form_lemmas(word: str, key: str) -> tuple[str, str | None, str | None]:
     """Лемма в написании слова, краткая форма и форма множественного числа по разбору леммы"""
-    analyses = parse_all(word)
+    analyses = _parse_all(word)
     analysis = next((found for found in analyses if normalize_yo(found.lemma) == key), None)
     if analysis is None:
         return key, None, None
@@ -351,7 +352,7 @@ def _spelling(analysis: rumorph.Analysis) -> str | None:
 @lru_cache(maxsize=131072)
 def _parse_lemmas(word: str) -> tuple[tuple[str, str | None], ...]:
     """Леммы и части речи разборов ruMorph, у имени собственного - только имен собственных"""
-    analyses = parse_all(word)
+    analyses = _parse_all(word)
     if analyses[0].pos == "PROPN":
         analyses = tuple(analysis for analysis in analyses if analysis.pos == "PROPN")
     return tuple((normalize_yo(analysis.lemma), analysis.pos) for analysis in analyses)

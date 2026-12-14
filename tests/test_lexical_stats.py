@@ -17,7 +17,7 @@ from ruts.lexical_stats import (
     is_number,
     load_top_lemmas,
 )
-from ruts.utils import get_document, parse_document, parse_word
+from ruts.utils import _parse_word, get_document, parse_document
 from tests.datasets.test_freq2011 import write_dict
 
 text = "Кот сидел на окне и смотрел на птиц"
@@ -239,7 +239,7 @@ def test_dictionary_lemma(word, expected):
     vocabulary = entries(
         человек=1000, идти=500, ребенок=300, написать=200, ночь=400, вечер=300, утро=200, жить=600
     )
-    assert dictionary_lemma(word, parse_word(word).lemma, vocabulary) == expected
+    assert dictionary_lemma(word, _parse_word(word).lemma, vocabulary) == expected
 
 
 def test_dictionary_lemma_frequent():
@@ -250,7 +250,7 @@ def test_dictionary_lemma_frequent():
 @pytest.mark.parametrize("word", ["Родя", "Глашу"])
 def test_dictionary_lemma_proper(word):
     vocabulary = entries(родить=44.1, гласить=12.0)
-    assert dictionary_lemma(word, parse_word(word).lemma, vocabulary) not in vocabulary
+    assert dictionary_lemma(word, _parse_word(word).lemma, vocabulary) not in vocabulary
 
 
 @pytest.mark.parametrize(
@@ -296,11 +296,11 @@ def test_dictionary_lemma_forms(word, expected):
         вниманье=0.4,
         внимание=286.0,
     )
-    assert dictionary_lemma(word, parse_word(word).lemma, vocabulary) == expected
+    assert dictionary_lemma(word, _parse_word(word).lemma, vocabulary) == expected
 
 
 def test_dictionary_lemma_proper_name():
-    assert dictionary_lemma("Анне", parse_word("Анне").lemma, entries(анна=100)) == "анна"
+    assert dictionary_lemma("Анне", _parse_word("Анне").lemma, entries(анна=100)) == "анна"
 
 
 def test_dictionary_lemma_missing():
@@ -321,7 +321,7 @@ def test_dictionary_lemma_patronymic(word, expected):
     vocabulary = entries(
         иванович=80.0, ивановна=64.6, петрович=50.0, петровна=40.0, михайлович=49.8
     )
-    assert dictionary_lemma(word, parse_word(word).lemma, vocabulary) == expected
+    assert dictionary_lemma(word, _parse_word(word).lemma, vocabulary) == expected
 
 
 def test_document_as_string(freq_dict):

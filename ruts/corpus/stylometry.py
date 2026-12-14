@@ -11,7 +11,7 @@ from anyts.utils import check_words, has_words, is_document, is_punctuation
 
 from ..constants import CORE_MESSAGES, FUNCTION_UD_POS
 from ..exceptions import SourceError
-from ..utils import get_document, parse_word, with_core_messages
+from ..utils import _parse_word, get_document, with_core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
@@ -65,4 +65,4 @@ def function_words_profile(source: Sequence[str] | Document) -> dict[str, float]
 
 
 def _word_pos(word: str) -> str | None:
-    return parse_word(word).pos
+    return _parse_word(word).pos

@@ -9,7 +9,7 @@ import rumorph
 from anyts.utils import is_punctuation
 
 from .constants import CORE_MESSAGES
-from .utils import analyze_text, iter_text_sents, iter_tokens, parse_word, strip_marks, word_form
+from .utils import _analyze_text, _parse_word, iter_text_sents, iter_tokens, strip_marks, word_form
 
 # Разряды числа разделяют и пробелы: обычный, неразрывный, тонкий, узкий неразрывный
 NUMBER_PATTERN = re.compile(r"\d+(?:[.,:/ \u00a0\u2009\u202f-]\d+)*(?:-[а-яё]{1,3})?")
@@ -107,7 +107,7 @@ class WordsExtractor(anyts.WordsExtractor):
             text = strip_marks(text)
         if not isinstance(text, str) or not self.use_lexemes or self.tokenizer is not None:
             return super().extract(text)
-        token = _CONTEXT.set(deque(analyze_text(text)))
+        token = _CONTEXT.set(deque(_analyze_text(text)))
         try:
             return super().extract(text)
         finally:
@@ -122,7 +122,7 @@ class WordsExtractor(anyts.WordsExtractor):
                 form, analysis = context.popleft()
                 if form == word:
                     return analysis.lemma
-        return parse_word(word).lemma
+        return _parse_word(word).lemma
 
 
 # Разборы слов строки в контексте на время extract: очередь своя у каждого потока

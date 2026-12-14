@@ -163,11 +163,13 @@ The shares of the grammatical forms of the verb (the words `VERB` and `AUX` with
 
 | Marker | Share | Base |
 | :----- | :---- | :--- |
-| `p_indicative`, `p_imperative`, `p_conditional` | of the indicative, imperative and conditional mood | finite forms |
-| `p_infinitive`, `p_participle`, `p_converb` | of infinitives, participles and converbs | all verb forms |
-| `p_perfective` | of the perfective aspect | verb forms with aspect |
-| `p_passive_participles` | of passive participles | all verb forms |
-| `p_reflexive` | of reflexive forms in -ся, -сь | all verb forms |
+| `p_indicative`, `p_imperative`, `p_conditional` | of the indicative, imperative and conditional mood | finite forms (`finite_forms`) |
+| `p_infinitive`, `p_participle`, `p_converb` | of infinitives, participles and converbs | all verb forms (`verb_forms`) |
+| `p_perfective` | of the perfective aspect | verb forms with aspect (`aspect_forms`) |
+| `p_passive_participles` | of passive participles | all verb forms (`verb_forms`) |
+| `p_reflexive` | of reflexive forms in -ся, -сь | all verb forms (`verb_forms`) |
+
+The key of the base of every marker is in `MORPHOLOGY_MARKERS_BASE` of `ruts.constants`.
 
 The conditional mood is detected by the particle бы (б).
 

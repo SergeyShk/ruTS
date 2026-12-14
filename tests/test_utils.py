@@ -21,10 +21,12 @@ from ruts.exceptions import SourceError, SourceTypeError
 from ruts.morph_stats import word_to_ud
 from ruts.style_stats import is_water_word
 from ruts.utils import (
-    analyze_sentence,
-    analyze_sents,
-    analyze_text,
-    analyze_words,
+    _analyze_sentence,
+    _analyze_sents,
+    _analyze_text,
+    _analyze_words,
+    _parse_all,
+    _parse_word,
     document_words,
     find_phrases,
     get_document,
@@ -34,9 +36,7 @@ from ruts.utils import (
     iter_tokens,
     lemmatize,
     normalize_yo,
-    parse_all,
     parse_document,
-    parse_word,
     strip_marks,
     word_analysis,
     word_form,
@@ -59,7 +59,7 @@ def test_get_tree():
 
 def test_parse_yo_pronoun():
     """У «её» без контекста - разборы притяжательного и личного местоимения"""
-    assert [(a.lemma, a.pos) for a in parse_all("Её")][:2] == [("её", "DET"), ("она", "PRON")]
+    assert [(a.lemma, a.pos) for a in _parse_all("Её")][:2] == [("её", "DET"), ("она", "PRON")]
     assert lemmatize("её", pos="PRON") == lemmatize("ее", pos="PRON") == "она"
     assert lemmatize("её", pos="DET") == "её"
 
@@ -78,28 +78,28 @@ def test_parse_yo_pronoun():
 )
 def test_parse_word(word, lemma, pos):
     """Первый разбор ruMorph: часть речи UD, регистр слова учитывается"""
-    analysis = parse_word(word)
+    analysis = _parse_word(word)
     assert (analysis.lemma, analysis.pos) == (lemma, pos)
 
 
 def test_parse_without_invisible_characters():
     """Слово с управляющим или служебным символом разбирается без него, пустая строка - X"""
-    assert parse_word("это\x7f").lemma == parse_word("это\u200b").lemma == "это"
-    assert parse_word("").pos == parse_word(" ").pos == "X"
+    assert _parse_word("это\x7f").lemma == _parse_word("это\u200b").lemma == "это"
+    assert _parse_word("").pos == _parse_word(" ").pos == "X"
     assert lemmatize("знаю\x7f", pos="VERB") == "знать"
 
 
 def test_parse_word_cached():
-    parse_all.cache_clear()
-    assert parse_word("рублей").lemma == "рубль"
-    assert parse_word("рублей").pos == "NOUN"
-    assert parse_all.cache_info().hits == 1
-    assert parse_all.cache_info().misses == 1
+    _parse_all.cache_clear()
+    assert _parse_word("рублей").lemma == "рубль"
+    assert _parse_word("рублей").pos == "NOUN"
+    assert _parse_all.cache_info().hits == 1
+    assert _parse_all.cache_info().misses == 1
 
 
 def test_analyze_sentence():
     """Омоним разбирается по соседним словам, знаки препинания в вывод не входят"""
-    pairs = analyze_sentence("Мы стали ждать, а нож сделан из стали.")
+    pairs = _analyze_sentence("Мы стали ждать, а нож сделан из стали.")
     assert [word for word, _ in pairs] == [
         "Мы",
         "стали",
@@ -114,18 +114,18 @@ def test_analyze_sentence():
         ("стать", "VERB"),
         ("сталь", "NOUN"),
     ]
-    # Токен без разборов модели (с ZWNJ внутри) разбирается, как в parse_all
-    word, analysis = analyze_sentence("Большой до\u200cм.")[1]
+    # Токен без разборов модели (с ZWNJ внутри) разбирается, как в _parse_all
+    word, analysis = _analyze_sentence("Большой до\u200cм.")[1]
     assert (word, analysis.lemma) == ("до\u200cм", "дом")
 
 
 def test_analyze_text():
     text = "Мост сделан из стали.\n\nМы стали ждать, т.е. сидеть."
-    pairs = analyze_text(text)
+    pairs = _analyze_text(text)
     assert [word for word, _ in pairs] == list(WordsExtractor().extract(text))
     # Слова получают разборы в контексте в предложениях, где совпали со словами строки
     words = [(0, "Мост"), (5, "сделан"), (12, "из"), (15, "стали"), (23, "Мы"), (26, "ста")]
-    found = analyze_words(words, text)
+    found = _analyze_words(words, text)
     assert found[:4] == [analysis for _, analysis in pairs[:4]]
     assert found[4:] == [None] * 2
 
@@ -133,11 +133,11 @@ def test_analyze_text():
 def test_analyze_sents_shared():
     """Классы статистик одного текста разбирают его один раз"""
     text = "Мост сделан из стали. Мы стали ждать."
-    ruts.utils._analyze_sents.cache_clear()
+    ruts.utils._cached_sents.cache_clear()
     MorphStats(text).get_stats()
     CohesionStats(text).get_stats()
-    assert ruts.utils._analyze_sents.cache_info().misses == 1
-    assert ruts.utils._analyze_sents.cache_info().hits == 1
+    assert ruts.utils._cached_sents.cache_info().misses == 1
+    assert ruts.utils._cached_sents.cache_info().hits == 1
 
 
 @pytest.mark.parametrize(
@@ -240,8 +240,8 @@ def test_iter_text_words_dialogue():
 
 def test_abbreviation_with_period():
     """Сокращение с точкой (токен UD) - та же лемма, что без нее; незнакомое - по похожему"""
-    assert parse_word("т.").lemma == parse_word("т").lemma == "то"
-    assert parse_word("тов.").lemma == "товарищ"
+    assert _parse_word("т.").lemma == _parse_word("т").lemma == "то"
+    assert _parse_word("тов.").lemma == "товарищ"
     assert lemmatize("руб.", pos="NOUN") == lemmatize("руб", pos="NOUN") == "рубль"
 
 
@@ -289,7 +289,7 @@ def test_iter_tokens_soft_hyphen():
 
 def test_marks_in_parse_and_folding():
     """Знаки ударения не мешают разбору и сравнению слов"""
-    assert parse_word("Моро\u0301з").lemma == "мороз"
+    assert _parse_word("Моро\u0301з").lemma == "мороз"
     assert lemmatize("сказа\u0301л", pos="VERB") == "сказать"
     assert normalize_yo("Ёлка\u0301") == "елка"
     assert find_phrases(["в", "свя\u0301зи", "с"], ["в связи с"]) == [(0, 3)]
@@ -416,7 +416,7 @@ def test_abbreviation_dot():
     """Сокращение с точкой внутри предложения и без нее в конце - одно слово, разбор по токену с точкой"""
     text = "Цена 5 руб. за кг, итого 10 руб."
     assert WordsExtractor().extract(text) == ("Цена", "5", "руб", "за", "кг", "итого", "10", "руб")
-    assert [analysis.lemma for word, analysis in analyze_text(text) if word == "руб"] == [
+    assert [analysis.lemma for word, analysis in _analyze_text(text) if word == "руб"] == [
         "рубль"
     ] * 2
     assert [word for _, _, word in iter_tokens(text)][2] == "руб."
@@ -430,20 +430,20 @@ def test_abbreviation_dot():
 def test_word_helpers_type_errors():
     """Не строка у помощников по слову и разбора в контексте - SourceTypeError ruTS"""
     for func, value in (
-        (parse_word, 1),
+        (_parse_word, 1),
         (lemmatize, None),
-        (analyze_sentence, 1),
-        (analyze_sents, "Кот."),
-        (parse_all, ["кот"]),
+        (_analyze_sentence, 1),
+        (_analyze_sents, "Кот."),
+        (_parse_all, ["кот"]),
         (lemmatize, ["кот"]),
         (normalize_yo, ["кот"]),
         (is_water_word, ["кот"]),
         (word_to_ud, ["кот"]),
-        (analyze_sents, [["Кот спит."]]),
+        (_analyze_sents, [["Кот спит."]]),
     ):
         with pytest.raises(SourceTypeError):
             func(value)
-    assert analyze_sents(["Кот спит."]) == analyze_sents(("Кот спит.",))
+    assert _analyze_sents(["Кот спит."]) == _analyze_sents(("Кот спит.",))
 
 
 def test_word_analysis():

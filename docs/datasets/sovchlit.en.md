@@ -89,7 +89,7 @@ An unknown grade level or text type, a `book`, `category`, `title` or `author` t
     Зайчик бегает по парте и по карте на стене.
     ```
 
-`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `grade` - grade level, `book` - book, `year` - year of publication, `category` - category, `type` - text type, `title` - title, `author` - author, `text` - text, `file` - path to the file.
+`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `id` - record key, the path of the text in the dataset (`grade_1/114`), `grade` - grade level, `book` - book, `year` - year of publication, `category` - category, `type` - text type, `title` - title, `author` - author, `text` - text, `file` - path to the file.
 
 === "Code"
 
@@ -102,7 +102,8 @@ An unknown grade level or text type, a `book`, `category`, `title` or `author` t
 === "Result"
 
     ```
-    {'grade': 1,
+    {'id': 'grade_1/114',
+     'grade': 1,
      'book': 'Родная речь. Книга для чтения в I классе начальной школы',
      'year': 1963,
      'category': 'Весна',

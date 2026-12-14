@@ -55,7 +55,7 @@ MARKS = re.compile(
     f"|(?<=[{CYRILLIC}])[aeoyAEOY][\u0300\u0301]|[aeoyAEOY][\u0300\u0301](?=\u00ad?[{CYRILLIC}]))"
 )
 MARKED = re.compile(f"[\u0300\u0301\u0306\u0308\u00adѐѝЀЍ{LATIN_STRESSED}]")
-SEGMENTER = Segmenter("ru")
+_SEGMENTER = Segmenter("ru")
 
 
 # Сообщение функций ruTS о значении, которое не слово дерева документа
@@ -91,7 +91,7 @@ def _takes_words(function: F) -> F:
 
 
 @lru_cache(maxsize=1)
-def get_morph_analyzer() -> rumorph.Analyzer:
+def _get_morph_analyzer() -> rumorph.Analyzer:
     """
     Получение морфологического анализатора ruMorph
 
@@ -318,7 +318,7 @@ def _replace_mark(match: re.Match[str]) -> str:
 
 
 @_word_cache(maxsize=131072)
-def parse_all(word: str) -> tuple[rumorph.Analysis, ...]:
+def _parse_all(word: str) -> tuple[rumorph.Analysis, ...]:
     """
     Морфологические разборы словоформы ruMorph
 
@@ -336,19 +336,19 @@ def parse_all(word: str) -> tuple[rumorph.Analysis, ...]:
         tuple[Analysis]: Разборы словоформы
 
     Пример использования:
-        >>> from ruts.utils import parse_all
-        >>> [(analysis.lemma, analysis.pos) for analysis in parse_all("стали")][:2]
+        >>> from ruts.utils import _parse_all
+        >>> [(analysis.lemma, analysis.pos) for analysis in _parse_all("стали")][:2]
         [('стать', 'VERB'), ('сталь', 'NOUN')]
     """
-    return tuple(get_morph_analyzer().analyze(word))
+    return tuple(_get_morph_analyzer().analyze(word))
 
 
-def parse_word(word: str) -> rumorph.Analysis:
+def _parse_word(word: str) -> rumorph.Analysis:
     """
     Морфологический разбор словоформы
 
     Описание:
-        Первый (наиболее вероятный) разбор parse_all
+        Первый (наиболее вероятный) разбор _parse_all
 
     Аргументы:
         word (str): Словоформа
@@ -356,7 +356,7 @@ def parse_word(word: str) -> rumorph.Analysis:
     Вывод:
         Analysis: Разбор словоформы
     """
-    return parse_all(word)[0]
+    return _parse_all(word)[0]
 
 
 def is_predicative(analysis: rumorph.Analysis) -> bool:
@@ -425,11 +425,11 @@ def lemmatize(word: str, *, pos: str = "") -> str:
     Вывод:
         str: Лемма
     """
-    analyses = parse_all(word)
+    analyses = _parse_all(word)
     return next((analysis for analysis in analyses if analysis.pos == pos), analyses[0]).lemma
 
 
-def analyze_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]:
+def _analyze_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]:
     """
     Слова предложения с разборами ruMorph в контексте
 
@@ -444,19 +444,19 @@ def analyze_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]:
         tuple[tuple[str, Analysis], ...]: Слово и разбор, выбранный по соседним словам
 
     Пример использования:
-        >>> from ruts.utils import analyze_sentence
-        >>> [(word, a.lemma, a.pos) for word, a in analyze_sentence("Мост сделан из стали.")]
+        >>> from ruts.utils import _analyze_sentence
+        >>> [(word, a.lemma, a.pos) for word, a in _analyze_sentence("Мост сделан из стали.")]
         [('Мост', 'мост', 'NOUN'), ('сделан', 'сделать', 'VERB'), ('из', 'из', 'ADP'), ('стали', 'сталь', 'NOUN')]
     """
     _check_text(sentence)
-    return _analyze_sentence(sentence)
+    return _cached_sentence(sentence)
 
 
 @lru_cache(maxsize=16384)
-def _analyze_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]:
-    """Слова и разборы analyze_sentence с кэшем по тексту предложения"""
+def _cached_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]:
+    """Слова и разборы _analyze_sentence с кэшем по тексту предложения"""
     forms = [token for _, _, token in iter_tokens(strip_marks(sentence))]
-    analyses = get_morph_analyzer().analyze_sentence(forms)
+    analyses = _get_morph_analyzer().analyze_sentence(forms)
     return tuple(
         (word_form(form), found[0])
         for form, found in zip(forms, analyses, strict=True)
@@ -464,12 +464,12 @@ def _analyze_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]
     )
 
 
-def analyze_text(text: str) -> list[tuple[str, rumorph.Analysis]]:
+def _analyze_text(text: str) -> list[tuple[str, rumorph.Analysis]]:
     """
     Слова текста с разборами ruMorph в контексте своих предложений
 
     Описание:
-        Предложения - iter_text_sents, слова и разборы - analyze_sentence; слова
+        Предложения - iter_text_sents, слова и разборы - _analyze_sentence; слова
         те же, что дает WordsExtractor по умолчанию
 
     Аргументы:
@@ -482,17 +482,17 @@ def analyze_text(text: str) -> list[tuple[str, rumorph.Analysis]]:
         SourceTypeError: Если текст не строка
     """
     sents = tuple(sent for _, _, sent in iter_text_sents(text))
-    return [pair for pairs in analyze_sents(sents) for pair in pairs]
+    return [pair for pairs in _analyze_sents(sents) for pair in pairs]
 
 
-def analyze_sents(
+def _analyze_sents(
     sents: Iterable[str],
 ) -> tuple[tuple[tuple[str, rumorph.Analysis], ...], ...]:
     """
     Слова предложений текста с разборами ruMorph в контексте
 
     Описание:
-        Разборы analyze_sentence по каждому предложению
+        Разборы _analyze_sentence по каждому предложению
 
     Аргументы:
         sents (list[str]): Тексты предложений по порядку
@@ -508,25 +508,25 @@ def analyze_sents(
     sents = tuple(sents)
     for sent in sents:
         _check_text(sent)
-    return _analyze_sents(sents)
+    return _cached_sents(sents)
 
 
 @lru_cache(maxsize=1)
-def _analyze_sents(
+def _cached_sents(
     sents: tuple[str, ...],
 ) -> tuple[tuple[tuple[str, rumorph.Analysis], ...], ...]:
-    """Разборы analyze_sents с кэшем по набору предложений"""
-    return tuple(analyze_sentence(sent) for sent in sents)
+    """Разборы _analyze_sents с кэшем по набору предложений"""
+    return tuple(_analyze_sentence(sent) for sent in sents)
 
 
-def analyze_words(words: Sequence[tuple[int, str]], text: str) -> list[rumorph.Analysis | None]:
+def _analyze_words(words: Sequence[tuple[int, str]], text: str) -> list[rumorph.Analysis | None]:
     """
     Разборы в контексте для слов текста из другого токенизатора
 
     Описание:
         Слово относится к первому предложению iter_text_sents, до конца которого
-        начинается. Слова предложения получают разборы analyze_sents, если совпадают
-        с его словами у analyze_sentence, иначе None
+        начинается. Слова предложения получают разборы _analyze_sents, если совпадают
+        с его словами у _analyze_sentence, иначе None
 
     Аргументы:
         words (list[tuple[int, str]]): Позиция первого символа и текст слов по порядку
@@ -541,7 +541,7 @@ def analyze_words(words: Sequence[tuple[int, str]], text: str) -> list[rumorph.A
 def _analyze_document_words(
     words: Sequence[tuple[int, str]], document: Document
 ) -> list[rumorph.Analysis | None]:
-    """Разборы analyze_words в контексте предложений документа: часть документа (by_parts)
+    """Разборы _analyze_words в контексте предложений документа: часть документа (by_parts)
     разбирается, как в целом тексте, а не делится на предложения заново"""
     spans = [(sentence.start, sentence.end) for sentence in document.sentences]
     return _analyze_spans(words, document.text, spans)
@@ -550,11 +550,11 @@ def _analyze_document_words(
 def _analyze_spans(
     words: Sequence[tuple[int, str]], text: str, spans: Sequence[tuple[int, int]]
 ) -> list[rumorph.Analysis | None]:
-    """Разборы analyze_words по предложениям текста с этими границами"""
+    """Разборы _analyze_words по предложениям текста с этими границами"""
     found: list[rumorph.Analysis | None] = [None] * len(words)
     first = 0
     for (_, stop), pairs in zip(
-        spans, analyze_sents(tuple(text[start:stop] for start, stop in spans)), strict=True
+        spans, _analyze_sents(tuple(text[start:stop] for start, stop in spans)), strict=True
     ):
         last = first
         while last < len(words) and words[last][0] < stop:
@@ -585,7 +585,7 @@ def _document_analyses(document: Document) -> list[rumorph.Analysis]:
             analysis = (
                 _matching_analysis(word.form, word.lemma, word.upos or "", morph) or analysis
             )
-        analyses.append(analysis or parse_word(form))
+        analyses.append(analysis or _parse_word(form))
     return analyses
 
 
@@ -653,7 +653,7 @@ def _matching_analysis(word: str, lemma: str, pos: str, morph: str) -> rumorph.A
     return next(
         (
             analysis
-            for analysis in parse_all(word)
+            for analysis in _parse_all(word)
             if (analysis.lemma, analysis.pos) == (lemma, pos) and dict(analysis.feats) == feats
         ),
         None,
@@ -740,7 +740,7 @@ def iter_tokens(text: str) -> Iterator[tuple[int, int, str]]:
         generator[tuple[int, int, str]]: Позиция первого символа, позиция за последним
             символом и текст каждого токена
     """
-    for span in SEGMENTER.tokenize(text):
+    for span in _SEGMENTER.tokenize(text):
         word = strip_marks(text[span.start : span.end])
         if word:
             yield span.start, span.end, word
@@ -769,7 +769,7 @@ def word_form(token: str) -> str:
     body = token.removesuffix(".")
     if body == token or "." in body or not any(char.isalnum() for char in body):
         return token
-    dotted, plain = parse_word(token), parse_word(body)
+    dotted, plain = _parse_word(token), _parse_word(body)
     return body if (dotted.lemma, dotted.pos) == (plain.lemma, plain.pos) else token
 
 
@@ -830,7 +830,7 @@ def iter_text_sents(text: str) -> Iterator[tuple[int, int, str]]:
     """
     _check_text(text)
     return (
-        (sent.start, sent.end, text[sent.start : sent.end]) for sent in SEGMENTER.sentenize(text)
+        (sent.start, sent.end, text[sent.start : sent.end]) for sent in _SEGMENTER.sentenize(text)
     )
 
 
@@ -860,12 +860,12 @@ def get_document(source: str | Document) -> Document:
         ['Цена - 5 руб.', 'Хватит?']
     """
     if isinstance(source, str):
-        return SEGMENTER.segment(source)
+        return _SEGMENTER.segment(source)
     return to_document(source, messages=CORE_MESSAGES)
 
 
 @lru_cache(maxsize=1)
-def get_syntax_parser() -> rusyntax.Parser:
+def _get_syntax_parser() -> rusyntax.Parser:
     """
     Получение синтаксического анализатора ruSyntax
 
@@ -921,8 +921,8 @@ _last_parse: tuple[Document, Document] | None = None
 
 def _annotated(document: Document) -> Document:
     """Документ с разметкой ruMorph и ruSyntax (на месте)"""
-    get_morph_analyzer().annotate(document)
-    get_syntax_parser().annotate(document)
+    _get_morph_analyzer().annotate(document)
+    _get_syntax_parser().annotate(document)
     return document
 
 

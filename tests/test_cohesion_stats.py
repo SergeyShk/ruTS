@@ -16,8 +16,10 @@ from ruts.cohesion_stats import (
     is_pronoun,
     load_connectors,
     token_info,
+    ud_info,
     word_info,
     word_text,
+    words_info,
 )
 from ruts.constants import (
     COHESION_STATS_DESC,
@@ -109,6 +111,14 @@ def test_init_parsed_document():
     assert cs.aspect_repetition == 1
     # Строка разбирается в контексте, как документ
     assert CohesionStats(document.text).noun_overlap_adjacent == pytest.approx(1 / 2)
+
+
+def test_words_info():
+    """Ответное «нет» - частица, остальные слова - как у word_info"""
+    sents = [["Нет", ",", "он", "читал", "."]]
+    assert words_info(sents, "Нет, он читал.") == [
+        [ud_info("Нет", "PART", None, None), *map(word_info, sents[0][1:])]
+    ]
 
 
 def test_word_info():

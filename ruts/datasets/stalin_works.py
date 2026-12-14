@@ -26,7 +26,9 @@ META = {
 }
 VERSION = 1
 ARCHIVE = f"{NAME}_v{VERSION}.tar.xz"
-DOWNLOAD_URL = f"https://github.com/SergeyShk/ruTS/raw/master/ruts/datasets/data/{ARCHIVE}"
+# Коммит архива: новый архив в master не ломает выпущенные версии
+COMMIT = "bf6b045470904e7737155a9a29bb3502647ea298"
+DOWNLOAD_URL = f"https://github.com/SergeyShk/ruTS/raw/{COMMIT}/ruts/datasets/data/{ARCHIVE}"
 ARCHIVE_SHA256 = "124e9c45c486ab913af8a60c283e77ad5151f27151ce37c8eba0d5fd688b064b"
 TEXT_TYPES = [
     "Протокол",
@@ -284,7 +286,9 @@ class StalinWorks(Dataset):
         for dirpath in dirpaths:
             filepaths = filter(is_numbered, dirpath.iterdir())
             for filepath in sorted(filepaths, key=lambda path: int(path.name)):
-                yield self.__load_record(filepath)
+                yield {"id": filepath.relative_to(self._dirpath).as_posix()} | self.__load_record(
+                    filepath
+                )
 
     def __filtered_iter(self, filters: Filters) -> Generator[dict[str, Any], None, None]:
         """

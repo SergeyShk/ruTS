@@ -4,6 +4,7 @@ import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from functools import cache
 from itertools import islice
+from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
 
 import anyts
@@ -55,15 +56,15 @@ from .utils import (
     BYTE_ORDER_MARK,
     _agreeing_analyses,
     _analyze_document_words,
+    _analyze_sents,
+    _parse_all,
+    _parse_word,
     _takes_word,
     _word_analysis,
     _word_cache,
-    analyze_sents,
     get_document,
     lemmatize,
     normalize_yo,
-    parse_all,
-    parse_word,
     strip_marks,
     with_core_messages,
     word_form,
@@ -216,7 +217,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         source (str|Document): Источник данных (строка или Document)
         sents_extractor (SentsExtractor): Инструмент для извлечения предложений;
             если задан, применяется и к тексту Document
-        connectors (dict[str, tuple[str, str]]): Словарь коннекторов - класс и тип
+        connectors (Mapping[str, tuple[str, str]]): Словарь коннекторов - класс и тип
             по коннектору; если не задан, используется словарь из resources
         blank_lines (bool): Абзацы только после пустых строк - для текста, строки
             которого переносятся внутри абзаца; по умолчанию абзац - строка
@@ -327,7 +328,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         return get_document(source)
 
     @classmethod
-    def load_connectors(cls) -> dict[str, tuple[str, str]]:
+    def load_connectors(cls) -> Mapping[str, tuple[str, str]]:
         """Словарь коннекторов resources/connectors.tsv (load_connectors)"""
         return load_connectors()
 
@@ -369,7 +370,7 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         text = source
         texts = tuple((self.sents_extractor or SentsExtractor()).extract(text))
         # Слова строки разбираются в контексте предложения
-        sent_pairs = analyze_sents(texts)
+        sent_pairs = _analyze_sents(texts)
         sent_words = [tuple(word for word, _ in pairs) for pairs in sent_pairs]
         analyses = [[analysis for _, analysis in pairs] for pairs in sent_pairs]
         marks = [
@@ -391,10 +392,10 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         # Копия и объект после pickle разборов анализа не хранят
         analysis, particle = getattr(self, "_context", {}).get(word.start, (None, False))
         if word.upos:
-            info = analysis_info(analysis) if analysis is not None else _token_info(word)
+            info = _analysis_info(analysis) if analysis is not None else _token_info(word)
             return _cohesion_word(text, info, word.upos)
         if analysis is not None:
-            return _cohesion_word(text, analysis_info(analysis), analysis.pos)
+            return _cohesion_word(text, _analysis_info(analysis), analysis.pos)
         info = ud_info(text, "PART", None, None) if particle else word_info(text)
         return _cohesion_word(text, info, connector_pos(text))
 
@@ -490,7 +491,7 @@ def _cohesion_words(
     номерам слов: по разборам в контексте, а слова без них - по слову (words_info,
     connector_pos)"""
     found = analyses or [[None] * len(sent) for sent in sents]
-    infos = words_info(sents, text, analyses=found)
+    infos = _words_info(sents, text, found)
     poses = [
         [
             analysis.pos if analysis is not None else connector_pos(word)
@@ -512,7 +513,7 @@ def _cohesion_words(
 
 
 @cache
-def load_connectors() -> dict[str, tuple[str, str]]:
+def load_connectors() -> Mapping[str, tuple[str, str]]:
     """
     Загрузка словаря коннекторов
 
@@ -523,7 +524,7 @@ def load_connectors() -> dict[str, tuple[str, str]]:
         и списку причинных маркеров Тольдовой и др. (2018)
 
     Вывод:
-        dict[str, tuple[str, str]]: Класс и тип по коннектору
+        Mapping[str, tuple[str, str]]: Класс и тип по коннектору, только для чтения
     """
     connectors: dict[str, tuple[str, str]] = {}
     with CONNECTORS_FILE.open(encoding="utf-8") as file:
@@ -531,7 +532,7 @@ def load_connectors() -> dict[str, tuple[str, str]]:
         for line in file:
             connector, cls, kind = line.rstrip("\n").split("\t")
             connectors[connector] = (cls, kind)
-    return connectors
+    return MappingProxyType(connectors)
 
 
 def find_connectors(
@@ -557,7 +558,7 @@ def find_connectors(
 
     Аргументы:
         words (list[str]): Слова предложения
-        connectors (dict[str, tuple[str, str]]): Словарь коннекторов - класс и тип
+        connectors (Mapping[str, tuple[str, str]]): Словарь коннекторов - класс и тип
             по коннектору; если не задан, используется словарь из resources
         sent_index (int): Номер предложения для записи во вхождения
         pos (list[str]): Части речи UD слов предложения; без них части речи не проверяются
@@ -604,7 +605,7 @@ def connector_pos(word: str) -> str | None:
         str|None: Часть речи UD
     """
     normalized = normalize_yo(word)
-    poses = [analysis.pos for analysis in parse_all(word)]
+    poses = [analysis.pos for analysis in _parse_all(word)]
     return next((pos for pos in poses if _is_connector_pos(normalized, pos)), poses[0])
 
 
@@ -624,16 +625,16 @@ def word_info(word: str) -> WordInfo:
     Вывод:
         WordInfo: Признаки слова
     """
-    return analysis_info(parse_word(word))
+    return _analysis_info(_parse_word(word))
 
 
-def analysis_info(analysis: rumorph.Analysis) -> WordInfo:
+def _analysis_info(analysis: rumorph.Analysis) -> WordInfo:
     """
     Получение признаков слова по разбору ruMorph
 
     Описание:
         Как word_info, но по заданному разбору, например выбранному по контексту
-        (ruts.utils.analyze_sentence)
+        (ruts.utils._analyze_sentence)
 
     Аргументы:
         analysis (Analysis): Разбор ruMorph
@@ -680,32 +681,34 @@ def _word_info(
     )
 
 
-def words_info(
-    sents: Sequence[Sequence[str]],
-    text: str,
-    *,
-    analyses: Sequence[Sequence[rumorph.Analysis | None]] | None = None,
-) -> list[list[WordInfo]]:
+def words_info(sents: Sequence[Sequence[str]], text: str) -> list[list[WordInfo]]:
     """
     Получение признаков слов текста по первому разбору ruMorph
 
     Описание:
-        Как word_info, но ответное «нет» (find_answer_particles) - частица, а слово
-        с заданным разбором - по нему (analysis_info)
+        Как word_info, но ответное «нет» (find_answer_particles) - частица
 
     Аргументы:
         sents (list[list[str]]): Слова предложений текста
         text (str): Текст, из которого извлечены слова
-        analyses (list[list[Analysis|None]]|None): Разборы слов; None - разбор по слову
 
     Вывод:
         list[list[WordInfo]]: Признаки слов предложений
     """
+    return _words_info(sents, text, None)
+
+
+def _words_info(
+    sents: Sequence[Sequence[str]],
+    text: str,
+    analyses: Sequence[Sequence[rumorph.Analysis | None]] | None,
+) -> list[list[WordInfo]]:
+    """Признаки слов words_info, слова с заданным разбором - по нему (_analysis_info)"""
     particles = iter(answer_particles([word for sent in sents for word in sent], text))
     found = analyses or [[None] * len(sent) for sent in sents]
     return [
         [
-            analysis_info(analysis)
+            _analysis_info(analysis)
             if analysis is not None
             else ud_info(word, "PART", None, None)
             if particle
@@ -726,7 +729,7 @@ def token_info(word: TreeWord) -> WordInfo:
     Описание:
         Признаки - как у word_info, по части речи и признакам слова (ud_info). Слово,
         разметка которого - разбор ruMorph (parse_document), получает признаки этого
-        разбора (analysis_info), как слово строки; у слова с другой разметкой лемма берется
+        разбора (_analysis_info), как слово строки; у слова с другой разметкой лемма берется
         из разбора ruMorph с частью речи слова (lemmatize), а не из его леммы
 
     Аргументы:
@@ -737,7 +740,7 @@ def token_info(word: TreeWord) -> WordInfo:
     """
     analysis = _word_analysis(word)
     if analysis is not None:
-        return analysis_info(analysis)
+        return _analysis_info(analysis)
     feats = word.feats
     return ud_info(
         word.form,
@@ -787,7 +790,7 @@ def ud_info(
         pos = "NUM"
     lemma = lemmatize(word, pos=pos)
     labels = next(
-        (analysis.labels for analysis in parse_all(word) if analysis.pos == pos), frozenset()
+        (analysis.labels for analysis in _parse_all(word) if analysis.pos == pos), frozenset()
     )
     return _word_info(lemma, pos, feats, labels, tense, aspect)
 
@@ -824,7 +827,7 @@ def is_pronoun(word: str) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return parse_word(word).pos in ("PRON", "DET")
+    return _parse_word(word).pos in ("PRON", "DET")
 
 
 def is_content_word(word: str) -> bool:
@@ -843,7 +846,7 @@ def is_content_word(word: str) -> bool:
     Вывод:
         bool: Результат проверки
     """
-    return _is_content_analysis(parse_word(word))
+    return _is_content_analysis(_parse_word(word))
 
 
 def _is_content_analysis(analysis: rumorph.Analysis) -> bool:

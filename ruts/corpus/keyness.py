@@ -23,12 +23,12 @@ from ..datasets.freq2011 import CORPUS_SIZE, Entry, FreqDict
 from ..exceptions import ParameterError
 from ..lexical_stats import DICTIONARY_WORD, dictionary_lemma
 from ..utils import (
-    analyze_text,
+    _analyze_text,
+    _get_morph_analyzer,
+    _parse_all,
+    _parse_word,
     core_messages,
-    get_morph_analyzer,
     normalize_yo,
-    parse_all,
-    parse_word,
     strip_marks,
     with_core_messages,
 )
@@ -111,7 +111,7 @@ def keyness(
     messages = core_messages(messages)
     context: dict[tuple[str, ...], tuple[rumorph.Analysis, ...]] | None = None
     if isinstance(target, str):
-        pairs = analyze_text(target)
+        pairs = _analyze_text(target)
         words = tuple(word for word, _ in pairs)
         context = {words: tuple(analysis for _, analysis in pairs)}
         target = list(words)
@@ -168,7 +168,7 @@ def _dictionary_key(entries: Mapping[str, Entry], lemmatize: bool) -> Callable[[
 
     @cache
     def key(word: str) -> str:
-        return _entry(word, parse_word(word), entries, lemmatize)
+        return _entry(word, _parse_word(word), entries, lemmatize)
 
     return key
 
@@ -206,7 +206,7 @@ def _target_analyses(
 
 def _list_analyses(words: tuple[str, ...]) -> tuple[rumorph.Analysis, ...]:
     """Разборы ruMorph слов списка в контексте друг друга"""
-    analyzer = get_morph_analyzer()
+    analyzer = _get_morph_analyzer()
     found: list[rumorph.Analysis] = []
     for start in range(0, len(words), KEYS_CHUNK):
         chunk = words[start : start + KEYS_CHUNK]
@@ -278,7 +278,7 @@ def _find_unreachable_entries(freq_dict: FreqDict, lemmatize: bool) -> list[str]
     def targets(form: str) -> set[str]:
         if lemmatize:
             return {form}
-        analyses = parse_all(form)
+        analyses = _parse_all(form)
         return {analyses[0].lemma} | {
             analysis.lemma for analysis in analyses if not _abbreviated(analysis)
         }
@@ -291,7 +291,7 @@ def _find_unreachable_entries(freq_dict: FreqDict, lemmatize: bool) -> list[str]
     def reachable(entry: str) -> bool:
         forms = {entry} | {
             form.word
-            for analysis in parse_all(entry)
+            for analysis in _parse_all(entry)
             for form in analysis.forms()
             if counted(form, entry)
         }
@@ -312,7 +312,7 @@ def _abbreviated(analysis: rumorph.Analysis) -> bool:
 
 def _is_expansion(word: str) -> bool:
     """Раскрывает ли первый разбор сокращение в другое слово (т. - то), а не оставляет (вкп)"""
-    analysis = parse_word(word)
+    analysis = _parse_word(word)
     return _abbreviated(analysis) and normalize_yo(analysis.lemma) != normalize_yo(word)
 
 

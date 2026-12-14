@@ -107,7 +107,7 @@ A volume number outside 1-16, an unknown text type, a `source`, `title` or `topi
     10. III.37 г.
     ```
 
-`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `volume` - volume number, `year` - year of writing, `type` - text type, `is_translation` - translation flag, `source` - original source, `title` - title, `topic` - subsection, `text` - text, `file` - path to the file.
+`get_records` with the same parameters extracts records (with headers) from the dataset. Record fields: `id` - record key, the path of the text in the dataset (`volume_14/59`), `volume` - volume number, `year` - year of writing, `type` - text type, `is_translation` - translation flag, `source` - original source, `title` - title, `topic` - subsection, `text` - text, `file` - path to the file.
 
 === "Code"
 
@@ -120,7 +120,8 @@ A volume number outside 1-16, an unknown text type, a `source`, `title` or `topi
 === "Result"
 
     ```
-    {'volume': 14,
+    {'id': 'volume_14/59',
+     'volume': 14,
      'year': 1937,
      'type': 'Письмо',
      'is_translation': False,

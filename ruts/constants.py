@@ -375,6 +375,18 @@ MORPHOLOGY_MARKERS_DESC = {
     "p_passive_participles": "Страдательные причастия среди форм глагола",
     "p_reflexive": "Возвратные формы (-ся, -сь) среди форм глагола",
 }
+# База доли каждого маркера: личные формы, все формы глагола, формы глагола с видом
+MORPHOLOGY_MARKERS_BASE = {
+    "p_indicative": "finite_forms",
+    "p_imperative": "finite_forms",
+    "p_conditional": "finite_forms",
+    "p_infinitive": "verb_forms",
+    "p_participle": "verb_forms",
+    "p_converb": "verb_forms",
+    "p_perfective": "aspect_forms",
+    "p_passive_participles": "verb_forms",
+    "p_reflexive": "verb_forms",
+}
 # Частицы сослагательного наклонения: глагол при них размечается как изъявительный
 CONDITIONAL_PARTICLES = frozenset({"бы", "б"})
 MORPHOLOGY_FEATURES = {
