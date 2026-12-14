@@ -2431,7 +2431,7 @@
 <li><code>SourceError</code> - источник без слов;</li>
 <li><code>ParameterError</code> - <code>top_n</code>, который не целое число не меньше единицы.</li>
 </ul>
-<p>Класс расширяет <code>StyleStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/style_stats/">anyTS</a> крючками русского языка из карточек метрик. Стоп-слова, «воду» и вводные слова класс определяет по разбору <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения. По первому разбору слова решают функции модуля, существительные, а также тошнота и водность по словам экстрактора. Слова документа не лемматизируются, поэтому формы одного слова считаются разными словами, как в Advego; для расчета по леммам передайте русский <a href="../../extractors/words/"><code>WordsExtractor</code></a> с параметрами <code>use_lexemes=True</code> и <code>lowercase=True</code>. Со стоп-словами, словосочетаниями и ключевыми словами слова сравниваются без учета регистра и буквы ё (<code>normalize_yo</code>). Слова документа берутся без знаков ударения и точки сокращения (<code>ruts.utils.document_words</code>). Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>STYLE_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
+<p>Класс расширяет <code>StyleStats</code> ядра <a href="https://sergeyshk.github.io/anyTS/stats/style_stats/">anyTS</a> крючками русского языка из карточек метрик. Стоп-слова, «воду», вводные слова и существительные класс определяет по разбору <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> в контексте предложения. По первому разбору слова решают функции модуля, а также тошнота и водность по словам экстрактора. Слова документа не лемматизируются, поэтому формы одного слова считаются разными словами, как в Advego; для расчета по леммам передайте русский <a href="../../extractors/words/"><code>WordsExtractor</code></a> с параметрами <code>use_lexemes=True</code> и <code>lowercase=True</code>. Со стоп-словами, словосочетаниями и ключевыми словами слова сравниваются без учета регистра и буквы ё (<code>normalize_yo</code>). Слова документа берутся без знаков ударения и точки сокращения (<code>ruts.utils.document_words</code>). Таблица <code>print_stats</code> и сообщения об ошибках - по-русски (<code>STYLE_STATS_DESC</code> и <code>CORE_MESSAGES</code> из <code>ruts.constants</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Код</label><label for="__tabbed_1_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2900,9 +2900,9 @@
 <div class="metric-card">
 <h3 id="verbal_nouns">Отглагольные существительные<a class="headerlink" href="#verbal_nouns" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>verbal_nouns</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">nouns</span><span class="p">)</span>
 </code></pre></div>
-<p>Доля отглагольных существительных среди существительных в процентах; <code>nan</code> для текста без существительных. Существительное отглагольное, если его лемма оканчивается на суффикс из <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) или входит в <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). Частые слова с теми же суффиксами не о действии (здание, станция) из <code>NON_VERBAL_NOUN_LEMMAS</code> не считаются. <code>find_verbal_nouns(text)</code> возвращает границы найденных слов как срезы списка.</p>
+<p>Доля отглагольных существительных среди лемм существительных в процентах; <code>nan</code> без существительных. Существительное отглагольное, если его лемма оканчивается на суффикс из <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) или входит в <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). Частые слова с теми же суффиксами не о действии (здание, станция) из <code>NON_VERBAL_NOUN_LEMMAS</code> не считаются. Функция принимает леммы слов с частью речи <code>NOUN</code>, а не слова: существительное и форма глагола пишутся одинаково («стали»). <code>find_verbal_nouns(text)</code> возвращает границы отглагольных существительных списка слов по их первому разбору ruMorph как срезы списка.</p>
 <table>
 <thead>
 <tr>
@@ -2914,13 +2914,59 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>text</code></td>
+<td style="text-align: left;"><code>nouns</code></td>
 <td style="text-align: left;"><code>list[str]</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">Список слов</td>
+<td style="text-align: left;">Леммы существительных</td>
 </tr>
 </tbody>
 </table>
+<p>Исключения:</p>
+<ul>
+<li><code>SourceTypeError</code> - леммы не список строк.</li>
+</ul>
+<div class="signature highlight"><pre><span></span><code><span class="n">noun_lemmas</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
+</code></pre></div>
+<p>Леммы слов <code>Document</code> с частью речи <code>NOUN</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Параметр</th>
+<th style="text-align: left;">Тип</th>
+<th style="text-align: left;">По умолчанию</th>
+<th style="text-align: left;">Описание</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>doc</code></td>
+<td style="text-align: left;"><code>Document</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Документ</td>
+</tr>
+</tbody>
+</table>
+<p>Исключения:</p>
+<ul>
+<li><code>SourceTypeError</code> - источник не <code>Document</code>;</li>
+<li><code>SourceError</code> - в источнике нет частей речи или лемм.</li>
+</ul>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.style_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_verbal_nouns</span><span class="p">,</span> <span class="n">noun_lemmas</span>
+
+<span class="n">lemmas</span> <span class="o">=</span> <span class="n">noun_lemmas</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Решение вопроса затянулось."</span><span class="p">))</span>
+<span class="n">lemmas</span><span class="p">,</span> <span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">lemmas</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>(['решение', 'вопрос'], 50.0)
+</code></pre></div>
+</div>
+</div>
+</div>
 </div>
 <div class="metric-card">
 <h3 id="phrase_density">Производные предлоги и штампы<a class="headerlink" href="#phrase_density" title="Permanent link">&para;</a></h3>
@@ -3015,7 +3061,7 @@
 <p><code>keyword_density(*keywords)</code> дает плотность ключевых слов и фраз в процентах (<code>calc_keyword_density</code> с <code>normalize</code> класса), <code>nausea_words()</code> - самые частые значимые слова академической тошноты с числом вхождений (<code>find_nausea_words</code>).</p>
 <!-- core: stats/style_stats.md:StyleStats-markers 18537e6 -->
 <p><code>markers()</code> возвращает найденные маркеры канцелярита по метрикам - <code>verbal_nouns</code>, <code>compound_prepositions</code>, <code>parentheticals</code>, <code>cliches</code> - так, как они записаны в словоформах, в порядке текста.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Код</label><label for="__tabbed_3_2">Результат</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">StyleStats</span>
@@ -3036,7 +3082,7 @@
 </div>
 </div>
 <p>Остальные методы - <code>get_stats</code>, <code>to_dataframe</code>, <a href="../basic_stats/#by_parts"><code>by_parts</code></a>, <code>print_stats</code> и <code>describe</code> - из <a href="https://sergeyshk.github.io/anyTS/stats/stats/">интерфейса статистик</a> ядра anyTS.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Код</label><label for="__tabbed_4_2">Результат</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Код</label><label for="__tabbed_5_2">Результат</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">StyleStats</span>

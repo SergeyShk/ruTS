@@ -2636,7 +2636,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>connectors</code></td>
-<td style="text-align: left;"><code>dict[str, tuple[str, str]]</code></td>
+<td style="text-align: left;"><code>Mapping[str, tuple[str, str]]</code></td>
 <td style="text-align: left;"><code>None</code></td>
 <td style="text-align: left;">Класс и тип по коннектору; по умолчанию словарь <code>load_connectors</code></td>
 </tr>
@@ -3185,7 +3185,7 @@
 \]</div>
 <div class="signature highlight"><pre><span></span><code><span class="n">load_connectors</span><span class="p">()</span>
 </code></pre></div>
-<p>Словарь коннекторов ruTS: файл <code>ruts/resources/connectors.tsv</code> - 316 коннекторов с классом из <code>CONNECTOR_CLASSES</code> и типом из <code>CONNECTOR_KINDS</code> модуля <code>ruts.constants</code>, составленных по классификации Криони, Никина и Филипповой (2008) со сверкой по списку маркеров <a href="https://rstreebank.ru/markersFull">Ru-RSTreebank</a>, базе <a href="https://ruslinkers.github.io/">Рускон</a> и списку причинных маркеров Тольдовой и др. (2018). Однословные «и», «а», «но» входят в словарь, а «что» и «как» коннекторами не считаются.</p>
+<p>Словарь коннекторов ruTS: файл <code>ruts/resources/connectors.tsv</code> - 316 коннекторов с классом из <code>CONNECTOR_CLASSES</code> и типом из <code>CONNECTOR_KINDS</code> модуля <code>ruts.constants</code>, составленных по классификации Криони, Никина и Филипповой (2008) со сверкой по списку маркеров <a href="https://rstreebank.ru/markersFull">Ru-RSTreebank</a>, базе <a href="https://ruslinkers.github.io/">Рускон</a> и списку причинных маркеров Тольдовой и др. (2018). Однословные «и», «а», «но» входят в словарь, а «что» и «как» коннекторами не считаются. Словарь только для чтения и общий для всех вызовов, поэтому свой словарь передается параметром <code>connectors</code>.</p>
 <table>
 <thead>
 <tr>
@@ -3474,9 +3474,7 @@
 <h2 id="word_info">Признаки слова<a class="headerlink" href="#word_info" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">word_info</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">words_info</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">analyses</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
-</code></pre></div>
-<div class="signature highlight"><pre><span></span><code><span class="n">analysis_info</span><span class="p">(</span><span class="n">analysis</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">words_info</span><span class="p">(</span><span class="n">sents</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">token_info</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
@@ -3484,7 +3482,7 @@
 </code></pre></div>
 <div class="signature highlight"><pre><span></span><code><span class="n">word_text</span><span class="p">(</span><span class="n">word</span><span class="p">)</span>
 </code></pre></div>
-<p>Признаки слова для статистик связности - именованный кортеж <code>WordInfo</code>: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> и <code>aspect</code> по таблице классов слов, <code>proper</code> (имя собственное) и <code>abbreviation</code> (сокращение). <code>word_info</code> берет их из первого разбора ruMorph, <code>analysis_info</code> - из заданного разбора, например выбранного по контексту, <code>words_info</code> - для слов предложений текста: по разбору из <code>analyses</code>, если он задан, иначе по первому. <code>token_info</code> берет их у слова дерева документа (<code>TreeWord</code>, например из <code>get_tree(parse_document(text)).words</code>, где <code>get_tree</code> и <code>parse_document</code> - из <code>ruts.utils</code>): из разбора ruMorph, которым размечено слово (<code>parse_document</code>), а без него - из его части речи и признаков UD, <code>ud_info</code> - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. <code>word_text</code> дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.</p>
+<p>Признаки слова для статистик связности - именованный кортеж <code>WordInfo</code>: <code>lemma</code>, <code>noun</code>, <code>pronoun</code>, <code>demonstrative</code>, <code>argument</code>, <code>content</code>, <code>tense</code> и <code>aspect</code> по таблице классов слов, <code>proper</code> (имя собственное) и <code>abbreviation</code> (сокращение). <code>word_info</code> берет их из первого разбора ruMorph, <code>words_info</code> - для слов предложений текста, с ответным «нет» как частицей. <code>token_info</code> берет их у слова дерева документа (<code>TreeWord</code>, например из <code>get_tree(parse_document(text)).words</code>, где <code>get_tree</code> и <code>parse_document</code> - из <code>ruts.utils</code>): из разбора ruMorph, которым размечено слово (<code>parse_document</code>), а без него - из его части речи и признаков UD, <code>ud_info</code> - из заданных части речи, времени, вида и признаков UD; лемма тогда берется из разбора ruMorph с этой частью речи, а не из леммы слова. <code>word_text</code> дает текст слова дерева без метки порядка байтов, знаков ударения, мягких переносов и точки сокращения, если без нее это то же слово.</p>
 <table>
 <thead>
 <tr>
@@ -3512,18 +3510,6 @@
 <td style="text-align: left;"><code>str</code></td>
 <td style="text-align: left;">-</td>
 <td style="text-align: left;">Текст, из которого извлечены слова (<code>words_info</code>)</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>analyses</code></td>
-<td style="text-align: left;"><code>list[list[Analysis \| None]]</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Разборы слов предложений, <code>None</code> - разбор по слову (<code>words_info</code>)</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>analysis</code></td>
-<td style="text-align: left;"><code>Analysis</code></td>
-<td style="text-align: left;">-</td>
-<td style="text-align: left;">Разбор ruMorph (<code>analysis_info</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>word</code></td>

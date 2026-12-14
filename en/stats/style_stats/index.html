@@ -2430,7 +2430,7 @@
 <li><code>SourceError</code> - a source without words;</li>
 <li><code>ParameterError</code> - a <code>top_n</code> that is not an integer of at least one.</li>
 </ul>
-<p>The class extends the <code>StyleStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/style_stats/">anyTS</a> core with the hooks of Russian of the metric cards. The class finds the stop words, the water and the parenthetical words by the <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> analysis in the context of the sentence. The functions of the module, the nouns, and the nausea and the water on the words of an extractor take the first analysis of a word. The words of the document are not lemmatized, so the forms of one word count as different words, as in Advego; to compute by lemmas, pass the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a> with <code>use_lexemes=True</code> and <code>lowercase=True</code>. The words are compared with the stop words, the phrases and the keywords ignoring case and the letter ё (<code>normalize_yo</code>). The words of the document lose their stress marks and the period of an abbreviation (<code>ruts.utils.document_words</code>). The <code>print_stats</code> table and the error messages are in Russian (<code>STYLE_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
+<p>The class extends the <code>StyleStats</code> of the <a href="https://sergeyshk.github.io/anyTS/stats/style_stats/">anyTS</a> core with the hooks of Russian of the metric cards. The class finds the stop words, the water, the parenthetical words and the nouns by the <a href="https://github.com/SergeyShk/ruMorph">ruMorph</a> analysis in the context of the sentence. The functions of the module and the nausea and the water on the words of an extractor take the first analysis of a word. The words of the document are not lemmatized, so the forms of one word count as different words, as in Advego; to compute by lemmas, pass the Russian <a href="../../extractors/words/"><code>WordsExtractor</code></a> with <code>use_lexemes=True</code> and <code>lowercase=True</code>. The words are compared with the stop words, the phrases and the keywords ignoring case and the letter ё (<code>normalize_yo</code>). The words of the document lose their stress marks and the period of an abbreviation (<code>ruts.utils.document_words</code>). The <code>print_stats</code> table and the error messages are in Russian (<code>STYLE_STATS_DESC</code> and <code>CORE_MESSAGES</code> of <code>ruts.constants</code>).</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Code</label><label for="__tabbed_1_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2894,9 +2894,9 @@
 <div class="metric-card">
 <h3 id="verbal_nouns">Verbal nouns<a class="headerlink" href="#verbal_nouns" title="Permanent link">&para;</a></h3>
 <p class="metric-meta"><code>verbal_nouns</code></p>
-<div class="signature highlight"><pre><span></span><code><span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">nouns</span><span class="p">)</span>
 </code></pre></div>
-<p>The share of the verbal nouns among the nouns, in percent; <code>nan</code> for a text without nouns. A noun is verbal when its lemma ends with a suffix of <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) or belongs to <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). Frequent words with the same suffixes that do not denote an action (здание, станция), listed in <code>NON_VERBAL_NOUN_LEMMAS</code>, are not counted. <code>find_verbal_nouns(text)</code> returns the bounds of the words found as slices of the list.</p>
+<p>The share of the verbal nouns among the lemmas of the nouns, in percent; <code>nan</code> without nouns. A noun is verbal when its lemma ends with a suffix of <code>VERBAL_NOUN_SUFFIXES</code> (-ние, -нье, -тие, -тье, -ствие, -ция) or belongs to <code>VERBAL_NOUN_LEMMAS</code> (производство, руководство). Frequent words with the same suffixes that do not denote an action (здание, станция), listed in <code>NON_VERBAL_NOUN_LEMMAS</code>, are not counted. The function takes the lemmas of the words tagged <code>NOUN</code>, not the words: a noun and a verb form may be spelt alike («стали»). <code>find_verbal_nouns(text)</code> returns the bounds of the verbal nouns of a list of words, by their first ruMorph analysis, as slices of the list.</p>
 <table>
 <thead>
 <tr>
@@ -2908,13 +2908,59 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><code>text</code></td>
+<td style="text-align: left;"><code>nouns</code></td>
 <td style="text-align: left;"><code>list[str]</code></td>
 <td style="text-align: left;">-</td>
-<td style="text-align: left;">List of words</td>
+<td style="text-align: left;">Lemmas of the nouns</td>
 </tr>
 </tbody>
 </table>
+<p>Raises:</p>
+<ul>
+<li><code>SourceTypeError</code> - nouns that are not a list of strings.</li>
+</ul>
+<div class="signature highlight"><pre><span></span><code><span class="n">noun_lemmas</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
+</code></pre></div>
+<p>The lemmas of the words of a <code>Document</code> tagged <code>NOUN</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>doc</code></td>
+<td style="text-align: left;"><code>Document</code></td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Document</td>
+</tr>
+</tbody>
+</table>
+<p>Raises:</p>
+<ul>
+<li><code>SourceTypeError</code> - a source that is not a <code>Document</code>;</li>
+<li><code>SourceError</code> - a source without the parts of speech or the lemmas.</li>
+</ul>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_document</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ruts.style_stats</span><span class="w"> </span><span class="kn">import</span> <span class="n">calc_verbal_nouns</span><span class="p">,</span> <span class="n">noun_lemmas</span>
+
+<span class="n">lemmas</span> <span class="o">=</span> <span class="n">noun_lemmas</span><span class="p">(</span><span class="n">parse_document</span><span class="p">(</span><span class="s2">"Решение вопроса затянулось."</span><span class="p">))</span>
+<span class="n">lemmas</span><span class="p">,</span> <span class="n">calc_verbal_nouns</span><span class="p">(</span><span class="n">lemmas</span><span class="p">)</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>(['решение', 'вопрос'], 50.0)
+</code></pre></div>
+</div>
+</div>
+</div>
 </div>
 <div class="metric-card">
 <h3 id="phrase_density">Compound prepositions and cliches<a class="headerlink" href="#phrase_density" title="Permanent link">&para;</a></h3>
@@ -3007,7 +3053,7 @@
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
 <p><code>keyword_density(*keywords)</code> gives the density of keywords and phrases in percent (<code>calc_keyword_density</code> with <code>normalize</code> of the class), <code>nausea_words()</code> the most frequent significant words of the academic nausea with their occurrences (<code>find_nausea_words</code>).</p>
 <p><code>markers()</code> returns the markers of the officialese found by metric - <code>verbal_nouns</code>, <code>compound_prepositions</code>, <code>parentheticals</code>, <code>cliches</code> - as the forms write them, in the order of the text.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Code</label><label for="__tabbed_4_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">StyleStats</span>
@@ -3028,7 +3074,7 @@
 </div>
 </div>
 <p>The other methods - <code>get_stats</code>, <code>to_dataframe</code>, <a href="../basic_stats/#by_parts"><code>by_parts</code></a>, <code>print_stats</code> and <code>describe</code> - are those of the <a href="https://sergeyshk.github.io/anyTS/stats/stats/">statistics interface</a> of the anyTS core.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:2"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Code</label><label for="__tabbed_4_2">Result</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:2"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">Code</label><label for="__tabbed_5_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">ruts</span><span class="w"> </span><span class="kn">import</span> <span class="n">StyleStats</span>

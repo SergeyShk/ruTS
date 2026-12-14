@@ -2369,7 +2369,7 @@
 </div>
 </div>
 </div>
-<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>grade</code> - grade level, <code>book</code> - book, <code>year</code> - year of publication, <code>category</code> - category, <code>type</code> - text type, <code>title</code> - title, <code>author</code> - author, <code>text</code> - text, <code>file</code> - path to the file.</p>
+<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>id</code> - record key, the path of the text in the dataset (<code>grade_1/114</code>), <code>grade</code> - grade level, <code>book</code> - book, <code>year</code> - year of publication, <code>category</code> - category, <code>type</code> - text type, <code>title</code> - title, <code>author</code> - author, <code>text</code> - text, <code>file</code> - path to the file.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2379,7 +2379,8 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>{'grade': 1,
+<div class="highlight"><pre><span></span><code>{'id': 'grade_1/114',
+ 'grade': 1,
  'book': 'Родная речь. Книга для чтения в I классе начальной школы',
  'year': 1963,
  'category': 'Весна',

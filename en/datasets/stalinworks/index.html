@@ -2388,7 +2388,7 @@
 </div>
 </div>
 </div>
-<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>volume</code> - volume number, <code>year</code> - year of writing, <code>type</code> - text type, <code>is_translation</code> - translation flag, <code>source</code> - original source, <code>title</code> - title, <code>topic</code> - subsection, <code>text</code> - text, <code>file</code> - path to the file.</p>
+<p><code>get_records</code> with the same parameters extracts records (with headers) from the dataset. Record fields: <code>id</code> - record key, the path of the text in the dataset (<code>volume_14/59</code>), <code>volume</code> - volume number, <code>year</code> - year of writing, <code>type</code> - text type, <code>is_translation</code> - translation flag, <code>source</code> - original source, <code>title</code> - title, <code>topic</code> - subsection, <code>text</code> - text, <code>file</code> - path to the file.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Code</label><label for="__tabbed_3_2">Result</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
@@ -2398,7 +2398,8 @@
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="highlight"><pre><span></span><code>{'volume': 14,
+<div class="highlight"><pre><span></span><code>{'id': 'volume_14/59',
+ 'volume': 14,
  'year': 1937,
  'type': 'Письмо',
  'is_translation': False,
