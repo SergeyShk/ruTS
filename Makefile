@@ -45,10 +45,10 @@ mypy: deps ## Проверить типы с помощью mypy
 	uv run mypy
 
 test: docs-core ## Запустить тесты
-	uv run pytest
+	uv run pytest -m "not network"
 
 test-cov: docs-core ## Запустить тесты с проверкой покрытия
-	uv run pytest --cov $(APP_PATH)
+	uv run pytest -m "not network" --cov $(APP_PATH)
 
 clean: clean-build clean-pyc clean-test ## Удалить все артефакты
 	rm -f .coverage coverage.xml
@@ -92,7 +92,7 @@ docs-serve: docs-core ## Запустить сервер документаци�
 	uv run mkdocs serve
 
 docs-deploy: docs-core ## Задеплоить документацию
-	uv run mkdocs gh-deploy
+	uv run mkdocs gh-deploy --strict
 
 demo: deps ## Запустить демо локально
 	uv run --with "gradio>=6.33,<7" python $(DEMO_PATH)/app.py

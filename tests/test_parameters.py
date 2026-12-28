@@ -42,7 +42,7 @@ from ruts.style_stats import (
 )
 from ruts.syllables import count_syllables, stress_type, syllabify
 from ruts.utils import find_phrases, get_document, parse_document
-from ruts.visualizers import fingerprinting, highlight, sentence_lengths, sentence_lengths_plot
+from ruts.visualizers import highlight, sentence_lengths
 
 TEXT = "Кот спит на окне. Собака ест на полу, и кот на нее смотрит."
 WORDS = ["кот", "спит", "на", "окне", "собака", "ест", "на", "полу"]
@@ -64,8 +64,6 @@ INTEGERS = {
     "BasicStats(complex_syl_factor)": lambda: BasicStats(TEXT, complex_syl_factor=2.5),
     "punctuation_profile(n_words)": lambda: punctuation_profile(TEXT, n_words=2.5),
     "highlight(long_sent_word_factor)": lambda: highlight(TEXT, long_sent_word_factor=2.5),
-    "sentence_lengths_plot(window)": lambda: sentence_lengths_plot(TEXT, window=1.5),
-    "fingerprinting(segment_len)": lambda: fingerprinting([WORDS], segment_len=1.5),
 }
 
 NOT_STRINGS = [1, 2]

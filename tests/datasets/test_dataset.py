@@ -22,7 +22,8 @@ from ruts.datasets import (
 from ruts.datasets.dataset import Dataset, name_filter, substring_filter
 from ruts.exceptions import DatasetNotFoundError, DownloadError, ParameterError
 
-BUNDLED_DIR = Path(__file__).parents[2] / "ruts" / "datasets" / "data"
+ROOT = Path(__file__).parents[2]
+BUNDLED_DIR = ROOT / "ruts" / "datasets" / "data"
 
 
 class TestErrorDataset(Dataset):
@@ -83,19 +84,24 @@ def test_methods(dataset, name):
 
 
 def test_data_directory_of_the_environment(tmp_path):
+    """Относительный путь считается от каталога, в котором пакет импортировали"""
     code = (
+        "import os;"
         "from ruts.datasets import FreqDict, SovChLit;"
+        "os.chdir('..');"
         "print(FreqDict().data_dir);"
         "print(SovChLit().data_dir)"
     )
-    environment = {**os.environ, "RUTS_DATA_DIR": str(tmp_path)}
     result = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, check=True, env=environment
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=tmp_path,
+        env={**os.environ, "RUTS_DATA_DIR": "data", "PYTHONPATH": str(ROOT)},
     )
-    assert result.stdout.splitlines() == [
-        str((tmp_path / "dicts").resolve()),
-        str((tmp_path / "texts").resolve()),
-    ]
+    data = (tmp_path / "data").resolve()
+    assert result.stdout.splitlines() == [str(data / "dicts"), str(data / "texts")]
 
 
 def test_substring_filter_folds_case_yo_and_hyphens():
@@ -156,5 +162,7 @@ def test_incomplete_dataset_is_extracted_again(tmp_path, module, dataset_class):
         path.unlink()
     with pytest.raises(DatasetNotFoundError):
         list(dataset.get_texts())
+    # Архив после извлечения удален, без копии набор загружался бы из сети
+    shutil.copy(BUNDLED_DIR / module.ARCHIVE, dataset._filepath)
     dataset.download()
     assert sum(1 for _ in dataset) == sum(module.FILE_COUNTS.values())

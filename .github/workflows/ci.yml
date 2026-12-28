@@ -44,6 +44,10 @@ jobs:
         os: [ubuntu-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         include:
+          - os: ubuntu-latest
+            python-version: "3.14t"
+          - os: ubuntu-latest
+            python-version: "3.15t"
           - os: windows-latest
             python-version: "3.12"
           - os: macos-latest
@@ -61,7 +65,6 @@ jobs:
       - name: Fetch the pages of anyTS
         run: uv run --no-sync python scripts/core_docs.py
       - name: Run tests
-        # Архивы наборов качаются с master, поэтому сетевые тесты - в задаче network
         run: uv run --no-sync pytest -m "not network" --cov ruts
 
   test-lowest:
@@ -97,18 +100,19 @@ jobs:
       - name: Install the package without the extra viz
         run: |
           uv sync --locked --no-default-groups
-          uv pip install pytest
+          uv pip install hatchling pytest
+      - name: Fetch the pages of anyTS
+        run: uv run --no-sync python scripts/core_docs.py
       - name: Run the tests without matplotlib and graphviz
-        run: uv run --no-sync pytest tests/test_viz.py
+        run: uv run --no-sync pytest -m "not network"
 
   network:
-    if: github.event_name != 'pull_request'
     name: network (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -123,6 +127,12 @@ jobs:
         run: uv run --no-sync python scripts/core_docs.py
       - name: Run the network tests
         run: uv run --no-sync pytest -m network
+      - name: Run the examples that need the datasets
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          uv run --no-sync python -c "import ruts.datasets
+          for name in ruts.datasets.__all__: getattr(ruts.datasets, name)().download()"
+          uv run --no-sync pytest ruts
 
   docs:
     runs-on: ubuntu-latest

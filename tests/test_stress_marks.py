@@ -2,7 +2,6 @@ import math
 import re
 import unicodedata
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -181,8 +180,16 @@ def test_core_queries(node, words):
         PLAIN_WORDS, node="глаза", min_freq=1
     )
     assert dispersion(words, parts=2, word=node)[0].freq == 3
-    assert wordtree([words], node).source == wordtree([PLAIN_WORDS], "глаза").source
-    ax = dispersion_plot(words, [node])
+
+
+@pytest.mark.parametrize("node", ["глаза", "глаза́"])
+def test_plots_of_queries(node):
+    pytest.importorskip("matplotlib")
+    import matplotlib.pyplot as plt
+
+    tree = wordtree([MARKED_WORDS], node)
+    assert tree.source == wordtree([PLAIN_WORDS], "глаза").source
+    ax = dispersion_plot(MARKED_WORDS, [node])
     assert ax.get_yticklabels()[0].get_text() == "глаза"
     plt.close("all")
 

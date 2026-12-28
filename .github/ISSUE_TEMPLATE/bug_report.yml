@@ -20,17 +20,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Версия ruTS
-      description: "`python -c \"import ruts; print(ruts.__version__)\"`"
-      placeholder: "1.0.0"
-    validations:
-      required: true
-  - type: input
-    id: dependencies
-    attributes:
-      label: Версии anyTS, anySeg, ruMorph и ruSyntax
-      description: "`python -c \"import anyts, anyseg, rumorph, rusyntax; print(anyts.__version__, anyseg.__version__, rumorph.__version__, rusyntax.__version__)\"`"
-      placeholder: "1.0.0 0.6.0 0.8.0 0.3.0"
+      label: Версии ruTS и зависимостей
+      description: "`ruts --version`"
+      placeholder: "ruts 1.0.0 (anyTS 1.0.0, anySeg 0.6.0, ruMorph 0.8.0, ruSyntax 0.3.0)"
     validations:
       required: true
   - type: input
