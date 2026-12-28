@@ -2371,7 +2371,7 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <p><code>labels</code>, <code>n_bootstrap</code> и <code>seed</code> передаются в <a href="#compare_features"><code>compare_features</code></a> и проверяются до обработки текстов.</p>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - тексты, которые не список строк, <code>features</code>, который нельзя вызвать;</li>
+<li><code>SourceTypeError</code> - тексты, которые не список строк, <code>features</code>, который нельзя вызвать или который дает не словарь чисел по имени;</li>
 <li><code>SourceError</code> - корпус без окна из <code>min_words</code> и более слов;</li>
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше <code>window</code>, метки, число выборок или зерно, которые не проходят <code>check_comparison_params</code>.</li>
 </ul>
@@ -2502,7 +2502,7 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 </table>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - тексты, которые не список строк, <code>features</code>, который нельзя вызвать;</li>
+<li><code>SourceTypeError</code> - тексты, которые не список строк, <code>features</code>, который нельзя вызвать или который дает не словарь чисел по имени;</li>
 <li><code>SourceError</code> - корпус без окна из <code>min_words</code> и более слов;</li>
 <li><code>ParameterError</code> - <code>window</code> или <code>min_words</code>, который не целое число не меньше единицы, <code>min_words</code> больше <code>window</code>.</li>
 </ul>

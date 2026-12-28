@@ -2887,7 +2887,7 @@ ZetaScore(word='собака', share_target=0.0, share_comparison=0.666666666666
 <h2 id="function_words_profile">Профиль служебных слов<a class="headerlink" href="#function_words_profile" title="Permanent link">&para;</a></h2>
 <div class="signature highlight"><pre><span></span><code><span class="n">function_words_profile</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
 </code></pre></div>
-<p>Доли предлогов, сочинительных и подчинительных союзов, частиц, местоимений, детерминативов и междометий (<code>ruts.constants.FUNCTION_UD_POS</code>: <code>ADP</code>, <code>CCONJ</code>, <code>SCONJ</code>, <code>PART</code>, <code>PRON</code>, <code>DET</code>, <code>INTJ</code>) среди слов текста - по первому разбору ruMorph для списка слов и по разметке для <code>Document</code> с частями речи; знаки препинания не считаются. Служебные слова не зависят от темы, поэтому их профиль - классический признак авторства (школа Марусенко).</p>
+<p>Доли предлогов, сочинительных и подчинительных союзов, частиц, местоимений, детерминативов и междометий (<code>ruts.constants.FUNCTION_UD_POS</code>: <code>ADP</code>, <code>CCONJ</code>, <code>SCONJ</code>, <code>PART</code>, <code>PRON</code>, <code>DET</code>, <code>INTJ</code>) среди слов текста - по первому разбору ruMorph для списка слов и по разметке для <code>Document</code>, а без частей речи в ней - по разбору в контексте предложений; знаки препинания не считаются. Служебные слова не зависят от темы, поэтому их профиль - классический признак авторства (школа Марусенко).</p>
 <table>
 <thead>
 <tr>

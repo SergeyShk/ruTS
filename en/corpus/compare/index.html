@@ -2371,7 +2371,7 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 <p><code>labels</code>, <code>n_bootstrap</code> and <code>seed</code> go on to <a href="#compare_features"><code>compare_features</code></a> and are checked before any text is processed.</p>
 <p>Raises:</p>
 <ul>
-<li><code>SourceTypeError</code> - texts that are not a list of strings, <code>features</code> that cannot be called;</li>
+<li><code>SourceTypeError</code> - texts that are not a list of strings, <code>features</code> that cannot be called or give no mapping of numbers by name;</li>
 <li><code>SourceError</code> - a corpus without a window of <code>min_words</code> words or more;</li>
 <li><code>ParameterError</code> - a <code>window</code> or <code>min_words</code> that is not an integer of at least one, <code>min_words</code> above <code>window</code>, labels, a number of samples or a seed that <code>check_comparison_params</code> rejects.</li>
 </ul>
@@ -2502,7 +2502,7 @@ cohesion_p_given                               0.312           0.367  -0.064   -
 </table>
 <p>Raises:</p>
 <ul>
-<li><code>SourceTypeError</code> - texts that are not a list of strings, <code>features</code> that cannot be called;</li>
+<li><code>SourceTypeError</code> - texts that are not a list of strings, <code>features</code> that cannot be called or give no mapping of numbers by name;</li>
 <li><code>SourceError</code> - a corpus without a window of <code>min_words</code> words or more;</li>
 <li><code>ParameterError</code> - a <code>window</code> or <code>min_words</code> that is not an integer of at least one, <code>min_words</code> above <code>window</code>.</li>
 </ul>

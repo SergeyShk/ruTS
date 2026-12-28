@@ -2190,13 +2190,13 @@
 <h1 id="_1">Подсветка текста<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <div class="signature highlight"><pre><span></span><code><span class="n">HighlightedText</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">long_sent_word_factor</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">complex_syl_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">stopwords</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cliches</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">alliteration_threshold</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span>
 </code></pre></div>
-<!-- core: visualizers/highlight.md:HighlightedText 2615626 -->
+<!-- core: visualizers/highlight.md:HighlightedText c33b2e0 -->
 <p>Подсветка текста по слоям в духе сервисов проверки стиля: каждый слой отмечает фрагменты текста, которые считает статистика, - длинные предложения, сложные слова, пассив. Источник данных - текст или <code>Document</code> библиотеки <a href="https://github.com/SergeyShk/anySeg">anySeg</a>, который читается через свой <a href="https://sergeyshk.github.io/anyTS/document/">документ</a>. Результат отображается в Jupyter как HTML со стилями и легендой; <code>to_html</code> возвращает разметку, а <code>highlights</code> хранит фрагменты для собственной отрисовки. Фрагменты разных слоев могут пересекаться.</p>
 <p>Исключения:</p>
 <ul>
-<li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>;</li>
+<li><code>SourceTypeError</code> - источник, который не строка и не <code>Document</code>, <code>parse</code>, который возвращает не <code>Document</code>, стоп-слова или штампы, которые не список и не множество строк;</li>
 <li><code>SourceError</code> - источник без слов;</li>
-<li><code>ParameterError</code> - слои, которые не имя и не список имен, неизвестный слой или слой, которому нужна разметка, отсутствующая у источника.</li>
+<li><code>ParameterError</code> - слои, которые не имя и не список имен, неизвестный слой или слой, которому нужна разметка, отсутствующая у источника, число слов или слогов, которое не целое или меньше единицы, порог вне интервала (0, 1].</li>
 </ul>
 <div class="signature highlight"><pre><span></span><code><span class="n">highlight</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">long_sent_word_factor</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">complex_syl_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">stopwords</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cliches</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">alliteration_threshold</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span>
 </code></pre></div>
@@ -2400,7 +2400,6 @@
 </div>
 </div>
 <h2 id="_2">Параметры<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/highlight.md:HighlightedText-parameters 5819994 -->
 <table>
 <thead>
 <tr>
@@ -2421,21 +2420,8 @@
 <td style="text-align: left;"><code>layers</code></td>
 <td style="text-align: left;"><code>list[str]</code> / <code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Слои подсветки; если не заданы, включаются слои по умолчанию, доступные источнику; <code>"all"</code> - все доступные</td>
+<td style="text-align: left;">Слои подсветки; если не заданы, слои <code>HIGHLIGHT_DEFAULT_LAYERS</code>, которые допускает источник; <code>"all"</code> - все, которые он допускает</td>
 </tr>
-</tbody>
-</table>
-<p>Параметры слоев ruTS:</p>
-<table>
-<thead>
-<tr>
-<th style="text-align: left;">Параметр</th>
-<th style="text-align: left;">Тип</th>
-<th style="text-align: left;">По умолчанию</th>
-<th style="text-align: left;">Описание</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td style="text-align: left;"><code>long_sent_word_factor</code></td>
 <td style="text-align: left;"><code>int</code></td>
@@ -2468,9 +2454,8 @@
 </tr>
 </tbody>
 </table>
-<p>Порог, который не целое число не меньше единицы, или вероятность вне интервала (0, 1] дают <code>ParameterError</code>, стоп-слова или штампы, которые не строки, - <code>SourceTypeError</code>.</p>
 <h2 id="_3">Атрибуты<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<!-- core: visualizers/highlight.md:HighlightedText-attributes 78a8c2b -->
+<!-- core: visualizers/highlight.md:HighlightedText-attributes 76d0e8f -->
 <table>
 <thead>
 <tr>
@@ -2489,6 +2474,11 @@
 <td style="text-align: left;"><code>layers</code></td>
 <td style="text-align: left;"><code>tuple[str]</code></td>
 <td style="text-align: left;">Включенные слои в порядке отрисовки</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>annotations</code></td>
+<td style="text-align: left;"><code>frozenset[str]</code></td>
+<td style="text-align: left;">Столбцы документа, которые нужны заданным слоям</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>highlights</code></td>
