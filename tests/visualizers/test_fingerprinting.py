@@ -26,7 +26,7 @@ def test_fingerprinting_type_error(texts):
         fingerprinting("мама мыла раму")
     with pytest.raises(SourceTypeError):
         fingerprinting(texts, metric=42)
-    for segment_len in (0, -1):
+    for segment_len in (0, -1, 1.5):
         with pytest.raises(ParameterError):
             fingerprinting(texts, segment_len=segment_len)
     assert plt.get_fignums() == []

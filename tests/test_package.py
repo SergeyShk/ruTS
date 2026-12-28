@@ -2,9 +2,11 @@ import importlib
 import pickle
 import pkgutil
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
+import zipfile
 from pathlib import Path
 from types import MappingProxyType, ModuleType
 
@@ -15,6 +17,8 @@ from packaging.version import Version
 import ruts
 from ruts.basic_stats import punctuation_profile
 from ruts.corpus import sentence_rhythm, split_windows
+from ruts.datasets import FreqDict, StressDict
+from ruts.datasets.stress_dict import FILENAME
 from ruts.diversity_stats import calc_ttr, calc_windowed, check_params
 from ruts.phon_stats import (
     calc_alliteration,
@@ -32,9 +36,19 @@ from ruts.style_stats import (
     find_verbal_nouns,
 )
 from ruts.visualizers.highlight import HighlightedText, find_cliches
+from tests.datasets.test_freq2011 import write_dict
+from tests.test_verse_stats import ROWS
 
 ROOT = Path(__file__).parents[1]
-PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+PROJECT = PYPROJECT["project"]
+VERSION = Version(PROJECT["version"])
+# Последний релиз: сама версия, а у dev-версии - предыдущая
+RELEASE = Version(
+    re.search(
+        r"^version: (\S+)$", (ROOT / "CITATION.cff").read_text(encoding="utf-8"), re.MULTILINE
+    )[1]
+)
 # Публичные имена пакета: переезды не должны терять ни одного
 PACKAGE_NAMES = {
     "BasicStats",
@@ -504,6 +518,25 @@ TEXT_STATS = (
 )
 
 
+@pytest.fixture(scope="module")
+def dictionaries(tmp_path_factory):
+    """Каталог с частотным словарем и словарем ударений из нескольких слов"""
+    path = tmp_path_factory.mktemp("dicts")
+    write_dict(path)
+    rows = "".join("\t".join(row) + "\n" for row in sorted(ROWS))
+    path.joinpath(FILENAME).write_text(rows, encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def stats_options(dictionaries):
+    """Параметры классов, которым нужны словари"""
+    return {
+        "LexicalStats": {"freq_dict": FreqDict(data_dir=dictionaries)},
+        "VerseStats": {"stress_dict": StressDict(data_dir=dictionaries)},
+    }
+
+
 @pytest.mark.parametrize("name", TEXT_STATS)
 @pytest.mark.parametrize("text", ["", "   ", "?!"])
 def test_no_words_message(name, text):
@@ -667,6 +700,38 @@ def test_stats_in_docstring(name):
     assert [key for key in stats_class.stats_desc if f" {key} (" not in attributes[1]] == []
 
 
+@pytest.mark.parametrize("name", [*TEXT_STATS, "SyntaxStats"])
+def test_docstring_attributes_exist(name, stats_options):
+    """Каждое имя раздела «Атрибуты» докстринга класса - атрибут его объекта"""
+    stats_class = getattr(ruts, name)
+    attributes = re.search(r"Атрибуты:\n(.*?)\n\n", stats_class.__doc__, re.DOTALL)
+    names = [
+        attribute
+        for line in re.findall(r"^        (\w+(?:,\s+\w+)*) \(", attributes[1], re.MULTILINE)
+        for attribute in re.split(r",\s+", line)
+    ]
+    options = {"BasicStats": {"normalize": True}, **stats_options}
+    stats = stats_class("Кот спит в доме. Собака ест кость.", **options.get(name, {}))
+    assert [attribute for attribute in names if not hasattr(stats, attribute)] == []
+
+
+@pytest.mark.parametrize("name", [*TEXT_STATS, "SyntaxStats"])
+def test_parsed_document_counts_as_its_string(name, stats_options):
+    """Класс считает документ parse_document так же, как строку, которую тот разобрал"""
+    stats_class = getattr(ruts, name)
+    options = stats_options.get(name, {})
+    for text in (
+        "Отчет, подготовленный комиссией, был утвержден вчера, и документы проверяются. "
+        "Необходимо провести проверку использования средств.",
+        "Дай же мне его, я ведь говорил. Ёлка из-за дома, и т. д. Потом он ушёл.\n\n"
+        "А. С. Пушкин приехал в г. Псков 3-го числа.",
+    ):
+        document = ruts.parse_document(text)
+        assert repr(stats_class(document, **options).get_stats(flat=True)) == repr(
+            stats_class(text, **options).get_stats(flat=True)
+        )
+
+
 def _run(code: str) -> str:
     """Вывод кода в отдельном процессе, где ничего не импортировано заранее"""
     result = subprocess.run(
@@ -697,25 +762,36 @@ def test_lazy_packages_export_their_names():
 
 def test_citation_version():
     """В CITATION.cff - версия пакета, а у dev-версии - последний релиз до нее"""
-    version = Version(PROJECT["version"])
-    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    cited = Version(re.search(r"^version: (\S+)$", citation, re.MULTILINE)[1])
-    if version.is_devrelease:
-        assert not cited.is_prerelease and cited < version
+    if VERSION.is_devrelease:
+        assert not RELEASE.is_prerelease and RELEASE < VERSION
     else:
-        assert cited == version
+        assert RELEASE == VERSION
 
 
+@pytest.mark.skipif(VERSION.is_devrelease, reason="dev-версия может зависеть от dev-версий")
 def test_release_requirements():
     """Релиз зависит только от выпущенных версий и ничего не берет с TestPyPI"""
-    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    project = pyproject["project"]
-    if Version(project["version"]).is_devrelease:
-        pytest.skip("dev-версия может зависеть от dev-версий")
-    extras = project["optional-dependencies"].values()
-    requirements = [*project["dependencies"], *(spec for extra in extras for spec in extra)]
+    extras = PROJECT["optional-dependencies"].values()
+    requirements = [*PROJECT["dependencies"], *(spec for extra in extras for spec in extra)]
     assert [spec for spec in requirements if ".dev" in spec] == []
-    assert "sources" not in pyproject["tool"]["uv"]
+    assert "sources" not in PYPROJECT["tool"]["uv"]
+
+
+@pytest.mark.skipif(shutil.which("uv") is None, reason="колесо собирает uv")
+def test_wheel_contents(tmp_path):
+    subprocess.run(
+        ["uv", "build", "--no-build-isolation", "--python", sys.executable, "-o", tmp_path, ROOT],
+        capture_output=True,
+        check=True,
+    )
+    (wheel,) = tmp_path.glob("*.whl")
+    with zipfile.ZipFile(wheel) as archive:
+        names = set(archive.namelist())
+    assert "ruts/py.typed" in names
+    resources = [path.name for path in (ROOT / "ruts/resources").iterdir()]
+    assert {f"ruts/resources/{name}" for name in resources if name[0] != "."} <= names
+    # Архивы наборов загружаются, а не ставятся вместе с пакетом
+    assert not any(name.startswith("ruts/datasets/data/") for name in names)
 
 
 def test_license_of_the_resources():
@@ -727,18 +803,24 @@ def test_license_of_the_resources():
     assert PROJECT["license"] == " AND ".join(["MIT", *(f"CC-BY-{v}" for v in versions)])
 
 
-@pytest.mark.parametrize("page", ["installation.md", "installation.en.md"])
-def test_installation_bounds(page):
-    """Страница установки называет нижние границы anyTS, anySeg, ruMorph и ruSyntax"""
+@pytest.mark.parametrize(
+    ("page", "phrase"),
+    [
+        ("installation.md", "- {} и выше в пределах"),
+        ("installation.en.md", "- {} or newer within"),
+    ],
+)
+def test_installation_bounds(page, phrase):
+    """Страница установки называет границы пакетов семейства"""
     text = (ROOT / "docs" / page).read_text(encoding="utf-8")
-    bounds = {
-        match[1]: match[2]
-        for requirement in PROJECT["dependencies"]
-        if (match := re.match(r"(anyts|anyseg|rumorph|rusyntax)>=([\w.]+)", requirement))
-    }
+    bounds = re.findall(
+        r"(anyts|anyseg|rumorph|rusyntax)>=([\w.]+),<(\d+)\.(\d+)",
+        " ".join(PROJECT["dependencies"]),
+    )
     assert len(bounds) == 4
-    stated = dict(re.findall(r"\[`(\w+)`\]\([^)]+\) - ([\w.]+) ", text))
-    assert {name: stated.get(name) for name in bounds} == bounds
+    for name, lower, major, minor in bounds:
+        stated = rf"\[`{name}`\]\(\S+\) {phrase.format(lower)} {major}\.{int(minor) - 1},"
+        assert re.search(stated, text), name
 
 
 def test_demo_gradio_version():
@@ -750,22 +832,14 @@ def test_demo_gradio_version():
     assert gradio.specifier.contains(sdk_version)
 
 
-def test_demo_computes_its_examples(monkeypatch, tmp_path):
+def test_demo_computes_its_examples(monkeypatch, dictionaries):
     """Демо считает все свои примеры и текст без русских слов, gradio подменен"""
     import importlib.util
     from unittest.mock import MagicMock
 
-    from ruts.datasets import FreqDict, StressDict
-    from ruts.datasets.stress_dict import FILENAME
-    from tests.datasets.test_freq2011 import write_dict
-    from tests.test_verse_stats import ROWS
-
-    write_dict(tmp_path)
-    tmp_path.joinpath(FILENAME).write_text(
-        "\n".join("\t".join(row) for row in sorted(ROWS)) + "\n", encoding="utf-8"
-    )
+    pytest.importorskip("matplotlib")
     for cls in (FreqDict, StressDict):
-        monkeypatch.setattr(cls.__init__, "__kwdefaults__", {"data_dir": tmp_path})
+        monkeypatch.setattr(cls.__init__, "__kwdefaults__", {"data_dir": dictionaries})
     monkeypatch.setitem(sys.modules, "gradio", MagicMock())
     spec = importlib.util.spec_from_file_location("ruts_demo", ROOT / "demo" / "app.py")
     assert spec and spec.loader
@@ -778,13 +852,13 @@ def test_demo_computes_its_examples(monkeypatch, tmp_path):
     assert not result["readable"] and result["summary"] == app.NO_WORDS_NOTE
 
 
-def test_version_of_the_notebooks():
-    """Ноутбуки и их страницы просят минорную версию пакета"""
-    major, minor = PROJECT["version"].split(".")[:2]
+def test_version_of_the_files():
+    """Ноутбуки и их страницы просят минорную версию последнего релиза, шаблон issue показывает его"""
+    major, minor = RELEASE.major, RELEASE.minor
     for notebook in sorted((ROOT / "examples").glob("*.ipynb")):
         text = notebook.read_text(encoding="utf-8")
-        assert f"< ({major}, {minor}):" in text, notebook.name
-        assert f"ruts>={major}.{minor}" in text, notebook.name
+        assert f"< ({major}, {minor})\\n" in text, notebook.name
+        assert f"ruts[viz]>={major}.{minor}" in text, notebook.name
         assert f"ruTS {major}.{minor} или новее" in text, notebook.name
     for page, phrase in (
         ("examples/README.md", "или новее"),
@@ -792,3 +866,5 @@ def test_version_of_the_notebooks():
         ("docs/examples.en.md", "or newer"),
     ):
         assert f"ruTS {major}.{minor} {phrase}" in (ROOT / page).read_text(encoding="utf-8")
+    template = ROOT / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml"
+    assert f"ruts {RELEASE} (" in template.read_text(encoding="utf-8")

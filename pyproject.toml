@@ -1,6 +1,6 @@
 [project]
 name = "ruts"
-version = "1.0.0"
+version = "1.1.0.dev1"
 description = "Russian Texts Statistics"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -32,6 +32,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Free Threading :: 3 - Stable",
     "Intended Audience :: Developers",
     "Intended Audience :: Education",
     "Intended Audience :: Information Technology",
@@ -83,10 +84,10 @@ publish-url = "https://test.pypi.org/legacy/"
 explicit = true
 
 [dependency-groups]
-test = ["pytest>=8.3", "pytest-cov>=6.0", "ruts[viz]"]
+test = ["hatchling>=1.27", "pytest>=8.3", "pytest-cov>=6.0", "ruts[viz]"]
 lint = ["mypy>=1.14", "pre-commit>=4.0", "ruff>=0.9", "ruts[viz]"]
 docs = [
-    "mkdocs>=1.6",
+    "mkdocs>=1.6,<2",
     "mkdocs-material[imaging]>=9.5",
     "mkdocs-static-i18n>=1.2",
     "pymdown-extensions>=10.0",
@@ -179,6 +180,6 @@ source = ["ruts"]
 branch = true
 
 [tool.coverage.report]
-fail_under = 90
+fail_under = 98
 show_missing = true
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

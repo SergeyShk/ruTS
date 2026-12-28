@@ -1,4 +1,3 @@
-from collections import Counter
 from importlib.metadata import version
 
 import pytest
@@ -19,7 +18,6 @@ from ruts.exceptions import (
     SourceTypeError,
     UnknownStatError,
 )
-from ruts.visualizers import zipf
 
 
 @pytest.mark.parametrize(
@@ -48,8 +46,6 @@ def test_raised_classes(tmp_path):
     with pytest.raises(SourceTypeError):
         BasicStats(42)
     with pytest.raises(SourceTypeError):
-        zipf({"а": 1})
-    with pytest.raises(SourceTypeError):
         to_path(42)
     with pytest.raises(ParameterError):
         ReadabilityStats("Кот спал.", preset="unknown")
@@ -72,7 +68,7 @@ def test_builtin_compatibility():
     with pytest.raises(ValueError):
         WordsExtractor(min_len=3, max_len=2)
     with pytest.raises(TypeError):
-        zipf(Counter)
+        BasicStats(42)
     with pytest.raises(RutsError):
         BasicStats("")
 

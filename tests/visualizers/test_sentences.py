@@ -49,6 +49,7 @@ def test_sentence_lengths_plot():
     assert sentence_lengths_plot([3, 5, 2], ax=given) is given
     with pytest.raises(ValueError):
         sentence_lengths_plot("")
-    with pytest.raises(ValueError):
-        sentence_lengths_plot(text, window=0)
+    for window in (0, 1.5):
+        with pytest.raises(ValueError):
+            sentence_lengths_plot(text, window=window)
     plt.close("all")

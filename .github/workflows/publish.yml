@@ -31,7 +31,7 @@ jobs:
         run: uv build
       - name: Check distribution
         run: |
-          uv tool run twine check dist/*
+          uv tool run twine check --strict dist/*
           ls -l dist
       - name: Check that the release depends on no dev versions
         if: github.event_name == 'release'
@@ -55,13 +55,13 @@ jobs:
       - name: Check wheel install
         run: >-
           uv run --isolated --no-project --find-links deps --with dist/*.whl python -P -c
-          "import ruts; from ruts.lexical_stats import get_rank; get_rank('кот');
-          ruts.CohesionStats('Кот спит. Кот ест.').get_stats(); ruts.StyleStats('Кот спит.').get_stats();
-          ruts.SyntaxStats('Кот спит.').get_stats()"
+          "import ruts; assert ruts.BasicStats('Кошка спит на подоконнике.').n_syllables == 9;
+          from ruts.lexical_stats import get_rank; assert get_rank('и') == 1;
+          assert ruts.parse_document('Кошки спят.').words[0].deprel == 'nsubj'"
       - name: Check the command of the wheel
         run: >-
           echo "Кот спит. Пёс лежит." |
-          uv run --isolated --no-project --find-links deps --with dist/*.whl ruts stats -s basic,phon,syntax -f csv
+          uv run --isolated --no-project --find-links deps --with dist/*.whl ruts stats -s basic,readability,unadapted_readability,diversity,phon,style,morph,syntax,cohesion -f csv
       - name: Publish distribution (test)
         if: github.event_name == 'push'
         run: uv publish --index testpypi --trusted-publishing always
