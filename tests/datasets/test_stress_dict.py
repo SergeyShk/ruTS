@@ -223,8 +223,9 @@ def test_download_force_reloads(tmp_path, monkeypatch):
     assert dataset.lookup("окно") == 1
 
 
-def test_download_replaces_the_file_of_1_0(tmp_path, monkeypatch):
-    """Файл 1.0 прямо в data_dir читается без загрузки, а после новой уступает ей место"""
+def test_download_after_the_file_of_1_0(tmp_path, monkeypatch):
+    """Файл 1.0 прямо в data_dir читается без загрузки, а после новой - новый; объект,
+    созданный до загрузки, ищет и дальше"""
     archive = make_archive(tmp_path)
     content = archive.read_bytes()
     archive.unlink()
@@ -239,10 +240,12 @@ def test_download_replaces_the_file_of_1_0(tmp_path, monkeypatch):
     dataset.download()
     assert dataset.filepath == str(old)
     assert dataset.lookup("окно") == 0
+    earlier = StressDict(data_dir=tmp_path)
+    assert earlier.lookup("окно") == 0
     dataset.download(force=True)
     assert dataset.filepath == str(tmp_path / Path(ARCHIVE).stem / FILENAME)
-    assert not old.exists()
     assert dataset.lookup("окно") == 1
+    assert earlier.lookup("окно") == 0
 
 
 def test_pickle_without_the_index(dataset):

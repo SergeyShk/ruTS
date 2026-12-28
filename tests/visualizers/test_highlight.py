@@ -769,10 +769,16 @@ def test_parse_of_subclass():
         def parse(self, source):
             return get_document(source)
 
+    class OwnWords(Own):
+        def doc_words(self, document):
+            return get_doc_words(document)
+
     source = "Он устал, поэтому ушел."
     layers = ["connectors", "stopwords", "complex_words"]
-    assert Own(source, layers=layers).highlights == highlight(source, layers=layers).highlights
-    assert Own(source, layers="connectors").counts == {"connectors": 1}
+    expected = highlight(source, layers=layers)
+    assert expected.counts["connectors"] == 1
+    assert Own(source, layers=layers).highlights == expected.highlights
+    assert OwnWords(source, layers=layers).highlights == expected.highlights
 
 
 def test_connectors_pos():

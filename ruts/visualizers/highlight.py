@@ -193,9 +193,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
 
     def doc_words(self, document: Document) -> list[Word]:
         """Слова документа parse без разбора, как у строки, с позициями по get_doc_words"""
-        if self._plain is None:
-            self._plain = document
-        return get_doc_words(self._plain)
+        return get_doc_words(document if self._plain is None else self._plain)
 
     @cached_property
     def _analyses(self) -> list[rumorph.Analysis]:
@@ -222,6 +220,8 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         Вывод:
             list[Highlight]: Фрагменты слоя
         """
+        if self._plain is None:
+            self._plain = doc
         if layer in SYNTAX_FINDERS:
             return SYNTAX_FINDERS[layer](doc)
         finders: dict[str, Callable[[], list[Highlight]]] = {
