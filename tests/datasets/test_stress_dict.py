@@ -1,3 +1,5 @@
+import hashlib
+import pickle
 import tempfile
 import zipfile
 from pathlib import Path
@@ -219,3 +221,35 @@ def test_download_force_reloads(tmp_path, monkeypatch):
     dataset.download(force=True)
     assert dataset._index is not before
     assert dataset.lookup("окно") == 1
+
+
+def test_download_replaces_the_file_of_1_0(tmp_path, monkeypatch):
+    """Файл 1.0 прямо в data_dir читается без загрузки, а после новой уступает ей место"""
+    archive = make_archive(tmp_path)
+    content = archive.read_bytes()
+    archive.unlink()
+    monkeypatch.setattr(StressDict, "checksum", hashlib.sha256(content).hexdigest())
+    monkeypatch.setattr(
+        anyts.datasets, "download_file", lambda **kwargs: str(make_archive(tmp_path, content))
+    )
+    assert StressDict(data_dir=tmp_path).dirpath == tmp_path / Path(ARCHIVE).stem
+    old = tmp_path / FILENAME
+    write_dict(tmp_path, rows=(("окно", "^окно"),))
+    dataset = StressDict(data_dir=tmp_path)
+    dataset.download()
+    assert dataset.filepath == str(old)
+    assert dataset.lookup("окно") == 0
+    dataset.download(force=True)
+    assert dataset.filepath == str(tmp_path / Path(ARCHIVE).stem / FILENAME)
+    assert not old.exists()
+    assert dataset.lookup("окно") == 1
+
+
+def test_pickle_without_the_index(dataset):
+    """В pickle уходит путь к словарю, а не прочитанный индекс"""
+    dataset = StressDict(data_dir=dataset.data_dir)
+    size = len(pickle.dumps(dataset))
+    assert dataset.lookup("корова") == 1
+    data = pickle.dumps(dataset)
+    assert len(data) < size + 500
+    assert pickle.loads(data).lookup("корова") == 1

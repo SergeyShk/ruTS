@@ -44,13 +44,13 @@ Raises:
 
 ## Methods
 
-`download(force=False)` downloads the dictionary, extracts the file and deletes the archive. The archive is checked against a SHA-256 checksum, a corrupted or replaced file is deleted.
+`download(force=False)` downloads the dictionary, extracts the file into `all_accents` inside `data_dir` and deletes the archive. The archive is checked against a SHA-256 checksum; one that fails is deleted and downloaded again once.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
 | `force` | `bool` | `False` | Download the dictionary even if it is already downloaded |
 
-A file that cannot be downloaded or fails the checksum raises `DownloadError`, an archive that cannot be extracted `DataFileError`.
+An archive that cannot be downloaded or fails the check a second time raises `DownloadError`, an archive that cannot be extracted `DataFileError`.
 
 `check_data()` checks that the dictionary file is in place and returns `True`; a dictionary that is not downloaded raises `DatasetNotFoundError` with the commands to download it, and so does a lookup in it.
 

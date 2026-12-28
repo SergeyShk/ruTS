@@ -15,7 +15,8 @@ import ruts
 from ruts import StyleStats, SyntaxStats
 from ruts.cli import Command
 from ruts.constants import _RU_CLI_TEXTS, _RU_REPORT_TEXTS
-from ruts.datasets import FreqDict
+from ruts.datasets import FreqDict, StressDict
+from ruts.exceptions import DatasetNotFoundError
 from ruts.report import STATS_CLASSES, Report
 
 TEXT = "Кот спит на окне. Пёс громко лает во дворе.\n\nПтица поёт в саду. Нет, не поёт!"
@@ -124,6 +125,16 @@ def test_missing_dictionary(capsys, text_file, tmp_path, monkeypatch):
     assert list(by_source(out)[text_file]) == ["basic"]
     assert "lexical: Набор данных freq2011 не обнаружен" in err
     assert "ruts download freq2011" in err
+
+
+@pytest.mark.parametrize("dataset", [FreqDict, StressDict], ids=lambda dataset: dataset.__name__)
+def test_command_of_the_missing_dictionary(dataset, tmp_path, monkeypatch):
+    """Команда из сообщения словаря есть среди наборов ruts download"""
+    monkeypatch.setattr(dataset, "default_dir", tmp_path)
+    with pytest.raises(DatasetNotFoundError) as error:
+        dataset().check_data()
+    name = re.search(r"ruts download (\w+)", str(error.value))[1]
+    assert Command().datasets[name] is dataset
 
 
 def test_datasets():

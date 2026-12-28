@@ -3,7 +3,7 @@ from __future__ import annotations
 from bisect import bisect_right
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from functools import cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import anyts.style_stats
 import anyts.visualizers.highlight
@@ -161,6 +161,8 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
     language = _RUSSIAN
     annotation_names = HIGHLIGHT_ANNOTATION_NAMES
     messages = CORE_MESSAGES
+    # Документ до разбора; подкласс со своим parse его не задает
+    _plain: Document | None = None
 
     def __init__(
         self,
@@ -191,12 +193,14 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
 
     def doc_words(self, document: Document) -> list[Word]:
         """Слова документа parse без разбора, как у строки, с позициями по get_doc_words"""
+        if self._plain is None:
+            self._plain = document
         return get_doc_words(self._plain)
 
     @cached_property
     def _analyses(self) -> list[rumorph.Analysis]:
         """Разборы ruMorph слов документа без разбора в контексте предложений"""
-        return _document_analyses(self._plain)
+        return _document_analyses(cast("Document", self._plain))
 
     @cached_property
     def _flags(self) -> WordFlags:

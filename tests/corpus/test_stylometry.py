@@ -56,3 +56,11 @@ def test_function_words_profile_tagged():
     # «во-первых» из двух токенов - наречие (вводное), а не союз
     assert profile["CCONJ"] == pytest.approx(1 / 9)
     assert profile["ADP"] == 0
+
+
+def test_function_words_profile_of_document_tags():
+    """Части речи Document - из его разметки, а не из разбора ruMorph"""
+    doc = get_document("Кот спит")
+    doc.set_columns(upos=["ADP", "PART"])
+    profile = function_words_profile(doc)
+    assert (profile["ADP"], profile["PART"]) == (0.5, 0.5)

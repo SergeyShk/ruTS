@@ -1,6 +1,5 @@
 import bisect
 from collections.abc import Generator
-from functools import cached_property
 from itertools import islice
 from pathlib import Path
 from typing import Any
@@ -136,6 +135,7 @@ class StressDict(ArchiveDataset):
     filename = FILENAME
     default_dir = DEFAULT_DATASET_DIR
     command = f"ruts download {NAME}"
+    _path: Path | None = None
 
     def download(self, *, force: bool = False) -> None:
         """
@@ -150,7 +150,7 @@ class StressDict(ArchiveDataset):
         """
         super().download(force=force)
         load_index.cache_clear()
-        self.__dict__.pop("_index", None)
+        self._path = None
 
     def __iter__(self) -> Generator[dict[str, Any], None, None]:
         """
@@ -211,11 +211,13 @@ class StressDict(ArchiveDataset):
             return None
         return stress_from_accented(accented)
 
-    @cached_property
+    @property
     def _index(self) -> StressIndex:
-        """Индекс файла словаря"""
-        self.check_data()
-        return load_index(self.dirpath / FILENAME)
+        """Индекс файла словаря; объект хранит только путь, чтобы индекс не попал в pickle"""
+        if self._path is None:
+            self.check_data()
+            self._path = self.dirpath / FILENAME
+        return load_index(self._path)
 
     def __len__(self) -> int:
         return len(self._index)

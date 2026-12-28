@@ -70,7 +70,7 @@ The p-values take the 1555 windows for independent (see the [warning](#statistic
 
 Raises:
 
-- `SourceTypeError` - texts that are not a list of strings, `features` that cannot be called;
+- `SourceTypeError` - texts that are not a list of strings, `features` that cannot be called or give no mapping of numbers by name;
 - `SourceError` - a corpus without a window of `min_words` words or more;
 - `ParameterError` - a `window` or `min_words` that is not an integer of at least one, `min_words` above `window`, labels, a number of samples or a seed that `check_comparison_params` rejects.
 
@@ -121,7 +121,7 @@ Returns the feature matrix of the windows indexed by (text number, window number
 
 Raises:
 
-- `SourceTypeError` - texts that are not a list of strings, `features` that cannot be called;
+- `SourceTypeError` - texts that are not a list of strings, `features` that cannot be called or give no mapping of numbers by name;
 - `SourceError` - a corpus without a window of `min_words` words or more;
 - `ParameterError` - a `window` or `min_words` that is not an integer of at least one, `min_words` above `window`.
 

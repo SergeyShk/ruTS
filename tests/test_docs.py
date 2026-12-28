@@ -26,14 +26,14 @@ def test_signatures_match_the_code():
     assert PAGES.signature_errors() == []
 
 
-ENGLISH = [page for page in PAGES.pages if page.name.endswith(".en.md")]
+# По русским страницам, чтобы страница без перевода тоже была ошибкой
+RUSSIAN = [page for page in PAGES.pages if not page.name.endswith(".en.md")]
 
 
 @pytest.mark.core_sync
-@pytest.mark.parametrize("page", ENGLISH, ids=lambda page: str(page.relative_to(PAGES.docs)))
+@pytest.mark.parametrize("page", RUSSIAN, ids=lambda page: str(page.relative_to(PAGES.docs)))
 def test_translations(page):
-    russian = page.with_name(page.name.replace(".en.md", ".md"))
-    assert PAGES.translation_errors(page, russian) == []
+    assert PAGES.translation_errors(page.with_suffix(".en.md"), page) == []
 
 
 @pytest.mark.parametrize("readme", ["README.md", "README.en.md"])

@@ -70,6 +70,22 @@ class ArchiveDataset(Dataset, anyts.datasets.ArchiveDataset):
             return self.data_dir if (self.data_dir / self.filename).is_file() else dirpath
         return dirpath
 
+    def download(self, *, force: bool = False) -> None:
+        """
+        Загрузка набора данных из сети и извлечение файлов
+
+        Аргументы:
+            force (bool): Загрузить набор данных, даже если он уже загружен
+
+        Исключения:
+            DownloadError: Если архив не удалось загрузить или он дважды не прошел проверку
+            DataFileError: Если проверенный архив не удалось извлечь
+        """
+        super().download(force=force)
+        # Файл словаря 1.0 после извлечения нового больше не читается
+        if self.filename and self.dirpath != self.data_dir:
+            (self.data_dir / self.filename).unlink(missing_ok=True)
+
     def is_complete(self) -> bool:
         """
         Проверка, что все файлы набора данных на месте

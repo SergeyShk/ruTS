@@ -321,3 +321,21 @@ def test_texts_of_words():
         SourceTypeError, match=r"^Элемент параметра a должен быть текстом, а не list"
     ):
         compare_corpora([["кот", "спит"]], ["Пес лает"])
+
+
+def test_windows_of_russian():
+    """Окна обеих функций не делят число с пробелом, наращение и слово с дефисом"""
+    windows = []
+
+    def features(window):
+        windows.append(window)
+        return {"chars": len(window)}
+
+    texts = ["Цена 1 000 руб. за 3-й том. Кто-то пришел из-за угла."]
+    expected = ["Цена 1 000", "руб. за", "3-й том.", "Кто-то пришел", "из-за угла."]
+    options = {"window": 2, "min_words": 1, "features": features}
+    compare_corpora(texts, ["Кот спит."], n_bootstrap=10, **options)
+    assert windows == [*expected, "Кот спит."]
+    windows.clear()
+    corpus_features(texts, **options)
+    assert windows == expected
