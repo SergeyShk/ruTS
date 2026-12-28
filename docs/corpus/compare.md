@@ -70,7 +70,7 @@ p-значения считают 1555 окон независимыми (см. 
 
 Исключения:
 
-- `SourceTypeError` - тексты, которые не список строк, `features`, который нельзя вызвать;
+- `SourceTypeError` - тексты, которые не список строк, `features`, который нельзя вызвать или который дает не словарь чисел по имени;
 - `SourceError` - корпус без окна из `min_words` и более слов;
 - `ParameterError` - `window` или `min_words`, который не целое число не меньше единицы, `min_words` больше `window`, метки, число выборок или зерно, которые не проходят `check_comparison_params`.
 
@@ -121,7 +121,7 @@ corpus_features(texts, *, window=1000, features=text_features, min_words=None)
 
 Исключения:
 
-- `SourceTypeError` - тексты, которые не список строк, `features`, который нельзя вызвать;
+- `SourceTypeError` - тексты, которые не список строк, `features`, который нельзя вызвать или который дает не словарь чисел по имени;
 - `SourceError` - корпус без окна из `min_words` и более слов;
 - `ParameterError` - `window` или `min_words`, который не целое число не меньше единицы, `min_words` больше `window`.
 

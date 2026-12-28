@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, ClassVar
 
 import anyts.report
@@ -95,14 +95,6 @@ class Report(anyts.report.Report):
 
     stats_classes: ClassVar[Mapping[str, type[Stats]]] = STATS_CLASSES
     titles: ClassVar[Mapping[str, str]] = STATS_TITLES
-    # Первый столбец отбирает трудные предложения: символы ближе к оценкам читателей, чем слова
-    sentence_columns: ClassVar[Sequence[tuple[str, str]]] = (
-        ("basic", "n_chars"),
-        ("basic", "n_words"),
-        ("basic", "n_syllables"),
-        ("readability", "flesch_reading_ease"),
-        ("style", "water"),
-    )
     highlight_class = HighlightedText
     visualizer_labels: ClassVar[Mapping[str, Mapping[str, str]]] = VISUALIZER_LABELS
     texts: ClassVar[Mapping[str, str]] = REPORT_TEXTS

@@ -1,7 +1,7 @@
 # Советские хрестоматии (литература)
 
 ``` {.python .signature}
-SovChLit(*, data_dir=DEFAULT_DATASET_DIR)
+SovChLit(*, data_dir=None)
 ```
 
 Советские хрестоматии по литературе из оцифрованных изданий проекта [«Школьные учебники СССР»](https://sheba.spb.ru/shkola/):
@@ -37,7 +37,7 @@ SovChLit(*, data_dir=DEFAULT_DATASET_DIR)
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Путь к директории с набором данных; по умолчанию `texts` в `DEFAULT_DATA_DIR` |
+| `data_dir` | `str` / `Path` | `None` | Путь к директории с набором данных; по умолчанию `DEFAULT_DATASET_DIR`, `texts` в `DEFAULT_DATA_DIR` |
 
 ## Атрибуты
 

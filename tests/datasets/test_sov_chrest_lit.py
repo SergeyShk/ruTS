@@ -14,33 +14,29 @@ BUNDLED_ARCHIVE = (
 
 
 @pytest.fixture(scope="module")
-def dataset(tmp_path_factory):
-    dataset = SovChLit(data_dir=tmp_path_factory.mktemp("ruts_data_scl"))
-    # В репозитории архив лежит рядом с кодом, сеть не нужна
-    shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
-    dataset.download()
-    return dataset
+def dataset(bundled):
+    return bundled(SovChLit, sov_chrest_lit_module)
 
 
 @pytest.mark.network
 def test_download(tmp_path):
     dataset = SovChLit(data_dir=tmp_path)
     dataset.download()
-    assert not dataset._filepath.exists()
+    assert not (dataset.data_dir / sov_chrest_lit_module.ARCHIVE).exists()
     assert dataset.check_data()
 
 
 def test_download_extracts_existing_archive(tmp_path):
     dataset = SovChLit(data_dir=tmp_path)
-    shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
+    shutil.copy(BUNDLED_ARCHIVE, dataset.data_dir / sov_chrest_lit_module.ARCHIVE)
     dataset.download()
     assert dataset.check_data()
-    assert not dataset._filepath.exists()
+    assert not (dataset.data_dir / sov_chrest_lit_module.ARCHIVE).exists()
 
 
 def test_download_replaces_broken_archive(tmp_path, monkeypatch):
     dataset = SovChLit(data_dir=tmp_path)
-    dataset._filepath.write_bytes(b"\x00" * 40)
+    (dataset.data_dir / sov_chrest_lit_module.ARCHIVE).write_bytes(b"\x00" * 40)
     calls = []
 
     def fake_download(url, dirpath, filename, force=False, user_agent=None, messages=None):
@@ -55,8 +51,8 @@ def test_download_replaces_broken_archive(tmp_path, monkeypatch):
     assert calls == [False, True]
     assert dataset.check_data()
     other = SovChLit(data_dir=tmp_path / "other")
-    other._filepath.parent.mkdir()
-    other._filepath.write_bytes(b"\x00" * 40)
+    other.data_dir.mkdir()
+    (other.data_dir / sov_chrest_lit_module.ARCHIVE).write_bytes(b"\x00" * 40)
 
     def broken_download(url, dirpath, filename, force=False, user_agent=None, messages=None):
         path = Path(dirpath) / filename

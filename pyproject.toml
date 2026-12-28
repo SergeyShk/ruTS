@@ -1,6 +1,6 @@
 [project]
 name = "ruts"
-version = "1.1.0.dev1"
+version = "1.1.0.dev2"
 description = "Russian Texts Statistics"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -44,7 +44,7 @@ classifiers = [
 ]
 dependencies = [
     "anyseg>=0.6,<0.7",
-    "anyts>=1.0,<1.1",
+    "anyts>=1.1.0.dev6,<1.2",
     "numpy>=1.26",
     "pandas>=2.1",
     "rumorph>=0.8,<0.9",
@@ -76,6 +76,9 @@ exclude = ["ruts/datasets/data"]
 
 [project.optional-dependencies]
 viz = ["anyts[viz]"]
+
+[tool.uv.sources]
+anyts = { index = "testpypi" }
 
 [[tool.uv.index]]
 name = "testpypi"
@@ -180,6 +183,6 @@ source = ["ruts"]
 branch = true
 
 [tool.coverage.report]
-fail_under = 98
+fail_under = 100
 show_missing = true
-exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "if __name__ == .__main__.:"]

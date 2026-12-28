@@ -22,7 +22,6 @@ from ruts import (
 )
 from ruts.basic_stats import punctuation_profile
 from ruts.corpus import collocations, dispersion, keyness, kwic
-from ruts.datasets import FreqDict
 from ruts.utils import (
     get_document,
     iter_text_sents,
@@ -31,7 +30,6 @@ from ruts.utils import (
     strip_marks,
 )
 from ruts.visualizers import dispersion_plot, wordtree
-from tests.datasets.test_freq2011 import write_dict
 
 PLAIN = (
     "Мороз и солнце; день чудесный! Ещё ты дремлешь, друг прелестный. Пора, красавица, "
@@ -52,13 +50,6 @@ def same(a: dict, b: dict) -> bool:
         return x == y or (isinstance(x, float) and math.isnan(x) and math.isnan(y))
 
     return a.keys() == b.keys() and all(equal(a[key], b[key]) for key in a)
-
-
-@pytest.fixture(scope="module")
-def freq_dict(tmp_path_factory):
-    path = tmp_path_factory.mktemp("dicts")
-    write_dict(path)
-    return FreqDict(data_dir=path)
 
 
 def test_words():

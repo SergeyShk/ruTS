@@ -1,7 +1,7 @@
 # Тексты с метками класса
 
 ``` {.python .signature}
-TextsByGrade(*, data_dir=DEFAULT_DATASET_DIR)
+TextsByGrade(*, data_dir=None)
 ```
 
 68 текстов с метками класса из репозитория проекта [Plain Russian Language](https://github.com/infoculture/plainrussian) Ивана Бегтина, лицензия [CC0 1.0](https://github.com/infoculture/plainrussian/blob/master/LICENSE): 55 из списка `TEXT_LIST`, на которых подбирались коэффициенты пресета `plainrussian` класса [`ReadabilityStats`](../stats/readability_stats.md#presets), и 13 из папок репозитория вне списка. Метка - класс школы или год обучения:
@@ -46,7 +46,7 @@ TextsByGrade(*, data_dir=DEFAULT_DATASET_DIR)
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Путь к директории с набором данных; по умолчанию `texts` в `DEFAULT_DATA_DIR` |
+| `data_dir` | `str` / `Path` | `None` | Путь к директории с набором данных; по умолчанию `DEFAULT_DATASET_DIR`, `texts` в `DEFAULT_DATA_DIR` |
 
 ## Атрибуты
 

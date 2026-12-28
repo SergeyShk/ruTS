@@ -5,13 +5,11 @@ from typing import Any
 
 from anyts.datasets import Filters
 
-from ..constants import DEFAULT_DATA_DIR, USER_AGENT
-from ..exceptions import DataFileError, DatasetNotFoundError, ParameterError
+from ..constants import DEFAULT_DATA_DIR
+from ..exceptions import DataFileError, ParameterError
 from .dataset import (
-    Dataset,
+    ArchiveDataset,
     check_limit,
-    fetch_archive,
-    is_complete,
     is_numbered,
     length_filters,
     substring_filter,
@@ -51,7 +49,7 @@ FILE_COUNTS = {
 DEFAULT_DATASET_DIR = DEFAULT_DATA_DIR.joinpath("texts")
 
 
-class TextsByGrade(Dataset):
+class TextsByGrade(ArchiveDataset):
     """
     Класс для работы с набором данных текстов с метками класса проекта Plain Russian Language
 
@@ -103,66 +101,14 @@ class TextsByGrade(Dataset):
         get_records: Получение записей (с заголовками) из набора данных
     """
 
-    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
-        super().__init__(NAME, meta=META)
-        self.data_dir = to_path(data_dir).resolve()
-        self.labels = tuple(f"grade_{grade}" for grade in GRADES)
-        self._filepath = self.data_dir.joinpath(ARCHIVE)
-        self._dirpath = self.data_dir.joinpath(f"{NAME}_v{VERSION}")
-
-    @property
-    def filepath(self) -> str | None:
-        """
-        Путь к каталогу текстов набора данных; None, пока набор не загружен
-        """
-        return str(self._dirpath) if is_complete(self._dirpath, FILE_COUNTS) else None
-
-    def check_data(self) -> bool:
-        """
-        Проверка наличия всех необходимых директорий и файлов в наборе данных
-
-        Вывод:
-            bool: Результат проверки
-
-        Исключения:
-            DatasetNotFoundError: Если набор данных не обнаружен или неполон
-        """
-        if not is_complete(self._dirpath, FILE_COUNTS):
-            msg = (
-                f"Набор данных {NAME} не обнаружен или неполон\n"
-                "Загрузите его, выполнив команды:\n"
-                ">>> tbg = TextsByGrade()\n"
-                ">>> tbg.download()"
-            )
-            raise DatasetNotFoundError(msg)
-        return True
-
-    def download(self, *, force: bool = False) -> None:
-        """
-        Загрузка набора данных из сети и извлечение файлов
-
-        Описание:
-            Поврежденный архив загружается заново один раз; если архив уже есть,
-            а набор неполон, архив извлекается заново. Извлеченный архив удаляется;
-            без него недостающие файлы загружаются заново
-
-        Аргументы:
-            force (bool): Загрузить набор данных, даже если он уже загружен
-
-        Исключения:
-            DownloadError: Если архив не удалось загрузить или он дважды не прошел проверку
-            DataFileError: Если проверенный архив не удалось извлечь
-        """
-        missing = not is_complete(self._dirpath, FILE_COUNTS)
-        fetch_archive(
-            DOWNLOAD_URL,
-            self._filepath,
-            ARCHIVE_SHA256,
-            missing,
-            force=force,
-            user_agent=USER_AGENT,
-        )
-        self.check_data()
+    name = NAME
+    meta = META
+    url = DOWNLOAD_URL
+    archive = ARCHIVE
+    checksum = ARCHIVE_SHA256
+    default_dir = DEFAULT_DATASET_DIR
+    file_counts = FILE_COUNTS
+    labels = tuple(FILE_COUNTS)
 
     def get_texts(
         self,
@@ -225,11 +171,11 @@ class TextsByGrade(Dataset):
             generator[dict[str, object]]: Генератор записей
         """
         self.check_data()
-        dirpaths = (self._dirpath.joinpath(label) for label in self.labels)
+        dirpaths = (self.dirpath.joinpath(label) for label in self.labels)
         for dirpath in dirpaths:
             filepaths = filter(is_numbered, dirpath.iterdir())
             for filepath in sorted(filepaths, key=lambda path: int(path.name)):
-                yield {"id": filepath.relative_to(self._dirpath).as_posix()} | self.__load_record(
+                yield {"id": filepath.relative_to(self.dirpath).as_posix()} | self.__load_record(
                     filepath
                 )
 

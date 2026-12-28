@@ -25,18 +25,18 @@ from .constants import (
     MORPHOLOGY_STATS_DESC,
 )
 from .utils import (
+    _RUSSIAN,
     BYTE_ORDER_MARK,
     _agreeing_analyses,
     _analyze_document_words,
     _analyze_text,
     _parse_all,
     _parse_word,
-    _takes_word,
     _word_analysis,
     _word_cache,
-    get_document,
     lemmatize,
     strip_marks,
+    takes_word,
     word_form,
 )
 
@@ -141,6 +141,9 @@ class MorphStats(anyts.morph_stats.MorphStats):
         SourceError: Если в источнике данных отсутствуют слова
     """
 
+    language = _RUSSIAN
+    # Источник без разметки разбирает analyze
+    annotations = ()
     feature_names = MORPHOLOGY_FEATURES
     stats_desc: ClassVar[Mapping[str, str]] = {
         stat: desc["name"] for stat, desc in MORPHOLOGY_STATS_DESC.items()
@@ -156,10 +159,6 @@ class MorphStats(anyts.morph_stats.MorphStats):
     involvement: tuple[str | None, ...]
     style_variant: tuple[str | None, ...]
     transitivity: tuple[str | None, ...]
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
 
     def analyze(self, source: str | Document) -> list[MorphWord]:
         """
@@ -479,7 +478,7 @@ def parse_verb(word: str, *, lemma: str = "", feats: str = "") -> rumorph.Analys
     )
 
 
-@_takes_word
+@takes_word
 def token_to_ud(word: TreeWord) -> dict[str, str | None]:
     """
     Получение признаков Universal Dependencies слова дерева документа

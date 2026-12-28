@@ -18,6 +18,7 @@ from .exceptions import ParameterError
 from .extractors import NUMBER_PATTERN, WordsExtractor
 from .syllables import count_syllables
 from .utils import (
+    _RUSSIAN,
     core_messages,
     document_words,
     get_document,
@@ -134,6 +135,7 @@ class BasicStats(anyts.basic_stats.BasicStats):
         ParameterError: Если порог не целое число или меньше 1 или filter_nums не bool
     """
 
+    language = _RUSSIAN
     stats_desc = BASIC_STATS_DESC
     number_pattern = NUMBER_PATTERN
     stats_headers = ("Статистика", "Значение")
@@ -163,10 +165,6 @@ class BasicStats(anyts.basic_stats.BasicStats):
             long_word_letter_factor=long_word_letter_factor,
             filter_nums=filter_nums,
         )
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
 
     def doc_words(self, document: Document) -> tuple[str, ...]:
         """Слова документа без знаков ударения и точки сокращения (ruts.utils.document_words)"""
@@ -264,7 +262,7 @@ def punctuation_profile(text: str, *, n_words: int | None = None) -> dict[str, f
     if n_words is not None:
         check_integer(n_words, "n_words", message=CORE_MESSAGES["integer_param"])
         if n_words < 0:
-            raise ParameterError("Число слов не может быть отрицательным")
+            raise ParameterError(CORE_MESSAGES["negative_words"])
     if isinstance(text, str):
         text = strip_marks(text)
     counts = count_punctuations(text)

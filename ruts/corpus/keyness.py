@@ -23,8 +23,8 @@ from ..datasets.freq2011 import CORPUS_SIZE, Entry, FreqDict
 from ..exceptions import ParameterError
 from ..lexical_stats import DICTIONARY_WORD, dictionary_lemma
 from ..utils import (
+    _RUSSIAN,
     _analyze_text,
-    _get_morph_analyzer,
     _parse_all,
     _parse_word,
     core_messages,
@@ -206,7 +206,7 @@ def _target_analyses(
 
 def _list_analyses(words: tuple[str, ...]) -> tuple[rumorph.Analysis, ...]:
     """Разборы ruMorph слов списка в контексте друг друга"""
-    analyzer = _get_morph_analyzer()
+    analyzer = _RUSSIAN.analyzer
     found: list[rumorph.Analysis] = []
     for start in range(0, len(words), KEYS_CHUNK):
         chunk = words[start : start + KEYS_CHUNK]

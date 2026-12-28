@@ -17,11 +17,11 @@ from anyts.diversity_stats import (
     WindowStats as WindowStats,
     ZipfMandelbrot as ZipfMandelbrot,
 )
-from anyts.utils import fold_form, is_document, source_type_error
+from anyts.utils import fold_form
 
 from .constants import CORE_MESSAGES, DIVERSITY_STATS_DESC
 from .exceptions import SourceTypeError
-from .utils import core_messages, document_words, get_document, with_core_messages
+from .utils import _RUSSIAN, core_messages, document_words, with_core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
@@ -232,6 +232,7 @@ class DiversityStats(anyts.DiversityStats):
         ParameterError: Если параметры метрик заданы некорректно
     """
 
+    language = _RUSSIAN
     stats_desc = DIVERSITY_STATS_DESC
     stats_headers = ("Метрика", "Значение")
     messages = CORE_MESSAGES
@@ -257,12 +258,11 @@ class DiversityStats(anyts.DiversityStats):
             log_base=log_base,
             messages=self.messages,
         )
-        if not (isinstance(source, str) or is_document(source)):
-            raise source_type_error(source, messages=self.messages)
+        document = self.document_of(source)
         words: Sequence[str] = (
-            document_words(get_document(source))
+            document_words(document)
             if words_extractor is None
-            else words_extractor.extract(source if isinstance(source, str) else source.text)
+            else words_extractor.extract(document.text)
         )
         super().__init__(
             [fold_form(word) for word in words],

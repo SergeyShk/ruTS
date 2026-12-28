@@ -4,11 +4,7 @@ import pytest
 from anyts.document import document_part
 
 import ruts
-from ruts.datasets import FreqDict, StressDict
-from ruts.datasets.stress_dict import FILENAME
 from ruts.utils import _document_analyses, get_document, parse_document
-from tests.datasets.test_freq2011 import write_dict
-from tests.test_verse_stats import ROWS
 
 # Предложение стиха через строки: отдельно от текста anySeg делит его по строкам
 VERSE = "Инда жалко подчас... да куды! —\nНе утешишь ее и обновкой:\nТо натерли ей ногу коты,"
@@ -51,16 +47,11 @@ def parsed():
 
 
 @pytest.fixture(scope="module")
-def params(tmp_path_factory):
+def params(freq_dict, stress_dict):
     """Словари классов, которым они нужны"""
-    path = tmp_path_factory.mktemp("dicts")
-    write_dict(path)
-    path.joinpath(FILENAME).write_text(
-        "\n".join("\t".join(row) for row in sorted(ROWS)) + "\n", encoding="utf-8"
-    )
     return {
-        ruts.LexicalStats: {"freq_dict": FreqDict(data_dir=path)},
-        ruts.VerseStats: {"stress_dict": StressDict(data_dir=path)},
+        ruts.LexicalStats: {"freq_dict": freq_dict},
+        ruts.VerseStats: {"stress_dict": stress_dict},
     }
 
 

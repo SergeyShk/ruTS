@@ -6,7 +6,6 @@ from statistics import median
 import anyts.datasets as dataset_module
 import numpy as np
 import pytest
-from anyts.datasets import extract_archive
 from scipy.stats import spearmanr
 
 from ruts import BasicStats, ReadabilityStats
@@ -57,20 +56,16 @@ PRESET_ROW = re.compile(
 
 
 @pytest.fixture(scope="module")
-def dataset(tmp_path_factory):
-    dataset = TextsByGrade(data_dir=tmp_path_factory.mktemp("ruts_data_tbg"))
-    # В репозитории архив лежит рядом с кодом, сеть не нужна
-    shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
-    extract_archive(dataset._filepath)
-    return dataset
+def dataset(bundled):
+    return bundled(TextsByGrade, texts_by_grade_module)
 
 
-def test_download(dataset):
-    if dataset.filepath:
-        pytest.skip(f"Не нужно загружать набор данных при каждом запуске теста {dataset.filepath}")
+@pytest.mark.network
+def test_download(tmp_path):
+    dataset = TextsByGrade(data_dir=tmp_path)
     dataset.download()
-    assert not dataset._filepath.exists()
-    assert dataset.filepath is not None
+    assert not (dataset.data_dir / texts_by_grade_module.ARCHIVE).exists()
+    assert dataset.check_data()
 
 
 def test_oserror():
@@ -148,7 +143,7 @@ def test_get_records_commented_source(dataset):
 
 
 def test_iter_ignores_foreign_files(dataset):
-    stray = dataset._dirpath / "grade_1" / ".DS_Store"
+    stray = dataset.dirpath / "grade_1" / ".DS_Store"
     stray.write_bytes(b"")
     try:
         assert sum(1 for _ in dataset) == 68
@@ -176,15 +171,15 @@ def test_get_filters_errors(dataset, kwargs):
 
 def test_download_extracts_existing_archive(tmp_path):
     dataset = TextsByGrade(data_dir=tmp_path)
-    shutil.copy(BUNDLED_ARCHIVE, dataset._filepath)
+    shutil.copy(BUNDLED_ARCHIVE, dataset.data_dir / texts_by_grade_module.ARCHIVE)
     dataset.download()
     assert dataset.check_data()
-    assert not dataset._filepath.exists()
+    assert not (dataset.data_dir / texts_by_grade_module.ARCHIVE).exists()
 
 
 def test_download_replaces_broken_archive(tmp_path, monkeypatch):
     dataset = TextsByGrade(data_dir=tmp_path)
-    dataset._filepath.write_bytes(b"\x00" * 40)
+    (dataset.data_dir / texts_by_grade_module.ARCHIVE).write_bytes(b"\x00" * 40)
     calls = []
 
     def fake_download(url, dirpath, filename, force=False, user_agent=None, messages=None):
@@ -199,8 +194,8 @@ def test_download_replaces_broken_archive(tmp_path, monkeypatch):
     assert calls == [False, True]
     assert dataset.check_data()
     other = TextsByGrade(data_dir=tmp_path / "other")
-    other._filepath.parent.mkdir()
-    other._filepath.write_bytes(b"\x00" * 40)
+    other.data_dir.mkdir()
+    (other.data_dir / texts_by_grade_module.ARCHIVE).write_bytes(b"\x00" * 40)
 
     def broken_download(url, dirpath, filename, force=False, user_agent=None, messages=None):
         path = Path(dirpath) / filename
@@ -284,12 +279,8 @@ def test_readability_table_follows_docs(readability):
 
 
 @pytest.fixture(scope="module")
-def first_grade_reader(tmp_path_factory):
-    reader = SovChLit(data_dir=tmp_path_factory.mktemp("ruts_data_scl"))
-    archive = BUNDLED_ARCHIVE.with_name(sov_chrest_lit_module.ARCHIVE)
-    shutil.copy(archive, reader._filepath)
-    reader.download()
-    return reader
+def first_grade_reader(bundled):
+    return bundled(SovChLit, sov_chrest_lit_module)
 
 
 @pytest.fixture(scope="module")

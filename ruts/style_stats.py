@@ -35,13 +35,13 @@ from .constants import (
 )
 from .exceptions import SourceError, SourceTypeError
 from .utils import (
+    _RUSSIAN,
     _analyze_words,
     _document_analyses,
     _parse_all,
     _parse_word,
     _word_cache,
     document_words,
-    get_document,
     is_parenthetical_analysis,
     is_predicative,
     is_pronominal,
@@ -149,6 +149,9 @@ class StyleStats(anyts.style_stats.StyleStats):
         ParameterError: Если количество самых частых слов не целое число или меньше единицы
     """
 
+    language = _RUSSIAN
+    # Слова разбирают doc_flags и nouns
+    annotations = ()
     compound_prepositions_list = COMPOUND_PREPOSITIONS
     parentheticals_list = PARENTHETICALS
     cliches_list = OFFICIALESE_CLICHES
@@ -160,10 +163,6 @@ class StyleStats(anyts.style_stats.StyleStats):
     def normalize(self, word: str) -> str:
         """Нижний регистр без буквы ё и знаков ударения (normalize_yo)"""
         return normalize_yo(word)
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
 
     def doc_words(self, document: Document) -> tuple[str, ...]:
         """Слова документа (ruts.utils.document_words), приведенные fold_form; номера их
@@ -178,7 +177,7 @@ class StyleStats(anyts.style_stats.StyleStats):
             else:
                 pending = pending or not CONTEXT_BREAKS.isdisjoint(token.text)
         self._form_sentences, self._form_breaks = tuple(sentences), tuple(breaks)
-        self._document = document
+        self._document: Document | None = document
         return tuple(map(fold_form, document_words(document)))
 
     def doc_flags(self, document: Document) -> WordFlags:
@@ -217,13 +216,17 @@ class StyleStats(anyts.style_stats.StyleStats):
     @cached_property
     def _noun_pairs(self) -> tuple[tuple[str, str], ...]:
         """Существительные nouns при первом обращении; документ после этого не хранится"""
-        analyses = _document_analyses(self._document)
-        del self._document
-        return tuple(
-            (form, analysis.lemma)
-            for form, analysis in zip(self.forms, analyses, strict=True)
-            if analysis.pos == "NOUN"
-        )
+        document = self._document
+        if document is not None:
+            # Сохраняются до удаления документа - для других потоков
+            self._noun_pairs = tuple(
+                (form, analysis.lemma)
+                for form, analysis in zip(self.forms, _document_analyses(document), strict=True)
+                if analysis.pos == "NOUN"
+            )
+            self._document = None
+        nouns: tuple[tuple[str, str], ...] = vars(self)["_noun_pairs"]
+        return nouns
 
     def is_verbal_noun(self, lemma: str) -> bool:
         """Отглагольное существительное (ruts.utils.is_verbal_noun)"""

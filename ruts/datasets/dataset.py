@@ -1,12 +1,12 @@
 import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import anyts.datasets
 from anyts.datasets import Filter
 
-from ..constants import CORE_MESSAGES
+from ..constants import CORE_MESSAGES, USER_AGENT
 from ..utils import normalize_yo, with_core_messages
 
 check_limit = with_core_messages(anyts.datasets.check_limit)
@@ -14,6 +14,7 @@ download_file = with_core_messages(anyts.datasets.download_file)
 extract_archive = with_core_messages(anyts.datasets.extract_archive)
 fetch_archive = with_core_messages(anyts.datasets.fetch_archive)
 length_filters = with_core_messages(anyts.datasets.length_filters)
+year_filters = with_core_messages(anyts.datasets.year_filters)
 to_path = with_core_messages(anyts.datasets.to_path)
 
 
@@ -35,6 +36,50 @@ class Dataset(anyts.datasets.Dataset):
     __test__ = False
     repr_name = "Набор данных"
     name_key = "Наименование"
+
+
+class ArchiveDataset(Dataset, anyts.datasets.ArchiveDataset):
+    """
+    Базовый класс набора данных в одном архиве
+
+    Описание:
+        Набор из многих файлов полон, если в каждой директории file_counts есть все
+        файлы записей
+
+    Аргументы:
+        data_dir (str|Path): Путь к директории с набором данных; по умолчанию default_dir
+
+    Методы:
+        is_complete: Проверка, что все файлы набора данных на месте
+        check_data: Проверка наличия всех необходимых директорий и файлов в наборе данных
+        download: Загрузка набора данных из сети и извлечение файлов
+    """
+
+    user_agent = USER_AGENT
+    messages = CORE_MESSAGES
+    file_counts: ClassVar[Mapping[str, int]] = {}
+
+    @property
+    def dirpath(self) -> Path:
+        """
+        Директория файлов набора данных; файл словаря, который ruTS 1.0 извлекала прямо
+        в data_dir, читается оттуда
+        """
+        dirpath = super().dirpath
+        if self.filename and not (dirpath / self.filename).is_file():
+            return self.data_dir if (self.data_dir / self.filename).is_file() else dirpath
+        return dirpath
+
+    def is_complete(self) -> bool:
+        """
+        Проверка, что все файлы набора данных на месте
+
+        Вывод:
+            bool: Результат проверки
+        """
+        if self.file_counts:
+            return is_complete(self.dirpath, self.file_counts)
+        return super().is_complete()
 
 
 def substring_filter(field: str, value: str) -> Filter:

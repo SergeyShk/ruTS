@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from math import nan
-from typing import cast
 
 import anyts.corpus.compare
 import pandas as pd
 from anyts.corpus.compare import (
     COMPARISON_COLUMNS as COMPARISON_COLUMNS,
     WINDOW_UNSTABLE_DIVERSITY as WINDOW_UNSTABLE_DIVERSITY,
+    Features as Features,
 )
 from anyts.extractors import FixedSentsExtractor, FixedWordsExtractor
-from anyts.utils import check_bool, check_sequence, count_words_by_spans
+from anyts.utils import check_bool, count_words_by_spans
 
 from ..basic_stats import BasicStats, punctuation_profile
 from ..cohesion_stats import CohesionStats
@@ -23,7 +23,7 @@ from ..constants import (
     SYMMETRIC_MARKS,
 )
 from ..diversity_stats import DiversityStats
-from ..exceptions import SourceError, SourceTypeError
+from ..exceptions import SourceTypeError
 from ..morph_stats import MorphStats
 from ..readability_stats import ReadabilityStats
 from ..syntax_stats import SyntaxStats
@@ -34,8 +34,6 @@ from ..utils import (
     parse_document,
     with_core_messages,
 )
-
-Features = Callable[[str], Mapping[str, float]]
 
 # Признаки ядра и доли морфологии, которые монотонно повторяют другие или постоянны
 REDUNDANT_FEATURES = anyts.corpus.compare.REDUNDANT_FEATURES | frozenset(
@@ -94,38 +92,6 @@ def split_windows(
         closing_marks=CLOSING_MARKS,
         messages=CORE_MESSAGES,
     )
-
-
-def _min_words(window: int | None, min_words: int | None) -> int:
-    """Наименьшее число слов в окне: заданное, окно целиком или одно слово при window=None"""
-    if min_words is not None:
-        return min_words
-    return 1 if window is None else window
-
-
-def _check_texts(texts: object, param: str) -> None:
-    """
-    Проверка корпуса: список строк текстов
-
-    Аргументы:
-        texts (object): Корпус
-        param (str): Имя параметра для сообщения
-
-    Исключения:
-        SourceTypeError: Если корпус не список или в нем не строка
-    """
-    check_sequence(texts, param, message=CORE_MESSAGES["words_param"])
-    for text in cast(list[object], texts):
-        if not isinstance(text, str):
-            raise SourceTypeError(
-                f"Параметр {param} должен быть списком текстов, а в нем {type(text).__name__}: "
-                "передайте тексты строками, а не списки слов"
-            )
-
-
-def _check_windows(window: int | None, min_words: int | None) -> None:
-    """Проверка размера окна и наименьшего числа слов в нем до обработки текстов"""
-    split_windows("", window=window, min_words=min_words)
 
 
 def text_features(text: str, *, syntax: bool = True) -> dict[str, float]:
@@ -282,27 +248,14 @@ def corpus_features(
         ParameterError: Если размер окна или min_words меньше единицы или min_words
             больше окна
     """
-    _check_texts(texts, "texts")
-    if not callable(features):
-        raise SourceTypeError(f"Признаки должны быть функцией, а не {type(features).__name__}")
-    _check_windows(window, min_words)
-    rows = {}
-    for text_index, text in enumerate(texts):
-        for window_index, chunk in enumerate(
-            split_windows(text, window=window, min_words=min_words)
-        ):
-            rows[text_index, window_index] = dict(features(chunk))
-    if not rows:
-        if not any(next(iter_text_words(text), None) for text in texts):
-            raise SourceError("В источнике данных отсутствуют слова")
-        advice = "уменьшите window" if min_words is None else "уменьшите min_words"
-        raise SourceError(
-            f"В источнике данных нет окна из {_min_words(window, min_words)} и более слов: "
-            f"{advice}"
-        )
-    table = pd.DataFrame.from_dict(rows, orient="index").astype(float)
-    table.index = pd.MultiIndex.from_tuples(table.index, names=["text", "window"])
-    return table
+    return anyts.corpus.compare.corpus_features(
+        texts,
+        features,
+        window=window,
+        min_words=min_words,
+        split=split_windows,
+        messages=CORE_MESSAGES,
+    )
 
 
 def compare_corpora(
@@ -357,22 +310,15 @@ def compare_corpora(
             больше окна
         ParameterError: Если число выборок меньше единицы
     """
-    check_comparison_params(labels=labels, n_bootstrap=n_bootstrap, seed=seed)
-    _check_texts(a, "a")
-    _check_texts(b, "b")
-    if features is not None and not callable(features):
-        raise SourceTypeError(f"Признаки должны быть функцией, а не {type(features).__name__}")
-    _check_windows(window, min_words)
-    feature_function = text_features if features is None else features
-    tables = []
-    for label, corpus in zip(labels, (a, b), strict=False):
-        try:
-            tables.append(
-                corpus_features(
-                    corpus, window=window, features=feature_function, min_words=min_words
-                )
-            )
-        except SourceError as error:
-            raise SourceError(f"Корпус {label}: {error}") from error
-    table_a, table_b = tables
-    return compare_features(table_a, table_b, labels=labels, n_bootstrap=n_bootstrap, seed=seed)
+    return anyts.corpus.compare.compare_corpora(
+        a,
+        b,
+        text_features if features is None else features,
+        window=window,
+        min_words=min_words,
+        labels=labels,
+        n_bootstrap=n_bootstrap,
+        seed=seed,
+        split=split_windows,
+        messages=CORE_MESSAGES,
+    )

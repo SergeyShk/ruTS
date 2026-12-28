@@ -1,11 +1,14 @@
+import hashlib
+import pickle
 import tempfile
 import zipfile
 from pathlib import Path
 
+import anyts.datasets
 import pytest
 from anyts.datasets import sha256
 
-from ruts.datasets import StressDict, stress_dict as stress_dict_module
+from ruts.datasets import StressDict
 from ruts.datasets.stress_dict import (
     ARCHIVE,
     FILENAME,
@@ -62,7 +65,7 @@ def test_download(network_dataset):
             f"Не нужно загружать словарь при каждом запуске теста {network_dataset.filepath}"
         )
     network_dataset.download()
-    assert Path(network_dataset._filepath).is_file()
+    assert network_dataset.filepath == str(network_dataset.dirpath / FILENAME)
     assert len(network_dataset) > 1_600_000
     assert network_dataset.lookup("корова") == 1
     assert network_dataset.lookup("ёжик") == 0
@@ -79,7 +82,7 @@ def test_info(dataset):
 def test_not_found(tmp_path):
     dataset = StressDict(data_dir=tmp_path)
     assert dataset.filepath is None
-    with pytest.raises(DatasetNotFoundError, match=r"sd\.download"):
+    with pytest.raises(DatasetNotFoundError, match=r"StressDict\(data_dir=.+\)\.download\(\)"):
         dataset.check_data()
     with pytest.raises(OSError):
         _ = list(dataset.get_texts())
@@ -159,7 +162,7 @@ def test_index_malformed_lines():
 def test_index_cached(dataset):
     other = StressDict(data_dir=dataset.data_dir)
     assert other._index is dataset._index
-    assert load_index(dataset._filepath) is dataset._index
+    assert load_index(dataset.data_dir / FILENAME) is dataset._index
 
 
 def make_archive(path: Path, content: bytes | None = None) -> Path:
@@ -174,10 +177,10 @@ def make_archive(path: Path, content: bytes | None = None) -> Path:
 
 
 def test_download_corrupted(tmp_path, monkeypatch):
-    def fake_download(url, dirpath, filename, force, user_agent, messages=None):
+    def fake_download(dirpath, **params):
         return str(make_archive(Path(dirpath), b"<html>not an archive</html>"))
 
-    monkeypatch.setattr(stress_dict_module, "download_file", fake_download)
+    monkeypatch.setattr(anyts.datasets, "download_file", fake_download)
     dataset = StressDict(data_dir=tmp_path)
     with pytest.raises(RuntimeError):
         dataset.download()
@@ -187,15 +190,15 @@ def test_download_corrupted(tmp_path, monkeypatch):
 
 def test_download_extracts_existing_archive(tmp_path, monkeypatch):
     archive = make_archive(tmp_path)
-    monkeypatch.setattr(stress_dict_module, "ARCHIVE_SHA256", sha256(archive))
-    monkeypatch.setattr(stress_dict_module, "download_file", lambda **kwargs: "")
+    monkeypatch.setattr(StressDict, "checksum", sha256(archive))
+    monkeypatch.setattr(anyts.datasets, "download_file", lambda **kwargs: "")
     dataset = StressDict(data_dir=tmp_path)
     assert dataset.filepath is None
     dataset.download()
-    assert dataset.filepath is not None
+    assert dataset.filepath == str(tmp_path / Path(ARCHIVE).stem / FILENAME)
     assert not (tmp_path / ARCHIVE).exists()
     monkeypatch.setattr(
-        stress_dict_module, "download_file", lambda **kwargs: pytest.fail("loaded again")
+        anyts.datasets, "download_file", lambda **kwargs: pytest.fail("loaded again")
     )
     assert len(dataset) == len(ROWS)
     # Архив, оставшийся от прежней версии, удаляется без загрузки
@@ -208,9 +211,9 @@ def test_download_extracts_existing_archive(tmp_path, monkeypatch):
 def test_download_force_reloads(tmp_path, monkeypatch):
     archive = make_archive(tmp_path)
     content = archive.read_bytes()
-    monkeypatch.setattr(stress_dict_module, "ARCHIVE_SHA256", sha256(archive))
+    monkeypatch.setattr(StressDict, "checksum", sha256(archive))
     monkeypatch.setattr(
-        stress_dict_module, "download_file", lambda **kwargs: str(make_archive(tmp_path, content))
+        anyts.datasets, "download_file", lambda **kwargs: str(make_archive(tmp_path, content))
     )
     dataset = StressDict(data_dir=tmp_path)
     dataset.download()
@@ -218,3 +221,38 @@ def test_download_force_reloads(tmp_path, monkeypatch):
     dataset.download(force=True)
     assert dataset._index is not before
     assert dataset.lookup("окно") == 1
+
+
+def test_download_after_the_file_of_1_0(tmp_path, monkeypatch):
+    """Файл 1.0 прямо в data_dir читается без загрузки, а после новой - новый; объект,
+    созданный до загрузки, ищет и дальше"""
+    archive = make_archive(tmp_path)
+    content = archive.read_bytes()
+    archive.unlink()
+    monkeypatch.setattr(StressDict, "checksum", hashlib.sha256(content).hexdigest())
+    monkeypatch.setattr(
+        anyts.datasets, "download_file", lambda **kwargs: str(make_archive(tmp_path, content))
+    )
+    assert StressDict(data_dir=tmp_path).dirpath == tmp_path / Path(ARCHIVE).stem
+    old = tmp_path / FILENAME
+    write_dict(tmp_path, rows=(("окно", "^окно"),))
+    dataset = StressDict(data_dir=tmp_path)
+    dataset.download()
+    assert dataset.filepath == str(old)
+    assert dataset.lookup("окно") == 0
+    earlier = StressDict(data_dir=tmp_path)
+    assert earlier.lookup("окно") == 0
+    dataset.download(force=True)
+    assert dataset.filepath == str(tmp_path / Path(ARCHIVE).stem / FILENAME)
+    assert dataset.lookup("окно") == 1
+    assert earlier.lookup("окно") == 0
+
+
+def test_pickle_without_the_index(dataset):
+    """В pickle уходит путь к словарю, а не прочитанный индекс"""
+    dataset = StressDict(data_dir=dataset.data_dir)
+    size = len(pickle.dumps(dataset))
+    assert dataset.lookup("корова") == 1
+    data = pickle.dumps(dataset)
+    assert len(data) < size + 500
+    assert pickle.loads(data).lookup("корова") == 1

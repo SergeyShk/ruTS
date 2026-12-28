@@ -35,7 +35,7 @@ from .syllables import (
     _word_stress,
     word_stress as word_stress,
 )
-from .utils import MARKED, _check_text, _parse_word, get_document, take_marks
+from .utils import _RUSSIAN, MARKED, _check_text, _parse_word, take_marks
 
 if TYPE_CHECKING:
     from anyseg import Document
@@ -193,6 +193,7 @@ class VerseStats(Stats):
         DatasetNotFoundError: Если словарь ударений не загружен
     """
 
+    language = _RUSSIAN
     stats_desc = VERSE_STATS_DESC
     stats_headers = ("Статистика", "Значение")
     messages = CORE_MESSAGES
@@ -305,10 +306,6 @@ class VerseStats(Stats):
                 if word.result >= 0:
                     vowels[_vowel(word.text, word.result)] += 1
         self.c_stressed_vowels = dict(sorted(vowels.items(), key=lambda item: -item[1]))
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
 
     def accentuate(self) -> str:
         """

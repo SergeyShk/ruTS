@@ -754,6 +754,33 @@ def test_connectors():
     ]
 
 
+@pytest.mark.parametrize("source", ["Он пришел раз, а потом ушел.", "Раз так, уходи."])
+def test_connectors_with_other_layers(source):
+    """Разбор для синтаксических слоев не меняет коннекторы строки"""
+    alone = highlight(source, layers="connectors").highlights
+    found = highlight(source, layers="all").highlights
+    assert [h for h in found if h.layer == "connectors"] == list(alone)
+
+
+def test_parse_of_subclass():
+    """Подкласс со своим parse: слова и разборы - по его документу"""
+
+    class Own(HighlightedText):
+        def parse(self, source):
+            return get_document(source)
+
+    class OwnWords(Own):
+        def doc_words(self, document):
+            return get_doc_words(document)
+
+    source = "Он устал, поэтому ушел."
+    layers = ["connectors", "stopwords", "complex_words"]
+    expected = highlight(source, layers=layers)
+    assert expected.counts["connectors"] == 1
+    assert Own(source, layers=layers).highlights == expected.highlights
+    assert OwnWords(source, layers=layers).highlights == expected.highlights
+
+
 def test_connectors_pos():
     source = "Раз он пришёл, значит, всё хорошо. В тот раз это значит много."
     assert [h.note for h in highlight(source, layers="connectors").highlights] == [

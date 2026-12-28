@@ -4,14 +4,14 @@
 HighlightedText(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
 ```
 
-<!-- core: visualizers/highlight.md:HighlightedText 2615626 -->
+<!-- core: visualizers/highlight.md:HighlightedText c33b2e0 -->
 Подсветка текста по слоям в духе сервисов проверки стиля: каждый слой отмечает фрагменты текста, которые считает статистика, - длинные предложения, сложные слова, пассив. Источник данных - текст или `Document` библиотеки [anySeg](https://github.com/SergeyShk/anySeg), который читается через свой [документ](https://sergeyshk.github.io/anyTS/document/). Результат отображается в Jupyter как HTML со стилями и легендой; `to_html` возвращает разметку, а `highlights` хранит фрагменты для собственной отрисовки. Фрагменты разных слоев могут пересекаться.
 
 Исключения:
 
-- `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`;
+- `SourceTypeError` - источник, который не строка и не `Document`, `parse`, который возвращает не `Document`, стоп-слова или штампы, которые не список и не множество строк;
 - `SourceError` - источник без слов;
-- `ParameterError` - слои, которые не имя и не список имен, неизвестный слой или слой, которому нужна разметка, отсутствующая у источника.
+- `ParameterError` - слои, которые не имя и не список имен, неизвестный слой или слой, которому нужна разметка, отсутствующая у источника, число слов или слогов, которое не целое или меньше единицы, порог вне интервала (0, 1].
 
 ``` {.python .signature}
 highlight(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4, stopwords=None, cliches=None, alliteration_threshold=0.001)
@@ -138,31 +138,24 @@ highlight(source, *, layers=None, long_sent_word_factor=20, complex_syl_factor=4
 
 ## Параметры
 
-<!-- core: visualizers/highlight.md:HighlightedText-parameters 5819994 -->
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
 | `source` | `str` / `Document` | - | Источник данных |
-| `layers` | `list[str]` / `str` | `None` | Слои подсветки; если не заданы, включаются слои по умолчанию, доступные источнику; `"all"` - все доступные |
-
-Параметры слоев ruTS:
-
-| Параметр | Тип | По умолчанию | Описание |
-| :------- | :-- | :----------- | :------- |
+| `layers` | `list[str]` / `str` | `None` | Слои подсветки; если не заданы, слои `HIGHLIGHT_DEFAULT_LAYERS`, которые допускает источник; `"all"` - все, которые он допускает |
 | `long_sent_word_factor` | `int` | `20` | Минимальное количество слов в длинном предложении |
 | `complex_syl_factor` | `int` | `4` | Минимальное количество слогов в сложном слове |
 | `stopwords` | `list[str]` / `set[str]` | `None` | Список или множество слов «воды»; если не задан, они определяются по разбору ruMorph |
 | `cliches` | `list[str]` / `set[str]` | `None` | Список или множество штампов; если не задан, используется `OFFICIALESE_CLICHES` |
 | `alliteration_threshold` | `float` | `0.001` | Порог вероятности повтора согласной при независимом распределении букв, ниже которого повтор считается аллитерацией |
 
-Порог, который не целое число не меньше единицы, или вероятность вне интервала (0, 1] дают `ParameterError`, стоп-слова или штампы, которые не строки, - `SourceTypeError`.
-
 ## Атрибуты
 
-<!-- core: visualizers/highlight.md:HighlightedText-attributes 78a8c2b -->
+<!-- core: visualizers/highlight.md:HighlightedText-attributes 76d0e8f -->
 | Атрибут | Тип | Описание |
 | :------ | :-- | :------- |
 | `text` | `str` | Текст источника данных |
 | `layers` | `tuple[str]` | Включенные слои в порядке отрисовки |
+| `annotations` | `frozenset[str]` | Столбцы документа, которые нужны заданным слоям |
 | `highlights` | `tuple[Highlight]` | Подсвеченные фрагменты, упорядоченные по началу, затем по убыванию конца |
 | `counts` | `dict[str, int]` | Количество фрагментов каждого слоя |
 

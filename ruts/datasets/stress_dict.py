@@ -1,17 +1,15 @@
 import bisect
 from collections.abc import Generator
-from functools import cache
 from itertools import islice
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from anyts.datasets import sha256
+from anyts.utils import load_once
 
-from ..constants import CORE_MESSAGES, DEFAULT_DATA_DIR, RU_VOWELS, USER_AGENT
-from ..exceptions import DatasetNotFoundError, DownloadError
+from ..constants import DEFAULT_DATA_DIR, RU_VOWELS
 from ..utils import normalize_yo
-from .dataset import Dataset, check_limit, download_file, extract_archive, to_path
+from .dataset import ArchiveDataset, check_limit
 
 NAME = "stress_dict"
 META = {
@@ -82,7 +80,7 @@ class StressIndex:
         return None
 
 
-class StressDict(Dataset):
+class StressDict(ArchiveDataset):
     """
     Класс для работы со словарем ударений Ильи Козиева (all_accents)
 
@@ -129,74 +127,30 @@ class StressDict(Dataset):
         get_records: Получение записей словаря
     """
 
-    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
-        super().__init__(NAME, meta=META)
-        self.data_dir = to_path(data_dir).resolve()
-        self._filepath = self.data_dir.joinpath(FILENAME)
-        self._checked = False
-
-    @property
-    def filepath(self) -> str | None:
-        """
-        Путь к файлу словаря
-        """
-        if self._filepath.is_file():
-            return str(self._filepath)
-        return None
-
-    def check_data(self) -> bool:
-        """
-        Проверка наличия файла словаря
-
-        Вывод:
-            bool: Результат проверки
-
-        Исключения:
-            DatasetNotFoundError: Если словарь не обнаружен
-        """
-        if not self._filepath.is_file():
-            msg = (
-                f"Словарь {NAME} не обнаружен\n"
-                f"Загрузите его командой ruts download {NAME} или в Python:\n"
-                ">>> sd = StressDict()\n"
-                ">>> sd.download()"
-            )
-            raise DatasetNotFoundError(msg)
-        return True
+    name = NAME
+    meta = META
+    url = DOWNLOAD_URL
+    archive = ARCHIVE
+    checksum = ARCHIVE_SHA256
+    filename = FILENAME
+    default_dir = DEFAULT_DATASET_DIR
+    command = f"ruts download {NAME}"
+    _path: Path | None = None
 
     def download(self, *, force: bool = False) -> None:
         """
         Загрузка словаря из сети и извлечение файла
 
-        Описание:
-            Поврежденный архив удаляется, следующий вызов загружает его заново;
-            если архив уже есть, а файла словаря нет, архив извлекается заново.
-            Извлеченный архив удаляется; без него недостающий файл загружается заново
-
         Аргументы:
             force (bool): Загрузить словарь, даже если он уже загружен
 
         Исключения:
-            DownloadError: Если не удалось загрузить архив или он поврежден
-            DataFileError: Если архив не удалось извлечь
+            DownloadError: Если архив не удалось загрузить или он дважды не прошел проверку
+            DataFileError: Если проверенный архив не удалось извлечь
         """
-        archive = self.data_dir.joinpath(ARCHIVE)
-        if force or not self._filepath.is_file():
-            download_file(
-                url=DOWNLOAD_URL,
-                dirpath=self.data_dir,
-                filename=ARCHIVE,
-                force=force,
-                user_agent=USER_AGENT,
-            )
-            if sha256(archive) != ARCHIVE_SHA256:
-                archive.unlink(missing_ok=True)
-                raise DownloadError(CORE_MESSAGES["checksum"].format(path=archive))
-            extract_archive(archive, extract_dir=self.data_dir)
-        # Словарь на месте: архив не нужен, в том числе оставшийся от прежней версии
-        archive.unlink(missing_ok=True)
-        self.check_data()
+        super().download(force=force)
         load_index.cache_clear()
+        self._path = None
 
     def __iter__(self) -> Generator[dict[str, Any], None, None]:
         """
@@ -207,7 +161,7 @@ class StressDict(Dataset):
                 и номер ударного слога (None, если ударение не указано)
         """
         self.check_data()
-        with self._filepath.open(encoding="utf-8") as file:
+        with (self.dirpath / FILENAME).open(encoding="utf-8") as file:
             for line in file:
                 word, _, accented = line.rstrip("\n").partition("\t")
                 yield {"word": word, "stress": stress_from_accented(accented)}
@@ -259,11 +213,11 @@ class StressDict(Dataset):
 
     @property
     def _index(self) -> StressIndex:
-        """Индекс файла словаря с однократной проверкой наличия файла"""
-        if not self._checked:
+        """Индекс файла словаря; объект хранит только путь, чтобы индекс не попал в pickle"""
+        if self._path is None:
             self.check_data()
-            self._checked = True
-        return load_index(self._filepath)
+            self._path = self.dirpath / FILENAME
+        return load_index(self._path)
 
     def __len__(self) -> int:
         return len(self._index)
@@ -304,7 +258,7 @@ def _positions(data: bytes, byte: int) -> np.ndarray:
     return np.concatenate(positions) if positions else np.zeros(0, dtype=np.int32)
 
 
-@cache
+@load_once
 def load_index(filepath: Path) -> StressIndex:
     """
     Чтение файла словаря в индекс

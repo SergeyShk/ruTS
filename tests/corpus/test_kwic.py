@@ -1,4 +1,7 @@
+import re
+
 import pytest
+from anyseg import Document
 
 from ruts.corpus import Concordance, format_kwic, kwic, print_kwic
 from ruts.exceptions import SourceTypeError
@@ -117,3 +120,12 @@ def test_kwic_by_lemma_after_abbreviation():
         "Ма\u0301ма купила нож из стали.",
     ):
         assert [line.keyword for line in kwic(text, "сталь", by_lemma=True)] == ["стали"], text
+
+
+def test_lemmas_of_foreign_tokens():
+    """Токены Document делят слово иначе, чем строка: лемма такого слова - без контекста"""
+    text = "Кот-рыба спит. Кота нет."
+    spans = [match.span() for match in re.finditer(r"[^\W\d_]+|[^\w\s]", text)]
+    document = Document.from_tokens(text, *zip(*spans, strict=True))
+    assert [line.keyword for line in kwic(text, "кот", by_lemma=True)] == ["Кота"]
+    assert [line.keyword for line in kwic(document, "кот", by_lemma=True)] == ["Кот", "Кота"]

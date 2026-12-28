@@ -231,6 +231,19 @@ class TestWordsExtractor:
         assert we.get_most_common(top_n=1) == [("значений", 3)]
 
 
+class WhitespaceExtractor(WordsExtractor):
+    def tokenize(self, text):
+        return text.split()
+
+
+def test_lexemes_of_own_words():
+    """Слова своего tokenize, которых нет среди слов строки, - по первому разбору"""
+    extractor = WhitespaceExtractor(use_lexemes=True)
+    assert extractor.extract("Коты спали. Псы ели") == ("кот", "спали", "пёс", "есть")
+    with pytest.raises(SourceTypeError):
+        extractor.extract(5)
+
+
 class TestCharNgramsExtractor:
     text = "Кот сидел  на окне,\nа пёс - на полу."
 

@@ -18,7 +18,7 @@ from .constants import (
     RU_CONSONANTS_LOW,
 )
 from .syllables import CONSONANTS, MARKS, SONORANTS, VOWELS, _syllables, syllabify as syllabify
-from .utils import document_words, get_document, with_core_messages
+from .utils import _RUSSIAN, document_words, with_core_messages
 
 if TYPE_CHECKING:
     from anyseg import Document
@@ -127,6 +127,7 @@ class PhonStats(anyts.phon_stats.PhonStats):
         ParameterError: Если размер окна не целое число или меньше 2
     """
 
+    language = _RUSSIAN
     vowels = VOWELS
     sonorants = SONORANTS
     voiced = VOICED
@@ -147,10 +148,6 @@ class PhonStats(anyts.phon_stats.PhonStats):
         super().__init__(source, words_extractor=words_extractor, window_len=window_len)
         letters = "".join(self.words)
         self.n_marks = sum(map(letters.count, MARKS))
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
 
     def doc_words(self, document: Document) -> tuple[str, ...]:
         """Слова документа (ruts.utils.document_words), приведенные fold_form"""

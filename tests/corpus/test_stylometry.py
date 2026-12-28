@@ -37,8 +37,11 @@ def test_function_words_profile():
     assert profile["PART"] == pytest.approx(1 / 6)
     assert profile["SCONJ"] == pytest.approx(1 / 6)
     assert profile["DET"] == pytest.approx(1 / 6)
-    assert function_words_profile(get_document(" ".join(words))) == profile
-    assert function_words_profile(get_document(texts["А"])) == function_words_profile(corpus["А"])
+    # Document без разметки разбирается в контексте предложений: «нет» - частица
+    text = "Он знал, что нет."
+    profile = function_words_profile(get_document(text))
+    assert profile == function_words_profile(parse_document(text))
+    assert profile != function_words_profile(extractor.extract(text))
     with pytest.raises(ValueError):
         function_words_profile([",", "-"])
     with pytest.raises(ValueError):
@@ -53,3 +56,11 @@ def test_function_words_profile_tagged():
     # «во-первых» из двух токенов - наречие (вводное), а не союз
     assert profile["CCONJ"] == pytest.approx(1 / 9)
     assert profile["ADP"] == 0
+
+
+def test_function_words_profile_of_document_tags():
+    """Части речи Document - из его разметки, а не из разбора ruMorph"""
+    doc = get_document("Кот спит")
+    doc.set_columns(upos=["ADP", "PART"])
+    profile = function_words_profile(doc)
+    assert (profile["ADP"], profile["PART"]) == (0.5, 0.5)

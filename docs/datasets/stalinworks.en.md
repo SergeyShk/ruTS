@@ -1,7 +1,7 @@
 # Collected works of Stalin
 
 ``` {.python .signature}
-StalinWorks(*, data_dir=DEFAULT_DATASET_DIR)
+StalinWorks(*, data_dir=None)
 ```
 
 The 16 main volumes of the digitized complete collected works of J.V. Stalin:
@@ -50,7 +50,7 @@ Raises:
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Path to the dataset directory; `texts` in `DEFAULT_DATA_DIR` by default |
+| `data_dir` | `str` / `Path` | `None` | Path to the dataset directory; `DEFAULT_DATASET_DIR`, `texts` in `DEFAULT_DATA_DIR`, by default |
 
 ## Attributes
 

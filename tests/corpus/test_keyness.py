@@ -12,17 +12,9 @@ from ruts.corpus.keyness import (
 )
 from ruts.datasets import FreqDict
 from ruts.datasets.freq2011 import CORPUS_SIZE, FILENAME
-from tests.datasets.test_freq2011 import write_dict
 
 target = ["кот", "сидел", "на", "окне", "и", "смотрел", "на", "птиц", "кот", "уснул"]
 reference = ["собака", "лежала", "на", "полу", "и", "спала", "собака", "ела"]
-
-
-@pytest.fixture(scope="module")
-def freq_dict(tmp_path_factory):
-    path = tmp_path_factory.mktemp("dicts")
-    write_dict(path)
-    return FreqDict(data_dir=path)
 
 
 def test_keyness():
