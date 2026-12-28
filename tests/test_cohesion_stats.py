@@ -147,6 +147,7 @@ def test_word_info():
         "надо", False, False, False, False, False, None, None, False, False
     )
     assert word_info("прочитав").tense == "Past"
+    assert ud_info("XIV", "PROPN", None, None) == ud_info("XIV", "NUM", None, None)
     assert word_info("нет").tense is None
 
 

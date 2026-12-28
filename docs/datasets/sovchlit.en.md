@@ -1,7 +1,7 @@
 # Soviet literature readers
 
 ``` {.python .signature}
-SovChLit(*, data_dir=DEFAULT_DATASET_DIR)
+SovChLit(*, data_dir=None)
 ```
 
 Soviet reading-books for literature classes from digitized editions of the ["School textbooks of the USSR"](https://sheba.spb.ru/shkola/) project:
@@ -37,7 +37,7 @@ Raises:
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Path to the dataset directory; `texts` in `DEFAULT_DATA_DIR` by default |
+| `data_dir` | `str` / `Path` | `None` | Path to the dataset directory; `DEFAULT_DATASET_DIR`, `texts` in `DEFAULT_DATA_DIR`, by default |
 
 ## Attributes
 

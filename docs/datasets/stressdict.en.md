@@ -1,7 +1,7 @@
 # Koziev stress dictionary
 
 ``` {.python .signature}
-StressDict(*, data_dir=DEFAULT_DATASET_DIR)
+StressDict(*, data_dir=None)
 ```
 
 Ilya Koziev's [stress dictionary](https://github.com/Koziev/NLP_Datasets#ударения) (all_accents): 1,680,535 word forms with the position of the primary stress. Data from Wikipedia and Wiktionary is extended with forms from the inflection tables of the author's grammar dictionary under the assumption that stress does not move in inflection: forms with mobile stress (воды́ - во́ды) get one variant, homographs (за́мок - замо́к) share one line, ё is replaced with е.
@@ -34,7 +34,7 @@ Raises:
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Path to the dictionary directory; `dicts` in `DEFAULT_DATA_DIR` by default |
+| `data_dir` | `str` / `Path` | `None` | Path to the dictionary directory; `DEFAULT_DATASET_DIR`, `dicts` in `DEFAULT_DATA_DIR`, by default |
 
 ## Attributes
 

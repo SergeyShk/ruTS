@@ -1,4 +1,5 @@
 import importlib
+import importlib.metadata
 import inspect
 import pickle
 import pkgutil
@@ -19,7 +20,6 @@ import ruts
 from ruts.basic_stats import punctuation_profile
 from ruts.corpus import sentence_rhythm, split_windows
 from ruts.datasets import FreqDict, StressDict
-from ruts.datasets.stress_dict import FILENAME
 from ruts.diversity_stats import calc_ttr, calc_windowed, check_params
 from ruts.phon_stats import (
     calc_alliteration,
@@ -36,9 +36,8 @@ from ruts.style_stats import (
     expand_phrases,
     find_verbal_nouns,
 )
+from ruts.utils import get_document
 from ruts.visualizers.highlight import HighlightedText, find_cliches
-from tests.datasets.test_freq2011 import write_dict
-from tests.test_verse_stats import ROWS
 
 ROOT = Path(__file__).parents[1]
 PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
@@ -186,7 +185,7 @@ CORE_MODULES = {
 # обертки с русскими умолчаниями, русские описания, подписи и настройки
 RUSSIAN = {
     "ruts": {"CharNgramsExtractor", "DiversityStats", "SentsExtractor", "WordsExtractor"},
-    "ruts.utils": {"find_phrases"},
+    "ruts.utils": {"find_phrases", "takes_word", "takes_words"},
     "ruts.extractors": {
         "CharNgramsExtractor",
         "NUMBER_PATTERN",
@@ -265,11 +264,8 @@ RUSSIAN = {
         "get_phrase",
         "get_words",
         "has_agent",
-        "has_feature",
         "is_agentless",
         "is_clause_head",
-        "is_finite_verb",
-        "is_infinitive",
         "is_infinitive_clause",
         "is_infinitive_clause_head",
         "is_parenthetical_parataxis",
@@ -282,6 +278,8 @@ RUSSIAN = {
         "is_subordinating_mark",
         "phrase_len",
         "subtree_len",
+        "takes_word",
+        "takes_words",
         "calc_edit_distance",
         "calc_multiset_similarity",
     },
@@ -312,7 +310,9 @@ RUSSIAN = {
         "check_comparison_params",
         "check_keyness_params",
         "collocations",
+        "compare_corpora",
         "compare_features",
+        "corpus_features",
         "delta",
         "delta_profiles",
         "dispersion",
@@ -352,6 +352,8 @@ RUSSIAN = {
         "OPENING_MARKS",
         "SYMMETRIC_MARKS",
         "bootstrap_median_diff",
+        "compare_corpora",
+        "corpus_features",
         "calc_cliff_delta",
         "calc_cohen_d",
         "check_comparison_params",
@@ -379,6 +381,7 @@ RUSSIAN = {
     "ruts.readability_stats": {
         "BasicStats",
         "GRADE_AGE_LEVELS",
+        "LEVEL_NORM_BANDS",
         "POSTGRADUATE_LEVEL",
         "READABILITY_GRADE_STATS",
         "READABILITY_PRESETS",
@@ -398,8 +401,10 @@ RUSSIAN = {
         "calc_reading_time",
         "calc_rix",
         "calc_smog_index",
+        "describe_level_norm",
         "flesch_reading_ease_to_grade",
         "grade_to_age",
+        "level_norms",
         "scale_level",
     },
     "ruts.unadapted_readability_stats": {
@@ -428,7 +433,9 @@ RUSSIAN = {
         "calc_repetition_index",
     },
     "ruts.datasets.dataset": {
+        "ArchiveDataset",
         "Dataset",
+        "USER_AGENT",
         "check_limit",
         "download_file",
         "extract_archive",
@@ -437,6 +444,7 @@ RUSSIAN = {
         "name_filter",
         "substring_filter",
         "to_path",
+        "year_filters",
     },
     "ruts.visualizers": {
         "HighlightedText",
@@ -474,6 +482,7 @@ RUSSIAN = {
 }
 
 
+@pytest.mark.core_sync
 @pytest.mark.parametrize(("library", "core"), CORE_MODULES.items())
 def test_core_names(library, core):
     """Имя ядра в библиотеке - объект ядра, а не его копия"""
@@ -519,22 +528,12 @@ TEXT_STATS = (
 )
 
 
-@pytest.fixture(scope="module")
-def dictionaries(tmp_path_factory):
-    """Каталог с частотным словарем и словарем ударений из нескольких слов"""
-    path = tmp_path_factory.mktemp("dicts")
-    write_dict(path)
-    rows = "".join("\t".join(row) + "\n" for row in sorted(ROWS))
-    path.joinpath(FILENAME).write_text(rows, encoding="utf-8")
-    return path
-
-
 @pytest.fixture
-def stats_options(dictionaries):
+def stats_options(freq_dict, stress_dict):
     """Параметры классов, которым нужны словари"""
     return {
-        "LexicalStats": {"freq_dict": FreqDict(data_dir=dictionaries)},
-        "VerseStats": {"stress_dict": StressDict(data_dir=dictionaries)},
+        "LexicalStats": {"freq_dict": freq_dict},
+        "VerseStats": {"stress_dict": stress_dict},
     }
 
 
@@ -718,8 +717,8 @@ def test_docstring_attributes_exist(name, stats_options):
 
 
 @pytest.mark.parametrize("name", [*TEXT_STATS, "SyntaxStats"])
-def test_parsed_document_counts_as_its_string(name, stats_options):
-    """Класс считает документ parse_document так же, как строку, которую тот разобрал"""
+def test_document_counts_as_its_string(name, stats_options):
+    """Класс считает документ строки так же, как строку, с разбором и без него"""
     stats_class = getattr(ruts, name)
     options = stats_options.get(name, {})
     for text in (
@@ -728,10 +727,10 @@ def test_parsed_document_counts_as_its_string(name, stats_options):
         "Дай же мне его, я ведь говорил. Ёлка из-за дома, и т. д. Потом он ушёл.\n\n"
         "А. С. Пушкин приехал в г. Псков 3-го числа.",
     ):
-        document = ruts.parse_document(text)
-        assert repr(stats_class(document, **options).get_stats(flat=True)) == repr(
-            stats_class(text, **options).get_stats(flat=True)
-        )
+        expected = repr(stats_class(text, **options).get_stats(flat=True))
+        for document in (ruts.parse_document(text), get_document(text)):
+            assert repr(stats_class(document, **options).get_stats(flat=True)) == expected
+        assert not any(document.column("upos"))
 
 
 def _run(code: str) -> str:
@@ -760,6 +759,21 @@ def test_lazy_packages_export_their_names():
         assert set(package.__all__) <= set(dir(package))
         assert all(getattr(package, name) is not None for name in package.__all__)
     assert callable(ruts.visualizers.highlight) and callable(ruts.corpus.kwic)
+
+
+def test_version_fallback(monkeypatch):
+    """Без метаданных пакета версия - 0.0.0"""
+
+    def missing(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(importlib.metadata, "version", missing)
+    try:
+        assert importlib.reload(ruts).__version__ == "0.0.0"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(ruts)
+    assert ruts.__version__ == str(VERSION)
 
 
 def test_citation_version():

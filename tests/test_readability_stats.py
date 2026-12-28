@@ -528,10 +528,10 @@ def test_level_norms_data():
         assert set(norms) == set(LEVEL_NORMS_DESC)
         assert all(low <= high for low, high in norms.values())
     for grade in (float("nan"), float("inf"), "3", True):
-        with pytest.raises(ParameterError, match="Класс должен быть конечным числом"):
+        with pytest.raises(ParameterError, match="Параметр grade должен быть конечным числом"):
             level_norms(grade)
     for genre in ("poetry", None):
-        with pytest.raises(ParameterError, match=r"Неизвестный жанр норм.+'fiction', 'textbook'"):
+        with pytest.raises(ParameterError, match=r"Неизвестный жанр.+: fiction, textbook$"):
             level_norms(2, genre=genre)
     norms = level_norms(2)
     norms["words_per_sent"] = (1, 2)
@@ -550,7 +550,7 @@ def test_describe_level_norm():
     assert describe_level_norm("words_per_sent", 12, 8) is None
     assert describe_level_norm("words_per_sent", 12, 8, genre="textbook") == within
     assert describe_level_norm("words_per_sent", 12, 5, genre="textbook") == above
-    with pytest.raises(ParameterError, match="Неизвестный жанр норм"):
+    with pytest.raises(ParameterError, match="Неизвестный жанр"):
         describe_level_norm("words_per_sent", 12, 5, genre="poetry")
     for grade in (2, 8):
         with pytest.raises(UnknownStatError, match=r"^Неизвестная статистика: n_words"):

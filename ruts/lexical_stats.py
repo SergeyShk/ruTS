@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
-from functools import cache, lru_cache
+from functools import lru_cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -13,7 +13,7 @@ import rumorph
 from anyts.constants import FREQUENCY_BANDS as FREQUENCY_BANDS
 from anyts.document import get_tree
 from anyts.lexical_stats import LexicalWord
-from anyts.utils import has_words, is_document, source_type_error
+from anyts.utils import has_words, is_document, load_once, source_type_error
 
 from .cohesion_stats import WordInfo, _analysis_info, _token_info, _word_text, word_info
 from .constants import CORE_MESSAGES, LEXICAL_STATS_DESC, RESOURCES_DIR
@@ -21,13 +21,13 @@ from .datasets.freq2011 import Entry, FreqDict
 from .exceptions import SourceTypeError
 from .extractors import NUMBER_PATTERN
 from .utils import (
+    _RUSSIAN,
     _agreeing_analyses,
     _analyze_document_words,
     _analyze_text,
     _parse_all,
     _parse_word,
     core_messages,
-    get_document,
     normalize_yo,
 )
 
@@ -131,15 +131,14 @@ class LexicalStats(anyts.lexical_stats.LexicalStats):
         DatasetNotFoundError: При обращении к метрикам по словарю, если словарь не загружен
     """
 
+    language = _RUSSIAN
+    # Источник без разметки разбирает analyze
+    annotations = ()
     freq_dict: FreqDict
     freq_dict_class = FreqDict
     stats_desc = LEXICAL_STATS_DESC
     stats_headers = ("Статистика", "Значение")
     messages = CORE_MESSAGES
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
 
     def analyze(self, source: str | Document) -> list[LexicalWord]:
         """Слова без чисел с леммами ruMorph (у строки - в контексте предложения) и признаками
@@ -209,7 +208,7 @@ def is_number(word: str) -> bool:
     return anyts.utils.is_number(word, pattern=NUMBER_PATTERN)
 
 
-@cache
+@load_once
 def load_top_lemmas() -> Mapping[str, int]:
     """
     Загрузка вшитого списка самых частых лемм
@@ -336,14 +335,12 @@ def _spelling(analysis: rumorph.Analysis) -> str | None:
     if not variants:
         return None
     forms = analysis.forms()
-    normal = next((form for form in forms if form.word == analysis.lemma), None)
-    if normal is None:
-        return None
+    normal = next((form.feats for form in forms if form.word == analysis.lemma), None)
     return next(
         (
             normalize_yo(form.word)
             for form in forms
-            if form.feats == normal.feats and variants <= form.labels
+            if form.feats == normal and variants <= form.labels
         ),
         None,
     )

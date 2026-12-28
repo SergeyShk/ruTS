@@ -46,7 +46,7 @@ def test_download(network_dataset):
             f"Не нужно загружать набор данных при каждом запуске теста {network_dataset.filepath}"
         )
     network_dataset.download()
-    assert sha256(network_dataset._filepath) == FILE_SHA256
+    assert sha256(network_dataset.data_dir / FILENAME) == FILE_SHA256
     records = list(network_dataset)
     assert len(records) == 16405
     assert len(network_dataset.authors) == 194
@@ -65,7 +65,7 @@ def test_oserror(tmp_path):
 def test_info(dataset):
     assert dataset.info["Наименование"] == "poetry_corpus"
     assert dataset.info["license"] == "Apache-2.0"
-    assert dataset.filepath == str(dataset._filepath)
+    assert dataset.filepath == str(dataset.data_dir / FILENAME)
 
 
 def test_records(dataset):
@@ -102,6 +102,8 @@ def test_filters(dataset):
     assert [r["author"] for r in dataset.get_records(title="ЗАБЫВШИ")] == ["Михаил Лермонтов"]
     with pytest.raises(ValueError):
         _ = list(dataset.get_records(title=1))
+    with pytest.raises(ValueError, match="Тема должна быть строкой"):
+        _ = list(dataset.get_records(theme=5))
     assert [r["author"] for r in dataset.get_records(year_from=1830)] == []
     assert [r["author"] for r in dataset.get_records(year_from=1826)] == ["Михаил Лермонтов"]
     assert [r["author"] for r in dataset.get_records(year_to=1826)] == ["Александр Пушкин"]
@@ -223,14 +225,14 @@ def test_download_checks_sha(tmp_path, monkeypatch):
     def fake_download(**kwargs):
         calls.append(kwargs["force"])
         write_corpus(tmp_path)
-        return str(dataset._filepath)
+        return str(tmp_path / FILENAME)
 
     monkeypatch.setattr(poetry_corpus_module, "download_file", fake_download)
     with pytest.raises(RuntimeError):
         dataset.download()
     assert calls == [False, True]
     assert dataset.filepath is None
-    monkeypatch.setattr(poetry_corpus_module, "FILE_SHA256", sha256_of(XML))
+    monkeypatch.setattr(PoetryCorpus, "checksum", sha256_of(XML))
     dataset.download()
     assert dataset.filepath is not None
     assert len(list(dataset)) == 3
@@ -243,10 +245,10 @@ def test_download_retries_corrupted_file(tmp_path, monkeypatch):
     def fake_download(**kwargs):
         calls.append(kwargs["force"])
         write_corpus(tmp_path, XML[:100] if len(calls) == 1 else XML)
-        return str(dataset._filepath)
+        return str(tmp_path / FILENAME)
 
     monkeypatch.setattr(poetry_corpus_module, "download_file", fake_download)
-    monkeypatch.setattr(poetry_corpus_module, "FILE_SHA256", sha256_of(XML))
+    monkeypatch.setattr(PoetryCorpus, "checksum", sha256_of(XML))
     dataset.download()
     assert calls == [False, True]
     assert len(list(dataset)) == 3

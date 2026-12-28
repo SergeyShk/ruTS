@@ -1,7 +1,7 @@
 # Russian classical literature
 
 ``` {.python .signature}
-RussianLiterature(*, data_dir=DEFAULT_DATASET_DIR)
+RussianLiterature(*, data_dir=None)
 ```
 
 The [RusLit](https://github.com/d0rj/RusLit) collection of Russian classical literature (on Kaggle - [russian-literature](https://www.kaggle.com/datasets/d0rj3228/russian-literature)): 373 works by 12 authors of the 19th - early 20th century, 37 million characters, four genres:
@@ -45,7 +45,7 @@ Raises:
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Path to the dataset directory; `texts` in `DEFAULT_DATA_DIR` by default |
+| `data_dir` | `str` / `Path` | `None` | Path to the dataset directory; `DEFAULT_DATASET_DIR`, `texts` in `DEFAULT_DATA_DIR`, by default |
 
 ## Attributes
 

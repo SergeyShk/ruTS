@@ -37,8 +37,11 @@ def test_function_words_profile():
     assert profile["PART"] == pytest.approx(1 / 6)
     assert profile["SCONJ"] == pytest.approx(1 / 6)
     assert profile["DET"] == pytest.approx(1 / 6)
-    assert function_words_profile(get_document(" ".join(words))) == profile
-    assert function_words_profile(get_document(texts["А"])) == function_words_profile(corpus["А"])
+    # Document без разметки разбирается в контексте предложений: «нет» - частица
+    text = "Он знал, что нет."
+    profile = function_words_profile(get_document(text))
+    assert profile == function_words_profile(parse_document(text))
+    assert profile != function_words_profile(extractor.extract(text))
     with pytest.raises(ValueError):
         function_words_profile([",", "-"])
     with pytest.raises(ValueError):

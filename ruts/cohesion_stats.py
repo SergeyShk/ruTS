@@ -2,9 +2,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Collection, Iterable, Mapping, Sequence
-from functools import cache
 from itertools import islice
-from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
 
 import anyts
@@ -26,6 +24,7 @@ from anyts.utils import (
     find_paragraph_starts,
     has_words,
     is_document,
+    load_once,
     source_type_error,
     unchecked,
 )
@@ -53,19 +52,19 @@ from .constants import (
 from .extractors import SentsExtractor, WordsExtractor
 from .morph_stats import answer_particles
 from .utils import (
+    _RUSSIAN,
     BYTE_ORDER_MARK,
     _agreeing_analyses,
     _analyze_document_words,
     _analyze_sents,
     _parse_all,
     _parse_word,
-    _takes_word,
     _word_analysis,
     _word_cache,
-    get_document,
     lemmatize,
     normalize_yo,
     strip_marks,
+    takes_word,
     with_core_messages,
     word_form,
 )
@@ -297,6 +296,9 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
             blank_lines не bool
     """
 
+    language = _RUSSIAN
+    # Источник без разметки разбирает analyze
+    annotations = ()
     connector_matcher_class = RussianConnectorMatcher
     requires_pos = False
     requires_lemmas = False
@@ -322,10 +324,6 @@ class CohesionStats(anyts.cohesion_stats.CohesionStats):
         state = self.__dict__.copy()
         state.pop("_context", None)
         return state
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg (ruts.utils.get_document)"""
-        return get_document(source)
 
     @classmethod
     def load_connectors(cls) -> Mapping[str, tuple[str, str]]:
@@ -456,10 +454,6 @@ def _paragraph_starts(
         pending = pending or index in after_break
         parts = pattern.split(sent)
         counts = [len(words)] if len(parts) == 1 else [len(_WORDS.extract(part)) for part in parts]
-        worded = [i for i, count in enumerate(counts) if count]
-        # Слова частей не совпали со словами разбора: внутренние границы неизвестны, края - по частям без слов
-        if sum(counts) != len(words) and worded:
-            counts = [0] * worded[0] + [len(words)] + [0] * (len(counts) - 1 - worded[-1])
         for i, count in enumerate(counts):
             pending = pending or i > 0
             if count:
@@ -512,7 +506,7 @@ def _cohesion_words(
     ]
 
 
-@cache
+@load_once
 def load_connectors() -> Mapping[str, tuple[str, str]]:
     """
     Загрузка словаря коннекторов
@@ -526,13 +520,7 @@ def load_connectors() -> Mapping[str, tuple[str, str]]:
     Вывод:
         Mapping[str, tuple[str, str]]: Класс и тип по коннектору, только для чтения
     """
-    connectors: dict[str, tuple[str, str]] = {}
-    with CONNECTORS_FILE.open(encoding="utf-8") as file:
-        next(file)
-        for line in file:
-            connector, cls, kind = line.rstrip("\n").split("\t")
-            connectors[connector] = (cls, kind)
-    return MappingProxyType(connectors)
+    return anyts.cohesion_stats.read_connectors(CONNECTORS_FILE)
 
 
 def find_connectors(
@@ -721,7 +709,7 @@ def _words_info(
     ]
 
 
-@_takes_word
+@takes_word
 def token_info(word: TreeWord) -> WordInfo:
     """
     Получение признаков слова дерева документа по разметке Universal Dependencies
@@ -795,7 +783,7 @@ def ud_info(
     return _word_info(lemma, pos, feats, labels, tense, aspect)
 
 
-@_takes_word
+@takes_word
 def word_text(word: TreeWord) -> str:
     """
     Текст слова дерева документа

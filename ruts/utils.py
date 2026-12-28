@@ -14,8 +14,8 @@ import anyts.utils
 import rumorph
 import rusyntax
 from anyseg import Document, Segmenter
-from anyts.document import to_document
-from anyts.utils import check_sequence, check_tree_word, is_punctuation, unchecked
+from anyts.language import Language
+from anyts.utils import check_sequence, is_punctuation, unchecked, word_cache
 
 from .constants import (
     CORE_MESSAGES,
@@ -25,7 +25,7 @@ from .constants import (
     VERBAL_NOUN_LEMMAS,
     VERBAL_NOUN_SUFFIXES,
 )
-from .exceptions import SourceError, SourceTypeError
+from .exceptions import SourceTypeError
 
 if TYPE_CHECKING:
     from anyts.document import Tree, TreeWord
@@ -55,50 +55,6 @@ MARKS = re.compile(
     f"|(?<=[{CYRILLIC}])[aeoyAEOY][\u0300\u0301]|[aeoyAEOY][\u0300\u0301](?=\u00ad?[{CYRILLIC}]))"
 )
 MARKED = re.compile(f"[\u0300\u0301\u0306\u0308\u00adѐѝЀЍ{LATIN_STRESSED}]")
-_SEGMENTER = Segmenter("ru")
-
-
-# Сообщение функций ruTS о значении, которое не слово дерева документа
-TREE_WORD_MESSAGE = CORE_MESSAGES["tree_word_type"]
-
-
-def _takes_word(function: F) -> F:
-    """Функция слова дерева: значение не TreeWord - SourceTypeError; внутри пакета
-    вызывается версия без проверки (unchecked ядра)"""
-
-    @functools.wraps(function)
-    def checked(word: object, *args: Any, **kwargs: Any) -> Any:
-        check_tree_word(word, message=TREE_WORD_MESSAGE)
-        return function(word, *args, **kwargs)
-
-    checked.__unchecked__ = function  # type: ignore[attr-defined]
-    return cast(F, checked)
-
-
-def _takes_words(function: F) -> F:
-    """Функция последовательности слов дерева: каждое слово проверяется, итератор
-    читается один раз"""
-
-    @functools.wraps(function)
-    def checked(words: Iterable[object], *args: Any, **kwargs: Any) -> Any:
-        words = list(words)
-        for word in words:
-            check_tree_word(word, message=TREE_WORD_MESSAGE)
-        return function(words, *args, **kwargs)
-
-    checked.__unchecked__ = function  # type: ignore[attr-defined]
-    return cast(F, checked)
-
-
-@lru_cache(maxsize=1)
-def _get_morph_analyzer() -> rumorph.Analyzer:
-    """
-    Получение морфологического анализатора ruMorph
-
-    Вывод:
-        Analyzer: Морфологический анализатор
-    """
-    return rumorph.Analyzer()
 
 
 def strip_marks(text: str) -> str:
@@ -137,34 +93,10 @@ def _check_text(text: object) -> None:
         raise SourceTypeError(CORE_MESSAGES["text_type"].format(type=type(text).__name__))
 
 
-def _word_cache(maxsize: int) -> Callable[[F], F]:
-    """
-    Кэш функции слова с проверкой слова до кэша
-
-    Описание:
-        Слово не строка - SourceTypeError, а не TypeError хеширования; cache_info
-        и cache_clear - кэша
-
-    Аргументы:
-        maxsize (int): Размер кэша
-
-    Вывод:
-        Callable: Декоратор функции, первый аргумент которой - слово
-    """
-
-    def decorate(func: F) -> F:
-        cached = lru_cache(maxsize=maxsize)(func)
-
-        @functools.wraps(func)
-        def wrapper(word: object, *args: Any, **kwargs: Any) -> Any:
-            _check_text(word)
-            return cached(word, *args, **kwargs)
-
-        wrapper.cache_info = cached.cache_info  # type: ignore[attr-defined]
-        wrapper.cache_clear = cached.cache_clear  # type: ignore[attr-defined]
-        return cast(F, wrapper)
-
-    return decorate
+# Сообщение функций ruTS о значении, которое не слово дерева документа
+TREE_WORD_MESSAGE = CORE_MESSAGES["tree_word_type"]
+# Кэш функции слова: слово не строка - SourceTypeError с русским сообщением
+_word_cache = functools.partial(word_cache, message=CORE_MESSAGES["text_type"])
 
 
 def with_stripped_marks(func: F, *names: str) -> F:
@@ -241,6 +173,10 @@ def _in_ruts(wrapper: F) -> F:
     """Обертка функции ядра в модуле ruTS с тем же путем: pickle находит ее, а не функцию ядра"""
     wrapper.__module__ = wrapper.__module__.replace("anyts.", "ruts.", 1)
     return wrapper
+
+
+takes_word = with_core_messages(anyts.utils.takes_word)
+takes_words = with_core_messages(anyts.utils.takes_words)
 
 
 def _strip_words(value: Any) -> Any:
@@ -340,7 +276,7 @@ def _parse_all(word: str) -> tuple[rumorph.Analysis, ...]:
         >>> [(analysis.lemma, analysis.pos) for analysis in _parse_all("стали")][:2]
         [('стать', 'VERB'), ('сталь', 'NOUN')]
     """
-    return tuple(_get_morph_analyzer().analyze(word))
+    return tuple(_RUSSIAN.analyzer.analyze(word))
 
 
 def _parse_word(word: str) -> rumorph.Analysis:
@@ -456,7 +392,7 @@ def _analyze_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]
 def _cached_sentence(sentence: str) -> tuple[tuple[str, rumorph.Analysis], ...]:
     """Слова и разборы _analyze_sentence с кэшем по тексту предложения"""
     forms = [token for _, _, token in iter_tokens(strip_marks(sentence))]
-    analyses = _get_morph_analyzer().analyze_sentence(forms)
+    analyses = _RUSSIAN.analyzer.analyze_sentence(forms)
     return tuple(
         (word_form(form), found[0])
         for form, found in zip(forms, analyses, strict=True)
@@ -622,7 +558,7 @@ def _feats_dict(morph: str) -> dict[str, str]:
     return dict(pair.split("=", 1) for pair in morph.split("|") if "=" in pair)
 
 
-@_takes_word
+@takes_word
 def word_analysis(word: TreeWord) -> rumorph.Analysis | None:
     """
     Получение разбора ruMorph, которым размечено слово документа
@@ -740,10 +676,7 @@ def iter_tokens(text: str) -> Iterator[tuple[int, int, str]]:
         generator[tuple[int, int, str]]: Позиция первого символа, позиция за последним
             символом и текст каждого токена
     """
-    for span in _SEGMENTER.tokenize(text):
-        word = strip_marks(text[span.start : span.end])
-        if word:
-            yield span.start, span.end, word
+    return _RUSSIAN.iter_tokens(text)
 
 
 def word_form(token: str) -> str:
@@ -791,12 +724,7 @@ def iter_text_words(text: str) -> Iterator[tuple[int, int, str]]:
     Исключения:
         SourceTypeError: Если текст не строка
     """
-    _check_text(text)
-    return (
-        (start, stop, word_form(token))
-        for start, stop, token in iter_tokens(text)
-        if not is_punctuation(token)
-    )
+    return _RUSSIAN.iter_text_words(text)
 
 
 def iter_text_sents(text: str) -> Iterator[tuple[int, int, str]]:
@@ -828,10 +756,7 @@ def iter_text_sents(text: str) -> Iterator[tuple[int, int, str]]:
         >>> [sent for _, _, sent in iter_text_sents("Нужно:\\n- паспорт\\n- фото")]
         ['Нужно:', '- паспорт', '- фото']
     """
-    _check_text(text)
-    return (
-        (sent.start, sent.end, text[sent.start : sent.end]) for sent in _SEGMENTER.sentenize(text)
-    )
+    return _RUSSIAN.iter_text_sents(text)
 
 
 def get_document(source: str | Document) -> Document:
@@ -859,20 +784,7 @@ def get_document(source: str | Document) -> Document:
         >>> [sentence.text for sentence in document.sentences]
         ['Цена - 5 руб.', 'Хватит?']
     """
-    if isinstance(source, str):
-        return _SEGMENTER.segment(source)
-    return to_document(source, messages=CORE_MESSAGES)
-
-
-@lru_cache(maxsize=1)
-def _get_syntax_parser() -> rusyntax.Parser:
-    """
-    Получение синтаксического анализатора ruSyntax
-
-    Вывод:
-        Parser: Синтаксический анализатор
-    """
-    return rusyntax.Parser()
+    return _RUSSIAN.get_document(source)
 
 
 def parse_document(source: str | Document) -> Document:
@@ -901,52 +813,7 @@ def parse_document(source: str | Document) -> Document:
         >>> [(word.form, word.lemma, word.upos, word.head, word.deprel) for word in document.words]
         [('Мы', 'мы', 'PRON', 2, 'nsubj'), ('стали', 'стать', 'VERB', 0, 'root'), ('друзьями', 'друг', 'NOUN', 2, 'xcomp'), ('.', '.', 'PUNCT', 2, 'punct')]
     """
-    global _last_parse
-    document = get_document(source)
-    if isinstance(source, str):
-        return _annotated(document)
-    if any(head is not None for head in document.column("head")):
-        return document
-    last = _last_parse
-    if last is not None and last[0] is document:
-        return last[1]
-    parsed = _annotated(_copy_tokens(document))
-    _last_parse = (document, parsed)
-    return parsed
-
-
-# Документ без разбора и его разобранная копия из последнего вызова parse_document
-_last_parse: tuple[Document, Document] | None = None
-
-
-def _annotated(document: Document) -> Document:
-    """Документ с разметкой ruMorph и ruSyntax (на месте)"""
-    _get_morph_analyzer().annotate(document)
-    _get_syntax_parser().annotate(document)
-    return document
-
-
-def _copy_tokens(document: Document) -> Document:
-    """Документ с токенами, предложениями и словами многословных токенов document, без
-    разметки слов"""
-    tokens = document.tokens
-    starts: list[int] = []
-    sentence = -1
-    for number, token in enumerate(tokens):
-        if token.sentence.index != sentence:
-            starts.append(number)
-            sentence = token.sentence.index
-    return Document.from_tokens(
-        document.text,
-        [token.start for token in tokens],
-        [token.end for token in tokens],
-        sentence_starts=starts,
-        words={
-            number: [word.form for word in token.words]
-            for number, token in enumerate(tokens)
-            if len(token.words) > 1
-        },
-    )
+    return _RUSSIAN.parse_document(source)
 
 
 def get_tree(document: Document) -> Tree:
@@ -972,10 +839,7 @@ def get_tree(document: Document) -> Tree:
         >>> [(word.form, word.deprel) for word in get_tree(parse_document("Кот спит.")).words]
         [('Кот', 'nsubj'), ('спит', 'root'), ('.', 'punct')]
     """
-    tree = anyts.document.get_tree(document, messages=CORE_MESSAGES)
-    if tree.words and not any(document.column("deprel")):
-        raise SourceError(f"{CORE_MESSAGES['no_parse']}, например из parse_document")
-    return tree
+    return _RUSSIAN.get_tree(document)
 
 
 def document_words(document: Document) -> tuple[str, ...]:
@@ -1041,3 +905,24 @@ def strip_document_marks(document: Document) -> Document:
         starts.append(start)
         ends.append(end)
     return Document.from_tokens(stripped, starts, ends, sentence_starts=sentence_starts)
+
+
+class _Russian(Language[rumorph.Analyzer, rusyntax.Parser]):
+    """Вход русского языка: слова без знаков ударения, мягких переносов и точки сокращения"""
+
+    def token_form(self, token: str, /) -> str:
+        return strip_marks(token)
+
+    def word_form(self, token: str, /) -> str:
+        return word_form(token)
+
+
+_RUSSIAN = _Russian(
+    Segmenter("ru"),
+    rumorph.Analyzer,
+    rusyntax.Parser,
+    messages={
+        **CORE_MESSAGES,
+        "no_parse": f"{CORE_MESSAGES['no_parse']}, например из parse_document",
+    },
+)

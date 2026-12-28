@@ -374,6 +374,18 @@ def test_split_predicates():
     assert ss.noun_verb_ratio == pytest.approx(13 / 8)
 
 
+def test_split_predicate_is_not_an_aside():
+    """Пояснение после тире - не именная часть сказуемого"""
+    sentence = (
+        "Комиссия провела день - проверка .",
+        [2, 0, 2, 5, 2, 2],
+        ["nsubj", "root", "obj", "punct", "parataxis", "punct"],
+        ["NOUN", "VERB", "NOUN", "PUNCT", "NOUN", "PUNCT"],
+        ["Case=Nom", "VerbForm=Fin", "Case=Acc", "", "Case=Nom", ""],
+    )
+    assert find_split_predicates(tree_words(build_document([sentence]))) == []
+
+
 def test_single_word_sentence():
     ss = SyntaxStats(build_document(SENTENCES[3:4]))
     assert isnan(ss.mean_dependency_distance)
@@ -777,7 +789,7 @@ def test_max_dependency_distance_skips_sents_without_dependencies():
 def test_token_predicates(sents):
     first, second, _, _, last = sents
     assert is_participle(first[2])
-    assert not is_participle(first[6])
+    assert not is_participle(first[6]) and not is_participle(first[0])
     assert is_participle_clause(first[2])
     assert not is_participle_clause(first[6])
     assert subtree_len(first[2]) == 2
@@ -1101,6 +1113,8 @@ NOT_THAT = (
         (build_document([COLON_QUESTION]), "что", False),
         (build_document([LINE_BREAK_QUESTION]), "что", False),
         (build_document([LINE_BREAK_STATEMENT]), "что", True),
+        # «То» - подлежащее придаточного, а не соотносительное слово союза
+        ("Если случится то, мы уйдем.", "если", True),
     ],
 )
 def test_is_subordinating_mark(source, word, expected):

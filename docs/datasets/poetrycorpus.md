@@ -1,7 +1,7 @@
 # Корпус русской поэзии
 
 ``` {.python .signature}
-PoetryCorpus(*, data_dir=DEFAULT_DATASET_DIR)
+PoetryCorpus(*, data_dir=None)
 ```
 
 Корпус русской поэзии [PoetryCorpus](https://github.com/IlyaGusev/PoetryCorpus), собранный Ильей Гусевым для библиотеки [rupo](https://github.com/IlyaGusev/rupo): 16 405 стихотворений 194 авторов XVIII-XX веков, 13 млн символов. У каждого стихотворения - автор, название (или первая строка), у 12 629 - годы написания (от 1725 до 1996), у 3 889 - темы, всего 20 тем:
@@ -46,7 +46,7 @@ PoetryCorpus(*, data_dir=DEFAULT_DATASET_DIR)
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Путь к директории с набором данных; по умолчанию `texts` в `DEFAULT_DATA_DIR` |
+| `data_dir` | `str` / `Path` | `None` | Путь к директории с набором данных; по умолчанию `DEFAULT_DATASET_DIR`, `texts` в `DEFAULT_DATA_DIR` |
 
 ## Атрибуты
 

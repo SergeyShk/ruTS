@@ -318,6 +318,6 @@ def test_text_features_readability_without_numbers():
 def test_texts_of_words():
     """Список слов вместо текста - сообщение называет элемент корпуса, а не корпус"""
     with pytest.raises(
-        SourceTypeError, match=r"^Параметр a должен быть списком текстов, а в нем list"
+        SourceTypeError, match=r"^Элемент параметра a должен быть текстом, а не list"
     ):
         compare_corpora([["кот", "спит"]], ["Пес лает"])

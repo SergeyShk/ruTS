@@ -16,7 +16,6 @@ from ruts import (
     StyleStats,
     WordsExtractor,
 )
-from ruts.datasets import FreqDict
 from ruts.exceptions import SourceError, SourceTypeError
 from ruts.morph_stats import word_to_ud
 from ruts.style_stats import is_water_word
@@ -41,7 +40,6 @@ from ruts.utils import (
     word_analysis,
     word_form,
 )
-from tests.datasets.test_freq2011 import write_dict
 
 
 def test_get_tree():
@@ -371,11 +369,9 @@ def test_parse_document_keeps_the_words_of_a_token():
         "Дети кричат — есть просят.",
     ],
 )
-def test_parse_document_counts_as_text(text, tmp_path):
+def test_parse_document_counts_as_text(text, freq_dict):
     """Классы на документе parse_document считают, как на строке: пометы ruMorph (вводное
     «наконец», переходность) берутся из разбора в контексте, а не из словаря"""
-    write_dict(tmp_path)
-    freq_dict = FreqDict(data_dir=tmp_path)
     parsed = parse_document(text)
     for cls in (CohesionStats, MorphStats, StyleStats):
         assert repr(cls(parsed).get_stats()) == repr(cls(text).get_stats()), cls.__name__

@@ -1,7 +1,7 @@
 # Полное собрание сочинений И.В. Сталина
 
 ``` {.python .signature}
-StalinWorks(*, data_dir=DEFAULT_DATASET_DIR)
+StalinWorks(*, data_dir=None)
 ```
 
 16 основных томов оцифрованного полного собрания сочинений И.В. Сталина:
@@ -50,7 +50,7 @@ StalinWorks(*, data_dir=DEFAULT_DATASET_DIR)
 
 | Параметр | Тип | По умолчанию | Описание |
 | :------- | :-- | :----------- | :------- |
-| `data_dir` | `str` / `Path` | `DEFAULT_DATASET_DIR` | Путь к директории с набором данных; по умолчанию `texts` в `DEFAULT_DATA_DIR` |
+| `data_dir` | `str` / `Path` | `None` | Путь к директории с набором данных; по умолчанию `DEFAULT_DATASET_DIR`, `texts` в `DEFAULT_DATA_DIR` |
 
 ## Атрибуты
 

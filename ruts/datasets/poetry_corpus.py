@@ -11,16 +11,17 @@ from typing import Any
 from anyts.datasets import Filters, sha256
 
 from ..constants import CORE_MESSAGES, DEFAULT_DATA_DIR, USER_AGENT
-from ..exceptions import DataFileError, DatasetNotFoundError, DownloadError, ParameterError
+from ..exceptions import DataFileError, DownloadError, ParameterError
 from ..utils import normalize_yo
 from .dataset import (
-    Dataset,
+    ArchiveDataset,
     check_limit,
     download_file,
     length_filters,
     name_filter,
     substring_filter,
     to_path,
+    year_filters,
 )
 
 NAME = "poetry_corpus"
@@ -47,7 +48,7 @@ _CYRILLIC = re.compile(r"[а-яёА-ЯЁ]")
 _ROMAN = re.compile(r"[IVXLCDM]{2,}")
 
 
-class PoetryCorpus(Dataset):
+class PoetryCorpus(ArchiveDataset):
     """
     Класс для работы с корпусом русской поэзии PoetryCorpus
 
@@ -98,19 +99,12 @@ class PoetryCorpus(Dataset):
         get_records: Получение записей (с заголовками) из набора данных
     """
 
-    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
-        super().__init__(NAME, meta=META)
-        self.data_dir = to_path(data_dir).resolve()
-        self._filepath = self.data_dir.joinpath(FILENAME)
-
-    @property
-    def filepath(self) -> str | None:
-        """
-        Путь к файлу набора данных
-        """
-        if self._filepath.is_file():
-            return str(self._filepath)
-        return None
+    name = NAME
+    meta = META
+    url = DOWNLOAD_URL
+    checksum = FILE_SHA256
+    filename = FILENAME
+    default_dir = DEFAULT_DATASET_DIR
 
     @property
     def authors(self) -> Counter[str]:
@@ -126,26 +120,6 @@ class PoetryCorpus(Dataset):
         """
         return Counter(theme for record in self for theme in record["themes"])
 
-    def check_data(self) -> bool:
-        """
-        Проверка наличия файла набора данных
-
-        Вывод:
-            bool: Результат проверки
-
-        Исключения:
-            DatasetNotFoundError: Если набор данных не обнаружен
-        """
-        if not self._filepath.is_file():
-            msg = (
-                f"Набор данных {NAME} не обнаружен\n"
-                "Загрузите его, выполнив команды:\n"
-                ">>> pc = PoetryCorpus()\n"
-                ">>> pc.download()"
-            )
-            raise DatasetNotFoundError(msg)
-        return True
-
     def download(self, *, force: bool = False) -> None:
         """
         Загрузка набора данных из сети
@@ -159,25 +133,26 @@ class PoetryCorpus(Dataset):
         Исключения:
             DownloadError: Если файл не удалось загрузить или он дважды не прошел проверку
         """
+        filepath = self.data_dir / FILENAME
         download_file(
-            url=DOWNLOAD_URL,
+            url=self.url,
             dirpath=self.data_dir,
             filename=FILENAME,
             force=force,
             user_agent=USER_AGENT,
         )
-        if self._filepath.is_file() and sha256(self._filepath) != FILE_SHA256:
-            self._filepath.unlink()
+        if sha256(filepath) != self.checksum:
+            filepath.unlink()
             download_file(
-                url=DOWNLOAD_URL,
+                url=self.url,
                 dirpath=self.data_dir,
                 filename=FILENAME,
                 force=True,
                 user_agent=USER_AGENT,
             )
-            if sha256(self._filepath) != FILE_SHA256:
-                self._filepath.unlink(missing_ok=True)
-                raise DownloadError(CORE_MESSAGES["checksum"].format(path=self._filepath))
+            if sha256(filepath) != self.checksum:
+                filepath.unlink(missing_ok=True)
+                raise DownloadError(CORE_MESSAGES["checksum"].format(path=filepath))
         _load_copies.cache_clear()
         self.check_data()
 
@@ -262,9 +237,10 @@ class PoetryCorpus(Dataset):
             DataFileError: Если не удалось извлечь записи из файла
         """
         self.check_data()
-        copies = _load_copies(str(self._filepath))
+        filepath = self.data_dir / FILENAME
+        copies = _load_copies(str(filepath))
         seen: set[bytes] = set()
-        for record in load_records(self._filepath):
+        for record in load_records(filepath):
             key = _text_key(record["text"])
             if key not in seen:
                 seen.add(key)
@@ -330,17 +306,8 @@ class PoetryCorpus(Dataset):
             filters.append(
                 lambda record: any(needle in normalize_yo(item) for item in record["themes"])
             )
-        if year_from is not None:
-            filters.append(
-                lambda record: record["year_from"] is not None and record["year_from"] >= year_from
-            )
-        if year_to is not None:
-            filters.append(
-                lambda record: record["year_to"] is not None and record["year_to"] <= year_to
-            )
-        if year_from is not None and year_to is not None and year_from > year_to:
-            raise ParameterError("Наименьший год больше наибольшего")
-        filters.extend(length_filters(min_len, max_len))
+        filters += year_filters(year_from, year_to)
+        filters += length_filters(min_len, max_len)
         return filters
 
 

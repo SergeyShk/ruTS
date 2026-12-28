@@ -131,19 +131,15 @@ Only the chosen layers:
 
 ## Parameters
 
---8<-- "visualizers/highlight.md:HighlightedText-parameters"
-
-The parameters of the layers of ruTS:
-
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |
+| `source` | `str` / `Document` | - | Data source |
+| `layers` | `list[str]` / `str` | `None` | Layers of the highlighting; if not given, those of `HIGHLIGHT_DEFAULT_LAYERS` that the source allows; `"all"` - every layer that it allows |
 | `long_sent_word_factor` | `int` | `20` | Minimum number of words in a long sentence |
 | `complex_syl_factor` | `int` | `4` | Minimum number of syllables in a complex word |
 | `stopwords` | `list[str]` / `set[str]` | `None` | List or set of water words; if not given, they are determined by the ruMorph analysis |
 | `cliches` | `list[str]` / `set[str]` | `None` | List or set of clichés; if not given, `OFFICIALESE_CLICHES` is used |
 | `alliteration_threshold` | `float` | `0.001` | Probability threshold of a consonant repeat under an independent letter distribution, below which the repeat counts as alliteration |
-
-A threshold that is not an integer of at least one or a probability outside (0, 1] raises `ParameterError`, stop words or clichés that are not strings `SourceTypeError`.
 
 ## Attributes
 

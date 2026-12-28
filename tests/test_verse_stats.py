@@ -187,14 +187,6 @@ PROSE = (
 )
 
 
-@pytest.fixture(scope="module")
-def stress_dict(tmp_path_factory):
-    path = tmp_path_factory.mktemp("dicts")
-    lines = "\n".join("\t".join(row) for row in sorted(ROWS)) + "\n"
-    path.joinpath(FILENAME).write_text(lines, encoding="utf-8")
-    return StressDict(data_dir=path)
-
-
 def test_iamb(stress_dict):
     vs = VerseStats(ONEGIN, stress_dict=stress_dict)
     assert vs.n_lines == 4
@@ -329,6 +321,9 @@ def test_resolve_by_rhyme(stress_dict):
     assert vs.stresses[3] == (1, 3, 5)
     assert vs.rhyme_schemes == ("ABAB",)
     assert vs.accentuate().split("\n")[3] == "И лу́чше са́мых хму́роты."
+    # Без рифмы - последний из иктов слова
+    unrhymed = VerseStats(text.replace("шкурою", "занемог"), stress_dict=stress_dict)
+    assert unrhymed.accentuate().split("\n")[3] == "И лу́чше са́мых хмуроты́."
     # Слово вне словаря с единственным иктом получает его
     single = VerseStats(f"{ONEGIN}\nКогда не в шутку и хмурота", stress_dict=stress_dict)
     assert single.accentuate().split("\n")[4] == "Когда́ не в шу́тку и хмуро́та"
@@ -574,3 +569,7 @@ def test_stresses_of_uncertain_words(tmp_path):
     vs = VerseStats("Холм перед ними был дик и тоже", stress_dict=stress_dict)
     assert vs.meter is None
     assert vs.accentuate() == "Хо́лм перед ни́ми бы́л ди́к и то́же"
+
+
+def test_accentuate_by_the_default_dictionary(default_dictionaries):
+    assert accentuate("Мой дядя самых честных правил") == "Мо́й дя́дя са́мых че́стных пра́вил"

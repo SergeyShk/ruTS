@@ -6,6 +6,7 @@ from anyts.constants import PUNCTUATION_TYPES
 from ruts import BasicStats
 from ruts.basic_stats import count_punctuations, punctuation_profile
 from ruts.constants import BASIC_STATS_DESC
+from ruts.exceptions import ParameterError
 
 
 @pytest.fixture(scope="module")
@@ -208,6 +209,8 @@ def test_punctuation_profile():
     assert isnan(punctuation_profile("Кот и пёс")["yo_share"]) is False
     assert isnan(punctuation_profile("Кот и дом")["yo_share"])
     assert all(isnan(value) for value in punctuation_profile("...").values())
+    with pytest.raises(ParameterError, match="отрицательным"):
+        punctuation_profile("Кот", n_words=-1)
 
 
 def test_p_unique_words(bs):

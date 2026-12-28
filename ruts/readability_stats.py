@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
-from math import floor, isfinite, isinf, isnan, log10, nan
+from math import isinf, log10, nan
 from numbers import Real
 from typing import TYPE_CHECKING
 
 import anyts
 import anyts.readability_stats
-from anyts.utils import check_integer, fold_form, is_document, is_number, safe_divide
+from anyts.utils import (
+    check_count_params,
+    fold_form,
+    is_document,
+    is_number,
+    safe_divide,
+)
 
 from .basic_stats import BasicStats
 from .constants import (
@@ -15,7 +21,6 @@ from .constants import (
     GRADE_AGE_LEVELS,
     LEVEL_NORM_BANDS,
     LEVEL_NORMS,
-    LEVEL_NORMS_DESC,
     POSTGRADUATE_LEVEL,
     READABILITY_GRADE_STATS,
     READABILITY_LEVEL_SCALES,
@@ -28,7 +33,7 @@ from .constants import (
     SIS_GRADE_STAGES,
     SMOG_COMPLEX_SYL_FACTOR,
 )
-from .exceptions import ParameterError, UnknownStatError
+from .exceptions import ParameterError
 from .utils import core_messages, document_words, get_document, with_core_messages
 
 if TYPE_CHECKING:
@@ -38,14 +43,6 @@ scale_level = with_core_messages(anyts.readability_stats.scale_level)
 calc_gunning_fog_index = with_core_messages(anyts.readability_stats.calc_gunning_fog_index)
 calc_lix = with_core_messages(anyts.readability_stats.calc_lix)
 calc_rix = with_core_messages(anyts.readability_stats.calc_rix)
-
-
-def _check_counts(**counts: int) -> None:
-    """Проверка, что количества формулы - целые неотрицательные числа, по их параметрам"""
-    for what, count in counts.items():
-        check_integer(count, what, message=CORE_MESSAGES["integer_param"])
-        if count < 0:
-            raise ParameterError(CORE_MESSAGES["negative_param"].format(param=what))
 
 
 # Ядро возвращает времена в порядке скоростей нормы, а ruTS - при верхней и нижней ее границе
@@ -492,7 +489,9 @@ def calc_sis_grade(
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
     """
-    _check_counts(n_letters=n_letters, n_words=n_words, n_sents=n_sents)
+    check_count_params(
+        n_letters=n_letters, n_words=n_words, n_sents=n_sents, messages=CORE_MESSAGES
+    )
     return (
         a
         + safe_divide(b * n_words, n_sents, default=nan)
@@ -577,7 +576,9 @@ def calc_matskovsky_index(
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
     """
-    _check_counts(n_complex=n_complex, n_words=n_words, n_sents=n_sents)
+    check_count_params(
+        n_complex=n_complex, n_words=n_words, n_sents=n_sents, messages=CORE_MESSAGES
+    )
     return (
         safe_divide(a * n_words, n_sents, default=nan)
         + safe_divide(b * 100 * n_complex, n_words, default=nan)
@@ -613,7 +614,9 @@ def calc_tuldava(n_syllables: int, n_words: int, n_sents: int) -> float:
         >>> calc_tuldava(n_syllables=200, n_words=100, n_sents=10)
         2.0
     """
-    _check_counts(n_syllables=n_syllables, n_words=n_words, n_sents=n_sents)
+    check_count_params(
+        n_syllables=n_syllables, n_words=n_words, n_sents=n_sents, messages=CORE_MESSAGES
+    )
     if not n_words or not n_sents:
         return nan
     return n_syllables / n_words * log10(n_words / n_sents)
@@ -653,7 +656,9 @@ def calc_dale_chall_index(
     Исключения:
         ParameterError: Если количество не целое число или отрицательно
     """
-    _check_counts(n_complex=n_complex, n_words=n_words, n_sents=n_sents)
+    check_count_params(
+        n_complex=n_complex, n_words=n_words, n_sents=n_sents, messages=CORE_MESSAGES
+    )
     return safe_divide(a * 100 * n_complex, n_words, default=nan) + safe_divide(
         b * n_words, n_sents, default=nan
     )
@@ -869,19 +874,9 @@ def level_norms(grade: float, *, genre: str = "fiction") -> dict[str, tuple[floa
         >>> level_norms(5, genre="textbook")["consensus_grade"]
         (6.5, 9.0)
     """
-    number: object = grade
-    if isinstance(number, bool) or not isinstance(number, Real) or not isfinite(grade):
-        raise ParameterError(f"Класс должен быть конечным числом, а не {grade!r}")
-    if not isinstance(genre, str) or genre not in LEVEL_NORMS:
-        raise ParameterError(
-            f"Неизвестный жанр норм: {genre!r}. Доступные жанры: {tuple(LEVEL_NORMS)}"
-        )
-    year = max(floor(grade + 0.5), GRADE_AGE_LEVELS[0][0])
-    for low, high, _, _ in GRADE_AGE_LEVELS:
-        if year <= high:
-            norms = LEVEL_NORMS[genre].get(low)
-            return None if norms is None else dict(norms)
-    return None
+    return anyts.readability_stats.level_norms(
+        grade, LEVEL_NORMS, genre, levels=GRADE_AGE_LEVELS, messages=CORE_MESSAGES
+    )
 
 
 def describe_level_norm(
@@ -918,16 +913,13 @@ def describe_level_norm(
         ... )
         ('выше нормы ступени', 'в норме ступени')
     """
-    if not isinstance(stat, str) or stat not in LEVEL_NORMS_DESC:
-        raise UnknownStatError(
-            CORE_MESSAGES["unknown_stat"].format(stat=stat, stats=tuple(LEVEL_NORMS_DESC))
-        )
-    number: object = value
-    if isinstance(number, bool) or not isinstance(number, Real):
-        raise ParameterError(f"Значение признака должно быть числом, а не {type(value).__name__}")
-    norms = level_norms(grade, genre=genre)
-    if norms is None or isnan(value):
-        return None
-    low, high = norms[stat]
-    below, within, above = LEVEL_NORM_BANDS
-    return below if value < low else above if value > high else within
+    return anyts.readability_stats.describe_level_norm(
+        stat,
+        value,
+        grade,
+        LEVEL_NORMS,
+        genre,
+        bands=LEVEL_NORM_BANDS,
+        levels=GRADE_AGE_LEVELS,
+        messages=CORE_MESSAGES,
+    )

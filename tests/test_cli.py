@@ -2,7 +2,7 @@
 
 import json
 import re
-import subprocess
+import runpy
 import sys
 from importlib.metadata import entry_points, version
 from importlib.util import find_spec
@@ -15,11 +15,8 @@ import ruts
 from ruts import StyleStats, SyntaxStats
 from ruts.cli import Command
 from ruts.constants import _RU_CLI_TEXTS, _RU_REPORT_TEXTS
-from ruts.datasets import FreqDict, StressDict
-from ruts.datasets.stress_dict import FILENAME
+from ruts.datasets import FreqDict
 from ruts.report import STATS_CLASSES, Report
-from tests.datasets.test_freq2011 import write_dict
-from tests.test_verse_stats import ROWS
 
 TEXT = "Кот спит на окне. Пёс громко лает во дворе.\n\nПтица поёт в саду. Нет, не поёт!"
 
@@ -27,18 +24,6 @@ TEXT = "Кот спит на окне. Пёс громко лает во дво�
 def by_source(out: str) -> dict:
     """Статистики записей JSON команды по источнику"""
     return {record["source"]: record["stats"] for record in json.loads(out)}
-
-
-@pytest.fixture
-def dictionaries(tmp_path_factory, monkeypatch):
-    """Словари тестов: их читают FreqDict() и StressDict() классов команды"""
-    path = tmp_path_factory.mktemp("dicts")
-    write_dict(path)
-    path.joinpath(FILENAME).write_text(
-        "\n".join("\t".join(row) for row in sorted(ROWS)) + "\n", encoding="utf-8"
-    )
-    for cls in (FreqDict, StressDict):
-        monkeypatch.setattr(cls.__init__, "__kwdefaults__", {"data_dir": path})
 
 
 @pytest.fixture
@@ -55,7 +40,7 @@ def finite(stats):
     }
 
 
-def test_json_is_the_flat_statistics(capsys, text_file, dictionaries):
+def test_json_is_the_flat_statistics(capsys, text_file, default_dictionaries):
     """JSON - get_stats(flat=True) каждого класса по умолчанию, nan - null"""
     assert Command().run(["stats", "-f", "json", text_file]) == 0
     found = by_source(capsys.readouterr().out)[text_file]
@@ -75,7 +60,7 @@ def test_default_classes(capsys):
     assert "verse не считает части sentences" in capsys.readouterr().err
 
 
-def test_parts(capsys, text_file, dictionaries):
+def test_parts(capsys, text_file, default_dictionaries):
     """Части без --stats - классы по умолчанию, которые их считают; verse - по имени"""
     assert Command().run(["stats", "-p", "sentences", "-f", "json", text_file]) == 0
     found = by_source(capsys.readouterr().out)[text_file]
@@ -88,7 +73,7 @@ def test_parts(capsys, text_file, dictionaries):
     ] == [1, 1]
 
 
-def test_report(tmp_path, text_file, dictionaries):
+def test_report(tmp_path, text_file, default_dictionaries):
     """Отчет открывается без сети: ни скриптов, ни внешних ресурсов; заголовки - русские"""
     output = tmp_path / "отчет.html"
     assert Command().run(["report", "-t", "Пример", "-o", str(output), text_file]) == 0
@@ -101,7 +86,7 @@ def test_report(tmp_path, text_file, dictionaries):
     assert "Водность (%)" in page
 
 
-def test_syntax(capsys, text_file, dictionaries):
+def test_syntax(capsys, text_file, default_dictionaries):
     """Синтаксис - разбором ruSyntax; классы рядом с ним считают тот же документ без разметки,
     как строку"""
     assert Command().run(["stats", "-s", "style,syntax", "-f", "json", text_file]) == 0
@@ -115,7 +100,7 @@ def test_syntax(capsys, text_file, dictionaries):
     assert [row["tree_depth"] for row in rows] == list(SyntaxStats.by_parts(TEXT)["tree_depth"])
 
 
-def test_report_syntax(dictionaries):
+def test_report_syntax(default_dictionaries):
     """Синтаксис - в отчете по умолчанию, остальные классы - как у строки"""
     report = Report(TEXT)
     assert report.stats["syntax"].get_stats() == SyntaxStats(TEXT).get_stats()
@@ -123,7 +108,7 @@ def test_report_syntax(dictionaries):
     assert ">Синтаксические статистики<" in report.to_html()
 
 
-def test_report_of_verse(capsys, text_file, dictionaries):
+def test_report_of_verse(capsys, text_file, default_dictionaries):
     """Стиховедческие статистики - в отчете только по имени, со своим заголовком"""
     assert Command().run(["report", "-s", "basic", text_file]) == 0
     assert ">Стиховедческие статистики<" not in capsys.readouterr().out
@@ -133,13 +118,11 @@ def test_report_of_verse(capsys, text_file, dictionaries):
 
 def test_missing_dictionary(capsys, text_file, tmp_path, monkeypatch):
     """Класс без загруженного словаря пропускается с подсказкой команды загрузки"""
-    from ruts.datasets import freq2011
-
-    monkeypatch.setattr(freq2011.FreqDict.__init__, "__kwdefaults__", {"data_dir": tmp_path})
+    monkeypatch.setattr(FreqDict, "default_dir", tmp_path)
     assert Command().run(["stats", "-s", "basic,lexical", "-f", "json", text_file]) == 1
     out, err = capsys.readouterr()
     assert list(by_source(out)[text_file]) == ["basic"]
-    assert "lexical: Словарь freq2011 не обнаружен" in err
+    assert "lexical: Набор данных freq2011 не обнаружен" in err
     assert "ruts download freq2011" in err
 
 
@@ -171,11 +154,12 @@ def test_texts_are_translated():
     assert set(_RU_REPORT_TEXTS) == set(CORE_REPORT_TEXTS)
 
 
-def test_entry_points():
+def test_entry_points(monkeypatch, capsys):
     """Команда ruts - точка входа пакета и python -m ruts"""
     (script,) = entry_points(group="console_scripts", name="ruts")
     assert script.value == "ruts.cli:main"
-    found = subprocess.run(
-        [sys.executable, "-m", "ruts", "--help"], capture_output=True, check=True, encoding="utf-8"
-    )
-    assert "Статистики русских текстов" in found.stdout
+    monkeypatch.setattr(sys, "argv", ["ruts", "--help"])
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module("ruts", run_name="__main__")
+    assert exit_info.value.code == 0
+    assert "Статистики русских текстов" in capsys.readouterr().out

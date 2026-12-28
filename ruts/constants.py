@@ -410,6 +410,7 @@ MORPHOLOGY_FEATURES = {
 _RU_CORE_MESSAGES: dict[str, str] = {
     "source_type": "Источник данных не может быть типа {type}",
     "no_words": "В источнике данных отсутствуют слова",
+    "annotations": "Аннотации должны быть списком столбцов документа, а не {columns}",
     "no_sentences": "В источнике данных отсутствуют предложения",
     "sents_extractor_type": "Экстрактор предложений должен быть SentsExtractor",
     "words_extractor_type": "Экстрактор слов должен быть WordsExtractor",
@@ -491,6 +492,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "negative_words": "Число слов не может быть отрицательным",
     "min_words": "Наименьшее число слов в окне должно быть больше 0",
     "min_words_window": "Наименьшее число слов в окне не может быть больше окна",
+    "no_window": ("В источнике данных нет окна из {min_words} и более слов: уменьшите {param}"),
     "sentence_lengths": "Длины предложений должны быть целыми числами",
     "negative_lengths": "Длины предложений не могут быть отрицательными",
     "top_n": "Количество самых частых слов должно быть больше 0",
@@ -558,6 +560,9 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "connector_dict": "Коннекторы должны быть словарем: словосочетание - класс и тип",
     "connector_entry": "Коннектор должен быть словосочетанием с парой класс и тип: {connector}",
     "connector_class": "Неизвестный класс или тип коннектора: {cls}, {kind}",
+    "connectors_line": (
+        "Строка {line} файла {path} должна состоять из коннектора, его класса и типа через табуляцию"
+    ),
     "connector_pos_type": "Часть речи должна быть строкой или None, а не {type}",
     "connector_pos": "Частей речи должно быть столько же, сколько слов",
     "connector_breaks": (
@@ -587,6 +592,7 @@ _RU_CORE_MESSAGES: dict[str, str] = {
         "идентификаторам, кроме pos, tags, words и имен класса, - имена их признаков, "
         "а не {value}"
     ),
+    "feature_values": "Признаки должны быть словарем чисел по имени, а не {value}",
     "morph_markers": "get_markers класса {cls} не дает значений маркеров {markers}",
     "morph_stats_desc": (
         "stats_desc класса {cls} должен называть pos и статистики feature_names, а не {stats}"
@@ -597,6 +603,11 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     ),
     "texts_type": "Ожидается список текстов, а не {type}",
     "text_words": "Один из текстов {param} должен быть списком строк, а не {type}",
+    "corpus_text": (
+        "Элемент параметра {param} должен быть текстом, а не {type}: передайте тексты строками, "
+        "а не списки слов"
+    ),
+    "corpus_error": "Корпус {name}: {error}",
     "words_texts": "Большинство слов параметра {param} содержат пробел: разбейте его тексты на слова",
     "callable_param": "Параметр {param} должен быть вызываемым, а не {type}",
     "negative_param": "Параметр {param} не может быть отрицательным",
@@ -664,7 +675,22 @@ _RU_CORE_MESSAGES: dict[str, str] = {
     "replace_directory": "Не удалось заменить каталог {path}: {error}",
     "filter_value": "Поле {field} должно быть строкой, а не {type}",
     "text_len_order": "Наименьшая длина текста больше наибольшей",
+    "year_order": "Наименьший год больше наибольшего",
+    "unknown_pos": "Неизвестная часть речи: {pos}. Доступные части речи: {available}",
+    "unknown_genre": "Неизвестный жанр: {genre}. Доступные жанры: {available}",
     "path_type": "Путь должен быть строкой или Path, а не {type}",
+    "no_dataset": "Набор данных {name} не обнаружен или неполон в {path}",
+    "dataset_versions": "В каталоге есть {found}, но эта версия библиотеки читает {expected}",
+    "dataset_download": (
+        "Загрузите его в Python:\n"
+        ">>> from {module} import {cls}\n"
+        ">>> {cls}({arguments}).download()"
+    ),
+    "dataset_command": (
+        "Загрузите его командой {command} или в Python:\n"
+        ">>> from {module} import {cls}\n"
+        ">>> {cls}().download()"
+    ),
     "create_directory": "Не удалось создать каталог {path}: {error}",
     "no_file_name": "В адресе {url} нет имени файла: укажите его",
     "file_name": "Имя файла {name} должно быть именем без каталогов",

@@ -258,8 +258,6 @@ def _part_syllables(word: str) -> tuple[str, ...]:
     """Слоги части слова без дефисов"""
     word = "".join(letter for letter in word.lower() if letter in LETTERS)
     vowel_positions = [i for i, letter in enumerate(word) if letter in VOWELS]
-    if not vowel_positions:
-        return ()
     if len(vowel_positions) == 1:
         return (word,)
     syllables = []

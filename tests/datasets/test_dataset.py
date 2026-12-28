@@ -12,15 +12,13 @@ from ruts.datasets import (
     SovChLit,
     StalinWorks,
     TextsByGrade,
-    freq2011,
     poetry_corpus,
     sov_chrest_lit,
     stalin_works,
-    stress_dict,
     texts_by_grade,
 )
 from ruts.datasets.dataset import Dataset, name_filter, substring_filter
-from ruts.exceptions import DatasetNotFoundError, DownloadError, ParameterError
+from ruts.exceptions import DataFileError, DatasetNotFoundError, DownloadError, ParameterError
 
 ROOT = Path(__file__).parents[2]
 BUNDLED_DIR = ROOT / "ruts" / "datasets" / "data"
@@ -135,7 +133,7 @@ def test_downloads_send_the_user_agent_of_ruts(tmp_path, monkeypatch):
         agents.append(user_agent)
         raise DownloadError("Нет сети")
 
-    for module in (anyts.datasets, freq2011, poetry_corpus, stress_dict):
+    for module in (anyts.datasets, poetry_corpus):
         monkeypatch.setattr(module, "download_file", fake_download)
     names = datasets.__all__
     for name in names:
@@ -150,11 +148,11 @@ def test_downloads_send_the_user_agent_of_ruts(tmp_path, monkeypatch):
 )
 def test_incomplete_dataset_is_extracted_again(tmp_path, module, dataset_class):
     dataset = dataset_class(data_dir=tmp_path)
-    shutil.copy(BUNDLED_DIR / module.ARCHIVE, dataset._filepath)
+    shutil.copy(BUNDLED_DIR / module.ARCHIVE, tmp_path / module.ARCHIVE)
     dataset.download()
     assert sum(1 for _ in dataset) == sum(module.FILE_COUNTS.values())
     # Директории уровней остаются, как после очистки временных файлов системой
-    files = sorted(path for path in dataset._dirpath.rglob("*") if path.is_file())
+    files = sorted(path for path in dataset.dirpath.rglob("*") if path.is_file())
     files[0].unlink()
     with pytest.raises(DatasetNotFoundError, match="неполон"):
         dataset.check_data()
@@ -163,6 +161,22 @@ def test_incomplete_dataset_is_extracted_again(tmp_path, module, dataset_class):
     with pytest.raises(DatasetNotFoundError):
         list(dataset.get_texts())
     # Архив после извлечения удален, без копии набор загружался бы из сети
-    shutil.copy(BUNDLED_DIR / module.ARCHIVE, dataset._filepath)
+    shutil.copy(BUNDLED_DIR / module.ARCHIVE, tmp_path / module.ARCHIVE)
     dataset.download()
     assert sum(1 for _ in dataset) == sum(module.FILE_COUNTS.values())
+
+
+@pytest.mark.parametrize(
+    "module, cls",
+    [
+        (sov_chrest_lit, SovChLit),
+        (stalin_works, StalinWorks),
+        (texts_by_grade, TextsByGrade),
+    ],
+)
+def test_broken_record(bundled, module, cls):
+    """Файл записи без заголовка - ошибка файла данных"""
+    dataset = bundled(cls, module)
+    Path(next(iter(dataset))["file"]).write_text("Текст", encoding="utf-8")
+    with pytest.raises(DataFileError, match="Не удалось извлечь записи"):
+        list(dataset)

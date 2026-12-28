@@ -7,18 +7,18 @@ from typing import Any
 
 from anyts.datasets import Filters
 
-from ..constants import DEFAULT_DATA_DIR, USER_AGENT
-from ..exceptions import DataFileError, DatasetNotFoundError, ParameterError
+from ..constants import DEFAULT_DATA_DIR
+from ..exceptions import DataFileError, ParameterError
 from ..utils import normalize_yo
 from .dataset import (
-    Dataset,
+    ArchiveDataset,
     check_limit,
-    fetch_archive,
     is_complete,
     length_filters,
     name_filter,
     substring_filter,
     to_path,
+    year_filters,
 )
 
 NAME = "russian_literature"
@@ -199,7 +199,7 @@ SPACED_WORD = re.compile(
 DEFAULT_DATASET_DIR = DEFAULT_DATA_DIR.joinpath("texts")
 
 
-class RussianLiterature(Dataset):
+class RussianLiterature(ArchiveDataset):
     """
     Класс для работы с собранием русской классической литературы RusLit
 
@@ -254,69 +254,16 @@ class RussianLiterature(Dataset):
         get_records: Получение записей (с заголовками) из набора данных
     """
 
-    def __init__(self, *, data_dir: str | Path = DEFAULT_DATASET_DIR) -> None:
-        super().__init__(NAME, meta=META)
-        self.data_dir = to_path(data_dir).resolve()
-        self.genres = GENRES
-        self.authors = AUTHORS
-        self._filepath = self.data_dir.joinpath(ARCHIVE)
-        self._dirpath = self.data_dir.joinpath(NAME)
+    name = NAME
+    meta = META
+    url = DOWNLOAD_URL
+    archive = ARCHIVE
+    checksum = ARCHIVE_SHA256
+    default_dir = DEFAULT_DATASET_DIR
+    genres = GENRES
+    authors = AUTHORS
 
-    @property
-    def filepath(self) -> str | None:
-        """
-        Путь к каталогу текстов набора данных; None, пока набор не загружен
-        """
-        return str(self._dirpath) if self.__is_complete() else None
-
-    def check_data(self) -> bool:
-        """
-        Проверка наличия всех необходимых директорий и файлов в наборе данных
-
-        Вывод:
-            bool: Результат проверки
-
-        Исключения:
-            DatasetNotFoundError: Если набор данных не обнаружен или неполон
-        """
-        if not self.__is_complete():
-            msg = (
-                f"Набор данных {NAME} не обнаружен или неполон\n"
-                "Загрузите его, выполнив команды:\n"
-                ">>> rl = RussianLiterature()\n"
-                ">>> rl.download()"
-            )
-            raise DatasetNotFoundError(msg)
-        return True
-
-    def download(self, *, force: bool = False) -> None:
-        """
-        Загрузка набора данных из сети и извлечение файлов
-
-        Описание:
-            Поврежденный архив загружается заново один раз; если архив уже есть,
-            а набор неполон, архив извлекается заново. Извлеченный архив удаляется;
-            без него недостающие файлы загружаются заново
-
-        Аргументы:
-            force (bool): Загрузить набор данных, даже если он уже загружен
-
-        Исключения:
-            DownloadError: Если архив не удалось загрузить или он дважды не прошел проверку
-            DataFileError: Если проверенный архив не удалось извлечь
-        """
-        missing = not self.__is_complete()
-        fetch_archive(
-            DOWNLOAD_URL,
-            self._filepath,
-            ARCHIVE_SHA256,
-            missing,
-            force=force,
-            user_agent=USER_AGENT,
-        )
-        self.check_data()
-
-    def __is_complete(self) -> bool:
+    def is_complete(self) -> bool:
         """
         Проверка, что в папке каждого автора есть все тексты и info.csv
 
@@ -324,9 +271,9 @@ class RussianLiterature(Dataset):
             bool: Результат проверки
         """
         return is_complete(
-            self._dirpath, TEXT_COUNTS, is_record=lambda path: path.suffix == ".txt"
+            self.dirpath, TEXT_COUNTS, is_record=lambda path: path.suffix == ".txt"
         ) and all(
-            self._dirpath.joinpath(author, "info.csv").is_file()
+            self.dirpath.joinpath(author, "info.csv").is_file()
             for author in TEXT_COUNTS
             if author not in WITHOUT_INFO
         )
@@ -450,7 +397,7 @@ class RussianLiterature(Dataset):
                         start, end = WORK_BOUNDS.get(key, (None, None))
                         text = trim_work(text, start=start, end=end)
                         text = strip_header(text, author, filepath.stem)
-                        path = filepath.relative_to(self._dirpath).as_posix()
+                        path = filepath.relative_to(self.dirpath).as_posix()
                         yield {"id": path, **record, "text": text, "file": filepath}
 
     def __genre_files(self, genre: str) -> Generator[tuple[Path, list[Path]], None, None]:
@@ -465,7 +412,7 @@ class RussianLiterature(Dataset):
         """
         for folder in ("prose", "poems") if genre == "drama" else (genre,):
             for author_dir in sorted(
-                path for path in self._dirpath.joinpath(folder).iterdir() if path.is_dir()
+                path for path in self.dirpath.joinpath(folder).iterdir() if path.is_dir()
             ):
                 plays = DRAMA.get(author_dir.name, ())
                 filepaths = [
@@ -537,16 +484,7 @@ class RussianLiterature(Dataset):
             filters.append(name_filter("author", author))
         if title is not None:
             filters.append(substring_filter("title", title))
-        if year_from is not None:
-            filters.append(
-                lambda record: record["year_from"] is not None and record["year_from"] >= year_from
-            )
-        if year_to is not None:
-            filters.append(
-                lambda record: record["year_to"] is not None and record["year_to"] <= year_to
-            )
-        if year_from is not None and year_to is not None and year_from > year_to:
-            raise ParameterError("Наименьший год больше наибольшего")
+        filters += year_filters(year_from, year_to)
         return filters, length_filters(min_len, max_len)
 
 

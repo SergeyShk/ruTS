@@ -30,15 +30,15 @@ from .constants import (
     SYNTAX_STATS_DESC,
 )
 from .utils import (
+    _RUSSIAN,
     TREE_WORD_MESSAGE,
     _parse_all,
-    _takes_word,
-    _takes_words,
     is_verbal_noun,
     lemmatize,
     normalize_yo,
-    parse_document,
     strip_marks,
+    takes_word,
+    takes_words,
     with_core_messages,
 )
 
@@ -270,6 +270,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
             зависимостей - частей речи
     """
 
+    language = _RUSSIAN
     subordinating_marks = SUBORDINATING_MARKS
     stats_desc = SYNTAX_STATS_DESC
     stats_headers = ("Статистика", "Значение")
@@ -290,10 +291,6 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         self.max_nominal_chain_len = max(nominal_chains, default=0)
         self.converb_clauses_per_sent = self.n_converb_clauses / self.n_sents
         self.mean_converb_clause_len = fmean(converb_clauses) if converb_clauses else nan
-
-    def parse(self, source: str | Document) -> Document:
-        """Документ anySeg с разбором ruMorph и ruSyntax (ruts.utils.parse_document)"""
-        return parse_document(source)
 
     def verb_form(self, word: TreeWord) -> str:
         """Форма глагола слова, краткая форма - личная (verb_form)"""
@@ -316,7 +313,7 @@ class SyntaxStats(anyts.syntax_stats.SyntaxStats):
         return _find_split_predicates(words)
 
 
-@_takes_word
+@takes_word
 def is_participle(word: TreeWord) -> bool:
     """
     Проверка, является ли слово полной формой причастия
@@ -338,7 +335,7 @@ def is_participle(word: TreeWord) -> bool:
 _is_participle = unchecked(is_participle)
 
 
-@_takes_word
+@takes_word
 def is_converb(word: TreeWord) -> bool:
     """
     Проверка, является ли слово деепричастием
@@ -355,7 +352,7 @@ def is_converb(word: TreeWord) -> bool:
 _is_converb = unchecked(is_converb)
 
 
-@_takes_word
+@takes_word
 def is_negation(word: TreeWord) -> bool:
     """
     Проверка, является ли слово отрицательной частицей
@@ -378,7 +375,7 @@ def is_negation(word: TreeWord) -> bool:
 _is_negation = unchecked(is_negation)
 
 
-@_takes_word
+@takes_word
 def is_clause_head(word: TreeWord) -> bool:
     """
     Проверка, является ли слово вершиной клаузы
@@ -413,7 +410,7 @@ def is_clause_head(word: TreeWord) -> bool:
 _core_is_clause_head = unchecked(anyts.syntax_stats.is_clause_head)
 
 
-@_takes_word
+@takes_word
 def verb_form(word: TreeWord) -> str:
     """
     Получение формы глагола слова
@@ -439,7 +436,7 @@ def verb_form(word: TreeWord) -> str:
 _verb_form = unchecked(verb_form)
 
 
-@_takes_word
+@takes_word
 def is_predicate(word: TreeWord) -> bool:
     """
     Проверка, может ли слово быть сказуемым своей клаузы
@@ -462,7 +459,7 @@ _core_is_predicate = unchecked(anyts.syntax_stats.is_predicate)
 _predicate_form = unchecked(anyts.syntax_stats.predicate_form)
 
 
-@_takes_word
+@takes_word
 def is_infinitive_clause(word: TreeWord) -> bool:
     """
     Проверка, возглавляет ли инфинитив при глаголе свою клаузу
@@ -490,7 +487,7 @@ def _is_infinitive_clause(
     )
 
 
-@_takes_word
+@takes_word
 def is_infinitive_periphrasis(word: TreeWord) -> bool:
     """
     Проверка, образует ли инфинитив или личная форма со связью xcomp одну предикацию со
@@ -532,7 +529,7 @@ def is_infinitive_periphrasis(word: TreeWord) -> bool:
 _is_infinitive_periphrasis = unchecked(is_infinitive_periphrasis)
 
 
-@_takes_word
+@takes_word
 def is_subordinate_clause_head(word: TreeWord) -> bool:
     """
     Проверка, является ли слово вершиной придаточной клаузы
@@ -562,7 +559,7 @@ def is_subordinate_clause_head(word: TreeWord) -> bool:
 _is_subordinate_clause_head = unchecked(is_subordinate_clause_head)
 
 
-@_takes_word
+@takes_word
 def is_subordinating_mark(word: TreeWord) -> bool:
     """
     Проверка, является ли союз (связь mark) подчинительным
@@ -652,7 +649,7 @@ def _ends_with_question(head: TreeWord) -> bool:
     return any(char in "?!" for word in marks for char in word.form)
 
 
-@_takes_word
+@takes_word
 def is_infinitive_clause_head(word: TreeWord) -> bool:
     """
     Проверка, является ли слово вершиной инфинитивной клаузы при глаголе
@@ -679,7 +676,7 @@ def is_infinitive_clause_head(word: TreeWord) -> bool:
 _is_infinitive_clause_head = unchecked(is_infinitive_clause_head)
 
 
-@_takes_word
+@takes_word
 def is_genitive_modifier(word: TreeWord) -> bool:
     """
     Проверка, является ли слово беспредложным определением в родительном падеже
@@ -702,7 +699,7 @@ def is_genitive_modifier(word: TreeWord) -> bool:
 _is_genitive_modifier = unchecked(is_genitive_modifier)
 
 
-@_takes_words
+@takes_words
 def calc_genitive_chains(words: Iterable[TreeWord]) -> list[int]:
     """
     Вычисление длин цепочек родительных падежей
@@ -725,7 +722,7 @@ def calc_genitive_chains(words: Iterable[TreeWord]) -> list[int]:
 _calc_genitive_chains = unchecked(calc_genitive_chains)
 
 
-@_takes_word
+@takes_word
 def is_nominal_chain_link(word: TreeWord) -> bool:
     """
     Проверка, является ли слово звеном именной цепочки
@@ -747,7 +744,7 @@ def is_nominal_chain_link(word: TreeWord) -> bool:
 _is_nominal_chain_link = unchecked(is_nominal_chain_link)
 
 
-@_takes_words
+@takes_words
 def calc_nominal_chains(words: Iterable[TreeWord]) -> list[int]:
     """
     Вычисление длин именных цепочек
@@ -770,7 +767,7 @@ def calc_nominal_chains(words: Iterable[TreeWord]) -> list[int]:
 _calc_nominal_chains = unchecked(calc_nominal_chains)
 
 
-@_takes_word
+@takes_word
 def is_participle_clause(word: TreeWord) -> bool:
     """
     Проверка, является ли слово вершиной причастного оборота
@@ -795,7 +792,7 @@ _core_is_participle_clause = unchecked(anyts.syntax_stats.is_participle_clause)
 _is_participle_clause = unchecked(is_participle_clause)
 
 
-@_takes_word
+@takes_word
 def is_converb_clause(word: TreeWord) -> bool:
     """
     Проверка, является ли слово вершиной деепричастного оборота
@@ -816,7 +813,7 @@ def is_converb_clause(word: TreeWord) -> bool:
 _is_converb_clause = unchecked(is_converb_clause)
 
 
-@_takes_word
+@takes_word
 def get_lemma(word: TreeWord) -> str:
     """
     Получение леммы слова в нижнем регистре
@@ -842,7 +839,7 @@ def _pos_lemmas(word: TreeWord) -> set[str]:
     return lemmas or {_get_lemma(word)}
 
 
-@_takes_word
+@takes_word
 def is_light_verb(word: TreeWord) -> bool:
     """
     Проверка, является ли слово легким глаголом
@@ -870,7 +867,7 @@ def _verb_lemmas(word: TreeWord) -> set[str]:
     return {normalize_yo(_get_lemma(word)), normalize_yo(lemmatize(word.form, pos="VERB"))}
 
 
-@_takes_word
+@takes_word
 def is_reflexive(word: TreeWord) -> bool:
     """
     Проверка, является ли слово возвратным или пассивным глаголом
@@ -896,7 +893,7 @@ def is_reflexive(word: TreeWord) -> bool:
 _is_reflexive = unchecked(is_reflexive)
 
 
-@_takes_word
+@takes_word
 def is_split_predicate_noun(word: TreeWord, *, verb: TreeWord | None = None) -> bool:
     """
     Проверка, может ли слово быть именной частью расщепленного сказуемого
@@ -932,7 +929,7 @@ def is_split_predicate_noun(word: TreeWord, *, verb: TreeWord | None = None) -> 
 _is_split_predicate_noun = unchecked(is_split_predicate_noun)
 
 
-@_takes_words
+@takes_words
 def find_split_predicates(words: Iterable[TreeWord]) -> list[tuple[TreeWord, TreeWord]]:
     """
     Поиск расщепленных сказуемых

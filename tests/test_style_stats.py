@@ -19,6 +19,7 @@ from ruts.style_stats import (
     calc_verbal_nouns,
     calc_water,
     calc_zipf_naturalness,
+    check_params,
     expand_phrases,
     find_nausea_words,
     find_parentheticals,
@@ -459,6 +460,26 @@ def test_phrase_density_cliches_in_context():
 def test_cliche_in_context_other_phrases():
     """Словосочетания без своего правила считаются всегда"""
     assert is_cliche_in_context(["в", "настоящее", "время"], "в настоящее время", 0, 3)
+
+
+def test_nouns_of_a_late_thread():
+    """Поток, начавший считать существительные после другого, берет готовые"""
+    ss = StyleStats("Кот спит на окне.")
+    nouns = ss.nouns()
+    assert StyleStats._noun_pairs.func(ss) == tuple(nouns) == (("кот", "кот"), ("окне", "окно"))
+
+
+def test_check_params():
+    check_params(1)
+    with pytest.raises(ParameterError):
+        check_params(0)
+
+
+def test_cliche_before_adjectives():
+    """После «в свете» до знака или конца текста - одни прилагательные: штамп не отвергается"""
+    text = ["в", "свете", "новых", "решений"]
+    assert is_cliche_in_context(text[:3], "в свете", 0, 2)
+    assert is_cliche_in_context(text, "в свете", 0, 2, breaks=[False, False, False, True])
 
 
 def test_markers():

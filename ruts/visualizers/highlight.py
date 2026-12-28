@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 import anyts.style_stats
@@ -10,11 +11,12 @@ import rumorph
 from anyts.constants import ALLITERATION_MIN_WORD_LEN, ALLITERATION_THRESHOLD
 from anyts.style_stats import WordFlags
 from anyts.syntax_stats import get_phrase
-from anyts.utils import check_words, has_words
+from anyts.utils import has_words
 from anyts.visualizers.highlight import (
     Highlight as Highlight,
     Sent as Sent,
     Word as Word,
+    find_chain_highlights,
     group_words_by_sents as group_words_by_sents,
     tokens_span,
 )
@@ -61,20 +63,19 @@ from ..syntax_stats import (
     phrase_len,
 )
 from ..utils import (
+    _RUSSIAN,
     BYTE_ORDER_MARK,
     _document_analyses,
     _parse_word,
     get_document,
     get_tree,
     normalize_yo,
-    parse_document,
     strip_marks,
     word_form,
 )
 
 if TYPE_CHECKING:
     from anyseg import Document
-    from anyts.document import TreeWord
 
 ALLITERATION_FREQUENCIES = {
     consonant: RU_LETTER_FREQUENCIES[consonant]
@@ -157,6 +158,7 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
     layer_annotations = HIGHLIGHT_LAYER_ANNOTATIONS
     layer_styles = HIGHLIGHT_LAYER_STYLES
     css_prefix = "ruts"
+    language = _RUSSIAN
     annotation_names = HIGHLIGHT_ANNOTATION_NAMES
     messages = CORE_MESSAGES
 
@@ -171,59 +173,35 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         cliches: Collection[str] | None = None,
         alliteration_threshold: float = ALLITERATION_THRESHOLD,
     ):
-        anyts.visualizers.highlight.check_params(
-            long_sent_word_factor,
-            complex_syl_factor,
-            alliteration_threshold,
-            messages=self.messages,
+        super().__init__(
+            source,
+            layers=layers,
+            long_sent_word_factor=long_sent_word_factor,
+            complex_syl_factor=complex_syl_factor,
+            stopwords=stopwords,
+            cliches=cliches,
+            alliteration_threshold=alliteration_threshold,
         )
-        if stopwords is not None:
-            check_words(
-                stopwords, "stopwords", ordered=False, message=self.messages["words_param"]
-            )
-            stopwords = tuple(stopwords)
-        if cliches is not None:
-            check_words(cliches, "cliches", ordered=False, message=self.messages["words_param"])
-            cliches = tuple(cliches)
-        self._long_sent_word_factor = long_sent_word_factor
-        self._complex_syl_factor = complex_syl_factor
-        self._stopwords = stopwords
-        self._cliches = cliches
-        self._alliteration_threshold = alliteration_threshold
-        self._flags: WordFlags | None = None
-        self._analyses: list[rumorph.Analysis] | None = None
-        self._plain: Document | None = None
-        # Генератор или множество слоев читаются дважды: здесь и в ядре
-        chosen = (
-            tuple(layers)
-            if isinstance(layers, Iterable) and not isinstance(layers, str | Sequence)
-            else layers
-        )
-        self._tree = _needs_tree(self.default_layers if chosen is None else chosen)
-        super().__init__(source, layers=chosen)
 
     def parse(self, source: str | Document) -> Document:
         """Документ anySeg (ruts.utils.get_document), для синтаксических слоев - его разбор
         ruMorph и ruSyntax (ruts.utils.parse_document)"""
-        self._plain = get_document(source)
-        return parse_document(self._plain) if self._tree else self._plain
+        self._plain = _RUSSIAN.get_document(source)
+        return _RUSSIAN.get_document(self._plain, annotations=self.annotations)
 
     def doc_words(self, document: Document) -> list[Word]:
         """Слова документа parse без разбора, как у строки, с позициями по get_doc_words"""
-        return get_doc_words(document if self._plain is None else self._plain)
+        return get_doc_words(self._plain)
 
-    def _doc_analyses(self, doc: Document) -> list[rumorph.Analysis]:
-        """Разборы ruMorph слов документа без разбора в контексте предложений, один раз"""
-        if self._analyses is None:
-            self._analyses = _document_analyses(doc if self._plain is None else self._plain)
-        return self._analyses
+    @cached_property
+    def _analyses(self) -> list[rumorph.Analysis]:
+        """Разборы ruMorph слов документа без разбора в контексте предложений"""
+        return _document_analyses(self._plain)
 
-    def _doc_flags(self, doc: Document) -> WordFlags:
-        """Флаги слов документа без разбора по разборам в контексте (ruts.style_stats._doc_flags),
-        один раз"""
-        if self._flags is None:
-            self._flags = _analyses_flags(self._doc_analyses(doc))
-        return self._flags
+    @cached_property
+    def _flags(self) -> WordFlags:
+        """Флаги слов по разборам в контексте (ruts.style_stats._doc_flags)"""
+        return _analyses_flags(self._analyses)
 
     def find(
         self, layer: str, words: Sequence[Word], sents: Sequence[Sent], doc: Document
@@ -243,43 +221,34 @@ class HighlightedText(anyts.visualizers.highlight.HighlightedText):
         if layer in SYNTAX_FINDERS:
             return SYNTAX_FINDERS[layer](doc)
         finders: dict[str, Callable[[], list[Highlight]]] = {
-            "long_sents": lambda: find_long_sents(sents, self._long_sent_word_factor),
-            "complex_words": lambda: find_complex_words(words, self._complex_syl_factor),
+            "long_sents": lambda: find_long_sents(sents, self.long_sent_word_factor),
+            "complex_words": lambda: find_complex_words(words, self.complex_syl_factor),
             "rare_words": lambda: find_rare_words(
                 words,
                 flags=[
                     _is_rare(word.text, analysis)
-                    for word, analysis in zip(words, self._doc_analyses(doc), strict=True)
+                    for word, analysis in zip(words, self._analyses, strict=True)
                 ],
             ),
             "stopwords": lambda: find_stopwords(
                 words,
-                stopwords=self._stopwords,
-                flags=None if self._stopwords is not None else self._doc_flags(doc).water,
+                stopwords=self.stopwords,
+                flags=None if self.stopwords is not None else self._flags.water,
             ),
             "verbal_nouns": lambda: find_verbal_nouns(words),
             "compound_prepositions": lambda: find_compound_prepositions(words),
             "cliches": lambda: find_cliches(
-                words, cliches=self._cliches, sents=sents, text=self.text
+                words, cliches=self.cliches, sents=sents, text=self.text
             ),
             "parentheticals": lambda: find_parentheticals(
-                words, flags=self._doc_flags(doc).parenthetical, sents=sents, text=self.text
+                words, flags=self._flags.parenthetical, sents=sents, text=self.text
             ),
             "connectors": lambda: find_connector_highlights(words, sents, text=self.text),
             "alliteration": lambda: find_alliteration(
-                words, threshold=self._alliteration_threshold, sents=sents
+                words, threshold=self.alliteration_threshold, sents=sents
             ),
         }
         return finders[layer]()
-
-
-def _needs_tree(layers: object) -> bool:
-    """Нужен ли слоям разбор зависимостей; неверные слои проверяет ядро"""
-    if isinstance(layers, str):
-        return layers == "all" or layers in HIGHLIGHT_LAYER_ANNOTATIONS
-    return isinstance(layers, Sequence) and any(
-        isinstance(layer, str) and layer in HIGHLIGHT_LAYER_ANNOTATIONS for layer in layers
-    )
 
 
 def highlight(
@@ -911,17 +880,6 @@ def find_split_predicate_highlights(doc: Document) -> list[Highlight]:
     )
 
 
-def _genitive_chain(token: TreeWord) -> tuple[list[TreeWord], int]:
-    tokens = [token]
-    depth = 1
-    for child in get_children(token):
-        if _is_genitive_modifier(child):
-            child_tokens, child_depth = _genitive_chain(child)
-            tokens += child_tokens
-            depth = max(depth, child_depth + 1)
-    return tokens, depth
-
-
 def find_genitive_chains(doc: Document) -> list[Highlight]:
     """
     Поиск цепочек родительных падежей
@@ -941,18 +899,14 @@ def find_genitive_chains(doc: Document) -> list[Highlight]:
         SourceTypeError: Если документ не Document
         SourceError: Если в документе нет разбора зависимостей
     """
-    highlights = []
-    for token in get_words(get_tree(doc).words):
-        head = token.head or token
-        if not _is_genitive_modifier(token) or _is_genitive_modifier(head):
-            continue
-        chain, depth = _genitive_chain(token)
-        if depth < 2:
-            continue
-        start, end = tokens_span([head, *chain])
-        note = f"цепочка из {plural(depth, 'родительного', 'родительных', 'родительных')}"
-        highlights.append(Highlight(start, end, "genitive_chains", note))
-    return highlights
+    return find_chain_highlights(
+        get_tree(doc).words,
+        _is_genitive_modifier,
+        "genitive_chains",
+        note=lambda length: (
+            f"цепочка из {plural(length, 'родительного', 'родительных', 'родительных')}"
+        ),
+    )
 
 
 SYNTAX_FINDERS: dict[str, Callable[[Document], list[Highlight]]] = {

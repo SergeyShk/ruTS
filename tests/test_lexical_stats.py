@@ -18,7 +18,6 @@ from ruts.lexical_stats import (
     load_top_lemmas,
 )
 from ruts.utils import _parse_word, get_document, parse_document
-from tests.datasets.test_freq2011 import write_dict
 
 text = "Кот сидел на окне и смотрел на птиц"
 # леммы: кот, сидеть, на, окно, и, смотреть, на, птица; знаменательные: кот, сидеть, окно, смотреть, птица
@@ -27,13 +26,6 @@ RANGE = {"кот": 98, "сидеть": 100, "на": 100, "окно": 90, "и": 1
 DISPERSION = {"кот": 90, "сидеть": 95, "на": 98, "окно": 80, "и": 98, "птица": 70}
 FOUND = ["кот", "сидеть", "на", "окно", "и", "на", "птица"]
 CONTENT_FOUND = ["кот", "сидеть", "окно", "птица"]
-
-
-@pytest.fixture(scope="module")
-def freq_dict(tmp_path_factory):
-    path = tmp_path_factory.mktemp("dicts")
-    write_dict(path)
-    return FreqDict(data_dir=path)
 
 
 @pytest.fixture(scope="module")
@@ -269,6 +261,8 @@ def test_dictionary_lemma_proper(word):
         ("основною", "основной"),
         ("поле", "поле"),
         ("вниманье", "вниманье"),
+        # Краткой формы мужского рода у слова нет
+        ("шито-крыто", "шито-крыто"),
     ],
 )
 def test_dictionary_lemma_forms(word, expected):

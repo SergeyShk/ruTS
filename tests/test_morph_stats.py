@@ -274,6 +274,11 @@ def test_init_document(ms):
     starts, ends = zip(*spans, strict=True)
     pos = MorphStats(Document.from_tokens(source, starts, ends, sentence_starts=[0, 8])).pos
     assert (pos[2], pos[-1]) == ("VERB", "NOUN")
+    # Ответное «нет» рядом со словом, которое токены делят иначе, чем строка, - частица
+    source = "Ты идешь? Нет. Кот-рыба спит."
+    spans = [match.span() for match in re.finditer(r"[^\W\d_]+|[^\w\s]", source)]
+    pos = MorphStats(Document.from_tokens(source, *zip(*spans, strict=True))).pos
+    assert pos == ("PRON", "VERB", "PART", "NOUN", "NOUN", "VERB")
 
 
 def test_init_document_byte_order_mark():
@@ -711,6 +716,12 @@ def test_multiple_values_of_a_feature():
     ms = MorphStats(document)
     assert ms.case == ("Acc,Nom", None)
     assert ms.tags[0] == "Case=Acc,Nom|Number=Sing"
+    # Повторенное слово с той же разметкой - с теми же признаками
+    document = get_document("мама и мама")
+    document.set_columns(
+        upos=["NOUN", "CCONJ", "NOUN"], feats=["Case=Acc,Nom", None, "Case=Acc,Nom"]
+    )
+    assert MorphStats(document).case == ("Acc,Nom", None, "Acc,Nom")
 
 
 def test_lemmas_in_context():
