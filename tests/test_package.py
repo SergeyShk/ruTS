@@ -1,4 +1,5 @@
 import importlib
+import inspect
 import pickle
 import pkgutil
 import re
@@ -695,7 +696,7 @@ def test_stats_interface(name):
 def test_stats_in_docstring(name):
     """Каждая метрика get_stats описана в разделе «Атрибуты» докстринга своего класса"""
     stats_class = getattr(ruts, name)
-    attributes = re.search(r"Атрибуты:\n(.*?)\n\n", stats_class.__doc__, re.DOTALL)
+    attributes = re.search(r"Атрибуты:\n(.*?)\n\n", inspect.getdoc(stats_class), re.DOTALL)
     assert attributes is not None
     assert [key for key in stats_class.stats_desc if f" {key} (" not in attributes[1]] == []
 
@@ -704,12 +705,13 @@ def test_stats_in_docstring(name):
 def test_docstring_attributes_exist(name, stats_options):
     """Каждое имя раздела «Атрибуты» докстринга класса - атрибут его объекта"""
     stats_class = getattr(ruts, name)
-    attributes = re.search(r"Атрибуты:\n(.*?)\n\n", stats_class.__doc__, re.DOTALL)
+    attributes = re.search(r"Атрибуты:\n(.*?)\n\n", inspect.getdoc(stats_class), re.DOTALL)
     names = [
         attribute
-        for line in re.findall(r"^        (\w+(?:,\s+\w+)*) \(", attributes[1], re.MULTILINE)
+        for line in re.findall(r"^    (\w+(?:,\s+\w+)*) \(", attributes[1], re.MULTILINE)
         for attribute in re.split(r",\s+", line)
     ]
+    assert names
     options = {"BasicStats": {"normalize": True}, **stats_options}
     stats = stats_class("Кот спит в доме. Собака ест кость.", **options.get(name, {}))
     assert [attribute for attribute in names if not hasattr(stats, attribute)] == []
@@ -787,7 +789,8 @@ def test_wheel_contents(tmp_path):
     (wheel,) = tmp_path.glob("*.whl")
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
-    assert "ruts/py.typed" in names
+    modules = {path.relative_to(ROOT).as_posix() for path in (ROOT / "ruts").rglob("*.py")}
+    assert {"ruts/py.typed", *modules} <= names
     resources = [path.name for path in (ROOT / "ruts/resources").iterdir()]
     assert {f"ruts/resources/{name}" for name in resources if name[0] != "."} <= names
     # Архивы наборов загружаются, а не ставятся вместе с пакетом
@@ -858,6 +861,7 @@ def test_version_of_the_files():
     for notebook in sorted((ROOT / "examples").glob("*.ipynb")):
         text = notebook.read_text(encoding="utf-8")
         assert f"< ({major}, {minor})\\n" in text, notebook.name
+        assert 'find_spec(\\"matplotlib\\") is None' in text, notebook.name
         assert f"ruts[viz]>={major}.{minor}" in text, notebook.name
         assert f"ruTS {major}.{minor} или новее" in text, notebook.name
     for page, phrase in (
