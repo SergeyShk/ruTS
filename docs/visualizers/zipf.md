@@ -23,7 +23,9 @@ from ruts.datasets import SovChLit
 from ruts.style_stats import is_stopword
 from ruts.visualizers import zipf
 
-text = "\n".join(SovChLit().get_texts(limit=100))
+sc = SovChLit()
+sc.download()
+text = "\n".join(sc.get_texts(limit=100))
 we = WordsExtractor(use_lexemes=True, filter_nums=True)
 counts = Counter(word for word in we.extract(text) if not is_stopword(word))
 ax = zipf(counts, top_n=100, n_labels=10, log=False, show_theory=True, alpha=1.1)

@@ -22,6 +22,14 @@
 
     [:octicons-arrow-right-24: Извлечение объектов](extractors/sentences.md)
 
+-   :material-file-tree:{ .lg .middle } __Разбор документа__
+
+    ---
+
+    Леммы, части речи и признаки слов в контексте предложения и дерево зависимостей в разметке Universal Dependencies
+
+    [:octicons-arrow-right-24: Разбор документа](document.md)
+
 -   :material-format-letter-case:{ .lg .middle } __Слоги и ударение__
 
     ---

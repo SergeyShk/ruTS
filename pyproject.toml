@@ -175,6 +175,7 @@ testpaths = ["tests", "ruts"]
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
 markers = [
     "network: тест ходит в сеть; отключается через -m 'not network'",
+    "examples: примеры страницы документации; отдельно от остальных тестов - из-за времени",
     "core_sync: тест сверяет страницы или сообщения с выпущенным ядром; задание libraries anyTS его пропускает",
 ]
 

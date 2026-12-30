@@ -1,13 +1,10 @@
 name: docs
 
+# Сайт описывает выпущенный пакет: он выкладывается с релиза, а вручную - с тега или ветки
+# релиза; запуск на master выложит страницы следующей версии
 on:
-  push:
-    branches:
-      - master
-    paths:
-      - "docs/**"
-      - "mkdocs.yml"
-      - ".github/workflows/docs.yml"
+  release:
+    types: [published]
   workflow_dispatch:
 
 concurrency:

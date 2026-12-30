@@ -17,6 +17,7 @@ Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/r
     from ruts.datasets import RussianLiterature
 
     rl = RussianLiterature()
+    rl.download()
     chekhov = list(rl.get_texts(genre="prose", author="Чехов"))
     tolstoy = list(rl.get_texts(genre="prose", author="Толстой"))
 

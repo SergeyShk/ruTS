@@ -17,6 +17,7 @@ compare_corpora(a, b, *, window=1000, features=None, labels=('A', 'B'), n_bootst
     from ruts.datasets import RussianLiterature
 
     rl = RussianLiterature()
+    rl.download()
     chekhov = list(rl.get_texts(genre="prose", author="Чехов"))
     tolstoy = list(rl.get_texts(genre="prose", author="Толстой"))
 

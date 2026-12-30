@@ -66,7 +66,7 @@ wheels = [
 
 [[package]]
 name = "anyts"
-version = "1.1.0.dev6"
+version = "1.1.0.dev7"
 source = { registry = "https://test.pypi.org/simple/" }
 dependencies = [
     { name = "anyseg" },
@@ -76,9 +76,9 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://test-files.pythonhosted.org/packages/e4/d9/8cb40b426cdcf42421b9a630a4477ecb84bb8ac0ed31e9d331b972908368/anyts-1.1.0.dev6.tar.gz", hash = "sha256:493af7ec37e26be5a5bd6a5938404ad395454afbbe991159c468340ddc001535", size = 248637, upload-time = "2026-12-28T00:23:41.401Z" }
+sdist = { url = "https://test-files.pythonhosted.org/packages/3e/ef/fe17c7e523e8f1470445512e4340a17fe9550396d2da105f5eedfcf7a2fe/anyts-1.1.0.dev7.tar.gz", hash = "sha256:2714f2ac71521134610af0b71aac010da59928dbe21606336707aeb0d1aab4a9", size = 248840, upload-time = "2026-12-28T17:25:19.778Z" }
 wheels = [
-    { url = "https://test-files.pythonhosted.org/packages/1a/eb/1a492bb8c16e14a52c7d4e039e5a9adff74d55f22894ac7189f27c23962a/anyts-1.1.0.dev6-py3-none-any.whl", hash = "sha256:6df2b528929afefb7c7fc38b640d6a1f189ff55e0cdc177ba397d24fea66d1c8", size = 278228, upload-time = "2026-12-28T00:23:40.085Z" },
+    { url = "https://test-files.pythonhosted.org/packages/e2/8e/9e3d99f9c68c47317f7a81cabde7f0e7f7f40e711fb6e0bdbc5e30b11c44/anyts-1.1.0.dev7-py3-none-any.whl", hash = "sha256:f0bc923f1661d5f61cf95129004d6843ff3193596d9930e81fb67cbe4ebdc1a7", size = 278471, upload-time = "2026-12-28T17:25:18.375Z" },
 ]
 
 [package.optional-dependencies]

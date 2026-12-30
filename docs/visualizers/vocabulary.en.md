@@ -22,7 +22,9 @@ from ruts.datasets import StalinWorks
 from ruts.visualizers import frequency_spectrum_plot, heaps_plot
 
 we = WordsExtractor(use_lexemes=True, lowercase=True, filter_nums=True)
-lemmas = [lemma for text in StalinWorks().get_texts(limit=12) for lemma in we.extract(text)]
+sw = StalinWorks()
+sw.download()
+lemmas = [lemma for text in sw.get_texts(limit=12) for lemma in we.extract(text)]
 
 fig, (left, right) = plt.subplots(1, 2, figsize=(13, 4.5))
 heaps_plot(lemmas, ax=left)

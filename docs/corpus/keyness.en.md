@@ -73,12 +73,13 @@ With `lemmatize=False` a lemma loses the conventions of the dictionary - the sho
     from ruts.corpus import keyness
     from ruts.datasets import FreqDict
 
-    # The dictionary is downloaded once with FreqDict().download()
+    freq_dict = FreqDict()
+    freq_dict.download()
     text = (
         "Кот сидел на окне и смотрел на птиц. Птицы улетели, и кот уснул на окне. "
         "Завтра кот снова будет сидеть на окне и смотреть на птиц."
     )
-    [(k.word, round(k.log_ratio, 1)) for k in keyness(text, FreqDict(), min_freq=3, top_n=2)]
+    [(k.word, round(k.log_ratio, 1)) for k in keyness(text, freq_dict, min_freq=3, top_n=2)]
     ```
 
 === "Result"

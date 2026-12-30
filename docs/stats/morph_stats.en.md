@@ -77,7 +77,7 @@ The statistics are the part of speech `pos` and the features of the table below 
 | `verb_form` | Verb form | `Fin`, `Inf`, `Part`, `Conv` |
 | `voice` | Voice | `Act`, `Pass`, `Mid` |
 
-For a document of `ruts.parse_document` the values are those of the string: ruMorph annotates it.
+For a document of [`parse_document`](../document.md#parse_document) the values are those of the string: ruMorph annotates it.
 
 <div class="metric-card" markdown>
 

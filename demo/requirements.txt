@@ -1,2 +1,2 @@
-ruts[viz]==1.0.0
+ruts[viz]
 gradio>=6.33.0,<7

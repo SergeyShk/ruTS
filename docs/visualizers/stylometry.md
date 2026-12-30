@@ -146,7 +146,9 @@ from ruts.datasets import StalinWorks
 from ruts.visualizers import dendrogram_plot, mds_plot, mendenhall_plot, pca_plot
 
 we = WordsExtractor(use_lexemes=True, lowercase=True, filter_nums=True)
-texts = StalinWorks().get_texts(limit=8)
+sw = StalinWorks()
+sw.download()
+texts = sw.get_texts(limit=8)
 corpus = {f"текст {i + 1}": we.extract(text) for i, text in enumerate(texts)}
 distances = delta(corpus, n_mfw=100, variant="cosine")
 
@@ -172,6 +174,7 @@ from ruts.visualizers import delta_histogram_plot, rolling_delta_plot, zeta_scat
 
 names = ("Чехов", "Толстой", "Горький")
 rl = RussianLiterature()
+rl.download()
 corpus, authors = {}, {}
 for author in names:
     texts = rl.get_texts(genre="prose", author=author, min_len=40000, max_len=200000, limit=4)
