@@ -226,8 +226,8 @@ def test_compare_corpora_short_texts():
 
 def test_corpus_features_skip_the_texts_without_words():
     """В тексте из чисел есть слова для окон, но не для статистик"""
-    table = corpus_features(["Кот спал.", "!!!", "10/10", "Шёл дождь."], window=None)
-    assert list(table.index) == [(0, 0), (3, 0)]
+    table = corpus_features(["Кот спал.", "!!!", "10/10", "#1", "Шёл дождь."], window=None)
+    assert list(table.index) == [(0, 0), (4, 0)]
     with pytest.raises(SourceError, match="отсутствуют слова"):
         corpus_features(["10/10", "5"], window=None)
     compared = compare_corpora(["Кот спал.", "10/10"], ["Шёл дождь."], window=None, n_bootstrap=10)

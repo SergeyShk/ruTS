@@ -221,7 +221,9 @@ def sentence_rhythm(
 
 def _only_numbers(window: str) -> bool:
     """Для окон числа - слова, а для удобочитаемости - нет"""
-    return all(is_number(word) for *_, word in iter_text_words(window))
+    return all(
+        is_number(word) or not any(map(str.isalpha, word)) for *_, word in iter_text_words(window)
+    )
 
 
 def corpus_features(
