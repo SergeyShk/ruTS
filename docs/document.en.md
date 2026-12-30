@@ -10,7 +10,7 @@ parse_document(source)
 
 The document of a text with the parts of speech, the features and the lemmas of [ruMorph](https://github.com/SergeyShk/ruMorph) in the context of the sentence and the dependency tree of [ruSyntax](https://github.com/SergeyShk/ruSyntax), in the annotation of [Universal Dependencies](https://universaldependencies.org/). [`SyntaxStats`](stats/syntax_stats.md) and the syntactic layers of the [highlighting](visualizers/highlight.md) count it.
 
-A `Document` with a dependency parse, such as one read from CoNLL-U by `anyseg.read_conllu`, is returned as it is. One without it is parsed as a copy with the same tokens and sentences, whose lemmas, parts of speech and features are those of ruMorph too. The copy of the last such `Document` is kept, so that the classes and the highlighting of one document parse it once.
+A `Document` with a dependency parse in this annotation, such as one read from CoNLL-U by `anyseg.read_conllu`, is returned as it is. One without it is parsed as a copy with the same tokens and sentences, whose lemmas, parts of speech and features are those of ruMorph too. The copy of the last such `Document` is kept, so that the classes and the highlighting of one document parse it once.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

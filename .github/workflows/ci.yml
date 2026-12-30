@@ -154,11 +154,11 @@ jobs:
         run: uv sync --locked --no-default-groups --group test
       - name: Run the examples of the pages
         run: uv run --no-sync pytest -m examples
-      - name: Run the examples of the docstrings that need the datasets
+      - name: Run the examples of the docstrings and of the README that need the datasets
         run: |
           uv run --no-sync python -c "import ruts.datasets
           for name in ruts.datasets.__all__: getattr(ruts.datasets, name)().download()"
-          uv run --no-sync pytest ruts
+          uv run --no-sync pytest ruts tests/test_docs.py::test_readme_examples
 
   docs:
     runs-on: ubuntu-latest
