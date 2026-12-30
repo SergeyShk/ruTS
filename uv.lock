@@ -3407,7 +3407,7 @@ wheels = [
 
 [[package]]
 name = "ruts"
-version = "1.1.0.dev2"
+version = "1.1.0.dev3"
 source = { editable = "." }
 dependencies = [
     { name = "anyseg" },

@@ -24,6 +24,7 @@ from ..constants import (
 )
 from ..diversity_stats import DiversityStats
 from ..exceptions import SourceTypeError
+from ..lexical_stats import is_number
 from ..morph_stats import MorphStats
 from ..readability_stats import ReadabilityStats
 from ..syntax_stats import SyntaxStats
@@ -218,6 +219,11 @@ def sentence_rhythm(
     return anyts.corpus.compare.sentence_rhythm(lengths, messages=core_messages(messages))
 
 
+def _only_numbers(window: str) -> bool:
+    """Для окон числа - слова, а для удобочитаемости - нет"""
+    return all(is_number(word) for *_, word in iter_text_words(window))
+
+
 def corpus_features(
     texts: Sequence[str],
     *,
@@ -231,7 +237,7 @@ def corpus_features(
     Описание:
         Каждый текст режется на окна (split_windows), для каждого окна считаются
         признаки; строки - окна с индексом (номер текста, номер окна), столбцы -
-        признаки. Тексты без слов и окна короче min_words пропускаются
+        признаки. Тексты без слов, кроме чисел, и окна короче min_words пропускаются
 
     Аргументы:
         texts (list[str]): Тексты корпуса
@@ -254,6 +260,7 @@ def corpus_features(
         window=window,
         min_words=min_words,
         split=split_windows,
+        skip=_only_numbers,
         messages=CORE_MESSAGES,
     )
 
@@ -320,5 +327,6 @@ def compare_corpora(
         n_bootstrap=n_bootstrap,
         seed=seed,
         split=split_windows,
+        skip=_only_numbers,
         messages=CORE_MESSAGES,
     )

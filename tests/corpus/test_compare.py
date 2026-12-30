@@ -224,6 +224,16 @@ def test_compare_corpora_short_texts():
         compare_corpora([" ".join(["кот"] * 1000)], ["...", ""], labels=("Чехов", "Толстой"))
 
 
+def test_corpus_features_skip_the_texts_without_words():
+    """В тексте из чисел есть слова для окон, но не для статистик"""
+    table = corpus_features(["Кот спал.", "!!!", "10/10", "Шёл дождь."], window=None)
+    assert list(table.index) == [(0, 0), (3, 0)]
+    with pytest.raises(SourceError, match="отсутствуют слова"):
+        corpus_features(["10/10", "5"], window=None)
+    compared = compare_corpora(["Кот спал.", "10/10"], ["Шёл дождь."], window=None, n_bootstrap=10)
+    assert compared.loc["basic_p_long_words", ["n_texts_A", "n_texts_B"]].tolist() == [1, 1]
+
+
 def test_corpus_features():
     table = corpus_features([text, "Кот спал."], window=8)
     assert table.index.names == ["text", "window"]
