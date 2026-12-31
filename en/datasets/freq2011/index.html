@@ -2188,7 +2188,7 @@
 
 
 <h1 id="lyashevskaya-and-sharoff-frequency-dictionary">Lyashevskaya and Sharoff frequency dictionary<a class="headerlink" href="#lyashevskaya-and-sharoff-frequency-dictionary" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">FreqDict</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">FreqDict</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="n">DEFAULT_DATASET_DIR</span><span class="p">)</span>
 </code></pre></div>
 <p>The <a href="https://dict.ruslang.ru/freq.php">frequency dictionary of modern Russian</a> by O. N. Lyashevskaya and S. A. Sharoff (Freq2011): 52,138 lemmas of the modern subcorpus of the Russian National Corpus (1950-2007, 92 million tokens) with the ipm frequency, the range R, Juilland's D, the number of documents and the part of speech in MyStem tags (<code>s</code>, <code>v</code>, <code>a</code>, <code>adv</code>, <code>s.PROP</code> for proper names).</p>
 <p>The dictionary is downloaded from <code>dict.ruslang.ru</code> (493 KB). No license is stated; the authors ask to cite the original source:</p>
@@ -2231,8 +2231,8 @@
 <tr>
 <td style="text-align: left;"><code>data_dir</code></td>
 <td style="text-align: left;"><code>str</code> / <code>Path</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Path to the dictionary directory; <code>DEFAULT_DATASET_DIR</code>, <code>dicts</code> in <code>DEFAULT_DATA_DIR</code>, by default</td>
+<td style="text-align: left;"><code>DEFAULT_DATASET_DIR</code></td>
+<td style="text-align: left;">Path to the dictionary directory; <code>dicts</code> in <code>DEFAULT_DATA_DIR</code> by default</td>
 </tr>
 </tbody>
 </table>
@@ -2313,7 +2313,7 @@
 </tbody>
 </table>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> downloads the dictionary from the network, extracts the file into <code>Freq2011</code> inside <code>data_dir</code> and deletes the archive. The archive is verified against a SHA-256 checksum; one that fails is deleted and downloaded again once.</p>
+<p><code>download(force=False)</code> downloads the dictionary from the network, extracts the file and deletes the archive. The archive is verified against a SHA-256 checksum, a corrupted or replaced file is deleted.</p>
 <table>
 <thead>
 <tr>
@@ -2332,7 +2332,7 @@
 </tr>
 </tbody>
 </table>
-<p>An archive that cannot be downloaded or fails the check a second time raises <code>DownloadError</code>, an archive that cannot be extracted <code>DataFileError</code>.</p>
+<p>A file that cannot be downloaded or fails the checksum raises <code>DownloadError</code>, an archive that cannot be extracted <code>DataFileError</code>.</p>
 <p><code>check_data()</code> checks that the dictionary file is in place and returns <code>True</code>; a dictionary that is not downloaded raises <code>DatasetNotFoundError</code> with the commands to download it, and so does reading its entries and frequencies.</p>
 <p><code>lookup(lemma)</code> returns the dictionary entry for a lemma in any case, with or without ё, <code>None</code> for a lemma outside the dictionary; <code>ipm(lemma)</code> returns the lemma frequency per million tokens, 0 for a lemma outside the dictionary.</p>
 <table>

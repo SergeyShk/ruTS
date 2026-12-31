@@ -2188,7 +2188,7 @@
 
 
 <h1 id="_1">Словарь ударений Козиева<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">StressDict</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">StressDict</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="n">DEFAULT_DATASET_DIR</span><span class="p">)</span>
 </code></pre></div>
 <p><a href="https://github.com/Koziev/NLP_Datasets#ударения">Словарь ударений</a> Ильи Козиева (all_accents): 1 680 535 словоформ с позицией основного ударения. Данные Википедии и Викисловаря дополнены формами по таблицам словоизменения грамматического словаря автора в предположении, что ударение при словоизменении не сдвигается: у форм с подвижным ударением (воды́ - во́ды) записан один вариант, омографы (за́мок - замо́к) даны одной строкой, ё заменена на е.</p>
 <p>Лицензия - CC0. Словарь загружается из репозитория автора по закрепленному коммиту (архив 10.6 МБ, файл 77 МБ) и читается один раз на процесс: загрузка занимает доли секунды, словарь - около 100 МБ памяти.</p>
@@ -2227,8 +2227,8 @@
 <tr>
 <td style="text-align: left;"><code>data_dir</code></td>
 <td style="text-align: left;"><code>str</code> / <code>Path</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Путь к директории со словарем; по умолчанию <code>DEFAULT_DATASET_DIR</code>, <code>dicts</code> в <code>DEFAULT_DATA_DIR</code></td>
+<td style="text-align: left;"><code>DEFAULT_DATASET_DIR</code></td>
+<td style="text-align: left;">Путь к директории со словарем; по умолчанию <code>dicts</code> в <code>DEFAULT_DATA_DIR</code></td>
 </tr>
 </tbody>
 </table>
@@ -2250,7 +2250,7 @@
 </tbody>
 </table>
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> загружает словарь из сети, извлекает файл в <code>all_accents</code> внутри <code>data_dir</code> и удаляет архив. Архив сверяется с контрольной суммой SHA-256; не прошедший проверку удаляется и загружается заново один раз.</p>
+<p><code>download(force=False)</code> загружает словарь из сети, извлекает файл и удаляет архив. Архив сверяется с контрольной суммой SHA-256, поврежденный или подмененный файл удаляется.</p>
 <table>
 <thead>
 <tr>
@@ -2269,7 +2269,7 @@
 </tr>
 </tbody>
 </table>
-<p>Архив, который не удалось загрузить или который не прошел проверку и во второй раз, дает <code>DownloadError</code>, архив, который не удалось извлечь, - <code>DataFileError</code>.</p>
+<p>Файл, который не удалось загрузить или который не прошел проверку контрольной суммы, дает <code>DownloadError</code>, архив, который не удалось извлечь, - <code>DataFileError</code>.</p>
 <p><code>check_data()</code> проверяет, что файл словаря на месте, и возвращает <code>True</code>; незагруженный словарь дает <code>DatasetNotFoundError</code> с командами загрузки, как и поиск по нему.</p>
 <p><code>lookup(word)</code> возвращает номер ударного слога словоформы в любом регистре, с ё или без, считая с нуля (слоги - по гласным), <code>None</code> для словоформы вне словаря или без ударения.</p>
 <table>

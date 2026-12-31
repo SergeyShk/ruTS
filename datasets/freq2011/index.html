@@ -2188,7 +2188,7 @@
 
 
 <h1 id="_1">Частотный словарь Ляшевской и Шарова<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<div class="signature highlight"><pre><span></span><code><span class="n">FreqDict</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<div class="signature highlight"><pre><span></span><code><span class="n">FreqDict</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="n">DEFAULT_DATASET_DIR</span><span class="p">)</span>
 </code></pre></div>
 <p><a href="https://dict.ruslang.ru/freq.php">Частотный словарь современного русского языка</a> О. Н. Ляшевской и С. А. Шарова (Freq2011): 52 138 лемм современного подкорпуса НКРЯ (1950-2007, 92 млн словоупотреблений) с частотой ipm, диапазоном R, коэффициентом Жуйана D, числом текстов и частью речи в разметке MyStem (<code>s</code>, <code>v</code>, <code>a</code>, <code>adv</code>, <code>s.PROP</code> для имен собственных).</p>
 <p>Словарь загружается с сайта <code>dict.ruslang.ru</code> (493 КБ). Лицензия не указана, авторы просят ссылаться на первоисточник:</p>
@@ -2231,8 +2231,8 @@
 <tr>
 <td style="text-align: left;"><code>data_dir</code></td>
 <td style="text-align: left;"><code>str</code> / <code>Path</code></td>
-<td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Путь к директории со словарем; по умолчанию <code>DEFAULT_DATASET_DIR</code>, <code>dicts</code> в <code>DEFAULT_DATA_DIR</code></td>
+<td style="text-align: left;"><code>DEFAULT_DATASET_DIR</code></td>
+<td style="text-align: left;">Путь к директории со словарем; по умолчанию <code>dicts</code> в <code>DEFAULT_DATA_DIR</code></td>
 </tr>
 </tbody>
 </table>
@@ -2313,7 +2313,7 @@
 </tbody>
 </table>
 <h2 id="_4">Методы<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p><code>download(force=False)</code> загружает словарь из сети, извлекает файл в <code>Freq2011</code> внутри <code>data_dir</code> и удаляет архив. Архив сверяется с контрольной суммой SHA-256; не прошедший проверку удаляется и загружается заново один раз.</p>
+<p><code>download(force=False)</code> загружает словарь из сети, извлекает файл и удаляет архив. Архив сверяется с контрольной суммой SHA-256, поврежденный или подмененный файл удаляется.</p>
 <table>
 <thead>
 <tr>
@@ -2332,7 +2332,7 @@
 </tr>
 </tbody>
 </table>
-<p>Архив, который не удалось загрузить или который не прошел проверку и во второй раз, дает <code>DownloadError</code>, архив, который не удалось извлечь, - <code>DataFileError</code>.</p>
+<p>Файл, который не удалось загрузить или который не прошел проверку контрольной суммы, дает <code>DownloadError</code>, архив, который не удалось извлечь, - <code>DataFileError</code>.</p>
 <p><code>check_data()</code> проверяет, что файл словаря на месте, и возвращает <code>True</code>; незагруженный словарь дает <code>DatasetNotFoundError</code> с командами загрузки, как и обращение к статьям и частотам.</p>
 <p><code>lookup(lemma)</code> возвращает статью словаря по лемме в любом регистре, с ё или без, <code>None</code> для леммы вне словаря; <code>ipm(lemma)</code> - частоту леммы на миллион словоупотреблений, 0 для леммы вне словаря.</p>
 <table>

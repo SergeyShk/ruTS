@@ -2193,9 +2193,9 @@
 <p>Highlighting of a text by layers, in the manner of the style checkers: every layer marks the fragments of a text that a statistic counts - long sentences, complex words, the passive. The data source is a text or a <code>Document</code> of <a href="https://github.com/SergeyShk/anySeg">anySeg</a>, read through its <a href="https://sergeyshk.github.io/anyTS/document/">document</a>. The result shows in Jupyter as HTML with styles and a legend; <code>to_html</code> returns the markup, and <code>highlights</code> keeps the fragments for a rendering of one's own. Fragments of different layers may overlap.</p>
 <p>Raises:</p>
 <ul>
-<li><code>SourceTypeError</code> - a source that is neither a string nor a <code>Document</code>, a <code>parse</code> that returns no <code>Document</code>, stopwords or cliches that are not a list or a set of strings;</li>
+<li><code>SourceTypeError</code> - a source that is neither a string nor a <code>Document</code>, a <code>parse</code> that returns no <code>Document</code>;</li>
 <li><code>SourceError</code> - a source without words;</li>
-<li><code>ParameterError</code> - layers that are not a name or a list of names, a layer that is unknown or one that needs an annotation the source lacks, a number of words or syllables that is not an integer of at least one, a threshold outside the interval (0, 1].</li>
+<li><code>ParameterError</code> - layers that are not a name or a list of names, a layer that is unknown or one that needs an annotation the source lacks.</li>
 </ul>
 <div class="signature highlight"><pre><span></span><code><span class="n">highlight</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">layers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">long_sent_word_factor</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">complex_syl_factor</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">stopwords</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cliches</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">alliteration_threshold</span><span class="o">=</span><span class="mf">0.001</span><span class="p">)</span>
 </code></pre></div>
@@ -2419,8 +2419,21 @@
 <td style="text-align: left;"><code>layers</code></td>
 <td style="text-align: left;"><code>list[str]</code> / <code>str</code></td>
 <td style="text-align: left;"><code>None</code></td>
-<td style="text-align: left;">Layers of the highlighting; if not given, those of <code>HIGHLIGHT_DEFAULT_LAYERS</code> that the source allows; <code>"all"</code> - every layer that it allows</td>
+<td style="text-align: left;">Layers of the highlighting; if not given, the default layers the source allows; <code>"all"</code> - every layer allowed</td>
 </tr>
+</tbody>
+</table>
+<p>The parameters of the layers of ruTS:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td style="text-align: left;"><code>long_sent_word_factor</code></td>
 <td style="text-align: left;"><code>int</code></td>
@@ -2453,6 +2466,7 @@
 </tr>
 </tbody>
 </table>
+<p>A threshold that is not an integer of at least one or a probability outside (0, 1] raises <code>ParameterError</code>, stop words or clichés that are not strings <code>SourceTypeError</code>.</p>
 <h2 id="attributes">Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2472,11 +2486,6 @@
 <td style="text-align: left;"><code>layers</code></td>
 <td style="text-align: left;"><code>tuple[str]</code></td>
 <td style="text-align: left;">Layers turned on, in the order of drawing</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>annotations</code></td>
-<td style="text-align: left;"><code>frozenset[str]</code></td>
-<td style="text-align: left;">Columns of the document the layers asked for need</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>highlights</code></td>
