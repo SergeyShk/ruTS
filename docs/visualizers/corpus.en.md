@@ -26,7 +26,9 @@ from ruts.corpus import collocations, keyness
 from ruts.datasets import FreqDict, StalinWorks
 from ruts.visualizers import collocation_network, dispersion_plot, keyness_plot
 
-texts = list(StalinWorks().get_texts(limit=12))
+sw = StalinWorks()
+sw.download()
+texts = list(sw.get_texts(limit=12))
 we = WordsExtractor(use_lexemes=True, lowercase=True, filter_nums=True)
 lemmas = [lemma for text in texts for lemma in we.extract(text)]
 words = [word for text in texts for word in WordsExtractor(filter_nums=True).extract(text)]
@@ -34,6 +36,7 @@ words = [word for text in texts for word in WordsExtractor(filter_nums=True).ext
 dispersion_plot(lemmas, ["партия", "рабочий", "революция", "царь"])
 
 freq_dict = FreqDict()
+freq_dict.download()
 keyness_plot(
     keyness(words, freq_dict, min_freq=5, top_n=10),
     keyness(words, freq_dict, positive=False, min_freq=5, top_n=10),

@@ -13,7 +13,9 @@ from ruts.visualizers import wordtree
 
 se = SentsExtractor()
 we = WordsExtractor(min_len=3)
-texts = StalinWorks().get_texts(limit=50)
+sw = StalinWorks()
+sw.download()
+texts = sw.get_texts(limit=50)
 words = [we.extract(sent) for text in texts for sent in se.extract(text)]
 tree = wordtree(words, "рабочий", max_n=6)
 tree.render("wordtree", format="png")

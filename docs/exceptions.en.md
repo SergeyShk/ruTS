@@ -46,23 +46,13 @@ The classes are available from `ruts` and `ruts.exceptions`. They are the very c
 
 The anyTS core writes messages about downloading and extracting datasets (`download()`) to the `anyts` logger at the `INFO` level. They are silent by default; to see them, configure logging in your application:
 
-=== "Code"
+``` {.python .fragment}
+import logging
 
-    ``` python
-    import logging
+from ruts.datasets import SovChLit
 
-    from ruts.datasets import SovChLit
-
-    logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
-    SovChLit(data_dir="/tmp/ruts_data").download()
-    ```
-
-=== "Result"
-
-    ```
-    anyts.datasets: Downloading the file https://github.com/SergeyShk/ruTS/raw/bf6b045470904e7737155a9a29bb3502647ea298/ruts/datasets/data/sov_chrest_lit_v1.tar.xz
-    anyts.datasets: The file is downloaded: /tmp/ruts_data/sov_chrest_lit_v1.tar.xz
-    anyts.datasets: Extracting the archive /tmp/ruts_data/sov_chrest_lit_v1.tar.xz
-    ```
+logging.basicConfig(level=logging.INFO, format="%(name)s: %(message)s")
+SovChLit(data_dir="/tmp/ruts_data").download()
+```
 
 `print_stats()` and `print_kwic()` write to standard output; logging does not affect them.

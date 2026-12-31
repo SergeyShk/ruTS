@@ -1,6 +1,6 @@
 [project]
 name = "ruts"
-version = "1.1.0.dev2"
+version = "1.1.0.dev3"
 description = "Russian Texts Statistics"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -175,6 +175,7 @@ testpaths = ["tests", "ruts"]
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
 markers = [
     "network: тест ходит в сеть; отключается через -m 'not network'",
+    "examples: примеры страницы документации; отдельно от остальных тестов - из-за времени",
     "core_sync: тест сверяет страницы или сообщения с выпущенным ядром; задание libraries anyTS его пропускает",
 ]
 

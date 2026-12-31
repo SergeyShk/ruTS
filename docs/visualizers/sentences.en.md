@@ -14,7 +14,9 @@ The curve of the first text of the [StalinWorks](../datasets/stalinworks.md) dat
 from ruts.datasets import StalinWorks
 from ruts.visualizers import sentence_lengths_plot
 
-text = next(StalinWorks().get_texts(limit=1))
+sw = StalinWorks()
+sw.download()
+text = next(sw.get_texts(limit=1))
 sentence_lengths_plot(text, window=10)
 ```
 

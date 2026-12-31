@@ -6,7 +6,7 @@ compare_corpora(a, b, *, window=1000, features=None, labels=('A', 'B'), n_bootst
 
 Compares two corpora of Russian texts by every feature of a text at once: which statistics tell authors, genres, translations, human and generated texts apart - and by how much. For single words [`keyness`](keyness.md) does the same, for the distances between texts - [`delta`](stylometry.md#delta).
 
-The texts are cut into windows of `window` words by [`split_windows`](#split_windows), the features of every window come from [`text_features`](#text_features) or a function of one's own, and [`compare_features`](#compare_features) of the [anyTS](https://sergeyshk.github.io/anyTS/corpus/compare/) core compares the tables of the two corpora.
+The texts are cut into windows of `window` words by [`split_windows`](#split_windows). With `window=None` or a small `min_words` the texts differ in length, and the features that depend on it - the lexical diversity, the share of given words, the longest chains - tell the lengths apart as well as the corpora. The features of every window come from [`text_features`](#text_features) or a function of one's own, and [`compare_features`](#compare_features) of the [anyTS](https://sergeyshk.github.io/anyTS/corpus/compare/) core compares the tables of the two corpora.
 
 Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/russianliterature.md) dataset: 75 and 42 works, 220 and 1335 windows of 1000 words, about two and a half minutes.
 
@@ -17,6 +17,7 @@ Chekhov versus Tolstoy over the prose of the [`RussianLiterature`](../datasets/r
     from ruts.datasets import RussianLiterature
 
     rl = RussianLiterature()
+    rl.download()
     chekhov = list(rl.get_texts(genre="prose", author="Чехов"))
     tolstoy = list(rl.get_texts(genre="prose", author="Толстой"))
 
@@ -110,7 +111,7 @@ Raises:
 corpus_features(texts, *, window=1000, features=text_features, min_words=None)
 ```
 
-Returns the feature matrix of the windows indexed by (text number, window number), for your own classifiers as well; texts without words and windows shorter than `min_words` are skipped. `compare_corpora` is `corpus_features` for each corpus followed by `compare_features`; apart they compute the features once to compare several pairs of corpora, for example all authors pairwise.
+Returns the feature matrix of the windows indexed by (text number, window number), for your own classifiers as well; texts without words but numbers and windows shorter than `min_words` are skipped. `compare_corpora` is `corpus_features` for each corpus followed by `compare_features`; apart they compute the features once to compare several pairs of corpora, for example all authors pairwise.
 
 | Parameter | Type | Default | Description |
 | :-------- | :--- | :------ | :---------- |

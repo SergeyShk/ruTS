@@ -19,6 +19,13 @@ jobs:
         with:
           enable-cache: true
           python-version: "3.13"
+      - name: Restore the datasets
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            .pytest_cache/d/datasets
+            ruts_data
+          key: datasets-${{ hashFiles('ruts/datasets/*.py') }}
       - name: Install dependencies
         run: uv sync --locked --all-groups
       - name: Run notebooks

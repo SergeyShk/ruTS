@@ -22,6 +22,14 @@ Try it without installing in the [demo on Hugging Face Spaces](https://huggingfa
 
     [:octicons-arrow-right-24: Extraction](extractors/sentences.md)
 
+-   :material-file-tree:{ .lg .middle } __Document parse__
+
+    ---
+
+    The lemmas, the parts of speech and the features of the words in the context of the sentence and the dependency tree, in the annotation of Universal Dependencies
+
+    [:octicons-arrow-right-24: Document parse](document.md)
+
 -   :material-format-letter-case:{ .lg .middle } __Syllables and stress__
 
     ---

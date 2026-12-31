@@ -65,7 +65,7 @@ jobs:
       - name: Fetch the pages of anyTS
         run: uv run --no-sync python scripts/core_docs.py
       - name: Run tests
-        run: uv run --no-sync pytest -m "not network" --cov ruts
+        run: uv run --no-sync pytest -m "not network and not examples" --cov ruts
 
   test-lowest:
     name: test (lowest)
@@ -84,7 +84,7 @@ jobs:
       - name: Fetch the pages of anyTS
         run: uv run --no-sync python scripts/core_docs.py
       - name: Run tests
-        run: uv run --no-sync pytest -m "not network"
+        run: uv run --no-sync pytest -m "not network and not examples"
 
   test-no-viz:
     name: test (no viz)
@@ -104,7 +104,7 @@ jobs:
       - name: Fetch the pages of anyTS
         run: uv run --no-sync python scripts/core_docs.py
       - name: Run the tests without matplotlib and graphviz
-        run: uv run --no-sync pytest -m "not network"
+        run: uv run --no-sync pytest -m "not network and not examples"
 
   network:
     name: network (${{ matrix.os }})
@@ -123,16 +123,42 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: uv sync --locked --no-default-groups --group test
-      - name: Fetch the pages of anyTS
-        run: uv run --no-sync python scripts/core_docs.py
       - name: Run the network tests
         run: uv run --no-sync pytest -m network
-      - name: Run the examples that need the datasets
-        if: matrix.os == 'ubuntu-latest'
+
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.13"
+      - name: Cache the datasets
+        # Те же пути и ключ в examples.yml: dict.ruslang.ru отвечает машинам GitHub не всегда
+        uses: actions/cache@v6
+        with:
+          path: |
+            .pytest_cache/d/datasets
+            ruts_data
+          key: datasets-${{ hashFiles('ruts/datasets/*.py') }}
+      - name: Install Graphviz
+        # В новых Ubuntu раскладка neato сети коллокаций - отдельный пакет
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz
+          echo "graph {}" | dot -Kneato -Tsvg > /dev/null || sudo apt-get install -y libgvplugin-neato-layout8
+      - name: Install dependencies
+        run: uv sync --locked --no-default-groups --group test
+      - name: Run the examples of the pages
+        run: uv run --no-sync pytest -m examples
+      - name: Run the examples of the docstrings and of the README that need the datasets
         run: |
           uv run --no-sync python -c "import ruts.datasets
           for name in ruts.datasets.__all__: getattr(ruts.datasets, name)().download()"
-          uv run --no-sync pytest ruts
+          uv run --no-sync pytest ruts tests/test_docs.py::test_readme_examples
 
   docs:
     runs-on: ubuntu-latest

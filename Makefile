@@ -1,4 +1,4 @@
-.PHONY: help uv deps lock lint ruff format mypy test test-cov clean clean-build clean-pyc clean-test build publish publish-test docs-core docs-build docs-serve docs-deploy notebooks demo demo-login demo-upload
+.PHONY: help uv deps lock lint ruff format mypy test test-cov test-examples clean clean-build clean-pyc clean-test build publish publish-test docs-core docs-build docs-serve docs-deploy notebooks demo demo-login demo-upload
 .DEFAULT_GOAL := help
 APP_PATH := ruts
 TESTS_PATH := tests
@@ -45,10 +45,13 @@ mypy: deps ## Проверить типы с помощью mypy
 	uv run mypy
 
 test: docs-core ## Запустить тесты
-	uv run pytest -m "not network"
+	uv run pytest -m "not network and not examples"
 
 test-cov: docs-core ## Запустить тесты с проверкой покрытия
-	uv run pytest -m "not network" --cov $(APP_PATH)
+	uv run pytest -m "not network and not examples" --cov $(APP_PATH)
+
+test-examples: deps ## Сверить результаты примеров документации
+	uv run pytest -m examples
 
 clean: clean-build clean-pyc clean-test ## Удалить все артефакты
 	rm -f .coverage coverage.xml

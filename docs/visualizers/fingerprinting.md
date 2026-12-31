@@ -22,7 +22,9 @@ from ruts.diversity_stats import calc_simpson_index
 from ruts.visualizers import fingerprinting
 
 we = WordsExtractor(lowercase=True)
-words = [we.extract(text) for text in SovChLit().get_texts(limit=100)]
+sc = SovChLit()
+sc.download()
+words = [we.extract(text) for text in sc.get_texts(limit=100)]
 ax = fingerprinting(words, metric=calc_simpson_index, x_size=1000, y_size=800)
 ax.figure.savefig("fingerprinting.png")
 ```

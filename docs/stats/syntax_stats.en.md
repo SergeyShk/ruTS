@@ -6,7 +6,7 @@ SyntaxStats(source)
 
 --8<-- "stats/syntax_stats.md:SyntaxStats"
 
-The class extends the `SyntaxStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) core with the Russian layer. A string and a `Document` without a dependency parse are parsed by [`parse_document`](#parse_document): the parts of speech, features and lemmas come from the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence, the [Universal Dependencies](https://universaldependencies.org/u/dep/) relations from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) syntactic parser. The quality of the statistics is bounded by the quality of the parse: on the gold trees of SynTagRus test (UD 2.19) with the gold tokens the statistics over the corpus are off by no more than ±5 %, except the passive (−14 %: ruMorph tags the reflexive passive of scientific and news texts as the middle voice), the share of objects before the verb (−11 %), the prepositional chains per sentence (+9 %), the longest prepositional chain and the length of a participial clause (+6 %). The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The `print_stats` table and the error messages are in Russian (`SYNTAX_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
+The class extends the `SyntaxStats` of the [anyTS](https://sergeyshk.github.io/anyTS/stats/syntax_stats/) core with the Russian layer. A string and a `Document` without a dependency parse are parsed by [`parse_document`](../document.md#parse_document): the parts of speech, features and lemmas come from the [ruMorph](https://github.com/SergeyShk/ruMorph) morphological analyzer in the context of the sentence, the [Universal Dependencies](https://universaldependencies.org/u/dep/) relations from the [ruSyntax](https://github.com/SergeyShk/ruSyntax) syntactic parser. The quality of the statistics is bounded by the quality of the parse: on the gold trees of SynTagRus test (UD 2.19) with the gold tokens the statistics over the corpus are off by no more than ±5 %, except the passive (−14 %: ruMorph tags the reflexive passive of scientific and news texts as the middle voice), the share of objects before the verb (−11 %), the prepositional chains per sentence (+9 %), the longest prepositional chain and the length of a participial clause (+6 %). The clauses, participial clauses, negations and split predicates follow the rules of Russian given in the cards of the metrics. The syntactic markers of officialese are the passive, participial clauses, genitive chains, split predicates and the ratio of nouns to verbs. The `print_stats` table and the error messages are in Russian (`SYNTAX_STATS_DESC` and `CORE_MESSAGES` of `ruts.constants`).
 
 The cards of the metrics name the original features of the paper of Ivanov, Solnyshkina and Solovyev and their correlation with the grade of a school textbook. The functions of the tree and of the Russian constructions take the words of the tree of a document (`TreeWord`), such as `get_tree(parse_document(text)).words`, with `get_tree` and `parse_document` of `ruts.utils`. A value that is no `TreeWord` raises `SourceTypeError`.
 
@@ -664,36 +664,6 @@ The methods `get_stats`, `to_dataframe`, [`by_parts`](basic_stats.md#by_parts), 
      'pos_edit_distance': 0.7777777777777778,
      'syntax_similarity': 0.0625,
      'noun_verb_ratio': 0.6666666666666666}
-    ```
-
-## Parsing a document { #parse_document }
-
-``` {.python .signature}
-parse_document(source)
-```
-
-The parse that `SyntaxStats` and the syntactic layers of the [highlighting](../visualizers/highlight.md) count: the anySeg document with the parts of speech, features, lemmas and dependency tree. A `Document` with a dependency parse is returned as it is, a `Document` without one is parsed as a copy with the same tokens and sentences; a parse of one's own is an anySeg document from CoNLL-U (`anyseg.read_conllu`) annotated by Universal Dependencies. A source that is neither a string nor a `Document` raises `SourceTypeError`.
-
-| Parameter | Type | Default | Description |
-| :-------- | :--- | :------ | :---------- |
-| `source` | `str`, `Document` | - | Data source |
-
-=== "Code"
-
-    ``` python
-    from ruts import parse_document
-
-    document = parse_document("Мы стали друзьями.")
-    [(word.form, word.lemma, word.upos, word.head, word.deprel) for word in document.words]
-    ```
-
-=== "Result"
-
-    ```
-    [('Мы', 'мы', 'PRON', 2, 'nsubj'),
-     ('стали', 'стать', 'VERB', 0, 'root'),
-     ('друзьями', 'друг', 'NOUN', 2, 'xcomp'),
-     ('.', '.', 'PUNCT', 2, 'punct')]
     ```
 
 ## Words of a sequence { #get_words }

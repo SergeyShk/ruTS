@@ -461,7 +461,9 @@ $$
 
     ``` python
     from ruts import LexicalStats, ReadabilityStats
+    from ruts.datasets import FreqDict
 
+    FreqDict().download()
     text = "Кот сидел на окне и смотрел на птиц. Птицы улетели, и кот уснул."
     rs = ReadabilityStats(text)
     rs.sis_grade, rs.sis_grade_by_stage("2-4")
@@ -924,7 +926,9 @@ describe_level_norm(stat, value, grade, *, genre='fiction')
 
     level_norms(2)["words_per_sent"], level_norms(8)
     level_norms(8, genre="textbook")["words_per_sent"]
-    text = next(SovChLit().get_texts(author="В. Одоевский"))
+    sc = SovChLit()
+    sc.download()
+    text = next(sc.get_texts(author="В. Одоевский"))
     features = level_features(text)
     {stat: describe_level_norm(stat, value, 1) for stat, value in features.items()}
     ```

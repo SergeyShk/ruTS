@@ -25,6 +25,7 @@ from ruts import (
     SyntaxStats,
     VerseStats,
     WordsExtractor,
+    parse_document,
 )
 from ruts.constants import (
     BASIC_STATS_DESC,
@@ -34,6 +35,7 @@ from ruts.constants import (
     HIGHLIGHT_LAYER_GROUPS,
     HIGHLIGHT_LAYERS_DESC,
     LEXICAL_STATS_DESC,
+    MORPHOLOGY_MARKERS_DESC,
     MORPHOLOGY_STATS_DESC,
     PHON_STATS_DESC,
     READABILITY_STATS_DESC,
@@ -45,7 +47,6 @@ from ruts.corpus import collocations, keyness
 from ruts.datasets import FreqDict, StressDict
 from ruts.exceptions import SourceError
 from ruts.style_stats import is_stopword
-from ruts.utils import get_document
 from ruts.visualizers import highlight, sentence_lengths_plot, zipf
 
 matplotlib.use("Agg")
@@ -53,7 +54,7 @@ matplotlib.use("Agg")
 MAX_CHARS = 20_000
 ZIPF_WORDS = 100
 SENTENCES_MIN = 5
-SENTENCES_WINDOW = 5
+SENTENCES_WINDOW = 3
 ZIPF_MIN_WORDS = 100
 KEYWORDS_TOP_N = 15
 COLLOCATION_WINDOW = 3
@@ -183,8 +184,7 @@ plot_lock = threading.Lock()
 
 @lru_cache(maxsize=32)
 def parse(text: str) -> Document:
-    # Синтаксис и подсветка разбирают документ ruSyntax сами, остальные классы читают его как строку
-    return get_document(text)
+    return parse_document(text)
 
 
 def format_value(value: float | int | str | None) -> str:
@@ -315,7 +315,7 @@ def verse_tables(doc: Document) -> tuple[pd.DataFrame, str]:
     return stats_table(vs.get_stats(), VERSE_STATS_DESC), "```\n" + "\n".join(rows) + "\n```"
 
 
-def morph_tables(ms: MorphStats) -> tuple[pd.DataFrame, pd.DataFrame]:
+def morph_tables(ms: MorphStats) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     stats = ms.get_stats(filter_none=True)
     pos = sorted(stats["pos"].items(), key=lambda item: -item[1])
     pos_table = pd.DataFrame(
@@ -328,7 +328,8 @@ def morph_tables(ms: MorphStats) -> tuple[pd.DataFrame, pd.DataFrame]:
         desc = MORPHOLOGY_STATS_DESC[category]
         for value, count in sorted(counts.items(), key=lambda item: -item[1]):
             rows.append((desc["name"], desc["values"].get(value, value), count))
-    return pos_table, pd.DataFrame(rows, columns=["Признак", "Значение", "Слов"])
+    features = pd.DataFrame(rows, columns=["Признак", "Значение", "Слов"])
+    return pos_table, features, stats_table(ms.get_markers(), MORPHOLOGY_MARKERS_DESC)
 
 
 def figure_image(fig: plt.Figure) -> Image.Image:
@@ -380,7 +381,7 @@ def compute(text: str, layers: list[str]) -> dict:
     xs = SyntaxStats(doc)
     cs = CohesionStats(doc)
     words = WordsExtractor(use_lexemes=True, lowercase=True, filter_nums=True).extract(text)
-    pos_table, morph_table = morph_tables(ms)
+    pos_table, morph_table, markers_table = morph_tables(ms)
     verse_table, verse_lines = verse_tables(doc)
     basic = {key: value for key, value in bs.get_stats().items() if key in BASIC_STATS_DESC}
     counter = Counter(word for word in words if not is_stopword(word))
@@ -396,6 +397,7 @@ def compute(text: str, layers: list[str]) -> dict:
         "diversity": stats_table(ds.get_stats(), DIVERSITY_STATS_DESC),
         "pos": pos_table,
         "morph": morph_table,
+        "markers": markers_table,
         "syntax": stats_table(xs.get_stats(), SYNTAX_STATS_DESC),
         "cohesion": stats_table(cs.get_stats(), COHESION_STATS_DESC),
         "lexical": lexical_table(doc),
@@ -429,6 +431,7 @@ def analyze(text: str, *groups: list[str]):
         result["diversity"],
         result["pos"],
         result["morph"],
+        result["markers"],
         result["syntax"],
         result["cohesion"],
         result["lexical"],
@@ -460,8 +463,8 @@ HEADER = """
 [PyPI](https://pypi.org/project/ruts/)
 """
 FOOTER = (
-    f"ruts {version('ruts')} · anySeg {version('anyseg')} · ruMorph {version('rumorph')} · "
-    f"ruSyntax {version('rusyntax')}"
+    f"ruTS {version('ruts')} · anyTS {version('anyts')} · anySeg {version('anyseg')} · "
+    f"ruMorph {version('rumorph')} · ruSyntax {version('rusyntax')}"
 )
 CSS = """
 .ruts-highlight { font-size: 1.05em; }
@@ -487,6 +490,7 @@ with gr.Blocks(title="ruTS") as demo:
             "readability",
             "diversity",
             "morph",
+            "markers",
             "syntax",
             "cohesion",
             "lexical",
@@ -539,6 +543,7 @@ with gr.Blocks(title="ruTS") as demo:
         tables["diversity"],
         pos_output,
         tables["morph"],
+        tables["markers"],
         tables["syntax"],
         tables["cohesion"],
         tables["lexical"],
@@ -555,17 +560,15 @@ with gr.Blocks(title="ruTS") as demo:
     ]
 
     with gr.Row(equal_height=True):
-        with gr.Column(scale=3):
+        with gr.Column(scale=1):
             text_input = gr.Textbox(
                 INITIAL["text"],
                 lines=9,
                 max_lines=9,
                 max_length=MAX_CHARS,
-                label="Текст",
+                label=f"Текст на русском языке, до {MAX_CHARS:_} символов".replace("_", " "),
                 elem_id="text-input",
-                placeholder=f"Вставьте текст на русском языке, до {MAX_CHARS:,} символов".replace(
-                    ",", " "
-                ),
+                placeholder="Вставьте текст",
             )
         with gr.Column(scale=1):
             layer_inputs = [
@@ -577,13 +580,10 @@ with gr.Blocks(title="ruTS") as demo:
                 for name, group in HIGHLIGHT_LAYER_GROUPS.items()
             ]
             analyze_button = gr.Button("Разобрать", variant="primary")
-    gr.Examples(
+    examples = gr.Examples(
         examples=[[text, *DEFAULT_GROUP_LAYERS] for text in EXAMPLES.values()],
         example_labels=list(EXAMPLES),
         inputs=[text_input, *layer_inputs],
-        outputs=outputs,
-        fn=analyze,
-        run_on_click=True,
         cache_examples=False,
         label="Примеры",
     )
@@ -604,6 +604,7 @@ with gr.Blocks(title="ruTS") as demo:
                 with gr.Tab("Морфология"):
                     pos_output.render()
                     tables["morph"].render()
+                    tables["markers"].render()
                 with gr.Tab("Синтаксис"):
                     tables["syntax"].render()
                 with gr.Tab("Связность"):
@@ -626,8 +627,11 @@ with gr.Blocks(title="ruTS") as demo:
                     tables["collocations"].render()
     gr.Markdown(FOOTER)
 
-    analyze_button.click(analyze, inputs=[text_input, *layer_inputs], outputs=outputs)
-    text_input.submit(analyze, inputs=[text_input, *layer_inputs], outputs=outputs)
+    for event in (analyze_button.click, text_input.submit, examples.load_input_event.then):
+        # Еще раз - для слоев, переключенных во время разбора
+        event(analyze, inputs=[text_input, *layer_inputs], outputs=outputs).success(
+            rerender, inputs=[text_state, *layer_inputs], outputs=[highlight_output]
+        )
     for layer_input in layer_inputs:
         layer_input.change(
             rerender, inputs=[text_state, *layer_inputs], outputs=[highlight_output]

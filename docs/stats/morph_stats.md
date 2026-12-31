@@ -89,7 +89,7 @@ MorphStats(source)
 | `verb_form` | Форма глагола | `Fin`, `Inf`, `Part`, `Conv` |
 | `voice` | Залог | `Act`, `Pass`, `Mid` |
 
-У документа `ruts.parse_document` значения - те же, что у строки: его размечает ruMorph.
+У документа [`parse_document`](../document.md#parse_document) значения - те же, что у строки: его размечает ruMorph.
 
 <div class="metric-card" markdown>
 

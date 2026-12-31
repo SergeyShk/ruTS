@@ -26,7 +26,7 @@ pip install "ruts[viz]"
 Без `viz` работают статистики, корпусные функции, подсветка и команда `ruts`, отчет выходит без графиков, а график поднимает `MissingDependencyError`.
 
 !!! warning "Graphviz"
-    Только [дереву слов](visualizers/word_tree.md) и [сети коллокаций](visualizers/corpus.md#collocation_network) нужны исполняемые файлы [Graphviz](https://graphviz.org/download/) (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): пакет `graphviz` из extra `viz` - лишь обертка, без них `render()` и показ графа в Jupyter завершатся ошибкой `ExecutableNotFound`.
+    Только [дереву слов](visualizers/word_tree.md) и [сети коллокаций](visualizers/corpus.md#collocation_network) нужны исполняемые файлы [Graphviz](https://graphviz.org/download/) (`brew install graphviz`, `apt install graphviz`, `conda install graphviz`): пакет `graphviz` из extra `viz` - лишь обертка, без них `render()` и показ графа в Jupyter завершатся ошибкой `ExecutableNotFound`. Сеть коллокаций строит раскладка `neato`, которая в новых версиях Ubuntu ставится отдельно (`apt install libgvplugin-neato-layout8`).
 
 !!! note "Наборы данных"
     [Наборы данных](datasets/sovchlit.md) по умолчанию загружаются в директорию `ruts_data` рядом с пакетом (`DEFAULT_DATA_DIR` в `ruts.constants`), при установке из колеса - в `site-packages/ruts_data`, куда у системного Python запись может быть запрещена. Свою директорию задает аргумент `data_dir` набора данных или переменная окружения `RUTS_DATA_DIR` до импорта пакета:
@@ -73,4 +73,4 @@ pip install "ruts[viz]"
 
 ## Совместимость { #compatibility }
 
-Версии ruTS следуют [семантическому версионированию](https://semver.org/lang/ru/) по правилам ядра anyTS ([Versions and compatibility](https://sergeyshk.github.io/anyTS/versions/)). Минорная версия не ломает то, что описано на страницах этой документации: имена, параметры и значения опций, ключи статистик, классы исключений, записи JSON и столбцы CSV команды `ruts`. Числа статистик могут сдвинуться с исправлением правила или с новой версией anyTS, ruMorph, ruSyntax или anySeg - заметки релиза называют такие сдвиги. Имена, которых нет на страницах, и тексты описаний - не API. Порядок и число записей наборов данных могут меняться, запись текстового набора определяет поле `id`; директория данных по умолчанию не меняется.
+ruTS следует [семантическому версионированию](https://semver.org/lang/ru/) по правилам ядра anyTS, [Versions and compatibility](https://sergeyshk.github.io/anyTS/versions/): они действуют для того, что описано на страницах этой документации, и для команды `ruts`. Числа статистик могут сдвинуться и с новой версией ruMorph или ruSyntax, которая ставится без новой версии ruTS; `ruts --version` печатает версии, которые стоит записать вместе с результатами. Порядок и число записей наборов данных могут меняться, запись текстового набора определяет поле `id`. Директория данных по умолчанию не меняется.

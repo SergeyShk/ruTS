@@ -97,8 +97,10 @@ Raises:
 === "Code"
 
     ``` python
+    from ruts.datasets import StressDict
     from ruts.syllables import syllabify, word_stress
 
+    StressDict().download()
     word_stress("корова"), word_stress("ещё"), word_stress("желанье"), word_stress("кто-нибудь")
     word_stress("за́мок"), word_stress("замо́к"), word_stress("сорок-воровка")
     word_stress("хмурота"), word_stress("в")

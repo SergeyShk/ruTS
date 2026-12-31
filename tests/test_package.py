@@ -1,5 +1,6 @@
 import importlib
 import importlib.metadata
+import importlib.util
 import inspect
 import pickle
 import pkgutil
@@ -7,10 +8,12 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
 import zipfile
 from pathlib import Path
 from types import MappingProxyType, ModuleType
+from unittest.mock import MagicMock
 
 import pytest
 from packaging.requirements import Requirement
@@ -19,7 +22,6 @@ from packaging.version import Version
 import ruts
 from ruts.basic_stats import punctuation_profile
 from ruts.corpus import sentence_rhythm, split_windows
-from ruts.datasets import FreqDict, StressDict
 from ruts.diversity_stats import calc_ttr, calc_windowed, check_params
 from ruts.phon_stats import (
     calc_alliteration,
@@ -849,24 +851,39 @@ def test_demo_gradio_version():
     assert gradio.specifier.contains(sdk_version)
 
 
-def test_demo_computes_its_examples(monkeypatch, dictionaries):
-    """Демо считает все свои примеры и текст без русских слов, gradio подменен"""
-    import importlib.util
-    from unittest.mock import MagicMock
-
+@pytest.fixture
+def demo(monkeypatch, default_dictionaries):
+    """Модуль демо, gradio подменен"""
     pytest.importorskip("matplotlib")
-    for cls in (FreqDict, StressDict):
-        monkeypatch.setattr(cls.__init__, "__kwdefaults__", {"data_dir": dictionaries})
     monkeypatch.setitem(sys.modules, "gradio", MagicMock())
     spec = importlib.util.spec_from_file_location("ruts_demo", ROOT / "demo" / "app.py")
-    assert spec and spec.loader
-    app = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(app)
-    for text in app.EXAMPLES.values():
-        result = app.compute(text, app.DEFAULT_LAYERS)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_demo_computes_its_examples(demo):
+    for text in demo.EXAMPLES.values():
+        result = demo.compute(text, demo.DEFAULT_LAYERS)
+        assert result["text"] == text
         assert result["readable"] and not result["readability"].empty
-    result = app.compute("Hello, world! 2024.", app.DEFAULT_LAYERS)
-    assert not result["readable"] and result["summary"] == app.NO_WORDS_NOTE
+        assert not result["markers"].empty
+        assert '<span class="ruts-hl' in result["highlight"]
+        assert len(demo.analyze(text, demo.DEFAULT_LAYERS)) == len(demo.outputs)
+
+
+def test_demo_computes_other_texts(demo):
+    """Текст без русских слов и текст с длинными рядами знаков"""
+    result = demo.compute("Hello, world! 2024.", demo.DEFAULT_LAYERS)
+    assert not result["readable"] and result["summary"] == demo.NO_WORDS_NOTE
+    text = "Привет, " + "!?" * 5000 + " " + "_" * 5000 + " мир."
+    start = time.perf_counter()
+    result = demo.compute(text, [])
+    assert time.perf_counter() - start < 10
+    assert result["text"] == text
+    for text in ("", " \n"):
+        with pytest.raises(ValueError, match=r"^Вставьте текст для разбора$"):
+            demo.compute(text, [])
 
 
 def test_version_of_the_files():
