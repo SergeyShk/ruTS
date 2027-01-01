@@ -1,2 +1,2 @@
 ruts[viz]
-gradio>=6.33.0,<7
+gradio>=6.34.0,<7
